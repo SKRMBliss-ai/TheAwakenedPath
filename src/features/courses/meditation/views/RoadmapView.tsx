@@ -1,0 +1,92 @@
+import { Check, Lock } from 'lucide-react';
+import { itemLabel, progressNow, requirementText, roundLength } from '../helpers';
+import type { ItemSummary, Snapshot } from '../types';
+
+/**
+ * The visual journey. Vertical on mobile; on desktop the path winds down a
+ * central spine with exercises alternating either side. Driven entirely by the
+ * server's course data and each item's real status.
+ */
+export function RoadmapView({ snap, onOpen }: { snap: Snapshot; onOpen: (id: string) => void }) {
+  const currentId = snap.summary?.currentId;
+  const phase1Complete = snap.items.filter((i) => i.phase === 'phase1').every((i) => i.status === 'done');
+
+  return (
+    <div className="mc-appear">
+      <p className="mc-kicker">Your journey</p>
+      <h1 className="mc-h2" style={{ fontSize: 'clamp(2rem, 5vw, 3rem)' }}>The roadmap</h1>
+      <p className="mc-p" style={{ marginTop: 10, maxWidth: '62ch' }}>
+        Gold marks where you are. Lavender marks what you have completed. Locked steps open as you earn them.
+      </p>
+
+      {snap.phases.map((ph) => {
+        const items = snap.items.filter((i) => i.phase === ph.id);
+        return (
+          <section key={ph.id} className="mc-phase" aria-labelledby={`rm-${ph.id}`} style={{ marginTop: 'clamp(34px, 6vw, 60px)' }}>
+            <div className="mc-phase__head">
+              <span className="mc-kicker mc-kicker--champ">{ph.kicker}</span>
+              <h2 className="mc-h2" id={`rm-${ph.id}`}>{ph.title}</h2>
+              <p className="mc-p" style={{ marginTop: 8 }}>{ph.blurb}</p>
+            </div>
+            {ph.id === 'phase2' && !phase1Complete && (
+              <div className="mc-phase__gate"><Lock size={16} aria-hidden="true" /> Phase 2 opens when you complete Exercise 10 and graduate Phase 1.</div>
+            )}
+            <ol className="mc-path">
+              {items.map((it) => (
+                <Node key={it.id} it={it} snap={snap} current={it.id === currentId} onOpen={onOpen} />
+              ))}
+            </ol>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function unlockHint(snap: Snapshot, it: ItemSummary): string {
+  const idx = snap.items.findIndex((x) => x.id === it.id);
+  const prev = [...snap.items.slice(0, idx)].reverse().find((x) => x.kind === 'exercise');
+  if (!prev) return 'Locked';
+  return `Opens after you complete ${itemLabel(prev)}`;
+}
+
+function Node({ it, snap, current, onOpen }: { it: ItemSummary; snap: Snapshot; current: boolean; onOpen: (id: string) => void }) {
+  const locked = it.status === 'locked';
+  const now = progressNow(it);
+  const need = it.roundsRequired ?? 0;
+  const pct = need ? Math.min(100, (now / need) * 100) : 0;
+  const unit = it.requirement === 'sessions' ? 'sessions' : 'flawless rounds';
+
+  const inner = (
+    <>
+      <span className="mc-node__eyebrow">{itemLabel(it)}{it.kind === 'exercise' && it.roundSeconds ? ` · ${roundLength(it.roundSeconds)} rounds` : ''}</span>
+      <h3 className="mc-node__title">{it.title}</h3>
+      {!locked && <p className="mc-node__obj">{it.objective}</p>}
+      <div className="mc-node__meta">
+        {it.status === 'done' && <span className="mc-chip mc-chip--ok"><Check size={12} aria-hidden="true" /> Completed</span>}
+        {current && it.status === 'open' && <span className="mc-chip mc-chip--warn" style={{ color: 'var(--mc-champ)', borderColor: 'rgba(220,201,168,.4)' }}>You are here</span>}
+        {locked && <span><Lock size={12} style={{ verticalAlign: '-1px' }} aria-hidden="true" /> {unlockHint(snap, it)}</span>}
+        {!locked && it.kind === 'exercise' && it.status !== 'done' && need > 0 && <span>{requirementText(it)} to unlock the next</span>}
+      </div>
+      {!locked && it.kind === 'exercise' && it.status !== 'done' && need > 0 && now > 0 && (
+        <>
+          <div className="mc-node__bar" aria-hidden="true"><i style={{ width: `${pct}%` }} /></div>
+          <span className="mc-small" style={{ display: 'block', marginTop: 6 }}>{now} / {need} {unit}</span>
+        </>
+      )}
+    </>
+  );
+
+  return (
+    <li className="mc-node" data-s={it.status} data-current={current ? '1' : '0'}>
+      <span className="mc-node__dot" aria-hidden="true">
+        {it.status === 'done' ? <Check size={20} /> : locked ? <Lock size={16} /> : it.number ?? '•'}
+      </span>
+      {locked ? (
+        <div className="mc-node__card" role="group" aria-label={`${itemLabel(it)}: ${it.title}, locked. ${unlockHint(snap, it)}`}>{inner}</div>
+      ) : (
+        <button type="button" className="mc-node__card" onClick={() => onOpen(it.id)} aria-label={`${itemLabel(it)}: ${it.title}. ${it.status === 'done' ? 'Completed.' : 'Open.'}`}>{inner}</button>
+      )}
+    </li>
+  );
+}

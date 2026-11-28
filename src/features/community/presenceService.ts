@@ -40,7 +40,7 @@ export interface PresenceMember {
 /** Map an app tab id to a coarse presence area. */
 export function areaForTab(tab: string): PresenceArea {
   if (['today', 'virtues', 'chapters', 'situations', 'breathe', 'music'].includes(tab)) return 'practice';
-  if (['intelligence', 'wisdom_untethered', 'emotion-course', 'videos'].includes(tab)) return 'school';
+  if (['intelligence', 'wisdom_untethered', 'emotion-course', 'meditation-course', 'videos'].includes(tab)) return 'school';
   if (['meditation', 'members', 'calendar', 'circle'].includes(tab)) return 'community';
   return 'online';
 }

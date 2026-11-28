@@ -6235,3 +6235,16 @@ exports.kidsContent = onCall({ secrets: [geminiKey], maxInstances: 5 }, async (r
 
     throw new HttpsError("invalid-argument", "Unknown action.");
 });
+
+/* ===========================================================================
+ * The Meditation Course
+ * One callable for the premium course: outline, exercise detail and progress.
+ * Entitlement is checked here from the caller's own profile, and progress is
+ * validated by the engine in ./meditation-course, so the browser can't skip
+ * ahead or fake rounds. Deploy: firebase deploy --only functions:meditationCourse
+ * =========================================================================== */
+const { createMeditationCourseHandler } = require("./meditation-course/handler");
+exports.meditationCourse = onCall({
+    region: 'us-central1',
+    maxInstances: 3,
+}, createMeditationCourseHandler({ db, HttpsError, isAdminRequest }));

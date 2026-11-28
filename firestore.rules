@@ -63,7 +63,18 @@ service cloud.firestore {
     // one collection + doc deep, so it can NOT match the user doc above (whose
     // permissive write would otherwise override the entitlement guard).
     match /users/{userId}/{coll}/{doc=**} {
-      allow read, write: if isOwner(userId) || isAdmin();
+      // `meditationCourse` is excluded here and handled by the stricter rule below.
+      allow read, write: if (isOwner(userId) || isAdmin()) && coll != 'meditationCourse';
+    }
+
+    // Meditation Course progress (state, rounds, resets, history). Owner may READ
+    // their own progress (the sidebar card listens to its summary); nobody may
+    // write from a client. Only the `meditationCourse` Cloud Function (Admin SDK,
+    // which bypasses rules) writes here, after checking entitlement and the
+    // unlock rules, so progress cannot be faked from the browser.
+    match /users/{userId}/meditationCourse/{doc=**} {
+      allow read: if isOwner(userId);
+      allow write: if false;
     }
     
     match /activity_logs/{logId} {

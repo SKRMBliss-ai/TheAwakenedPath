@@ -25,6 +25,7 @@ import { TokenToast } from './components/ui/TokenToast';
 import { isAdminEmail, shouldBlockAnalytics, canViewEngagementReport } from './config/admin';
 import { usePresenceHeartbeat, usePresentMembers } from './features/community/usePresence';
 import { useCourseTracking } from './hooks/useCourseTracking';
+import { MeditationCourseCard } from './features/courses/MeditationCourseCard';
 import { useWeeklyAssignment } from './hooks/useWeeklyAssignment';
 import { InfoTooltip } from './components/ui/InfoTooltip';
 import { VoiceGuidance } from './components/ui/VoiceGuidance';
@@ -49,6 +50,7 @@ const MeditationFeature = lazy(() => import('./features/meditation/MeditationFea
 const CoursesHub = lazy(() => import('./features/courses/CoursesHub').then(m => ({ default: m.CoursesHub })));
 const WisdomUntetheredCourse = lazy(() => import('./features/courses/WisdomUntetheredCourse').then(m => ({ default: m.WisdomUntetheredCourse })));
 const EmotionFeelingsCourseView = lazy(() => import('./features/courses/EmotionFeelingsCourseView').then(m => ({ default: m.EmotionFeelingsCourseView })));
+const MeditationCourse = lazy(() => import('./features/courses/MeditationCourse').then(m => ({ default: m.MeditationCourse })));
 const Journal = lazy(() => import('./features/journal/components/Journal'));
 const BreathPractice = lazy(() => import('./features/breath/components/BreathPractice').then(m => ({ default: m.BreathPractice })));
 const MasterPranayamApp = lazy(() => import('./components/domain/pranayam/MasterPranayamApp').then(m => ({ default: m.MasterPranayamApp })));
@@ -560,6 +562,9 @@ const FREE_TABS = [
   'start', 'home', 'profile', 'paywall', 'music', 'mantras', 'breathe', 'wisdom_untethered',
   'intelligence', 'learn', 'chapters', 'situations', 'meditation',
   'members', 'calendar', 'today', 'mybest',
+  // The Meditation Course page itself is reachable by everyone so unpaid visitors
+  // see the locked outline and upgrade prompt; the lessons are gated inside it.
+  'meditation-course',
 ];
 
 /** The membership tabs, and the one account that may preview them. */
@@ -915,7 +920,7 @@ export default function UntetheredApp() {
   const [practiceOpen, setPracticeOpen] = useState(
     () => ['insights', 'questions', 'virtues', 'practices', 'stats', 'circle', 'backup', 'chapters', 'situations'].includes(activeTab));
   const [learnOpen, setLearnOpen] = useState(
-    () => ['intelligence', 'wisdom_untethered', 'emotion-course', 'videos'].includes(activeTab));
+    () => ['intelligence', 'wisdom_untethered', 'emotion-course', 'meditation-course', 'videos'].includes(activeTab));
   // Setter unused while Community is coming soon (COMMUNITY_OPEN = false).
   const [communityOpen] = useState(
     () => ['meditation', 'today', 'members', 'calendar', 'circle'].includes(activeTab));
@@ -1131,6 +1136,15 @@ export default function UntetheredApp() {
   // remain separate.
   const ownsEmotionCourse = !!(
     profile?.purchasedCourses?.includes('emotion_feelings_course') ||
+    profile?.purchasedCourses?.includes('all_access') ||
+    isPremiumUser ||
+    isAdmin
+  );
+
+  // Owns the Meditation Course: paid members only — any premium tier (active
+  // membership, subscription, all-access) or admin. Everyone else sees the locked
+  // outline with an upgrade prompt.
+  const ownsMeditationCourse = !!(
     profile?.purchasedCourses?.includes('all_access') ||
     isPremiumUser ||
     isAdmin
@@ -1793,7 +1807,7 @@ export default function UntetheredApp() {
                 strokeWidth={1.5}
                 className={cn(
                   "transition-colors flex-shrink-0",
-                  ['intelligence', 'wisdom_untethered', 'emotion-course', 'videos'].includes(activeTab)
+                  ['intelligence', 'wisdom_untethered', 'emotion-course', 'meditation-course', 'videos'].includes(activeTab)
                     ? "text-[var(--accent-primary)]"
                     : "text-[var(--text-muted)]"
                 )}
@@ -1815,9 +1829,21 @@ export default function UntetheredApp() {
                 { id: 'intelligence', label: 'The Power of Now', locked: !isAccessValid, badge: 'Free' as const },
                 { id: 'wisdom_untethered', label: 'Wisdom Untethered', locked: false, badge: 'Free' as const },
                 { id: 'emotion-course', label: 'Feelings & Emotions', locked: false, badge: 'Paid' as const },
+                { id: 'meditation-course', label: 'Meditation Course', locked: false, badge: 'Paid' as const },
                 { id: 'videos', label: 'Videos', locked: false, badge: undefined },
               ].map(sub => {
                 const isActive = activeTab === sub.id;
+                if (sub.id === 'meditation-course') {
+                  return (
+                    <MeditationCourseCard
+                      key={sub.id}
+                      uid={currentUser?.uid}
+                      member={ownsMeditationCourse}
+                      active={isActive}
+                      onOpen={() => onNavigate(sub.id)}
+                    />
+                  );
+                }
                 return (
                   <div key={sub.id}>
                     <button
@@ -2672,6 +2698,14 @@ export default function UntetheredApp() {
               <motion.div key="emotion-course" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -15 }}>
                 <Suspense fallback={<TabFallback />}>
                   <EmotionFeelingsCourseView owns={ownsEmotionCourse} adminPreview={isAdmin} onReturn={() => setActiveTab('home')} />
+                </Suspense>
+              </motion.div>
+            )}
+
+            {activeTab === 'meditation-course' && (
+              <motion.div key="meditation-course" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -15 }}>
+                <Suspense fallback={<TabFallback />}>
+                  <MeditationCourse onReturn={() => setActiveTab('home')} />
                 </Suspense>
               </motion.div>
             )}
