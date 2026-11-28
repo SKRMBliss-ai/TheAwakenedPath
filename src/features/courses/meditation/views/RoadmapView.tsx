@@ -1,5 +1,6 @@
 import { Check, Lock } from 'lucide-react';
-import { itemLabel, progressNow, requirementText, roundLength } from '../helpers';
+import { itemLabel, phaseState, progressNow, requirementText, roundLength } from '../helpers';
+import { TodayCard } from './TodayCard';
 import type { ItemSummary, Snapshot } from '../types';
 
 /**
@@ -16,27 +17,32 @@ export function RoadmapView({ snap, onOpen }: { snap: Snapshot; onOpen: (id: str
       <p className="mc-kicker">Your journey</p>
       <h1 className="mc-h2" style={{ fontSize: 'clamp(2rem, 5vw, 3rem)' }}>The roadmap</h1>
       <p className="mc-p" style={{ marginTop: 10, maxWidth: '62ch' }}>
-        Gold marks where you are. Lavender marks what you have completed. Locked steps open as you earn them.
+        Start with today's practice. Each level opens as you finish the one before it.
       </p>
+      <TodayCard snap={snap} onOpen={onOpen} />
 
-      {snap.phases.map((ph) => {
+      {snap.phases.map((ph, level) => {
         const items = snap.items.filter((i) => i.phase === ph.id);
         return (
-          <section key={ph.id} className="mc-phase" aria-labelledby={`rm-${ph.id}`} style={{ marginTop: 'clamp(34px, 6vw, 60px)' }}>
-            <div className="mc-phase__head">
-              <span className="mc-kicker mc-kicker--champ">{ph.kicker}</span>
-              <h2 className="mc-h2" id={`rm-${ph.id}`}>{ph.title}</h2>
-              <p className="mc-p" style={{ marginTop: 8 }}>{ph.blurb}</p>
-            </div>
+          <details key={ph.id} className="mc-phase mc-level" open={phaseState(snap, ph) === 'current' && items.some((i) => i.id === currentId)}>
+            <summary>
+              <span className="mc-level__num" aria-hidden="true">{level + 1}</span>
+              <span className="mc-level__text">
+                <span className="mc-kicker mc-kicker--champ">{ph.kicker}</span>
+                <span className="mc-h3">{ph.title}</span>
+              </span>
+              <span className="mc-chip">{items.filter((i) => i.status === 'done').length} / {items.length}</span>
+            </summary>
+            <p className="mc-p" style={{ margin: '4px 0 16px' }}>{ph.blurb}</p>
             {ph.id === 'phase2' && !phase1Complete && (
               <div className="mc-phase__gate"><Lock size={16} aria-hidden="true" /> Phase 2 opens when you complete Exercise 10 and graduate Phase 1.</div>
             )}
-            <ol className="mc-path">
+            <ol className="mc-path mc-path--list">
               {items.map((it) => (
                 <Node key={it.id} it={it} snap={snap} current={it.id === currentId} onOpen={onOpen} />
               ))}
             </ol>
-          </section>
+          </details>
         );
       })}
     </div>

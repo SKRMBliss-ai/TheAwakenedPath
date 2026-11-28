@@ -329,3 +329,42 @@
 .mc-card__bar i { display: block; height: 100%; background: linear-gradient(90deg, #8175e6, #b9acff); border-radius: 3px; transition: width 0.6s ease; }
 .mc-card__go { margin-top: 7px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; color: #b9acff; }
 @media (prefers-reduced-motion: reduce) { .mc-card { transition: none; } }
+
+/* ── Today card, levels (phase > step) ───────────────────────────────── */
+.mc-today { display: grid; gap: 18px; margin-top: 22px; padding: clamp(18px, 3vw, 26px); border-radius: var(--mc-radius); background: var(--mc-panel); border: 1.5px solid var(--mc-champ); }
+.mc-today__main > * { margin: 0 0 8px; }
+.mc-today__side { display: grid; gap: 8px; align-content: center; text-align: center; }
+.mc-today__side p { margin: 0; }
+.mc-today__stat strong { font-family: var(--mc-serif); font-size: 2.6rem; font-weight: 500; margin-right: 6px; }
+@media (min-width: 820px) { .mc-today { grid-template-columns: 1.5fr 1fr; } }
+.mc-level { margin-top: 14px; border: 1px solid var(--mc-line); border-radius: var(--mc-radius); background: var(--mc-panel); padding: 0 clamp(12px, 2.5vw, 20px); }
+.mc-level[open] { padding-bottom: 18px; }
+.mc-level > summary { display: flex; align-items: center; gap: 14px; min-height: 76px; cursor: pointer; list-style: none; }
+.mc-level > summary::-webkit-details-marker { display: none; }
+.mc-level__num { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--mc-line-strong); font-weight: 700; }
+.mc-level[open] .mc-level__num { background: var(--mc-lav); color: var(--mc-on-accent, #0b0f26); border-color: var(--mc-lav); }
+.mc-level__text { flex: 1; display: grid; gap: 4px; }
+/* Steps read top to bottom, one column, at every width. */
+@media (min-width: 960px) {
+  .mc-path.mc-path--list::before { left: 23px; transform: none; }
+  .mc-path--list .mc-node { grid-template-columns: 48px 1fr; gap: 14px; align-items: start; }
+  .mc-path--list .mc-node .mc-node__dot { grid-column: 1; grid-row: 1; margin: 0; }
+  .mc-path--list .mc-node .mc-node__card:nth-child(n) { grid-column: 2; grid-row: 1; }
+}
+
+/* ── Light mode: warm paper, deep violet ink ─────────────────────────── */
+body.light-mode .mc-root {
+  --mc-bg0: #f7f4ee; --mc-bg1: #fffdf9;
+  --mc-panel: #ffffff; --mc-panel-2: #f1edfb;
+  --mc-line: rgba(74, 50, 96, 0.14); --mc-line-strong: rgba(74, 50, 96, 0.32);
+  --mc-text: #25233a; --mc-muted: #55526f; --mc-faint: #6f6c8a;
+  --mc-lav: #5b47b5; --mc-lav-deep: #4a3898; --mc-champ: #8a6420;
+  --mc-ok: #1f7a56; --mc-warn: #a2511f; --mc-on-accent: #ffffff;
+}
+body.light-mode .mc-btn:not(.mc-btn--ghost):not(.mc-btn--champ) { color: #fff; background: linear-gradient(180deg, #6d58c9, #54409f); }
+body.light-mode .mc-btn--champ { color: #fff; background: linear-gradient(180deg, #a9812f, #866018); }
+body.light-mode .mc-mini__dot[data-s="done"], body.light-mode .mc-node[data-s="done"] .mc-node__dot,
+body.light-mode .mc-vtabs button[aria-selected="true"], body.light-mode .mc-video__play span { color: #fff; }
+body.light-mode .mc-video { background: #ece8f6; }
+body.light-mode .mc-seg { background: #efebf8; }
+body.light-mode .mc-seg button[aria-current="page"] { color: #fff; }

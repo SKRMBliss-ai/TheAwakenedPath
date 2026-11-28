@@ -4,6 +4,7 @@ import './meditation/meditation-course.css';
 import { useMeditationCourse } from './meditation/useMeditationCourse';
 import { continueTarget } from './meditation/helpers';
 import { Landing } from './meditation/views/Landing';
+import { TodayCard } from './meditation/views/TodayCard';
 import { RoadmapView } from './meditation/views/RoadmapView';
 import { ProgressView } from './meditation/views/ProgressView';
 import { ExerciseView } from './meditation/views/ExerciseView';
@@ -84,6 +85,7 @@ export function MeditationCourse({ onReturn }: { onReturn?: () => void }) {
           </div>
         )}
 
+        {snap && full && snap.enrolled && route.name === 'overview' && <div style={{ marginBottom: 28 }}><TodayCard snap={snap} onOpen={go.item} /></div>}
         {snap && route.name === 'overview' && <Landing snap={snap} onBegin={begin} onOpenRoadmap={go.roadmap} busy={busy} />}
         {snap && full && route.name === 'roadmap' && <RoadmapView snap={snap} onOpen={go.item} />}
         {snap && full && route.name === 'progress' && <ProgressView snap={snap} onOpen={go.item} />}
