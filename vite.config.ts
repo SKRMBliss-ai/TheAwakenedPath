@@ -71,11 +71,22 @@ const twinsoulsDevRedirect = {
   },
 };
 
+// /breathwork is a single static page in public/breathwork/. Hosting serves its
+// index.html at that path; the dev and preview servers need telling.
+const serveBreathwork = (server: { middlewares: { use: (fn: (req: any, res: any, next: () => void) => void) => void } }) => {
+  server.middlewares.use((req, _res, next) => {
+    req.url = (req.url || '').replace(/^\/breathwork\/?(?=\?|$)/, '/breathwork/index.html');
+    next();
+  });
+};
+const breathworkPage = { name: 'breathwork-page', configureServer: serveBreathwork, configurePreviewServer: serveBreathwork };
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
     teachingMoves(),
     twinsoulsDevRedirect,
+    breathworkPage,
     react(),
     tailwindcss(),
     VitePWA({
@@ -115,6 +126,7 @@ export default defineConfig({
           'twinsouls/**',
           'habitquest2026/**',
           'kids-adventure/**',
+          'breathwork/**',
           'assets/home/*.png',
           'assets/gym/**/*.png',
         ],
@@ -180,7 +192,7 @@ export default defineConfig({
           {
             urlPattern: ({ request, url }: { request: Request; url: URL }) =>
               request.mode === 'navigate' &&
-              !/^\/(?:api\/|twinsouls|habitquest2026|kids-adventure|\.well-known\/)/.test(url.pathname),
+              !/^\/(?:api\/|twinsouls|habitquest2026|kids-adventure|breathwork(?:\/|$)|\.well-known\/)/.test(url.pathname),
             handler: 'NetworkFirst',
             options: {
               cacheName: 'app-shell',

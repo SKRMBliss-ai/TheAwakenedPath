@@ -484,15 +484,13 @@ if (isLibraryPreviewRoute) {
       </Suspense>
     </ErrorBoundary>,
   );
-} else if (window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/breathwork') {
-  const BreathworkComingSoon = lazy(() => import('./components/site/BreathworkComingSoon'));
-  root.render(
-    <ErrorBoundary featureName="BreathworkComingSoon">
-      <Suspense fallback={null}>
-        <BreathworkComingSoon />
-      </Suspense>
-    </ErrorBoundary>,
-  );
+} else if (
+  window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/breathwork' &&
+  window.location.pathname !== '/breathwork'
+) {
+  // The breathing app is a static page (public/breathwork/index.html) that
+  // hosting serves at /breathwork. Send /Breathwork and similar spellings there.
+  window.location.replace('/breathwork' + window.location.search);
 } else if (gymRoute) {
   const GymApp = lazy(() => import('./features/gym/GymApp'));
   root.render(
