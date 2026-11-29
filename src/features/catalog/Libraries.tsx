@@ -35,7 +35,7 @@ export function MantraLibrary({ previewAsGuest = false, previewAsOwner = false }
   ], []);
 
   return (
-    <SoundLibrary previewAsGuest={previewAsGuest} previewAsOwner={previewAsOwner} kind="mantras" kicker="Soulful Mantra Studio" title="Mantras"
+    <SoundLibrary previewAsGuest={previewAsGuest} previewAsOwner={previewAsOwner} kind="mantras" kicker="Sounds" title="Mantras"
       description="Sacred chants by time of day, by deity and for every festival. Tap a chant to listen."
       cover="/marketing/mantras/emblem-sunburst.webp" tracks={tracks} playlists={playlists} />
   );
@@ -71,7 +71,7 @@ export function SacredSoundsLibrary({ previewAsGuest = false }: { previewAsGuest
   }, []);
 
   return (
-    <SoundLibrary previewAsGuest={previewAsGuest} kind="sacred_sounds" kicker="Soulful Mantra Studio" title="Meditation Music"
+    <SoundLibrary previewAsGuest={previewAsGuest} kind="sacred_sounds" kicker="Sounds" title="Meditation Music"
       description="Meditation music for calm, sleep and deep practice. Tap a track to listen."
       cover={fallback} tracks={tracks} playlists={playlists} />
   );

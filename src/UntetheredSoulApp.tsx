@@ -2709,6 +2709,17 @@ export default function UntetheredApp() {
 
             {activeTab === 'music' && (
               <motion.div key="music" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -15 }}>
+                {/* Sounds: two offerings in one place. Studio names are for YouTube, not here. */}
+                <div role="tablist" aria-label="Sounds" className="flex p-1 gap-1 mb-4 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] w-full sm:w-auto sm:inline-flex">
+                  {([['music', 'Meditation Music'], ['mantras', 'Mantras']] as const).map(([id, label]) => (
+                    <button key={id} type="button" role="tab" aria-selected={activeTab === id}
+                      onClick={() => setActiveTab(id)}
+                      className={cn('flex-1 sm:flex-none min-h-[44px] px-5 rounded-full text-sm font-semibold transition-colors',
+                        activeTab === id ? 'bg-[var(--accent-primary)] text-[var(--on-accent,#fff)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]')}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
                 <Suspense fallback={<TabFallback />}>
                   <SacredSoundsLibrary />
                 </Suspense>
@@ -2717,6 +2728,16 @@ export default function UntetheredApp() {
 
             {activeTab === 'mantras' && (
               <motion.div key="mantras" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -15 }}>
+                <div role="tablist" aria-label="Sounds" className="flex p-1 gap-1 mb-4 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] w-full sm:w-auto sm:inline-flex">
+                  {([['music', 'Meditation Music'], ['mantras', 'Mantras']] as const).map(([id, label]) => (
+                    <button key={id} type="button" role="tab" aria-selected={activeTab === id}
+                      onClick={() => setActiveTab(id)}
+                      className={cn('flex-1 sm:flex-none min-h-[44px] px-5 rounded-full text-sm font-semibold transition-colors',
+                        activeTab === id ? 'bg-[var(--accent-primary)] text-[var(--on-accent,#fff)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]')}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
                 <Suspense fallback={<TabFallback />}>
                   <MantraLibrary />
                 </Suspense>
@@ -3121,7 +3142,7 @@ export default function UntetheredApp() {
             { id: 'chapters', icon: BookOpen, label: 'Journal' },
             { id: 'profile', icon: User, label: 'You' },
           ].map(({ id, icon: Icon, label }) => {
-            const active = activeTab === id || (id === 'mantras' && (activeTab === 'mantras' || activeTab === 'music'));
+            const active = activeTab === id || (id === 'music' && activeTab === 'mantras');
             return (
               <button
                 key={id}
