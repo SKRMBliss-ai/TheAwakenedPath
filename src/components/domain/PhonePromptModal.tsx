@@ -10,7 +10,11 @@ export const PhonePromptModal: React.FC = () => {
     const { profile, user } = useAuth();
     const [isOpen, setIsOpen] = useState(() => {
         if (typeof window !== 'undefined') {
-            return !localStorage.getItem('AP_WA_PROMPT_DISMISSED');
+            try {
+                if (localStorage.getItem('AP_WA_PROMPT_DISMISSED')) return false;
+                const snoozed = Number(localStorage.getItem('AP_WA_PROMPT_SNOOZED_UNTIL') || 0);
+                return snoozed < Date.now();
+            } catch { return true; }
         }
         return true;
     });
@@ -73,6 +77,20 @@ export const PhonePromptModal: React.FC = () => {
         }
     };
 
+    // Closing (the X, or tapping outside) means "not now": remember it for 30 days,
+    // on this device and on the profile, instead of asking again on the next visit.
+    const handleNotNow = async () => {
+        setIsOpen(false);
+        if (isSuccess) return;
+        try { localStorage.setItem('AP_WA_PROMPT_SNOOZED_UNTIL', String(Date.now() + 30 * 24 * 60 * 60 * 1000)); } catch { /* ignore */ }
+        if (!user) return;
+        try {
+            await updateDoc(doc(db, 'users', user.uid), { phonePromptSkippedAt: new Date() });
+        } catch (error) {
+            console.error("Failed to snooze phone prompt:", error);
+        }
+    };
+
     const handleSkip = async () => {
         if (!user) return;
         localStorage.setItem('AP_WA_PROMPT_DISMISSED', 'true');
@@ -97,7 +115,7 @@ export const PhonePromptModal: React.FC = () => {
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         className="absolute inset-0 bg-black/60 backdrop-blur-md"
-                        onClick={() => setIsOpen(false)}
+                        onClick={handleNotNow}
                     />
                     <motion.div
                         initial={{ opacity: 0, scale: 0.9, y: 20 }}
@@ -107,9 +125,11 @@ export const PhonePromptModal: React.FC = () => {
                     >
                         <div className="h-1.5 bg-gradient-to-r from-transparent via-[var(--accent-primary)] to-transparent w-full opacity-70" />
                         
-                        <button 
-                            onClick={() => setIsOpen(false)}
-                            className="absolute top-4 right-4 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+                        <button
+                            type="button"
+                            onClick={handleNotNow}
+                            aria-label="Not now"
+                            className="absolute top-3 right-3 w-11 h-11 flex items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
                         >
                             <X size={20} />
                         </button>

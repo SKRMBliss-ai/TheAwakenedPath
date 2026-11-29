@@ -351,7 +351,8 @@ const SITUATIONS: Situation[] = [
         journalPrompts: [{ label: 'How do you feel now compared to 5 minutes ago?', placeholder: '...' }]
     },
     {
-        id: 'conscious-breathing', title: 'Conscious Breathing', duration: 'Guided',
+        // Distinct id: the self-guided 'conscious-breathing' above is a different practice.
+        id: 'conscious-breathing-guided', title: 'Conscious Breathing', duration: 'Guided',
         durationNum: 5, category: 'Quick', tags: ['breath', 'calm', 'guided'],
         whenToUse: 'When you need to actively steady your nervous system.',
         description: 'Focus your entire consciousness on the act of breathing.',

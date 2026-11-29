@@ -631,7 +631,10 @@ export default function UntetheredApp() {
   /** Bumped when "Start" is tapped, so the gym returns to its front door even if it is already open. */
   const [startKey, setStartKey] = useState(0);
   // Once someone has chosen the adult path, Start / Today opens their daily practice, not the chooser.
-  const [startMode, setStartMode] = useState<'portal' | 'workout'>(defaultStartMode);
+  // The person's explicit choice (null = not chosen in this session). Otherwise derived:
+  // the adult practice if chosen before on this device, or if they are a paying member.
+  const [startOverride, setStartMode] = useState<'portal' | 'workout' | null>(null);
+  const startMode: 'portal' | 'workout' = startOverride ?? (defaultStartMode() === 'workout' || (!loading && isPremiumUser) ? 'workout' : 'portal');
   /** Inside the adult path: false = the daily session, true = the full practice library. */
   const [showLibrary, setShowLibrary] = useState(false);
   const isChoosingPath = activeTab === 'start' && startMode === 'portal';
@@ -646,6 +649,17 @@ export default function UntetheredApp() {
       }
     }
   }, [setActiveTab]);
+  // A paying adult member has already chosen: they bought Adult Mind Gym. On a new
+  // device (where the per-device choice above is missing) open their daily practice
+  // instead of making them pick a sanctuary again. Kids-only members and free users
+  // still see the chooser.
+  useEffect(() => {
+    if (loading || !isPremiumUser) return;
+    // Remember it on this device too (the derived startMode above already shows the practice).
+    try {
+      if (!localStorage.getItem('user-path-chosen')) localStorage.setItem('user-path-chosen', 'adult');
+    } catch { /* storage unavailable */ }
+  }, [loading, isPremiumUser]);
   const [activeQuestionId, setActiveQuestionId] = usePersistedState<string>('awakened-question', 'question1');
   const [viewMode, setViewMode] = usePersistedState<'explanation' | 'practice' | 'video'>(
     'awakened-view-mode',
@@ -738,55 +752,36 @@ export default function UntetheredApp() {
   // 1. Tracking mobile/desktop breakpoint changes
   // 2. Auto-closing sidebar when resizing to mobile
   // 3. Resetting sidebar state on orientation changes
+  // Mounted ONCE. It used to list isSidebarOpen as a dependency and run its "initial
+  // check" (which closes the sidebar on mobile) on every re-run, so tapping the menu
+  // opened it, re-ran the effect and closed it again in the same moment: the mobile
+  // menu could never open. Current values are read through a ref instead.
+  const layoutRef = useRef({ isMobile, isSidebarOpen, isSidebarCollapsed });
+  useEffect(() => { layoutRef.current = { isMobile, isSidebarOpen, isSidebarCollapsed }; }, [isMobile, isSidebarOpen, isSidebarCollapsed]);
   useEffect(() => {
-    const handleResize = () => {
-      const wasDesktop = !isMobile;
+    const apply = (initial: boolean) => {
+      const { isMobile: was, isSidebarOpen: open, isSidebarCollapsed: collapsed } = layoutRef.current;
       const isNowMobile = window.innerWidth < 1024;
-      const isSwitchingToMobile = wasDesktop && isNowMobile;
-
-      // Update mobile state
       setIsMobile(isNowMobile);
-
-      // Close sidebar when switching from desktop to mobile
-      if (isSwitchingToMobile && isSidebarOpen) {
-        setIsSidebarOpen(false);
-        console.log('[ResponsiveLayout] Closed sidebar on desktop→mobile transition');
-      }
-
-      // Reset collapsed state on mobile
-      if (isNowMobile && isSidebarCollapsed) {
-        setIsSidebarCollapsed(false);
-      }
-
-      // Safety check: ensure sidebar is always closed on mobile load
-      if (isNowMobile) {
-        setIsSidebarOpen(false);
-      }
+      // Close the drawer on first load on a phone, and when the window shrinks from desktop to mobile.
+      if (isNowMobile && (initial || (!was && open))) setIsSidebarOpen(false);
+      // The collapsed (full-screen) desktop mode does not exist on mobile.
+      if (isNowMobile && collapsed) setIsSidebarCollapsed(false);
     };
-
-    // Handle orientation change
+    const handleResize = () => apply(false);
     const handleOrientationChange = () => {
       setTimeout(() => {
-        if (window.innerWidth < 1024) {
-          setIsSidebarOpen(false);
-          setIsSidebarCollapsed(false);
-          console.log('[ResponsiveLayout] Reset sidebar on orientation change');
-        }
+        if (window.innerWidth < 1024) { setIsSidebarOpen(false); setIsSidebarCollapsed(false); }
       }, 100);
     };
-
-    // Add listeners with passive flag for better scrolling performance
     window.addEventListener('resize', handleResize, { passive: true });
     window.addEventListener('orientationchange', handleOrientationChange, { passive: true });
-
-    // Initial check on mount
-    handleResize();
-
+    apply(true);
     return () => {
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('orientationchange', handleOrientationChange);
     };
-  }, [isMobile, isSidebarOpen, isSidebarCollapsed]);
+  }, []);
 
   // ── Deep-link from email CTA ───────────────────────────────────────────────
   // Every purchase happens on the one /pricing page, so the old in-app
@@ -1125,6 +1120,8 @@ export default function UntetheredApp() {
   };
 
   const isAdmin = isAdminEmail(currentUser?.email);
+  // One clock reading per mount, for date comparisons in render (membership status).
+  const [renderNow] = useState(() => Date.now());
 
   // Owns the Feelings & Emotions course. Unlocks for:
   //  • a direct course purchase (the course-only buyer, who is NOT premium), or
@@ -1637,7 +1634,7 @@ export default function UntetheredApp() {
             return (
               <button
                 key="start"
-                onClick={() => { setStartKey((k) => k + 1); setStartMode(defaultStartMode()); onNavigate('start'); }}
+                onClick={() => { setStartKey((k) => k + 1); setStartMode(null); onNavigate('start'); }}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
                   "w-full flex items-center gap-3 px-4 py-[min(8px,1vh)] rounded-2xl transition-all duration-300 group relative",
@@ -2339,10 +2336,7 @@ export default function UntetheredApp() {
             {/* Menu button — only functional on mobile */}
             {isMobile && !isChoosingPath && (
               <button
-                onClick={() => {
-                  setIsSidebarOpen(true);
-                  console.log('[MenuButton] Opened sidebar on mobile');
-                }}
+                onClick={() => setIsSidebarOpen(true)}
                 onKeyDown={(e) => {
                   // Ensure keyboard accessibility — close on Escape
                   if (e.key === 'Escape') {
@@ -2440,7 +2434,10 @@ export default function UntetheredApp() {
         )}
 
         <div className={cn(
-          "max-w-7xl mx-auto px-2 pb-28 sm:px-4 md:px-6 lg:pb-8 space-y-6 sm:space-y-8",
+          "max-w-7xl mx-auto px-2 sm:px-4 md:px-6 space-y-6 sm:space-y-8",
+          // Journal, Progress and Profile render in the wrapper below; there this container is
+          // empty, so its bottom-nav padding would leave a ~200px blank band above them.
+          ['chapters', 'stats', 'profile'].includes(activeTab) ? 'pb-0' : 'pb-28 lg:pb-8',
           // The daily session sits close under the header (one standard gap) instead of the app's roomier default.
           activeTab === 'start' && startMode === 'workout' && !showLibrary
             ? (showCourseAnnounce && !isChoosingPath ? "pt-[108px] sm:pt-[112px]" : "pt-[76px] sm:pt-[80px]")
@@ -2875,7 +2872,8 @@ export default function UntetheredApp() {
         </AnimatePresence>
 
 
-        <div className="max-w-7xl mx-auto p-6 md:p-12 space-y-12">
+        {/* No top padding: the content container above already clears the header. */}
+        <div className="max-w-7xl mx-auto px-6 pb-28 md:px-12 lg:pb-12 space-y-12">
           <AnimatePresence mode="wait">
             {activeTab === 'chapters' && (
               <motion.div key="chapters" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
@@ -2983,6 +2981,40 @@ export default function UntetheredApp() {
                 {/* Account Settings */}
                 <div className="p-6 sm:p-8 rounded-[28px] border border-[var(--border-default)] bg-[var(--bg-surface)] space-y-8">
                   <h3 className="text-xl font-serif font-light text-[var(--text-primary)] border-b border-[var(--border-subtle)] pb-4">Settings</h3>
+
+                  {/* Membership: what you have and until when. Customers should never have to guess. */}
+                  {(() => {
+                    const until = profile?.membershipUntil ? (typeof profile.membershipUntil.toDate === 'function' ? profile.membershipUntil.toDate() : new Date(profile.membershipUntil)) : null;
+                    const lifetime = !!profile?.purchasedCourses?.includes('all_access');
+                    const subscribed = profile?.subscriptionStatus === 'ACTIVE';
+                    const activeUntil = until && until.getTime() > renderNow ? until : null;
+                    const fmt = (d: Date) => d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+                    const status = isAdmin && !lifetime && !subscribed && !activeUntil ? 'Team access'
+                      : lifetime ? 'All Access, for life'
+                      : subscribed ? 'Active subscription'
+                      : activeUntil ? `Active until ${fmt(activeUntil)}`
+                      : null;
+                    return (
+                      <div className="space-y-3">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[var(--accent-primary)]">Membership</p>
+                        <div className="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface-hover)]">
+                          <div className="min-w-0">
+                            <p className="text-base font-semibold text-[var(--text-primary)] m-0">{isPremiumUser ? 'Adult Mind Gym' : 'Free plan'}</p>
+                            <p className="text-sm text-[var(--text-secondary)] m-0 mt-1">
+                              {isPremiumUser
+                                ? `${status ?? 'Active'} · includes the Meditation Course, every course, mantras and meditation music`
+                                : until ? `Your membership ended on ${fmt(until)}. Courses, practices and music are waiting when you return.` : 'Today’s practice and free lessons are open. Join for every course, practice, mantra and track.'}
+                            </p>
+                          </div>
+                          <a href={isPremiumUser ? '/pricing' : '/pricing?select=membership_monthly'}
+                            className={cn('inline-flex items-center justify-center min-h-[44px] px-5 rounded-full text-xs font-bold uppercase tracking-widest no-underline transition-all',
+                              isPremiumUser ? 'border border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--bg-surface)]' : 'bg-[var(--accent-primary)] text-[var(--on-accent,#fff)] hover:opacity-90')}>
+                            {isPremiumUser ? (activeUntil && !subscribed && !lifetime ? 'Renew or change plan' : 'See plans') : until ? 'Rejoin' : 'Upgrade'}
+                          </a>
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   <div className="pt-2">
                     <div className="space-y-4 max-w-sm">

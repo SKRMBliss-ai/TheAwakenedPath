@@ -133,6 +133,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  // Auth resolves before the profile (which holds the membership) arrives from its own
+  // listener. Until that first snapshot, "signed in but not a member" is not yet known,
+  // so we keep reporting loading: otherwise access guards bounce paying members off paid
+  // screens, or out to /pricing, on every refresh. uid of the last profile received:
+  const [profileFor, setProfileFor] = useState<string | null>(null);
+  const [profileWaitOverFor, setProfileWaitOverFor] = useState<string | null>(null);
 
   // ── Activity logger (monitored accounts only) ─────────────────────────────
   const logActivity = async (currentUser: User, type = 'SESSION_START', overrideEmail?: string) => {
@@ -226,6 +232,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
           let userDocCreated = false;
           unsubscribeProfile = onSnapshot(userRef, async (snapshot) => {
+            setProfileFor(currentUser.uid);
             if (snapshot.exists()) {
               const d = snapshot.data();
               setProfile({
@@ -575,12 +582,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await updateDoc(doc(db, 'users', user.uid), { trialUntil: trialEndDate });
   };
 
+  // Never wait for the profile forever (offline, blocked storage): give up after 8s.
+  React.useEffect(() => {
+    const uid = user?.uid;
+    if (!uid) return;
+    const t = setTimeout(() => setProfileWaitOverFor(uid), 8000);
+    return () => clearTimeout(t);
+  }, [user?.uid]);
+  const awaitingProfile = !!user && profileFor !== user.uid && profileWaitOverFor !== user.uid;
+
   return (
     <AuthContext.Provider
       value={{
         user,
         profile,
-        loading,
+        loading: loading || awaitingProfile,
         signInWithGoogle,
         signInWithEmail,
         signUpWithEmail,

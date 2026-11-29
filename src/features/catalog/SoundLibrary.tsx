@@ -442,14 +442,15 @@ export function SoundLibrary({ kind, title, kicker, description, cover, tracks, 
         </div>
         <style>{`@keyframes sl-eq { 0%,100% { height: 4px } 50% { height: 14px } } .sl-eq { height: 4px; animation: sl-eq .9s ease-in-out infinite; } @media (prefers-reduced-motion: reduce) { .sl-eq { animation: none; height: 10px; } }`}</style>
         {/* Tracks */}
-        <ol className="grid gap-2.5 md:grid-cols-2">
+        {/* minmax(0,1fr): without it the column grows to the untruncated text width and rows run off small screens. */}
+        <ol className="grid gap-2.5 grid-cols-[minmax(0,1fr)] md:grid-cols-[repeat(2,minmax(0,1fr))]">
           {rows.length === 0 && <li className="md:col-span-2 rounded-2xl border border-[var(--border-subtle)] px-4 py-8 text-center text-sm text-[var(--text-muted)]">No match. Try a deity or festival name.</li>}
           {rows.map((t) => {
             const active = isMine && trackId === t.id;
             const locked = isLocked(t.id);
             const mine = isMantras && boughtSingly(t.id);
             return (
-              <li key={t.id} className="relative">
+              <li key={t.id} className="relative min-w-0">
                 <button onClick={() => onRow(t)} className={cn('group w-full flex items-center gap-3.5 p-2.5 pr-3 rounded-2xl border text-left transition-all',
                   active ? 'bg-[var(--bg-surface)] border-[var(--accent-primary)] shadow-md' : 'bg-[var(--bg-surface)]/50 border-[var(--border-subtle)] hover:bg-[var(--bg-surface)] hover:-translate-y-0.5 hover:shadow-md',
                   locked && 'opacity-70')}

@@ -533,8 +533,19 @@ export function WisdomPracticeSection({
   onStart?: (id: string) => void;
   activeQuestionId?: string;
 }) {
+  // Jump to and open a practice only when something explicitly asked for it (a one-shot
+  // 'mg-focus-practice' flag in sessionStorage). The remembered question id is always set
+  // (it defaults to question1), so using it alone scrolled the page and expanded a card on
+  // every visit to the practice room.
+  const [focusId] = useState<string | null>(() => {
+    try {
+      const f = sessionStorage.getItem('mg-focus-practice');
+      if (f) sessionStorage.removeItem('mg-focus-practice');
+      return f;
+    } catch { return null; }
+  });
   useEffect(() => {
-    if (activeQuestionId) {
+    if (focusId && focusId === activeQuestionId) {
       setTimeout(() => {
         const el = document.getElementById(`practice-${activeQuestionId}`);
         if (el) {
@@ -542,7 +553,7 @@ export function WisdomPracticeSection({
         }
       }, 500);
     }
-  }, [activeQuestionId]);
+  }, [activeQuestionId, focusId]);
 
   return (
     <section className="space-y-12">
@@ -577,7 +588,7 @@ export function WisdomPracticeSection({
                 practice={p}
                 userId={userId}
                 onStart={() => onStart?.(p.id)}
-                autoExpand={activeQuestionId === p.id}
+                autoExpand={!!focusId && focusId === p.id}
               />
             </div>
           ))}
