@@ -19,7 +19,7 @@ import { siteNav } from '../../components/site/siteNav';
 import { useRazorpay } from '../../hooks/useRazorpay';
 import { usePaypal } from '../../hooks/usePaypal';
 import { STUDIOS, type StudioKey } from '../../config/studios';
-import { CURRENCY, DOORS, PRODUCTS, canonicalId, formatPrice, priceOf, product, refundOf, wasOf, type Door, type Product } from './catalog';
+import { CURRENCY, DOORS, FLAGSHIP, PRODUCTS, canonicalId, formatPrice, priceOf, product, refundOf, wasOf, type Door, type Product } from './catalog';
 
 const t = (a: string, d = '') => track(a, d, '/pricing');
 const PER: Record<Product['billing'], string> = { once: ' once', month: '/month', year: '/year' };
@@ -81,6 +81,16 @@ function DoorColumn({ palette, door, selected, onPick }: { palette: Palette; doo
           />
         </div>
       )}
+      {door.flagship && (
+        <a href={door.flagship.href} className="pr-flagship"
+          style={{ display: 'block', textDecoration: 'none', color: palette.INK, padding: '14px 16px', borderRadius: 18, border: `1.5px solid ${palette.PURPLE_STRONG}`,
+            background: palette.isDark ? 'rgba(191,176,189,0.10)' : 'rgba(105,94,104,0.06)' }}>
+          <span style={{ display: 'block', fontSize: 11, fontWeight: 800, letterSpacing: '0.16em', textTransform: 'uppercase', color: palette.isDark ? '#E5A93C' : '#B46C1E', marginBottom: 4 }}>✦ Flagship course included</span>
+          <strong style={{ display: 'block', fontFamily: SERIF, fontSize: 21, fontWeight: 600, lineHeight: 1.2 }}>{door.flagship.name}</strong>
+          <span style={{ display: 'block', fontSize: 14, lineHeight: 1.5, color: palette.INK2, marginTop: 4 }}>{door.flagship.line}</span>
+          <span style={{ display: 'inline-block', marginTop: 8, fontSize: 14, fontWeight: 700, color: palette.PURPLE_STRONG }}>See the course →</span>
+        </a>
+      )}
       <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>
         {door.includes.map((x) => (
           <li key={x} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 15, lineHeight: 1.5 }}>
@@ -133,9 +143,11 @@ function upsells(id: string): string[] {
   return candidates.filter((pid) => pid !== id && product(pid).name !== product(id).name);
 }
 
-function Checkout({ palette, id, user, onClose, queued, onAdd, onRemove }: {
+function Checkout({ palette, id, user, onClose, queued, onAdd, onRemove, fromCourse }: {
   palette: Palette; id: string; user: User | null; onClose: () => void;
   queued: string[]; onAdd: (id: string) => void; onRemove: (id: string) => void;
+  /** The visitor arrived from the course's locked preview. */
+  fromCourse?: boolean;
 }) {
   const p = product(id);
   const { checkOut, isProcessing } = useRazorpay();
@@ -272,6 +284,20 @@ function Checkout({ palette, id, user, onClose, queued, onAdd, onRemove }: {
           Change
         </button>
       </div>
+
+      {!done && p.unlocks.includes('meditation_course') && (
+        <div style={{ margin: '14px 0 0', padding: '14px 16px', borderRadius: 18, border: `1.5px solid ${palette.PURPLE_STRONG}`,
+          background: palette.isDark ? 'rgba(191,176,189,0.10)' : 'rgba(105,94,104,0.06)' }}>
+          <span style={{ display: 'block', fontSize: 11, fontWeight: 800, letterSpacing: '0.16em', textTransform: 'uppercase', color: palette.isDark ? '#E5A93C' : '#B46C1E', marginBottom: 4 }}>
+            {fromCourse ? '✦ You are unlocking' : '✦ Included with this plan'}
+          </span>
+          <strong style={{ display: 'block', fontFamily: SERIF, fontSize: 21, fontWeight: 600, lineHeight: 1.2 }}>{FLAGSHIP.name}</strong>
+          <span style={{ display: 'block', fontSize: 14, lineHeight: 1.55, color: palette.INK2, marginTop: 4 }}>
+            {FLAGSHIP.line} {fromCourse ? 'It opens the moment your payment is confirmed, together with the rest of Mind Gym.' : ''}
+          </span>
+          <a href={FLAGSHIP.href} style={{ display: 'inline-block', marginTop: 8, fontSize: 14, fontWeight: 700, color: palette.PURPLE_STRONG }}>See what is in the course →</a>
+        </div>
+      )}
 
       {done ? (
         <div role="status" style={{ marginTop: 16, padding: 18, borderRadius: 18, background: palette.BAND, color: palette.ON_BAND, lineHeight: 1.6 }}>
@@ -485,7 +511,8 @@ export default function PricingPage() {
           <section style={{ ...sec, paddingTop: 0 }}>
             <div style={{ ...wrap, maxWidth: 620 }}>
               <Checkout key={selected} palette={palette} id={selected} user={user} onClose={() => { setSelected(null); setQueued([]); }}
-                queued={queued} onAdd={(x) => setQueued((q) => [...q, x])} onRemove={(x) => setQueued((q) => q.filter((y) => y !== x))} />
+                queued={queued} onAdd={(x) => setQueued((q) => [...q, x])} onRemove={(x) => setQueued((q) => q.filter((y) => y !== x))}
+                fromCourse={new URLSearchParams(window.location.search).get('from') === 'meditation-course'} />
             </div>
           </section>
         )}

@@ -55,7 +55,7 @@ const INCLUDED = {
     'Watch on any device, forever',
   ],
   allAccess: [
-    'Every course: Power of Now, Wisdom Untethered, Feelings & Emotions & more',
+    'The flagship Meditation Course, plus every course: Power of Now, Wisdom Untethered, Feelings & Emotions & more',
     'Journal, Breathwork, Audio, Meditations & Practices',
     'Personal Growth Analytics & Daily Tracker',
     'Every new course we release — lifetime free',

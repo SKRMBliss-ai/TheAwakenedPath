@@ -2549,7 +2549,7 @@ export default function EmotionFeelingsCourse() {
                     App + Course
                   </div>
                   <div style={{ fontSize: 10, color: 'rgba(237,233,227,0.5)', marginTop: 2, fontWeight: 600 }}>
-                    All courses · Live updates
+                    All courses + Meditation Course
                   </div>
                 </button>
               </div>
@@ -2639,7 +2639,7 @@ export default function EmotionFeelingsCourse() {
                   'Body-map & emotion practice library in Mind Gym app with unlimited music & meditations',
                   'Watch on any device, forever'
                 ] : [
-                  '✨ Access every course while you subscribe — this one & all future releases',
+                  '✨ Access every course while you subscribe, including the flagship Meditation Course and all future releases',
                   '🧠 Full MindGym App — journal, breathwork, audio meditations & somatic practices',
                   '🏆 Personal growth analytics, streak tracking & daily check-ins',
                   '⚡ New content added every month — you always get it first',

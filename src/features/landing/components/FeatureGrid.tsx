@@ -29,7 +29,7 @@ const FEATURES = [
     img: FS('feature-courses.webp'),
     icon: 'M2 20h20M4 20V10l8-6 8 6v10|M10 20v-6h4v6',
     title: 'Guided Courses',
-    desc: 'Step-by-step journeys into deep inner transformation.',
+    desc: 'Step-by-step journeys, led by the flagship Meditation Course.',
   },
   {
     img: FS('feature-breathwork.webp'),

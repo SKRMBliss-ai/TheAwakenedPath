@@ -71,6 +71,7 @@ const ROUTES = [
   '/mantras/kubera-ashtalakshmi-mantra-v2',
   '/knowyouremotionalhealth',
   '/aboutmindgym',
+  '/meditation-course',
   '/policies',
   '/guides',
   '/guides/feelings-vs-emotions',

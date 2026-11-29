@@ -173,6 +173,12 @@ const isAboutUsRoute = (() => {
   return p === '/about-us' || p === '/about-us/index.html' || p === '/aboutus';
 })();
 
+const isMeditationCourseRoute = (() => {
+  if (typeof window === 'undefined') return false;
+  const p = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  return p === '/meditation-course' || p === '/meditation-course/index.html';
+})();
+
 const isPoliciesRoute = (() => {
   if (typeof window === 'undefined') return false;
   const p = window.location.pathname.replace(/\/+$/, '').toLowerCase();
@@ -285,7 +291,7 @@ const isAdminRoute = (() => {
 })();
 
 // Track /mindgym (main app) visits
-if (!isAboutJournalRoute && !isEmotionalHealthRoute && !isFeelingsCourseRoute && !isPoliciesRoute && !isAboutUsRoute && !isHomeRoute && typeof window !== 'undefined') {
+if (!isAboutJournalRoute && !isEmotionalHealthRoute && !isFeelingsCourseRoute && !isPoliciesRoute && !isAboutUsRoute && !isMeditationCourseRoute && !isHomeRoute && typeof window !== 'undefined') {
   const p = window.location.pathname.toLowerCase();
   if (p === '/mindgym' || p === '/mindgym/') {
     track('PAGE_VISIT_APP', '', '/mindgym');
@@ -399,6 +405,16 @@ if (isLibraryPreviewRoute) {
     <ErrorBoundary featureName="MantraStudio">
       <Suspense fallback={null}>
         <MantraStudio slug={mantraRoute.slug} view={mantraRoute.view} />
+      </Suspense>
+      <SiteWidgets />
+    </ErrorBoundary>,
+  );
+} else if (isMeditationCourseRoute) {
+  const MeditationCourseSales = lazy(() => import('./features/landing/MeditationCourseSales'));
+  root.render(
+    <ErrorBoundary featureName="MeditationCourseSales">
+      <Suspense fallback={null}>
+        <MeditationCourseSales />
       </Suspense>
       <SiteWidgets />
     </ErrorBoundary>,

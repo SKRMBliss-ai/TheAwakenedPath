@@ -56,7 +56,8 @@ export const STUDIOS: Studio[] = [
       { src: '/marketing/kids/hero-sim-diary.webp', alt: 'Sim Katyal with her son and the daily diary chart' },
     ],
     offerings: [
-      { label: 'Mind Gym app', line: 'The web app: daily practice, journal, courses, mantras and meditation music.', learn: '/aboutmindgym', plans: ['membership_monthly', 'membership_yearly'], open: { label: 'Open web app', href: '/mindgym' } },
+      { label: 'The Meditation Course', line: 'Our flagship course: train your focus step by step. Included in Adult Mind Gym.', learn: '/meditation-course', plans: ['membership_monthly'], open: { label: 'Open in the app', href: '/mindgym' } },
+      { label: 'Mind Gym app', line: 'The web app: the Meditation Course, daily practice, journal, courses, mantras and meditation music.', learn: '/aboutmindgym', plans: ['membership_monthly', 'membership_yearly'], open: { label: 'Open web app', href: '/mindgym' } },
       { label: 'Feelings & Emotions course', line: 'A guided course by Sim Katyal.', learn: '/feelingsandemotioncourse', plans: ['emotion_feelings_course'] },
       { label: 'Kids Mind Gym', line: 'Feelings, stories and games for ages 3 to 12, with a live Zoom class.', learn: '/tiny-kids-transformations', plans: ['kids_zoom_monthly', 'kids_zoom_yearly'], open: { label: 'Open kids web app', href: '/mindgymforkids' } },
     ],

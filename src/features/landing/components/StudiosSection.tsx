@@ -184,7 +184,7 @@ export default function StudiosSection({ palette, active, onChange }: { palette:
               Adult Mind Gym · {price('membership_monthly')} or {price('membership_yearly')}
             </h3>
             <p style={{ fontFamily: SANS, fontSize: 14.5, lineHeight: 1.6, margin: 0, color: 'rgba(244,239,230,.85)' }}>
-              Daily practice, journal, every course, all mantras and all meditation music, in the web app. Or add Kids Mind Gym with the Family plan from {price('family_monthly')}.
+              The flagship Meditation Course, daily practice, journal, every course, all mantras and all meditation music, in the web app. Or add Kids Mind Gym with the Family plan from {price('family_monthly')}.
             </p>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>

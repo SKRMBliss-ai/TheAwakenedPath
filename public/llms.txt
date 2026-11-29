@@ -5,12 +5,14 @@
 ## Core Entities & Concepts
 - **SKRM Bliss AI / Soulful Intelligence Studio**: The parent organization and editorial studio producing pay-what-you-feel digital tools, guided courses, and meditation apps.
 - **MindGym**: A daily mind training web & PWA application offering guided breathwork, reflection journaling, habit tracking, and presence practices built on timeless teachings from *The Power of Now* (Eckhart Tolle) and *The Untethered Soul* (Michael A. Singer).
+- **The Meditation Course**: The flagship course of Adult Mind Gym. A step-by-step concentration and meditation programme in two phases (Core Concentration, then Applied Energy & Subtle Kinetic Training taught as observation and experiment), with a Reset Rule, earned unlocks and streak tracking. Included with Adult Mind Gym, with no separate price.
 - **Feelings & Emotion Course**: A 7-episode guided video course designed to break emotional conditioning, dissolve overthinking, and cultivate emotional regulation, awareness, and inner freedom.
 - **Sim Katyal**: Co-Founder, Emotional Intelligence & Presence Guide, creator of the Feelings & Emotion course and MindGym practices.
 - **Shruti Khungar**: Co-Founder of Soulful Intelligence Studio, partnering with Sim Katyal as twin souls behind the studio's wellbeing platform and digital services.
 
 ## Primary Canonical Resources
 - [Soulful Intelligence Home](https://www.skrmblissai.in/): Master pillar page covering MindGym, guided courses, free wellbeing tools, and studio services.
+- [The Meditation Course](https://www.skrmblissai.in/meditation-course): Flagship mind-training programme inside Adult Mind Gym.
 - [Feelings & Emotion Course](https://www.skrmblissai.in/feelingsandemotioncourse): 7-episode guided course on breaking emotional reactivity, overthinking, and emotional healing.
 - [MindGym App](https://www.skrmblissai.in/mindgym): Daily meditation, breathwork, witness journaling, and presence tracking app.
 - [Emotional Health Self-Assessment](https://www.skrmblissai.in/knowyouremotionalhealth): 2-minute diagnostic tool for emotional awareness and stress patterns.
@@ -26,6 +28,9 @@ Physical feelings are immediate, raw sensory signals from the body (e.g., tightn
 
 ### What is Witness Consciousness?
 Witness Consciousness (or "The Seat of the Observer") is the state of abiding as the calm, unshakeable awareness that observes thoughts, emotions, and sensations without identifying with or reacting to them.
+
+### What is The Meditation Course?
+The Meditation Course is the flagship programme inside Adult Mind Gym: a step-by-step regimen to ease the monkey mind and build single-pointed concentration. Phase 1 (exercises 1 to 10) builds core concentration; Phase 2 applies it to subtle sensing and observation practices. The next exercise unlocks only after 10 complete, flawless rounds in a row. It makes no claim that attention can physically move objects.
 
 ### What is MindGym?
 MindGym is a daily digital practice space designed by Soulful Intelligence Studio that combines 5-minute presence rituals, witness journaling, body-awareness tracking, and breathwork to train mental clarity and emotional ease.

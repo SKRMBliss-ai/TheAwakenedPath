@@ -1,6 +1,7 @@
 import type { ItemSummary, Phase, Snapshot } from './types';
 
-export const UPGRADE_HREF = '/pricing?select=membership_monthly';
+// Lands on checkout with a note that the visitor is unlocking this course.
+export const UPGRADE_HREF = '/pricing?select=membership_monthly&from=meditation-course';
 
 /** "Exercise 3", "Module 12" or "Lesson". */
 export function itemLabel(it: Pick<ItemSummary, 'kind' | 'number' | 'phase'>): string {

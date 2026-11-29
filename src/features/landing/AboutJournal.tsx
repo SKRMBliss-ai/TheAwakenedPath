@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, useMotionTemplate, useScroll, useTransform } from 'framer-motion';
 import { PresenceBreath } from '../../components/ui/PresenceBreath';
 import { usePageSeo } from '../../lib/seo';
+import { FLAGSHIP } from '../catalog/catalog';
 import {
     ArrowRight,
     Sparkles,
@@ -598,6 +599,43 @@ const MORE_FEATURES = [
     },
 ];
 
+// ─── Section: Flagship course ─────────────────────────────────────────────────
+// The Meditation Course is the headline benefit of Adult Mind Gym: no separate
+// price, it opens with the membership.
+const FlagshipCourse = () => (
+    <section className={`px-6 py-12 md:py-16 border-b ${GOLD_BORDER}`}>
+        <div className="max-w-5xl mx-auto grid md:grid-cols-[1.2fr_0.8fr] gap-8 md:gap-12 items-center">
+            <div>
+                <p className="text-[11px] uppercase tracking-[0.22em] text-[#A98A67] mb-3 font-semibold">
+                    Flagship course · included
+                </p>
+                <h2 className="font-[Outfit] text-[clamp(28px,4.4vw,42px)] font-light tracking-tight text-black dark:text-white leading-tight">
+                    {FLAGSHIP.name}
+                </h2>
+                <p className="mt-2 font-serif italic text-xl text-[#A98A67]">{FLAGSHIP.tagline}</p>
+                <p className="mt-4 text-base leading-relaxed text-black/70 dark:text-white/70 max-w-xl">
+                    {FLAGSHIP.line} Earn each exercise with the Reset Rule, watch your streak grow, and train your focus the way you would train a muscle. It comes with Adult Mind Gym at no extra cost.
+                </p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                    <a href={FLAGSHIP.href} className="inline-flex items-center justify-center min-h-[48px] px-6 rounded-full bg-[#4A3260] dark:bg-[#C4913A] text-white dark:text-[#1a1410] font-semibold text-sm">
+                        See the course →
+                    </a>
+                    <a href={FLAGSHIP.unlockHref} className="inline-flex items-center justify-center min-h-[48px] px-6 rounded-full border border-black/15 dark:border-white/20 text-black dark:text-white font-semibold text-sm">
+                        Unlock with Mind Gym
+                    </a>
+                </div>
+            </div>
+            <ul className="grid gap-3 text-sm text-black/75 dark:text-white/75">
+                {['Phase 1: Core Concentration, exercises 1 to 10', 'Phase 2: Applied Energy and Subtle Kinetic Training, taught as observation', 'A roadmap, a practice timer and a streak tracker', 'Your rounds and unlocks are verified on our servers'].map((x) => (
+                    <li key={x} className="flex gap-3 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.03] p-4">
+                        <span className="text-[#A98A67] font-bold" aria-hidden="true">✓</span>{x}
+                    </li>
+                ))}
+            </ul>
+        </div>
+    </section>
+);
+
 const JournalFeatures = () => (
     <section className={`px-6 py-12 md:py-16 border-b ${GOLD_BORDER}`}>
         <div className="max-w-6xl mx-auto">
@@ -895,7 +933,7 @@ export default function AboutJournal() {
 
     usePageSeo({
         title: 'About Mind Gym — Your Daily Practice for a Quieter Mind',
-        description: 'Mind Gym is a daily practice for presence, emotional clarity, and a calmer mind — guided courses, journaling, breathwork, and live wellness sessions.',
+        description: 'Mind Gym is a daily practice for presence, emotional clarity, and a calmer mind — including the flagship Meditation Course, guided courses, journaling, breathwork, and live wellness sessions.',
         url: 'https://www.skrmblissai.in/aboutmindgym',
         image: 'https://www.skrmblissai.in/og/mindgym.png',
         jsonLd: {
@@ -903,7 +941,7 @@ export default function AboutJournal() {
             '@type': 'Organization',
             name: 'Mind Gym',
             url: 'https://www.skrmblissai.in',
-            description: 'A daily practice for a quieter mind — guided courses, journaling, breathwork, and live wellness sessions.',
+            description: 'A daily practice for a quieter mind — the flagship Meditation Course, guided courses, journaling, breathwork, and live wellness sessions.',
         },
     });
 
@@ -947,6 +985,7 @@ export default function AboutJournal() {
 
 
             <Hero theme={theme} />
+            <FlagshipCourse />
             <HowItWorks theme={theme} />
             <JournalFeatures />
             <JournalDownload />

@@ -19,7 +19,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 export type Currency = 'INR' | 'USD';
-export type Entitlement = 'mantras' | 'sacred_sounds' | 'mind_gym' | 'kids_mind_gym' | 'emotion_course' | 'extra_tools';
+export type Entitlement = 'mantras' | 'sacred_sounds' | 'mind_gym' | 'kids_mind_gym' | 'emotion_course' | 'meditation_course' | 'extra_tools';
 
 export interface Product {
   id: string;
@@ -36,19 +36,36 @@ export interface Product {
   retired?: boolean;
 }
 
-const ADULT_ALL: Entitlement[] = ['mind_gym', 'emotion_course', 'mantras', 'sacred_sounds', 'extra_tools'];
+// The Meditation Course is the flagship of Adult Mind Gym. It has no price of its
+// own: it opens with whatever opens `mind_gym` (membership, family, all-access),
+// which is exactly what the server checks in functions/meditation-course.
+const ADULT_ALL: Entitlement[] = ['mind_gym', 'meditation_course', 'emotion_course', 'mantras', 'sacred_sounds', 'extra_tools'];
+
+/** The flagship course, as sales pages describe it. One place, so the story is the same everywhere. */
+export const FLAGSHIP = {
+  name: 'The Meditation Course',
+  tagline: 'Train your mind like a muscle',
+  /** One sentence for cards and menus. */
+  line: 'A step-by-step mind-training programme, from calm breathing to ten minutes of mental silence.',
+  /** Public sales page. */
+  href: '/meditation-course',
+  /** Where members open it. */
+  openHref: '/mindgym',
+  /** Pricing link that explains what the visitor is unlocking. */
+  unlockHref: '/pricing?select=membership_monthly&from=meditation-course',
+} as const;
 
 export const PRODUCTS: Product[] = [
   // ── For me ───────────────────────────────────────────────────────────────
   {
     id: 'membership_monthly', name: 'Adult Mind Gym', unlocks: ADULT_ALL,
     price: { INR: 499, USD: 6.99 }, billing: 'month',
-    pitch: 'Everything for adults: practice, journal, every course, mantras and meditation music.',
+    pitch: 'Everything for adults: the flagship Meditation Course, daily practice, journal, every course, mantras and meditation music.',
   },
   {
     id: 'membership_yearly', name: 'Adult Mind Gym', unlocks: ADULT_ALL,
     price: { INR: 4999, USD: 49.99 }, billing: 'year',
-    pitch: 'Everything for adults, for a full year.',
+    pitch: 'Everything for adults, including the flagship Meditation Course, for a full year.',
   },
   // ── For my child ─────────────────────────────────────────────────────────
   {
@@ -141,13 +158,16 @@ export interface Door {
   start: { label: string; href: string };
   /** Optional small extra offered under the plans. */
   extra?: { label: string; id: string };
+  /** The flagship course this door includes, shown as its headline benefit. */
+  flagship?: typeof FLAGSHIP;
 }
 
 export const DOORS: Door[] = [
   {
     id: 'me', studio: 'mind', who: 'For me', title: 'Adult Mind Gym',
-    line: 'A few quiet minutes a day for a calmer, clearer mind.',
-    includes: ['Daily practice, journal and Breathe', 'Every course, including Feelings & Emotions', 'All mantras and meditation music'],
+    line: 'A few quiet minutes a day for a calmer, clearer mind, with the Meditation Course to train it.',
+    includes: ['The flagship Meditation Course: train your focus, step by step', 'Daily practice, journal and Breathe', 'Every course, plus all mantras and meditation music'],
+    flagship: FLAGSHIP,
     plans: ['membership_monthly', 'membership_yearly'],
     learnHref: '/aboutmindgym',
     start: { label: 'Start free', href: '/mindgym' },
