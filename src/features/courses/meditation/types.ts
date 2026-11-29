@@ -1,8 +1,10 @@
 // Shapes returned by the `meditationCourse` Cloud Function. The browser never
 // computes unlock status or progress: it only renders what the server says.
 
-export type ItemStatus = 'done' | 'open' | 'locked';
-export type ItemKind = 'lesson' | 'exercise';
+export type ItemStatus = 'done' | 'open' | 'locked' | 'soon';
+export type ItemKind = 'lesson' | 'practice' | 'exercise';
+/** 'count' = a round is one complete countdown (Exercises 1–3). 'session' = a round is one full timed session. */
+export type RoundKind = 'count' | 'session';
 export type Requirement = 'streak' | 'sessions';
 
 export interface Progress {
@@ -21,10 +23,19 @@ export interface ItemSummary {
   kind: ItemKind;
   phase: string;
   number: number | null;
+  /** "Day 3", "Welcome", "Practice": the name of a non-exercise step. */
+  label?: string | null;
   title: string;
   objective: string;
   provenance: 'source' | 'designed';
   status: ItemStatus;
+  /** Still being written: listed, readable, but cannot be started. */
+  comingSoon?: boolean;
+  roundKind?: RoundKind | null;
+  roundUnit?: 'count' | 'session' | null;
+  sessionSeconds?: number | null;
+  relatedExercise?: string | null;
+  episode?: string | null;
   roundSeconds?: number | null;
   roundsRequired?: number | null;
   requirement?: Requirement | null;
@@ -40,6 +51,7 @@ export interface CourseMeta {
   id: string; title: string; subtitle: string; intro: string[]; philosophy: string; whatItIs: string;
   duration: string; learn: string[]; expectations: string[]; system: { title: string; text: string }[];
   evidenceNote: string;
+  reset: { heading: string; paragraphs: string[] };
 }
 
 export interface Summary {
@@ -69,18 +81,24 @@ export interface Snapshot {
 
 export interface VideoSlotData { id: string; title: string; videoId: string | null; durationHint: string | null; opened: boolean }
 
-export interface Evidence { experienced: string; observed: string; hypothesis: string; established: string }
+export interface Section { title: string; paragraphs: string[]; bullets: string[] }
 
 export interface ItemDetail {
-  id: string; kind: ItemKind; phase: string; number: number | null; title: string; objective: string;
-  provenance: 'source' | 'designed'; roadmapTopic?: string;
-  // lessons
-  body?: string[];
-  // exercises
-  skill?: string; whyFollows?: string; steps?: string[]; duration?: string;
-  roundSeconds?: number; roundsRequired?: number; requirement?: Requirement; resetBehavior?: 'strict' | 'gentle';
-  resetRule?: string; flawless?: string; progression?: string; difficulties?: string[]; whenLost?: string[];
-  completion: string; practiceExperience?: string; tracking?: string; unlocks?: string; evidence?: Evidence;
+  id: string; kind: ItemKind; phase: string; number: number | null; label?: string | null; title: string; objective: string;
+  provenance: 'source' | 'designed'; episode?: string | null; comingSoon?: boolean; relatedExercise?: string | null;
+  /** The lesson, practice or exercise explanation, in the source's own sections. */
+  sections: Section[];
+  /** Done before the timer starts: posture, breathing, body scan, examining an object. */
+  preparation?: string[];
+  /** The rules of the exercise, step by step. */
+  steps?: string[];
+  tips?: string[];
+  resetRule?: string; unlockBenchmark?: string;
+  roundKind?: RoundKind; roundUnit?: 'count' | 'session'; roundSeconds?: number; sessionSeconds?: number;
+  roundsRequired?: number; requirement?: Requirement; resetBehavior?: 'strict' | 'gentle';
+  completion: string; unlocks?: string;
+  /** An honest note on the programme's own terms (for example "thought is energy"). */
+  framingNote?: string;
   videos: VideoSlotData[];
 }
 

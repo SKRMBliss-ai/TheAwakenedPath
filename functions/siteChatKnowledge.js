@@ -60,11 +60,14 @@ const SITE_FACTS = `
   practice. Page: /mindgym
 
 ## 3b. The Meditation Course (flagship course for adults)
-- A step-by-step mind-training programme inside the adult Mind Gym app: Phase 1
-  "Core Concentration" (exercises 1 to 10: state control, backward counting,
-  single-word focus, 3D visual and sensory architecture, ten minutes of mental
-  silence) and Phase 2 "Applied Energy & Subtle Kinetic Training", taught as
-  personal observation and experiment. It is a 6-month to 1-year programme.
+- A step-by-step mind-training programme inside the adult Mind Gym app. It starts
+  with a 7-day bootcamp (posture, 5-5-5-5 breathing, a white light body scan, the
+  Reset Rule), then Phase 1 "Core Concentration" (exercises 1 to 10: counting
+  backwards by 1s, 2s and 3s, single-word focus, object, multi-sensory, moving and
+  environment visualization, auditory focus, and ten minutes of total mental
+  silence). Phase 2 "Applied Energy & Subtle Kinetic Training" (six modules) is
+  taught as personal observation and experiment, and its lessons are still being
+  written. It is a 6-month to 1-year programme.
 - How it works: tap Reset the moment a stray thought intrudes during a round; the
   next exercise opens only after 10 complete, flawless rounds in a row; practising
   on consecutive days builds a streak.

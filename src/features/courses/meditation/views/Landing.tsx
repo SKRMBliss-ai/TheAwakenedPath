@@ -23,7 +23,8 @@ export function Landing({ snap, onBegin, onOpenRoadmap, busy }: Props) {
   const started = full && snap.enrolled && (sum?.doneCount ?? 0) + (snap.items.some((i) => (i.progress?.attempts ?? 0) > 0) ? 1 : 0) > 0;
   const phase1Done = p1.filter((i) => i.status === 'done').length;
   const currentRing = p1.findIndex((i) => i.status === 'open');
-  const phase2Open = p2.some((i) => i.status !== 'locked');
+  const phase2Open = p2.some((i) => i.status === 'open' || i.status === 'done');
+  const bootcampDays = snap.items.filter((i) => i.phase === 'bootcamp').length;
 
   return (
     <div className="mc-appear">
@@ -37,8 +38,9 @@ export function Landing({ snap, onBegin, onOpenRoadmap, busy }: Props) {
           <p className="mc-p" style={{ marginTop: 12 }}>{course.intro[1]}</p>
 
           <div className="mc-hero__meta">
-            <span className="mc-chip">{snap.phases.filter((p) => p.id !== 'start').length} phases</span>
-            <span className="mc-chip">{p1.length} exercises + {p2.length} modules</span>
+            <span className="mc-chip">{bootcampDays}-day bootcamp</span>
+            <span className="mc-chip">{p1.length} exercises in Phase 1</span>
+            <span className="mc-chip">{p2.length} Phase 2 modules planned</span>
             <span className="mc-chip">{course.duration}</span>
           </div>
 
@@ -123,7 +125,7 @@ export function Landing({ snap, onBegin, onOpenRoadmap, busy }: Props) {
                 <h3 className="mc-h3" style={{ fontSize: '1.2rem' }}>{ph.title}</h3>
                 <p className="mc-p" style={{ fontSize: '0.94rem' }}>{ph.blurb}</p>
                 <div style={{ marginTop: 'auto', paddingTop: 8, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <span className="mc-chip">{count} {ph.id === 'start' ? 'lessons' : ph.id === 'phase1' ? 'exercises' : 'modules'}</span>
+                  <span className="mc-chip">{count} {{ welcome: 'lessons', foundations: 'practices', bootcamp: 'days', phase1: 'exercises', phase2: 'modules planned' }[ph.id] ?? 'steps'}</span>
                   {full && state === 'done' && <span className="mc-chip mc-chip--ok">Complete</span>}
                   {full && state === 'current' && <span className="mc-chip mc-chip--lav">In progress</span>}
                   {(!full || state === 'locked') && <span className="mc-chip"><Lock size={11} aria-hidden="true" /> {ph.id === 'phase2' ? 'Opens after Phase 1' : 'Premium'}</span>}
@@ -139,7 +141,7 @@ export function Landing({ snap, onBegin, onOpenRoadmap, busy }: Props) {
         <p className="mc-kicker">The path</p>
         <h2 className="mc-h2" id="mc-road">Your roadmap</h2>
         <p className="mc-p">Each exercise is earned. The next one opens only when you complete the one before it.</p>
-        <div className="mc-mini" role="img" aria-label={`Roadmap: ${p1.length} exercises in Phase 1, then ${p2.length} modules in Phase 2`}>
+        <div className="mc-mini" role="img" aria-label={`Roadmap: ${p1.length} exercises in Phase 1, then ${p2.length} planned modules in Phase 2`}>
           {p1.map((i) => <span key={i.id} className="mc-mini__dot" data-s={full ? i.status : 'locked'} aria-hidden="true">{i.number}</span>)}
           <span className="mc-mini__gap" aria-hidden="true" />
           {p2.map((i) => <span key={i.id} className="mc-mini__dot" data-s={full ? i.status : 'locked'} aria-hidden="true">{i.number}</span>)}

@@ -1,5 +1,5 @@
 import { Check, Lock } from 'lucide-react';
-import { itemLabel, phaseState, progressNow, requirementText, roundLength } from '../helpers';
+import { itemLabel, phaseState, progressNow, requirementText, roundNoun } from '../helpers';
 import { TodayCard } from './TodayCard';
 import type { ItemSummary, Snapshot } from '../types';
 
@@ -31,7 +31,7 @@ export function RoadmapView({ snap, onOpen }: { snap: Snapshot; onOpen: (id: str
                 <span className="mc-kicker mc-kicker--champ">{ph.kicker}</span>
                 <span className="mc-h3">{ph.title}</span>
               </span>
-              <span className="mc-chip">{items.filter((i) => i.status === 'done').length} / {items.length}</span>
+              <span className="mc-chip">{items.every((i) => i.status === 'soon') ? `${items.length} planned` : `${items.filter((i) => i.status === 'done').length} / ${items.filter((i) => i.status !== 'soon').length}`}</span>
             </summary>
             <p className="mc-p" style={{ margin: '4px 0 16px' }}>{ph.blurb}</p>
             {ph.id === 'phase2' && !phase1Complete && (
@@ -61,20 +61,22 @@ function Node({ it, snap, current, onOpen }: { it: ItemSummary; snap: Snapshot; 
   const now = progressNow(it);
   const need = it.roundsRequired ?? 0;
   const pct = need ? Math.min(100, (now / need) * 100) : 0;
-  const unit = it.requirement === 'sessions' ? 'sessions' : 'flawless rounds';
+  const unit = roundNoun(it);
+  const soon = it.status === 'soon';
 
   const inner = (
     <>
-      <span className="mc-node__eyebrow">{itemLabel(it)}{it.kind === 'exercise' && it.roundSeconds ? ` · ${roundLength(it.roundSeconds)} rounds` : ''}</span>
+      <span className="mc-node__eyebrow">{itemLabel(it)}{it.episode ? ` · ${it.episode}` : ''}</span>
       <h3 className="mc-node__title">{it.title}</h3>
       {!locked && <p className="mc-node__obj">{it.objective}</p>}
       <div className="mc-node__meta">
         {it.status === 'done' && <span className="mc-chip mc-chip--ok"><Check size={12} aria-hidden="true" /> Completed</span>}
         {current && it.status === 'open' && <span className="mc-chip mc-chip--warn" style={{ color: 'var(--mc-champ)', borderColor: 'rgba(220,201,168,.4)' }}>You are here</span>}
+        {soon && <span className="mc-chip mc-chip--warn">Script in development</span>}
         {locked && <span><Lock size={12} style={{ verticalAlign: '-1px' }} aria-hidden="true" /> {unlockHint(snap, it)}</span>}
-        {!locked && it.kind === 'exercise' && it.status !== 'done' && need > 0 && <span>{requirementText(it)} to unlock the next</span>}
+        {!locked && !soon && it.kind === 'exercise' && it.status !== 'done' && need > 0 && <span>{requirementText(it)} to unlock the next</span>}
       </div>
-      {!locked && it.kind === 'exercise' && it.status !== 'done' && need > 0 && now > 0 && (
+      {!locked && !soon && it.kind === 'exercise' && it.status !== 'done' && need > 0 && now > 0 && (
         <>
           <div className="mc-node__bar" aria-hidden="true"><i style={{ width: `${pct}%` }} /></div>
           <span className="mc-small" style={{ display: 'block', marginTop: 6 }}>{now} / {need} {unit}</span>
@@ -91,7 +93,7 @@ function Node({ it, snap, current, onOpen }: { it: ItemSummary; snap: Snapshot; 
       {locked ? (
         <div className="mc-node__card" role="group" aria-label={`${itemLabel(it)}: ${it.title}, locked. ${unlockHint(snap, it)}`}>{inner}</div>
       ) : (
-        <button type="button" className="mc-node__card" onClick={() => onOpen(it.id)} aria-label={`${itemLabel(it)}: ${it.title}. ${it.status === 'done' ? 'Completed.' : 'Open.'}`}>{inner}</button>
+        <button type="button" className="mc-node__card" onClick={() => onOpen(it.id)} aria-label={`${itemLabel(it)}: ${it.title}. ${it.status === 'done' ? 'Completed.' : soon ? 'Script in development.' : 'Open.'}`}>{inner}</button>
       )}
     </li>
   );

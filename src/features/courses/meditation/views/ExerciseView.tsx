@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Lock } from 'lucide-react';
 import { VideoSlot } from '../components/VideoSlot';
-import { itemById, itemLabel, nextOf, phaseOf, previousOf, progressNow, requirementText, roundLength } from '../helpers';
+import { itemById, itemLabel, nextOf, phaseOf, previousOf, progressNow, requirementText, roundNoun } from '../helpers';
 import type { ActionName, ActionResult, ItemDetail, Snapshot } from '../types';
 
 interface Props {
@@ -12,6 +12,11 @@ interface Props {
   go: { overview: () => void; roadmap: () => void; item: (id: string) => void; practice: (id: string) => void };
 }
 
+/**
+ * One page for every kind of step: a lesson, a practice, a bootcamp day, an
+ * exercise, or a module that is still being written. What it shows comes from
+ * the source scripts, section by section.
+ */
 export function ExerciseView({ snap, itemId, loadItem, run, go }: Props) {
   const summary = itemById(snap, itemId);
   const phase = summary ? phaseOf(snap, summary.phase) : undefined;
@@ -29,30 +34,33 @@ export function ExerciseView({ snap, itemId, loadItem, run, go }: Props) {
 
   if (!summary) return null;
   const isExercise = summary.kind === 'exercise';
+  const soon = !!summary.comingSoon;
   const prev = previousOf(snap, itemId);
   const next = nextOf(snap, itemId);
   const need = summary.roundsRequired ?? 0;
   const now = progressNow(summary);
   const done = summary.status === 'done';
-  const unit = summary.requirement === 'sessions' ? 'sessions' : 'flawless rounds';
+  const related = summary.relatedExercise ? itemById(snap, summary.relatedExercise) : undefined;
 
-  const completeLesson = async () => {
+  const complete = async () => {
     setBusy(true);
     try { await run('completeLesson', { itemId }); } catch (e) { setError((e as { message: string }).message); } finally { setBusy(false); }
   };
 
   const activeVideo = detail?.videos.find((v) => v.id === slot) ?? detail?.videos[0];
 
-  const primary = isExercise ? (
+  const primary = soon ? (
+    <button className="mc-btn mc-btn--block mc-btn--ghost" onClick={go.roadmap}>Back to the roadmap</button>
+  ) : isExercise ? (
     <button className="mc-btn mc-btn--block" onClick={() => go.practice(itemId)}>
       {done ? 'Practise again' : now > 0 ? 'Continue practice' : 'Start practice'} <ArrowRight size={18} aria-hidden="true" />
     </button>
   ) : done ? (
-    next && next.status !== 'locked' ? (
-      <button className="mc-btn mc-btn--block" onClick={() => go.item(next.id)}>Next <ArrowRight size={18} aria-hidden="true" /></button>
+    next && next.status !== 'locked' && next.status !== 'soon' ? (
+      <button className="mc-btn mc-btn--block" onClick={() => go.item(next.id)}>Next: {itemLabel(next)} <ArrowRight size={18} aria-hidden="true" /></button>
     ) : <button className="mc-btn mc-btn--block mc-btn--ghost" onClick={go.roadmap}>Back to the roadmap</button>
   ) : (
-    <button className="mc-btn mc-btn--block" onClick={completeLesson} disabled={busy}>Mark lesson complete <Check size={18} aria-hidden="true" /></button>
+    <button className="mc-btn mc-btn--block" onClick={complete} disabled={busy}>Mark as done <Check size={18} aria-hidden="true" /></button>
   );
 
   return (
@@ -76,28 +84,32 @@ export function ExerciseView({ snap, itemId, loadItem, run, go }: Props) {
             <h1 className="mc-h1" style={{ fontSize: 'clamp(2rem, 5.2vw, 3.1rem)' }}>{summary.title}</h1>
             <div className="mc-hero__meta" style={{ marginTop: 16 }}>
               <span className="mc-chip">{itemLabel(summary)}</span>
-              {isExercise && summary.roundSeconds && <span className="mc-chip">{roundLength(summary.roundSeconds)} per round</span>}
-              {done ? <span className="mc-chip mc-chip--ok"><Check size={12} aria-hidden="true" /> Completed</span> : <span className="mc-chip mc-chip--lav">In progress</span>}
-              {isExercise && summary.resetBehavior === 'gentle' && <span className="mc-chip">Observation practice</span>}
+              {summary.episode && <span className="mc-chip">{summary.episode}</span>}
+              {soon ? <span className="mc-chip mc-chip--warn">Script in development</span>
+                : done ? <span className="mc-chip mc-chip--ok"><Check size={12} aria-hidden="true" /> Completed</span>
+                : <span className="mc-chip mc-chip--lav">In progress</span>}
+              {isExercise && !soon && summary.roundKind === 'session' && <span className="mc-chip">{Math.round((summary.sessionSeconds || 600) / 60)}-minute sessions</span>}
+              {isExercise && !soon && summary.roundKind === 'count' && <span className="mc-chip">10-minute app session</span>}
             </div>
           </header>
 
           {error && <div className="mc-error" role="alert">{error}</div>}
-          {!detail && !error && <div className="mc-skeleton" aria-busy="true" aria-label="Loading exercise" />}
+          {!detail && !error && <div className="mc-skeleton" aria-busy="true" aria-label="Loading" />}
 
           {detail && (
             <>
-              {/* 1 · Learn */}
               <section aria-labelledby="ex-learn">
-                <h2 className="mc-kicker" id="ex-learn">Learn</h2>
-                <dl className="mc-facts" style={{ marginTop: 14 }}>
-                  <div className="mc-fact"><dt>Objective</dt><dd>{detail.objective}</dd></div>
-                  {detail.skill && <div className="mc-fact"><dt>Skill you are training</dt><dd>{detail.skill}</dd></div>}
-                  {detail.whyFollows && <div className="mc-fact"><dt>Why this comes now</dt><dd>{detail.whyFollows}</dd></div>}
-                </dl>
+                <h2 className="mc-kicker" id="ex-learn">{isExercise ? 'The goal' : 'In this step'}</h2>
+                <p className="mc-lead" style={{ marginTop: 12 }}>{detail.objective}</p>
+                {detail.framingNote && <p className="mc-toast" style={{ marginTop: 16 }}>{detail.framingNote}</p>}
+                {soon && (
+                  <div className="mc-toast" role="status" style={{ marginTop: 16 }}>
+                    This module’s script is still being written, so it can’t be started yet. It opens after you complete Exercise 10 and graduate Phase 1. Here is what it will cover.
+                  </div>
+                )}
               </section>
 
-              {/* 2 · Watch */}
+              {/* Watch */}
               <section className="mc-section" aria-labelledby="ex-watch" style={{ marginTop: 40 }}>
                 <h2 className="mc-kicker" id="ex-watch">Watch</h2>
                 <div style={{ marginTop: 14 }}>
@@ -105,7 +117,7 @@ export function ExerciseView({ snap, itemId, loadItem, run, go }: Props) {
                     <div role="tablist" aria-label="Video" className="mc-vtabs">
                       {detail.videos.map((v) => (
                         <button key={v.id} role="tab" aria-selected={slot === v.id} onClick={() => setSlot(v.id)}>
-                          {v.id === 'explain' ? 'Explained' : v.id === 'practice' ? 'Practice with me' : 'Video'}
+                          {v.id === 'explain' ? 'The episode' : v.id === 'practice' ? 'Practice with me' : 'Video'}
                         </button>
                       ))}
                     </div>
@@ -127,71 +139,69 @@ export function ExerciseView({ snap, itemId, loadItem, run, go }: Props) {
                 </div>
               </section>
 
-              {/* Lesson body */}
-              {detail.body && (
-                <section className="mc-section" aria-labelledby="ex-body" style={{ marginTop: 40 }}>
-                  <h2 className="mc-kicker" id="ex-body">The lesson</h2>
-                  <div style={{ display: 'grid', gap: 16, marginTop: 16 }}>
-                    {detail.body.map((p, i) => <p key={i} className="mc-lead" style={{ margin: 0, fontSize: '1.08rem' }}>{p}</p>)}
+              {/* The lesson / explanation, in the source's own sections */}
+              {detail.sections.map((s, i) => (
+                <section key={i} className="mc-section" aria-labelledby={`sec-${i}`} style={{ marginTop: 40 }}>
+                  <h2 className="mc-h3" id={`sec-${i}`} style={{ fontSize: '1.25rem' }}>{s.title}</h2>
+                  <div style={{ display: 'grid', gap: 12, marginTop: 12 }}>
+                    {s.paragraphs.map((p, j) => <p key={j} className="mc-p" style={{ color: 'var(--mc-text)', opacity: 0.92, fontSize: '1.04rem' }}>{p}</p>)}
+                    {s.bullets.length > 0 && <ul className="mc-list" style={{ marginTop: 4 }}>{s.bullets.map((b) => <li key={b}>{b}</li>)}</ul>}
                   </div>
-                  <p className="mc-small" style={{ marginTop: 18 }}>{detail.completion}</p>
+                </section>
+              ))}
+
+              {/* Before you start */}
+              {isExercise && !soon && detail.preparation && detail.preparation.length > 0 && (
+                <section className="mc-section" aria-labelledby="ex-prep" style={{ marginTop: 40 }}>
+                  <h2 className="mc-kicker" id="ex-prep">Before you start the timer</h2>
+                  <ol className="mc-steps">{detail.preparation.map((s, i) => <li key={i}><span>{s}</span></li>)}</ol>
                 </section>
               )}
 
-              {/* 3 · Practise */}
-              {detail.steps && (
+              {/* How to practise */}
+              {isExercise && !soon && detail.steps && detail.steps.length > 0 && (
                 <section className="mc-section" aria-labelledby="ex-how" style={{ marginTop: 40 }}>
                   <h2 className="mc-kicker" id="ex-how">How to practise</h2>
                   <ol className="mc-steps">{detail.steps.map((s, i) => <li key={i}><span>{s}</span></li>)}</ol>
                 </section>
               )}
 
-              {/* 4 · The rules of this exercise */}
-              {isExercise && (
+              {/* Rules */}
+              {isExercise && !soon && (
                 <section className="mc-section" aria-labelledby="ex-rules" style={{ marginTop: 40 }}>
                   <h2 className="mc-kicker" id="ex-rules">The rules of this exercise</h2>
                   <div className="mc-panel" style={{ marginTop: 14 }}>
                     <dl className="mc-facts">
-                      <div className="mc-fact"><dt>Round length</dt><dd>{detail.duration}</dd></div>
-                      <div className="mc-fact"><dt>{detail.resetBehavior === 'gentle' ? 'If your attention leaves' : 'The Reset Rule'}</dt><dd>{detail.resetRule}</dd></div>
-                      <div className="mc-fact"><dt>{detail.resetBehavior === 'gentle' ? 'A counted session' : 'A flawless round'}</dt><dd>{detail.flawless}</dd></div>
-                      <div className="mc-fact"><dt>Progression</dt><dd>{detail.progression}</dd></div>
-                      <div className="mc-fact"><dt>Completion</dt><dd>{detail.completion}</dd></div>
+                      <div className="mc-fact"><dt>The Reset Rule</dt><dd>{detail.resetRule}</dd></div>
+                      <div className="mc-fact"><dt>The unlock benchmark</dt><dd>{detail.unlockBenchmark}</dd></div>
                       {detail.unlocks && <div className="mc-fact"><dt>What opens next</dt><dd>{detail.unlocks}</dd></div>}
                     </dl>
                   </div>
-                </section>
-              )}
-
-              {/* 5 · Help */}
-              {isExercise && (
-                <section className="mc-section" aria-label="Help" style={{ marginTop: 28 }}>
-                  {detail.difficulties && (
+                  <details className="mc-acc" style={{ marginTop: 12 }}>
+                    <summary>{snap.course.reset.heading}</summary>
+                    <div className="mc-acc__body">
+                      {snap.course.reset.paragraphs.map((p, i) => <p key={i} className="mc-p" style={{ marginTop: i ? 10 : 0 }}>{p}</p>)}
+                    </div>
+                  </details>
+                  {detail.tips && detail.tips.length > 0 && (
                     <details className="mc-acc">
-                      <summary>Common difficulties</summary>
-                      <div className="mc-acc__body"><ul>{detail.difficulties.map((d) => <li key={d}>{d}</li>)}</ul></div>
-                    </details>
-                  )}
-                  {detail.whenLost && (
-                    <details className="mc-acc">
-                      <summary>When your concentration is lost</summary>
-                      <div className="mc-acc__body"><ul>{detail.whenLost.map((d) => <li key={d}>{d}</li>)}</ul></div>
+                      <summary>Tips from the course</summary>
+                      <div className="mc-acc__body"><ul>{detail.tips.map((d) => <li key={d}>{d}</li>)}</ul></div>
                     </details>
                   )}
                 </section>
               )}
 
-              {/* Phase 2: what is experienced vs established */}
-              {detail.evidence && (
-                <section className="mc-section" aria-labelledby="ex-ev" style={{ marginTop: 40 }}>
-                  <h2 className="mc-kicker mc-kicker--champ" id="ex-ev">Experience, observation and evidence</h2>
-                  <p className="mc-p" style={{ marginTop: 8 }}>So you always know what is personal experience and what is established, this module separates the two.</p>
-                  <div className="mc-evidence">
-                    <div><b>What you may experience</b><span>{detail.evidence.experienced}</span></div>
-                    <div><b>What you observe and record</b><span>{detail.evidence.observed}</span></div>
-                    <div><b>Hypothesis, not established fact</b><span>{detail.evidence.hypothesis}</span></div>
-                    <div><b>What is scientifically established</b><span>{detail.evidence.established}</span></div>
-                  </div>
+              {/* Completion */}
+              {!soon && (
+                <section className="mc-section" aria-labelledby="ex-done" style={{ marginTop: 40 }}>
+                  <h2 className="mc-kicker" id="ex-done">What counts as complete</h2>
+                  <p className="mc-p" style={{ marginTop: 10, color: 'var(--mc-text)', opacity: 0.92 }}>{detail.completion}</p>
+                  {related && related.status !== 'locked' && (
+                    <button className="mc-btn mc-btn--ghost mc-btn--sm" style={{ marginTop: 16 }} onClick={() => go.item(related.id)}>
+                      Practise {itemLabel(related)}: {related.title} <ArrowRight size={16} aria-hidden="true" />
+                    </button>
+                  )}
                 </section>
               )}
             </>
@@ -200,13 +210,13 @@ export function ExerciseView({ snap, itemId, loadItem, run, go }: Props) {
         </article>
 
         {/* Aside: where you are + what to do */}
-        <aside className="mc-aside" aria-label="Your progress on this exercise">
+        <aside className="mc-aside" aria-label="Your progress on this step">
           <div className="mc-panel">
-            {isExercise && need > 0 ? (
+            {isExercise && !soon && need > 0 ? (
               <>
-                <span className="mc-kicker">{done ? 'Completed' : summary.requirement === 'sessions' ? 'Sessions toward completion' : 'Progress to unlock'}</span>
+                <span className="mc-kicker">{done ? 'Completed' : 'Progress to unlock'}</span>
                 <p className="mc-count" aria-live="polite" style={{ marginTop: 8 }}>{done ? need : now}<small> / {need}</small></p>
-                <div className="mc-dots" role="progressbar" aria-valuemin={0} aria-valuemax={need} aria-valuenow={done ? need : now} aria-label={`${done ? need : now} of ${need} ${unit}`}>
+                <div className="mc-dots" role="progressbar" aria-valuemin={0} aria-valuemax={need} aria-valuenow={done ? need : now} aria-label={`${done ? need : now} of ${need} ${roundNoun(summary)}`}>
                   {Array.from({ length: need }).map((_, i) => <i key={i} data-on={done || i < now ? '1' : '0'} />)}
                 </div>
                 <p className="mc-small">{requirementText(summary)}</p>
@@ -215,7 +225,7 @@ export function ExerciseView({ snap, itemId, loadItem, run, go }: Props) {
                 )}
               </>
             ) : (
-              <span className="mc-kicker">{done ? 'Lesson complete' : 'Lesson'}</span>
+              <span className="mc-kicker">{soon ? 'In development' : done ? 'Completed' : itemLabel(summary)}</span>
             )}
             <div style={{ marginTop: 16 }}>{primary}</div>
           </div>

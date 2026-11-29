@@ -32,10 +32,12 @@ function statusMap(content, state, bypass = false) {
   const out = {};
   let blocked = false; // an earlier gating exercise isn't done yet
   for (const it of content.items) {
+    // Items still being written (no script yet) can be listed but never started.
+    if (it.comingSoon) { out[it.id] = 'soon'; continue; }
     const done = !!exState(state, it.id).done;
     if (done) { out[it.id] = 'done'; continue; }
     out[it.id] = blocked && !bypass ? 'locked' : 'open';
-    // Lessons never gate anything; exercises always gate what follows them.
+    // Lessons and practices never gate anything; exercises always gate what follows them.
     if (it.kind === 'exercise') blocked = true;
   }
   return out;
@@ -65,10 +67,15 @@ function dailyStreak(days, nowMs, tz) {
 
 function summarize(content, state, bypass, nowMs, tz) {
   const status = statusMap(content, state, bypass);
-  const total = content.items.length;
-  const doneCount = content.items.filter((i) => status[i.id] === 'done').length;
-  const current = content.items.find((i) => status[i.id] === 'open') || null;
-  const exercises = content.items.filter((i) => i.kind === 'exercise');
+  const real = content.items.filter((i) => !i.comingSoon);
+  const total = real.length;
+  const doneCount = real.filter((i) => status[i.id] === 'done').length;
+  // Once someone has started training, "up next" is their current exercise: they should
+  // not be sent back through the lessons. Before that, it is simply the first open item.
+  const trained = real.some((i) => i.kind === 'exercise' && ((state.ex[i.id] || {}).attempts || 0) > 0);
+  const current = (trained ? real.find((i) => i.kind === 'exercise' && status[i.id] === 'open') : null)
+    || real.find((i) => status[i.id] === 'open') || null;
+  const exercises = real.filter((i) => i.kind === 'exercise');
   const nextLocked = content.items.find((i) => status[i.id] === 'locked') || null;
   return {
     doneCount,
@@ -93,6 +100,9 @@ function requireItem(content, id) {
 
 function requireAccessible(content, state, it, bypass) {
   const status = statusMap(content, state, bypass)[it.id];
+  if (status === 'soon') {
+    throw new EngineError('failed-precondition', 'This module is still being written and cannot be started yet.');
+  }
   if (status === 'locked') {
     throw new EngineError('failed-precondition', 'This exercise is still locked. Complete the previous exercise first.');
   }
@@ -169,7 +179,8 @@ function applyAction(content, prevState, action, ctx) {
     }
 
     // completeRound — server-checked: the full round time must really have passed.
-    const needMs = it.roundSeconds * 1000;
+    // Session rounds last their full length; count rounds (Exercises 1–3) have a pace floor.
+    const needMs = (it.minRoundSeconds || it.roundSeconds) * 1000;
     if (elapsed < needMs - ROUND_TOLERANCE_MS) {
       throw new EngineError('failed-precondition', 'This round is not finished yet.', { remainingSec: Math.ceil((needMs - elapsed) / 1000) });
     }
@@ -220,7 +231,7 @@ function applyAction(content, prevState, action, ctx) {
   }
 
   if (type === 'completeLesson') {
-    if (it.kind !== 'lesson') throw new EngineError('invalid-argument', 'Only lessons are completed this way.');
+    if (it.kind !== 'lesson' && it.kind !== 'practice') throw new EngineError('invalid-argument', 'Only lessons and practices are completed this way.');
     requireAccessible(content, state, it, bypass);
     if (!state.enrolledAt) state.enrolledAt = now;
     const ex = { ...exState(state, it.id) };

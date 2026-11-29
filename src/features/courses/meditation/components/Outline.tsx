@@ -20,6 +20,7 @@ export function CountBar({ snap }: { snap: Snapshot }) {
 function StatusIcon({ it, current }: { it: ItemSummary; current: boolean }) {
   if (it.status === 'done') return <><Check size={14} aria-hidden="true" /><span className="mc-sr">Completed. </span></>;
   if (it.status === 'locked') return <><Lock size={12} aria-hidden="true" /><span className="mc-sr">Locked. </span></>;
+  if (it.status === 'soon') return <><span className="mc-sr">Script in development. </span></>;
   return <>{current ? <i className="mc-out__dot" aria-hidden="true" /> : null}<span className="mc-sr">{current ? 'Up next. ' : 'Open. '}</span></>;
 }
 
@@ -48,9 +49,10 @@ export function Outline({ snap, activeId, onOpen }: { snap: Snapshot; activeId?:
       {snap.phases.map((ph) => {
         const items = snap.items.filter((i) => i.phase === ph.id);
         const done = items.filter((i) => i.status === 'done').length;
+        const planned = items.filter((i) => i.status === 'soon').length;
         return (
           <section key={ph.id} aria-label={ph.title}>
-            <h3 className="mc-out__phase"><span>{ph.title}</span><span>{done}/{items.length}</span></h3>
+            <h3 className="mc-out__phase"><span>{ph.title}</span><span>{planned === items.length ? `${planned} planned` : `${done}/${items.length - planned}`}</span></h3>
             <ol>
               {items.map((it) => {
                 const locked = it.status === 'locked';

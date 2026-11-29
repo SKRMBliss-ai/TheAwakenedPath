@@ -52,15 +52,21 @@ function createMeditationCourseHandler({ db, HttpsError, isAdminRequest, nowFn =
 
   function summaryItem(it, status, state, full) {
     const base = {
-      id: it.id, kind: it.kind, phase: it.phase, number: it.number, title: it.title,
-      objective: it.objective, provenance: it.provenance,
+      id: it.id, kind: it.kind, phase: it.phase, number: it.number, label: it.label || null, title: it.title,
+      objective: it.objective, provenance: it.provenance, comingSoon: !!it.comingSoon,
     };
-    if (!full) return { ...base, status: 'locked' };
+    if (!full) return { ...base, status: it.comingSoon ? 'soon' : 'locked' };
     const p = state.ex[it.id] || {};
     return {
       ...base,
       status,
-      roundSeconds: it.roundSeconds || null,
+      // For count rounds this is the minimum time a round can take; for sessions, the full length.
+      roundSeconds: it.minRoundSeconds || it.roundSeconds || null,
+      roundKind: it.roundKind || null,
+      roundUnit: it.roundUnit || null,
+      sessionSeconds: it.sessionSeconds || null,
+      relatedExercise: it.relatedExercise || null,
+      episode: it.episode || null,
       roundsRequired: it.roundsRequired || null,
       requirement: it.requirement || null,
       resetBehavior: it.resetBehavior || null,
@@ -82,7 +88,7 @@ function createMeditationCourseHandler({ db, HttpsError, isAdminRequest, nowFn =
       course: {
         id: c.id, title: c.title, subtitle: c.subtitle, intro: c.intro, philosophy: c.philosophy,
         whatItIs: c.whatItIs, duration: c.duration, learn: c.learn, expectations: c.expectations,
-        system: c.system, evidenceNote: c.evidenceNote,
+        system: c.system, evidenceNote: c.evidenceNote, reset: c.reset,
       },
       phases: content.phases,
       items: content.items.map((it) => summaryItem(it, status[it.id], state, full)),
@@ -98,6 +104,8 @@ function createMeditationCourseHandler({ db, HttpsError, isAdminRequest, nowFn =
   function detailOf(it, state, admin) {
     const out = { ...it };
     delete out.designerNote;
+    delete out.sourceTab; // which tab of the source document it came from: for the team, not students
+    out.roundSeconds = it.minRoundSeconds || it.roundSeconds || undefined;
     out.videos = (it.videos || []).map((v) => ({
       id: v.id, title: v.title, videoId: toVideoId(v.url), durationHint: v.durationHint || null,
       opened: !!(state.ex[it.id] && state.ex[it.id].videos && state.ex[it.id].videos[v.id]),

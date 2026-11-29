@@ -626,7 +626,7 @@ const FlagshipCourse = () => (
                 </div>
             </div>
             <ul className="grid gap-3 text-sm text-black/75 dark:text-white/75">
-                {['Phase 1: Core Concentration, exercises 1 to 10', 'Phase 2: Applied Energy and Subtle Kinetic Training, taught as observation', 'A roadmap, a practice timer and a streak tracker', 'Your rounds and unlocks are verified on our servers'].map((x) => (
+                {['A 7-day bootcamp to build your daily routine', 'Phase 1: Core Concentration, exercises 1 to 10', 'Phase 2: Applied Energy and Subtle Kinetic Training, taught as observation (lessons in development)', 'A roadmap, a practice timer and a streak tracker, with your unlocks verified on our servers'].map((x) => (
                     <li key={x} className="flex gap-3 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.03] p-4">
                         <span className="text-[#A98A67] font-bold" aria-hidden="true">✓</span>{x}
                     </li>

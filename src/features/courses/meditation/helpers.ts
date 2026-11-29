@@ -3,17 +3,24 @@ import type { ItemSummary, Phase, Snapshot } from './types';
 // Lands on checkout with a note that the visitor is unlocking this course.
 export const UPGRADE_HREF = '/pricing?select=membership_monthly&from=meditation-course';
 
-/** "Exercise 3", "Module 12" or "Lesson". */
-export function itemLabel(it: Pick<ItemSummary, 'kind' | 'number' | 'phase'>): string {
-  if (it.kind === 'lesson' || it.number == null) return 'Lesson';
+/** "Exercise 3", "Module 12", "Day 4" or "Practice". */
+export function itemLabel(it: Pick<ItemSummary, 'kind' | 'number' | 'phase' | 'label'>): string {
+  if (it.kind !== 'exercise' || it.number == null) return it.label || (it.kind === 'practice' ? 'Practice' : 'Lesson');
   return it.phase === 'phase2' ? `Module ${it.number}` : `Exercise ${it.number}`;
 }
 
-export function requirementText(it: Pick<ItemSummary, 'requirement' | 'roundsRequired'>): string {
+export function requirementText(it: Pick<ItemSummary, 'requirement' | 'roundsRequired' | 'roundUnit' | 'sessionSeconds'>): string {
   if (!it.roundsRequired) return '';
-  return it.requirement === 'sessions'
-    ? `${it.roundsRequired} completed sessions`
-    : `${it.roundsRequired} flawless rounds in a row`;
+  if (it.requirement === 'sessions') return `${it.roundsRequired} completed sessions`;
+  if (it.roundUnit === 'session') return `${it.roundsRequired} flaw-free ${Math.round((it.sessionSeconds || 600) / 60)}-minute sessions in a row`;
+  return `${it.roundsRequired} flawless rounds in a row`;
+}
+
+/** What one counted repetition is called for this exercise. */
+export function roundNoun(it: Pick<ItemSummary, 'roundUnit' | 'requirement'>, plural = true): string {
+  if (it.requirement === 'sessions') return plural ? 'sessions' : 'session';
+  if (it.roundUnit === 'session') return plural ? 'flaw-free sessions' : 'flaw-free session';
+  return plural ? 'flawless rounds' : 'flawless round';
 }
 
 export function progressNow(it: ItemSummary): number {
@@ -46,7 +53,8 @@ export function relativeDay(ms: number, now = Date.now()): string {
 
 export type PhaseState = 'done' | 'current' | 'locked';
 export function phaseState(snap: Snapshot, phase: Phase): PhaseState {
-  const items = snap.items.filter((i) => i.phase === phase.id);
+  // Modules still being written ('soon') are neither done nor open.
+  const items = snap.items.filter((i) => i.phase === phase.id && i.status !== 'soon');
   if (items.length && items.every((i) => i.status === 'done')) return 'done';
   const cur = snap.items.find((i) => i.status === 'open' && i.id === snap.summary?.currentId);
   if (cur && cur.phase === phase.id) return 'current';

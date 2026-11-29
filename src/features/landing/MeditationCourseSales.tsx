@@ -31,6 +31,7 @@ const SYSTEM = [
 ];
 
 const PHASE1_TOPICS = ['Brainwave state control', 'Backward counting under strict reset rules', 'Single-word focus', '3D visual and sensory architecture', 'Ten minutes of complete mental silence'];
+const BOOTCAMP = ['Day 1: space, posture and deep relaxation', 'Day 2: the brainwave shift and 5-5-5-5 breathing', 'Day 3: taming the monkey mind and the Reset Rule', 'Day 4: building mental stamina', 'Day 5: off-chair mind training in daily life', 'Day 6: pushing your streak', 'Day 7: graduation check-in'];
 const PHASE2_TOPICS = ['Bio-energy palm sensitivity', 'Focus-directed micro-rotation with paper rotors under sealed glass', 'Advanced kinetic projection'];
 
 const FAQ = [
@@ -133,8 +134,16 @@ export default function MeditationCourseSales() {
         <section style={{ background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(74,50,96,0.04)', padding: `${sectionPad} 0` }}>
           <div style={shell}>
             <p style={eyebrow}>The journey</p>
-            <h2 style={h2}>Two phases, one path.</h2>
+            <h2 style={h2}>A bootcamp, then two phases.</h2>
             <div className="mcs-grid" style={{ marginTop: 28 }}>
+              <div style={card}>
+                <p style={{ ...eyebrow, color: isDark ? '#E5A93C' : '#B46C1E' }}>Week 1</p>
+                <h3 style={{ fontFamily: SERIF, fontSize: 28, fontWeight: 500, margin: '8px 0 10px' }}>The 7-Day Bootcamp</h3>
+                <p style={{ ...body, fontSize: 15 }}>Ten to fifteen minutes a day, a straight-backed chair and the app.</p>
+                <ul style={{ ...body, fontSize: 15, margin: '14px 0 0', paddingLeft: 20, display: 'grid', gap: 6 }}>
+                  {BOOTCAMP.map((t) => <li key={t}>{t}</li>)}
+                </ul>
+              </div>
               <div style={card}>
                 <p style={{ ...eyebrow, color: isDark ? '#E5A93C' : '#B46C1E' }}>Phase 1 · Exercises 1 to 10</p>
                 <h3 style={{ fontFamily: SERIF, fontSize: 28, fontWeight: 500, margin: '8px 0 10px' }}>Core Concentration</h3>
@@ -146,7 +155,7 @@ export default function MeditationCourseSales() {
               <div style={card}>
                 <p style={{ ...eyebrow, color: isDark ? '#E5A93C' : '#B46C1E' }}>Phase 2 · Modules 11 onward</p>
                 <h3 style={{ fontFamily: SERIF, fontSize: 28, fontWeight: 500, margin: '8px 0 10px' }}>Applied Energy &amp; Subtle Kinetic Training</h3>
-                <p style={{ ...body, fontSize: 15 }}>Opens once you graduate Phase 1, taught as observation and experiment.</p>
+                <p style={{ ...body, fontSize: 15 }}>Opens once you graduate Phase 1, taught as observation and experiment. Six modules are planned, and their lessons are still being written.</p>
                 <ul style={{ ...body, fontSize: 15, margin: '14px 0 0', paddingLeft: 20, display: 'grid', gap: 6 }}>
                   {PHASE2_TOPICS.map((t) => <li key={t}>{t}</li>)}
                 </ul>

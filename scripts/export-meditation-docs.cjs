@@ -1,40 +1,42 @@
-// Regenerates docs/meditation-course/*.md from functions/meditation-course/content.js
-// so the documents never drift from what the app serves.  Run: node scripts/export-meditation-docs.cjs
+// Regenerates docs/meditation-course/CURRICULUM.md and VIDEO_SLOTS.md from
+// functions/meditation-course/content.js so the documents never drift from what the
+// app serves.  Run: node scripts/export-meditation-docs.cjs
 const fs = require('fs');
 const path = require('path');
 const { course, phases, items } = require('../functions/meditation-course/content');
 const out = path.join(__dirname, '..', 'docs', 'meditation-course');
-const label = (i) => (i.kind === 'lesson' ? 'Lesson' : i.phase === 'phase2' ? `Module ${i.number}` : `Exercise ${i.number}`);
+const label = (i) => (i.kind !== 'exercise' ? i.label || (i.kind === 'practice' ? 'Practice' : 'Lesson') : i.phase === 'phase2' ? `Module ${i.number}` : `Exercise ${i.number}`);
 const list = (a) => a.map((x) => `- ${x}`).join('\n');
 const num = (a) => a.map((x, n) => `${n + 1}. ${x}`).join('\n');
 
 // ── CURRICULUM.md ───────────────────────────────────────────────────────────
-let c = `# The Meditation Course: full curriculum\n\n_Generated from \`functions/meditation-course/content.js\`. Edit that file, not this one._\n\n`;
-c += `**Provenance key:** \`source\` = from the roadmap document. \`designed\` = designed by the Mind Gym course team's instructional design from the roadmap's topics (the roadmap names the topics but not the exercise-level detail). **Please review every \`designed\` item.**\n\n`;
+let c = `# The Meditation Course: full curriculum\n\n_Generated from \`functions/meditation-course/content.js\`. Edit that file, not this one. Every item comes from the Google Doc "The Complete Course Roadmap"; its source tab is named under each heading._\n\n`;
 for (const ph of phases) {
   c += `## ${ph.kicker}: ${ph.title}\n\n${ph.blurb}\n\n`;
   for (const i of items.filter((x) => x.phase === ph.id)) {
-    c += `### ${label(i)}: ${i.title}\n\n_Provenance: ${i.provenance}${i.roadmapTopic ? ` · Roadmap topic: ${i.roadmapTopic}` : ''}_\n\n**Objective.** ${i.objective}\n\n`;
-    if (i.body) c += `${i.body.map((b) => `> ${b}`).join('\n>\n')}\n\n**Completion.** ${i.completion}\n\n`;
-    if (i.kind === 'exercise') {
-      c += `**Skill trained.** ${i.skill}\n\n**Why it follows the previous one.** ${i.whyFollows}\n\n**Steps**\n\n${num(i.steps)}\n\n`;
-      c += `**Round length.** ${i.duration} (${i.roundSeconds}s, enforced by the server)\n\n**Requirement type.** ${i.requirement === 'streak' ? `${i.roundsRequired} flawless rounds in a row` : `${i.roundsRequired} completed sessions`} · reset behaviour: ${i.resetBehavior}\n\n`;
-      c += `**Reset rule.** ${i.resetRule}\n\n**A flawless round.** ${i.flawless}\n\n**Progression.** ${i.progression}\n\n**Common difficulties**\n\n${list(i.difficulties)}\n\n**When concentration is lost**\n\n${list(i.whenLost)}\n\n**Completion.** ${i.completion}\n\n**In-app practice.** ${i.practiceExperience}\n\n**Tracking.** ${i.tracking}\n\n**Unlocks.** ${i.unlocks}\n\n`;
-      if (i.evidence) c += `**Experience / observation / evidence**\n\n- Experienced: ${i.evidence.experienced}\n- Observed: ${i.evidence.observed}\n- Hypothesis: ${i.evidence.hypothesis}\n- Established: ${i.evidence.established}\n\n`;
-      if (i.designerNote) c += `> ⚠️ ${i.designerNote}\n\n`;
+    c += `### ${label(i)}: ${i.title}\n\n_Source tab: ${i.sourceTab}${i.episode ? ` · ${i.episode}` : ''}${i.comingSoon ? ' · **script not written yet (in development)**' : ''}_\n\n**Objective.** ${i.objective}\n\n`;
+    for (const s of i.sections || []) {
+      c += `**${s.title}**\n\n`;
+      for (const p of s.paragraphs) c += `${p}\n\n`;
+      if (s.bullets.length) c += `${list(s.bullets)}\n\n`;
     }
+    if (i.kind === 'exercise' && !i.comingSoon) {
+      if (i.preparation && i.preparation.length) c += `**Before you start the timer**\n\n${num(i.preparation)}\n\n`;
+      c += `**How to practise**\n\n${num(i.steps)}\n\n`;
+      c += `**Round model.** ${i.roundKind === 'count' ? `one complete count is a round (minimum ${i.minRoundSeconds}s pace floor, set by the engineer, not in the source), within a ${i.sessionSeconds / 60}-minute app session` : `one full ${i.roundSeconds / 60}-minute session is a round`} · ${i.roundsRequired} consecutive flawless rounds to unlock the next\n\n`;
+      c += `**Reset Rule.** ${i.resetRule}\n\n**Unlock benchmark.** ${i.unlockBenchmark}\n\n`;
+      if (i.tips && i.tips.length) c += `**Tips**\n\n${list(i.tips)}\n\n`;
+      c += `**Unlocks.** ${i.unlocks}\n\n`;
+    } else if (i.completion) c += `**Completion.** ${i.completion}\n\n`;
+    if (i.framingNote) c += `> Note on terms: ${i.framingNote}\n\n`;
   }
 }
 fs.writeFileSync(path.join(out, 'CURRICULUM.md'), c);
 
-// ── VIDEO_OUTLINES.md ───────────────────────────────────────────────────────
-let v = `# YouTube video slots and teaching outlines\n\n_Generated from \`functions/meditation-course/content.js\`._\n\n## How to add a video\n\n1. Upload the video to YouTube.\n2. Open \`functions/meditation-course/content.js\` and find the item below.\n3. In its \`videos\` array, set \`url\` to the YouTube link (or the 11-character id).\n4. Deploy: \`firebase deploy --only functions:meditationCourse\`.\n\nEvery exercise has two slots: **explain** and **practice**. Lessons have one slot. An empty slot shows "Video coming soon".\n\n## Slot checklist (${items.reduce((n, i) => n + i.videos.length, 0)} slots)\n\n| # | Item | Slot | Suggested title | Status |\n|---|---|---|---|---|\n`;
+// ── VIDEO_SLOTS.md ──────────────────────────────────────────────────────────
+const total = items.reduce((n, i) => n + i.videos.length, 0);
+let v = `# YouTube video slots\n\n_Generated from \`functions/meditation-course/content.js\`._\n\nYou already have a script for almost every video, so each slot below is mapped to the tab of your Google Doc it comes from.\n\n## How to add a video\n\n1. Upload the video to YouTube.\n2. Open \`functions/meditation-course/content.js\`, find the item, and in its \`videos\` array set \`url\` to the YouTube link (or the 11-character id).\n3. Deploy: \`firebase deploy --only functions:meditationCourse\`.\n\nExercises have two slots: **explain** (the episode) and **practice** (a guided session you may want to record as audio or video). Everything else has one slot. An empty slot shows "Video coming soon".\n\n## Slot checklist (${total} slots)\n\n| # | Step | Slot | Title | Source script tab | Status |\n|---|---|---|---|---|---|\n`;
 let n = 0;
-for (const i of items) for (const s of i.videos) v += `| ${++n} | ${label(i)} | \`${i.id}\` / \`${s.id}\` | ${s.title} | ${s.url ? 'added' : 'to record'} |\n`;
-v += `\n## Teaching outlines\n\nThese are suggested outlines for the videos you record. They are not shown to students.\n\n`;
-for (const i of items.filter((x) => x.kind === 'exercise')) {
-  v += `### ${label(i)}: ${i.title}\n\n`;
-  for (const s of i.videos) v += `**${s.title}**\n\n${list(s.outline)}\n\n`;
-}
-fs.writeFileSync(path.join(out, 'VIDEO_OUTLINES.md'), v);
-console.log('wrote CURRICULUM.md and VIDEO_OUTLINES.md');
+for (const i of items) for (const s of i.videos) v += `| ${++n} | ${label(i)}${i.comingSoon ? ' (in development)' : ''} | \`${i.id}\` / \`${s.id}\` | ${s.title} | ${s.id === 'practice' ? '_no script yet_' : i.sourceTab} | ${s.url ? 'added' : 'to record'} |\n`;
+fs.writeFileSync(path.join(out, 'VIDEO_SLOTS.md'), v);
+console.log(`wrote CURRICULUM.md and VIDEO_SLOTS.md (${items.length} items, ${total} video slots)`);
