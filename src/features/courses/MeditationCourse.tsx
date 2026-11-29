@@ -9,6 +9,7 @@ import { RoadmapView } from './meditation/views/RoadmapView';
 import { ProgressView } from './meditation/views/ProgressView';
 import { ExerciseView } from './meditation/views/ExerciseView';
 import { PracticeView } from './meditation/views/PracticeView';
+import { Outline, OutlineButton, OutlineSheet } from './meditation/components/Outline';
 
 type Route =
   | { name: 'overview' } | { name: 'roadmap' } | { name: 'progress' }
@@ -26,6 +27,18 @@ export function MeditationCourse({ onReturn }: { onReturn?: () => void }) {
   const [route, setRoute] = useState<Route>({ name: 'overview' });
   const [busy, setBusy] = useState(false);
   const top = useRef<HTMLDivElement>(null);
+  const [wide, setWide] = useState(false);
+  const [sheet, setSheet] = useState(false);
+
+  // The persistent outline rail needs room beside the content. Measure the space
+  // the course really has (Mind Gym's own sidebar takes some), not the screen.
+  useEffect(() => {
+    const el = top.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([e]) => setWide(e.contentRect.width >= 1120));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   // Start every screen at the top, without motion for people who prefer less.
   useEffect(() => {
@@ -53,15 +66,18 @@ export function MeditationCourse({ onReturn }: { onReturn?: () => void }) {
   };
 
   const full = snap?.access === 'full';
+  const activeId = route.name === 'item' || route.name === 'practice' ? route.id : null;
+  const showRail = !!snap && full && wide && route.name !== 'practice';
 
   return (
-    <div className="mc-root" ref={top}>
+    <div className="mc-root" ref={top} data-rail={showRail ? '1' : '0'}>
       <div className="mc-wrap">
         {route.name !== 'practice' && (
           <div className="mc-top">
             {onReturn ? (
               <button className="mc-btn mc-btn--ghost mc-btn--sm" onClick={onReturn} aria-label="Back to Mind Gym"><ArrowLeft size={16} aria-hidden="true" /> Back</button>
             ) : <span />}
+            {snap && full && !showRail && <OutlineButton snap={snap} onClick={() => setSheet(true)} />}
             {full && (
               <nav aria-label="Course sections">
                 <div className="mc-seg">
@@ -85,6 +101,9 @@ export function MeditationCourse({ onReturn }: { onReturn?: () => void }) {
           </div>
         )}
 
+        <div className={showRail ? 'mc-shell' : undefined}>
+          {showRail && snap && <aside className="mc-rail"><Outline snap={snap} activeId={activeId} onOpen={go.item} /></aside>}
+          <div className="mc-main">
         {snap && full && snap.enrolled && route.name === 'overview' && <div style={{ marginBottom: 28 }}><TodayCard snap={snap} onOpen={go.item} /></div>}
         {snap && route.name === 'overview' && <Landing snap={snap} onBegin={begin} onOpenRoadmap={go.roadmap} busy={busy} />}
         {snap && full && route.name === 'roadmap' && <RoadmapView snap={snap} onOpen={go.item} />}
@@ -98,9 +117,12 @@ export function MeditationCourse({ onReturn }: { onReturn?: () => void }) {
             go={{ exercise: go.item, roadmap: go.roadmap, practice: go.practice }}
           />
         )}
+          </div>
+        </div>
         {/* A preview user can never be routed past the overview. */}
         {snap && !full && route.name !== 'overview' && <Landing snap={snap} onBegin={begin} onOpenRoadmap={go.roadmap} busy={busy} />}
       </div>
+      {snap && full && <OutlineSheet snap={snap} activeId={activeId} open={sheet && !showRail} onClose={() => setSheet(false)} onOpen={go.item} />}
     </div>
   );
 }
