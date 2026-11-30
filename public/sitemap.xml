@@ -236,4 +236,30 @@
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
+  <!-- guided-meditation:start -->
+  <url>
+    <loc>https://www.skrmblissai.in/guided-meditation</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.skrmblissai.in/guided-meditation/evening-prayer-before-sleep</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.skrmblissai.in/guided-meditation/morning-prayer-to-start-your-day</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.skrmblissai.in/guided-meditation/prayer-for-guidance-and-inner-strength</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <!-- guided-meditation:end -->
 </urlset>

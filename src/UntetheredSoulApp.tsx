@@ -52,12 +52,14 @@ const WisdomUntetheredCourse = lazy(() => import('./features/courses/WisdomUntet
 const EmotionFeelingsCourseView = lazy(() => import('./features/courses/EmotionFeelingsCourseView').then(m => ({ default: m.EmotionFeelingsCourseView })));
 const MeditationCourse = lazy(() => import('./features/courses/MeditationCourse').then(m => ({ default: m.MeditationCourse })));
 const Journal = lazy(() => import('./features/journal/components/Journal'));
+import { BreathworkCard } from './features/breath/components/BreathworkCard';
 const BreathPractice = lazy(() => import('./features/breath/components/BreathPractice').then(m => ({ default: m.BreathPractice })));
 const MasterPranayamApp = lazy(() => import('./components/domain/pranayam/MasterPranayamApp').then(m => ({ default: m.MasterPranayamApp })));
 const StatsDashboard = lazy(() => import('./features/stats/StatsDashboard'));
 const SituationalPractices = lazy(() => import('./features/practices/SituationalPractices').then(m => ({ default: m.SituationalPractices })));
 const SacredSoundsLibrary = lazy(() => import('./features/catalog/Libraries').then(m => ({ default: m.SacredSoundsLibrary })));
 const MantraLibrary = lazy(() => import('./features/catalog/Libraries').then(m => ({ default: m.MantraLibrary })));
+const GuidedBySim = lazy(() => import('./features/guided/GuidedBySim').then(m => ({ default: m.GuidedBySim })));
 const VideosHub = lazy(() => import('./features/videos/VideosHub').then(m => ({ default: m.VideosHub })));
 const EngagementReport = lazy(() => import('./features/admin/EngagementReport'));
 const MembersView = lazy(() => import('./features/community/MembersView').then(m => ({ default: m.MembersView })));
@@ -559,7 +561,7 @@ const PremiumPaywall = ({ user, checkOut, isProcessing, onSuccess }: any) => {
 const COMMUNITY_OPEN = false;
 
 const FREE_TABS = [
-  'start', 'home', 'profile', 'paywall', 'music', 'mantras', 'breathe', 'wisdom_untethered',
+  'start', 'home', 'profile', 'paywall', 'music', 'mantras', 'guided', 'breathe', 'wisdom_untethered',
   'intelligence', 'learn', 'chapters', 'situations', 'meditation',
   'members', 'calendar', 'today', 'mybest',
   // The Meditation Course page itself is reachable by everyone so unpaid visitors
@@ -792,12 +794,12 @@ export default function UntetheredApp() {
     if (activeTab === 'breathe' && !loading && !isPremiumUser) window.location.href = '/pricing?select=membership_monthly';
   }, [activeTab, loading, isPremiumUser]);
 
-  // ?tab=music | ?tab=mantras — the home page's "Meditation Music" card opens
+  // ?tab=music | ?tab=mantras | ?tab=guided — the home page's "Meditation Music" card opens
   // the Sacred Sounds library directly. Both tabs are free to open.
   useEffect(() => {
     if (loading) return;
     const tab = new URLSearchParams(window.location.search).get('tab');
-    if (tab === 'music' || tab === 'mantras') {
+    if (tab === 'music' || tab === 'mantras' || tab === 'guided') {
       setActiveTab(tab);
       const url = new URL(window.location.href);
       url.searchParams.delete('tab');
@@ -1765,13 +1767,14 @@ export default function UntetheredApp() {
           <div className="pt-1 pb-0.5">
             <div className="w-full flex items-center gap-3 px-4 py-[0.5vh]">
               <Headphones size={14} strokeWidth={1.5}
-                className={cn("flex-shrink-0", ['music', 'mantras'].includes(activeTab) ? "text-[var(--accent-primary)]" : "text-[var(--text-muted)]")} />
+                className={cn("flex-shrink-0", ['music', 'mantras', 'guided'].includes(activeTab) ? "text-[var(--accent-primary)]" : "text-[var(--text-muted)]")} />
               <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--text-muted)] flex-1 text-left">Listen</span>
             </div>
             <div className="space-y-0.5 ml-2 pl-5 border-l border-[var(--border-subtle)]/40 mt-0.5">
               {[
                 { id: 'music', icon: Headphones, label: 'Meditation Music' },
                 { id: 'mantras', icon: Sparkles, label: 'Mantras' },
+                { id: 'guided', icon: Headphones, label: 'Guided Meditation by Sim' },
               ].map(item => {
                 const isActive = activeTab === item.id;
                 const Icon = item.icon;
@@ -1781,7 +1784,7 @@ export default function UntetheredApp() {
                       isActive ? "bg-[var(--bg-surface)]" : "hover:bg-[var(--bg-surface)]/40")}>
                     {isActive && <div className="absolute left-0 top-2 bottom-2 w-0.5 rounded-full bg-[var(--accent-primary)]" />}
                     <Icon size={14} strokeWidth={isActive ? 2.5 : 1.5} className={cn("flex-shrink-0", isActive ? "text-[var(--accent-primary)]" : "text-[var(--text-muted)]")} />
-                    <span className={cn("text-[12px] tracking-[0.12em] font-sans transition-colors flex-1 whitespace-nowrap",
+                    <span className={cn("text-[12px] tracking-[0.12em] font-sans transition-colors flex-1",
                       isActive ? "text-[var(--text-primary)] font-bold" : "text-[var(--text-secondary)] font-medium group-hover:text-[var(--text-primary)]")}>
                       {item.label}
                     </span>
@@ -2565,6 +2568,7 @@ export default function UntetheredApp() {
 
             {activeTab === 'home' && (
               <>
+                <BreathworkCard onStart={() => { if (isPremiumUser) setActiveTab('breathe'); else window.location.href = '/breathwork'; }} />
                 {/* ── Greeting + breathing hero — the calm welcome comes first ── */}
                 <div className="lg:hidden">
                   <MobileDashboard
@@ -2740,6 +2744,14 @@ export default function UntetheredApp() {
                 </div>
                 <Suspense fallback={<TabFallback />}>
                   <MantraLibrary />
+                </Suspense>
+              </motion.div>
+            )}
+
+            {activeTab === 'guided' && (
+              <motion.div key="guided" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -15 }}>
+                <Suspense fallback={<TabFallback />}>
+                  <GuidedBySim />
                 </Suspense>
               </motion.div>
             )}

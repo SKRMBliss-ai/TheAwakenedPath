@@ -43,6 +43,11 @@ export const BreathPractice: React.FC<BreathPracticeProps> = ({ practices, setAc
 
     return (
         <div className="space-y-16">
+            <a href="/breathwork" className="flex min-h-[56px] items-center justify-between gap-4 rounded-3xl border border-cyan-500/30 bg-slate-900 px-6 py-4 text-white no-underline">
+                <span><strong className="block text-lg">Start here: free breathing timer</strong><span className="text-sm text-slate-300">Pick a rhythm and a length, then follow the animation.</span></span>
+                <Play className="w-5 h-5 shrink-0 fill-current" />
+            </a>
+
             <div className="flex justify-between items-end border-b border-white/5 pb-12">
                 <div className="space-y-4">
                     <p className="text-[10px] uppercase tracking-[0.6em] text-white/70 font-bold">The Somatic Field</p>

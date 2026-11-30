@@ -1,3 +1,4 @@
+import { BreathworkCard } from '../breath/components/BreathworkCard';
 import StudiosSection from './components/StudiosSection';
 import StudioTryFree from './components/StudioTryFree';
 import type { StudioKey } from '../../config/studios';
@@ -273,6 +274,7 @@ export default function SoulfulHome() {
 
           {/* 9. Free things to try: the Mind guides, or mantras / music previews */}
           <div id="tools">
+            {studio === 'mind' && <div style={{ padding: '0 16px' }}><BreathworkCard /></div>}
             {studio === 'mind' ? <FreeGuides palette={palette} /> : <StudioTryFree palette={palette} studio={studio} />}
           </div>
 

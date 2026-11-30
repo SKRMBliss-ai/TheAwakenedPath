@@ -76,6 +76,7 @@ const twinsoulsDevRedirect = {
 const serveBreathwork = (server: { middlewares: { use: (fn: (req: any, res: any, next: () => void) => void) => void } }) => {
   server.middlewares.use((req, _res, next) => {
     req.url = (req.url || '').replace(/^\/breathwork\/?(?=\?|$)/, '/breathwork/index.html');
+    req.url = req.url.replace(/^(\/breathwork\/videos(?:\/[a-z0-9-]+)?)\/?(?=\?|$)/, '$1/index.html');
     next();
   });
 };
@@ -127,6 +128,8 @@ export default defineConfig({
           'habitquest2026/**',
           'kids-adventure/**',
           'breathwork/**',
+          // static, crawlable prayer pages: always fetched from the network
+          'guided-meditation/**',
           'assets/home/*.png',
           'assets/gym/**/*.png',
         ],
@@ -192,7 +195,7 @@ export default defineConfig({
           {
             urlPattern: ({ request, url }: { request: Request; url: URL }) =>
               request.mode === 'navigate' &&
-              !/^\/(?:api\/|twinsouls|habitquest2026|kids-adventure|breathwork(?:\/|$)|\.well-known\/)/.test(url.pathname),
+              !/^\/(?:api\/|twinsouls|habitquest2026|kids-adventure|breathwork(?:\/|$)|guided-meditation(?:\/|$)|\.well-known\/)/.test(url.pathname),
             handler: 'NetworkFirst',
             options: {
               cacheName: 'app-shell',
