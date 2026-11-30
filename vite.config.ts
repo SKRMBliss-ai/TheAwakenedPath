@@ -76,6 +76,7 @@ const twinsoulsDevRedirect = {
 const serveBreathwork = (server: { middlewares: { use: (fn: (req: any, res: any, next: () => void) => void) => void } }) => {
   server.middlewares.use((req, _res, next) => {
     req.url = (req.url || '').replace(/^\/breathwork\/?(?=\?|$)/, '/breathwork/index.html');
+    req.url = req.url.replace(/^(\/breathwork\/videos(?:\/[a-z0-9-]+)?)\/?(?=\?|$)/, '$1/index.html');
     next();
   });
 };

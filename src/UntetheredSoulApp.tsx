@@ -52,6 +52,7 @@ const WisdomUntetheredCourse = lazy(() => import('./features/courses/WisdomUntet
 const EmotionFeelingsCourseView = lazy(() => import('./features/courses/EmotionFeelingsCourseView').then(m => ({ default: m.EmotionFeelingsCourseView })));
 const MeditationCourse = lazy(() => import('./features/courses/MeditationCourse').then(m => ({ default: m.MeditationCourse })));
 const Journal = lazy(() => import('./features/journal/components/Journal'));
+import { BreathworkCard } from './features/breath/components/BreathworkCard';
 const BreathPractice = lazy(() => import('./features/breath/components/BreathPractice').then(m => ({ default: m.BreathPractice })));
 const MasterPranayamApp = lazy(() => import('./components/domain/pranayam/MasterPranayamApp').then(m => ({ default: m.MasterPranayamApp })));
 const StatsDashboard = lazy(() => import('./features/stats/StatsDashboard'));
@@ -2567,6 +2568,7 @@ export default function UntetheredApp() {
 
             {activeTab === 'home' && (
               <>
+                <BreathworkCard onStart={() => { if (isPremiumUser) setActiveTab('breathe'); else window.location.href = '/breathwork'; }} />
                 {/* ── Greeting + breathing hero — the calm welcome comes first ── */}
                 <div className="lg:hidden">
                   <MobileDashboard
