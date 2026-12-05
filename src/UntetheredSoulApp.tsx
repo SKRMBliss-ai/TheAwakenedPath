@@ -2544,7 +2544,13 @@ export default function UntetheredApp() {
                     )}
                     {!showLibrary ? (
                       <Suspense fallback={<TabFallback />}>
-                        <DailyPractice key={startKey} onMore={() => setShowLibrary(true)} onBack={() => setStartMode('portal')} />
+                        <DailyPractice
+                          key={startKey}
+                          onMore={() => setShowLibrary(true)}
+                          onBack={() => setStartMode('portal')}
+                          isMember={isPremiumUser}
+                          onMembership={() => { window.location.href = '/pricing'; }}
+                        />
                       </Suspense>
                     ) : (
                     <>

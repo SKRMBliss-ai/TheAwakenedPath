@@ -232,3 +232,7 @@ body.dark-mode .md-daily .toast{background:#F1EEF8;color:#25233A}
 
 /* ---------- I need help now ---------- */
 .md-daily .sos{border-color:var(--rose);color:var(--rose);font-weight:700}
+
+/* ---------- membership note, after a win ---------- */
+.md-daily .offer{display:flex;flex-direction:column;gap:10px}
+.md-daily .offer ul{margin:0;padding-left:18px}

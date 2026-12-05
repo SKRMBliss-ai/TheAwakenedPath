@@ -100,3 +100,17 @@ export function weekReport(history: DayEntry[], tried: Record<string, string>, t
     missions: [...new Set(week.map((e) => e.date))].filter((d) => tried[d] === 'yes').length,
   };
 }
+
+/**
+ * Whether to mention membership: only after a win (three days practised, today
+ * no worse, and scores up on the whole), and the person's own recent changes to
+ * show with it. Returns null otherwise.
+ */
+export function winSoFar(days: string[], history: DayEntry[]) {
+  const scored = history.filter((e): e is DayEntry & { before: number; after: number } => !!e.before && !!e.after);
+  const latest = scored[0];
+  if (new Set(days).size < 3 || !latest || latest.after < latest.before) return null;
+  const recent = scored.slice(0, 3).reverse();
+  if (recent.reduce((a, e) => a + e.after - e.before, 0) <= 0) return null;
+  return { days: new Set(days).size, recent: recent.map((e) => ({ date: e.date, before: e.before, after: e.after })) };
+}

@@ -11,6 +11,8 @@
  *   speak(text)   -> read aloud with the app's own voice
  *   onMore()      -> open the rest of the practice library
  *   onSignUp()    -> (quick mode) create a free account
+ *   isMember()    -> members are never shown the membership note
+ *   onMembership() -> open the pricing page
  * quick: the no-account taster. One question, one short practice, a 1-10 score
  * before and after. It calls no network route and saves nothing.
  * With no guide, it falls back to a careful built-in set, so it always works.
@@ -19,7 +21,7 @@
  * Deliberately not React: it is a small state machine over a handful of
  * screens, and was verified as is. Mount with mountDailyPractice().
  */
-import { REST_DAYS, runLength, reminderIcs, googleCalendarUrl, weekReport } from './progress';
+import { REST_DAYS, runLength, reminderIcs, googleCalendarUrl, weekReport, winSoFar } from './progress';
 import { CALM } from './calm';
 
 export interface DailyOptions {
@@ -33,6 +35,8 @@ export interface DailyOptions {
   /** The no-account taster shown to visitors. */
   quick?: boolean;
   onSignUp?: () => void;
+  isMember?: () => boolean;
+  onMembership?: () => void;
 }
 
 export function mountDailyPractice(root: HTMLElement, opts: DailyOptions = {}): () => void {
@@ -365,6 +369,11 @@ function finish(){const first=S.lastDone!==dayKey();if(first){if(S.example){S.ex
  s.appendChild(h('<div class="stats"><div class="stat"><b>'+runLength(S.days,dayKey())+'</b><span>'+(runLength(S.days,dayKey())===1?'day':'days')+' in this run</span></div>'+(run.sortN?'<div class="stat"><b>'+run.sortOk+'/'+run.sortN+'</b><span>stories spotted</span></div>':'')+'<div class="stat"><b>'+(run.mode==='personal'?'1':run.letGo)+'</b><span>'+(run.mode==='personal'?'thought discarded':'thoughts let go')+'</span></div><div class="stat"><b style="font-size:19px;line-height:1.25">'+(run.guide&&run.guide.pattern?esc(run.guide.pattern.name):run.plan?PLANS[run.plan].name:'Kinder self-talk')+'</b><span>'+(run.guide?'pattern you caught':'skill trained')+'</span></div></div>'));
  if(run.reframe){const q=h('<div class="panel"><p class="eyebrow" style="color:var(--sky)">Your new sentence</p><p style="font-family:var(--display);font-size:21px;font-weight:500;margin-top:6px"></p></div>');q.lastChild.textContent='“'+run.reframe+'”';s.appendChild(q)}
  s.appendChild(h('<div class="panel"><p class="eyebrow">Tomorrow</p><h3>Your guide will ask how it went</h3><p class="muted" style="font-size:14px">and whether you tried your mission.</p></div>'));
+ /* Shown once, after a win. The daily session itself stays free. */
+ const win=!S.offerSeen&&opts.onMembership&&!(opts.isMember&&opts.isMember())?winSoFar(S.days,S.history):null;
+ if(win){S.offerSeen=dayKey();save();const o=h('<div class="panel offer"><p class="eyebrow">Your progress so far</p><h3></h3><ul></ul><p class="muted">Your daily session stays free. If you’d like more practices and courses, membership is there; the pricing page lists what’s included.</p><button class="ghost" type="button">See membership</button></div>');
+  o.querySelector('h3').textContent=win.days+' days of practice';win.recent.forEach(e=>{const li=h('<li></li>');li.textContent=fmtDay(e.date)+': '+e.before+' → '+e.after;o.querySelector('ul').appendChild(li)});
+  o.querySelector('button').onclick=()=>opts.onMembership();s.appendChild(o)}
  const cta=h('<button class="cta">See you tomorrow</button>');cta.onclick=home;s.appendChild(cta);run=null;app.innerHTML='';app.appendChild(s);scrollTo(0,0);twinkle()}
 
 /* ---------- I need help now: two minutes, always free ---------- */
