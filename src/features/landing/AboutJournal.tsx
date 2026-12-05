@@ -21,7 +21,8 @@ import { getSuggestion, validateEmailLocally, checkMxRecords } from '../../utils
 import { db } from '../../firebase';
 import HeroMark from '../../components/site/HeroMark';
 
-const PREMIUM_URL = '/?plan=wisdom_untethered';
+// The app lives at /mindgym; "/" is the brand home.
+const PREMIUM_URL = '/mindgym';
 
 // ─── Activity Tracker ─────────────────────────────────────────────────────────
 const LOG_URL = 'https://us-central1-awakened-path-2026.cloudfunctions.net/logWebActivity';
