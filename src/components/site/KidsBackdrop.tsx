@@ -30,7 +30,7 @@ export default function KidsBackdrop() {
         style={{
           position: 'absolute',
           inset: 0,
-          backgroundImage: "url('/marketing/kids_emotion_pattern.png')",
+          backgroundImage: "url('/marketing/kids_emotion_pattern.webp')",
           backgroundSize: '1800px 1800px', // Scale the pattern so characters are huge and sparse
           backgroundPosition: `center ${scrollY * -0.35}px`, // Parallax scroll effect
           backgroundRepeat: 'repeat',

@@ -1029,7 +1029,7 @@ export default function EmotionFeelingsCourse() {
           style={{
             position: 'absolute',
             inset: 0,
-            backgroundImage: "url('/marketing/kids_emotion_pattern.png')",
+            backgroundImage: "url('/marketing/kids_emotion_pattern.webp')",
             backgroundSize: '1800px 1800px',
             backgroundPosition: `center ${scrollY * -0.35}px`,
             backgroundRepeat: 'repeat',
