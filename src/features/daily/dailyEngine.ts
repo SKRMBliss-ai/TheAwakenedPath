@@ -23,6 +23,7 @@
  */
 import { REST_DAYS, runLength, reminderIcs, googleCalendarUrl, weekReport, winSoFar } from './progress';
 import { CALM } from './calm';
+import { SORT_SETS, STREAM_SETS, REFRAMES, MISSION_LIST, turn } from './content';
 
 export interface DailyOptions {
   guide?: (input: any) => Promise<any>;
@@ -105,25 +106,15 @@ const WX={
  stormy:{label:'Stormy',sub:'Upset or anxious',color:'#F3A28E',line:'You showed up anyway. That matters. We’ll go slowly.',svg:'<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 25h17a6 6 0 000-12 8.5 8.5 0 00-16-1.5A7 7 0 0012 25z"/><path d="M21 25l-4 6h5l-3 5"/></svg>'}
 };
 
-/* ---------- today's learning (used when someone is all good, and as the fallback) ---------- */
-const SORT=[
- {text:'My friend hasn’t replied for two days.',kind:'fact',why:'That’s what the screen shows. The reason isn’t known yet.'},
- {text:'She must be upset with me.',kind:'story',why:'A guess about her mind. There are a dozen other reasons.'},
- {text:'I said “um” four times in the meeting.',kind:'fact',why:'A recording would show exactly that.'},
- {text:'They all think I’m not good enough.',kind:'story',why:'Nobody can see inside every mind. That’s the story layer.'},
- {text:'The deadline moved to Thursday.',kind:'fact',why:'A date in a calendar. Pure fact.'},
- {text:'If I get this wrong, everything falls apart.',kind:'story',why:'A prediction dressed up as a certainty.'}
-];
-const STREAM=['I’m behind on everything','What if they say no?','I should have said something','Why did I say that?','Not good enough yet','Too much to do','They didn’t invite me','What if I fail?'];
-const REFRAME={parts:[{t:'I',fixed:true},{t:'always',opts:['sometimes','today'],why:'<b>All-or-nothing words</b> like “always” and “never” make one moment feel like your whole life.'},{t:'mess things up',opts:['make mistakes','get some things wrong'],why:'<b>Labels</b> hit harder than descriptions. Describe what happened instead.'},{t:'at work',fixed:true}],endings:['and I’m learning from them.','like everyone does.','and I can fix this one.']};
-const MISSIONS=['Next time your mind tells a story about someone, quietly say to yourself: “that’s a story.”','Before you reply to one message today, take one slow breath first.','Catch one “always” or “never” in your head today and swap it for “sometimes.”'];
+/* How many sessions this person has finished: steps through the material so each day differs. */
+const rep=()=>S.rep||0;
 
 /* ---------- the guide: Claude when available, a careful fallback otherwise ---------- */
 const PATTERNS=[[/\b(should|must|have to|ought)\b/i,'Should statements','Rules for yourself that turn every slip into failure.'],[/\b(always|never|everyone|nobody|everything|nothing)\b/i,'All-or-nothing','One moment gets stretched into “every time”.'],[/\b(they think|she thinks|he thinks|must think|judg|hate me|upset with me|annoyed)\b/i,'Mind reading','Guessing what others think, then treating the guess as fact.'],[/\b(what if|going to fail|will go wrong|disaster|ruin)\b/i,'Fortune telling','Predicting the worst ending before it has happened.'],[/\b(compar|better than me|than everyone|behind everyone)\b/i,'Comparison','Measuring your inside against someone else’s outside.'],[/\b(stupid|useless|failure|idiot|not good enough|loser)\b/i,'Labelling','A whole-person verdict from one moment.']];
 function fallbackGuide(topic,weather){const m=PATTERNS.find(p=>p[0].test(topic))||[null,'Overthinking loop','The mind replays the same worry, hoping to solve it by going round again.'];
  const first=(topic.split(/[.!?\n]/)[0]||topic).trim().slice(0,90);
  return {crisis:/\b(kill myself|end my life|suicid|hurt myself|self.harm|don.t want to live)\b/i.test(topic),reflection:'That sounds like a lot to carry. Thank you for putting it into words — that alone takes some of its power away.',pattern:{name:m[1],explain:m[2]},question:'If a close friend told you this, what would you gently say to them?',
-  cards:SORT.slice(0,4),streamThoughts:STREAM.slice(0,4),harsh:first||'I’m not handling this well.',rewrites:['This is hard, and I’m doing my best with it.','One difficult moment isn’t the whole story of me.','I can take one small step on this today.'],missions:MISSIONS.slice(0,2)}}
+  cards:turn(SORT_SETS,rep()),streamThoughts:turn(STREAM_SETS,rep()),harsh:first||'I’m not handling this well.',rewrites:['This is hard, and I’m doing my best with it.','One difficult moment isn’t the whole story of me.','I can take one small step on this today.'],missions:[turn(MISSION_LIST,rep()),turn(MISSION_LIST,rep(),1)]}}
 async function askGuide(topic,weather,followUp){
  if(!opts.guide)return fallbackGuide(topic,weather);
  try{const r=await opts.guide({topic,weather,followUp,history:S.history.slice(0,6).map(e=>({date:e.date,topic:e.topic,pattern:e.pattern,rewrite:e.rewrite,mission:e.mission,feeling:e.feeling,tried:S.missionTried[e.date]||''}))});
@@ -252,7 +243,7 @@ SCREENS.breathe=()=>{const s=h('<section class="screen"></section>');s.appendChi
  const skip=h('<button class="ghost">I’m settled, skip</button>');skip.onclick=()=>{clearInterval(timer);next()};s.appendChild(skip);s.appendChild(h('<p class="whyline"><b>Why it works.</b> A longer exhale than inhale slows the heart rate and shifts the body towards its calming (parasympathetic) state.</p>'));return s};
 
 SCREENS.sort=()=>{const s=h('<section class="screen"></section>');s.appendChild(topBar());
- const cards=(run.guide&&run.guide.cards)||SORT;run.sortN=cards.length;
+ const cards=(run.guide&&run.guide.cards)||turn(SORT_SETS,rep());run.sortN=cards.length;
  s.appendChild(h('<div><p class="eyebrow">Cognitive reframing</p><h2>Fact, or interpretation?</h2><p class="lede">'+(run.mode==='personal'?'These come from what you shared. ':'')+'Drag up if it’s an interpretation, down if it’s a fact a camera would record.</p></div>'));
  const field=h('<div class="field"><div class="bin" data-k="story">'+ICON.cloud+'<div><b>Interpretation</b><br><span>What the mind adds</span></div></div><div class="tcard" tabindex="0"><small>Thought 1 of '+cards.length+'</small><span class="tx"></span></div><div class="bin" data-k="fact">'+ICON.jar+'<div><b>Fact</b><br><span>What a camera would record</span></div></div></div>');
  const pair=h('<div class="pair"><button data-k="story">Interpretation</button><button data-k="fact">Fact</button></div>');
@@ -274,7 +265,7 @@ SCREENS.sort=()=>{const s=h('<section class="screen"></section>');s.appendChild(
  show();return s};
 
 SCREENS.stream=()=>{const s=h('<section class="screen"></section>');s.appendChild(topBar());
- const list=(run.guide&&run.guide.streamThoughts)||STREAM;
+ const list=(run.guide&&run.guide.streamThoughts)||turn(STREAM_SETS,rep());
  s.appendChild(h('<div><p class="eyebrow">Defusion</p><h2>Leaves on the stream</h2><p class="lede">Press and hold a thought until it settles on a leaf. Then let it float away. You don’t have to argue with it.</p></div>'));
  const river=h('<div class="river" aria-label="A stream with thoughts floating by"></div>');const cnt=h('<div class="count"><span class="muted">Thoughts let go</span><b>0</b></div>');
  const cta=h('<button class="cta" disabled>Let go of 4 to continue</button>');cta.onclick=()=>{clearInterval(spawnT);next()};s.append(river,cnt,h('<p class="whyline"><b>Why it works.</b> From acceptance and commitment therapy (ACT): you watch a thought pass instead of arguing with it or obeying it.</p>'),h('<div class="spacer"></div>'),cta);
@@ -322,18 +313,19 @@ SCREENS.rewrite=()=>{const s=h('<section class="screen"></section>');s.appendChi
 
 SCREENS.reframe=()=>{const s=h('<section class="screen"></section>');s.appendChild(topBar());
  s.appendChild(h('<div><p class="eyebrow">Self-compassion</p><h2>Speak to yourself like a friend</h2><p class="lede">Tap each glowing word and choose something truer.</p></div>'));
+ const REFRAME=turn(REFRAMES,rep());const original=REFRAME.parts.map(p=>p.t).join(' ');
  const box=h('<div class="panel"><p class="sentence"></p></div>');const sent=box.firstElementChild;const why=h('<p class="why" hidden></p>');const opts=h('<div class="opts" aria-live="polite"></div>');
  const cta=h('<button class="cta" hidden>Continue</button>');cta.onclick=next;const chosen=REFRAME.parts.map(p=>p.fixed?p.t:null);let ending=null;
  function render(){sent.innerHTML='';REFRAME.parts.forEach((p,i)=>{if(p.fixed){sent.append(p.t+' ');return}const w=h('<button class="word'+(chosen[i]?' fixed':'')+'"></button>');w.textContent=chosen[i]||p.t;w.onclick=()=>pick(i);sent.append(w,' ')});
   if(ending){const e=h('<span style="color:var(--mint)"></span>');e.textContent=ending;sent.append(e)}else sent.append('…');
   const done=REFRAME.parts.every((p,i)=>p.fixed||chosen[i]);
   if(done&&!ending){opts.innerHTML='<p class="muted" style="font-size:14px">Last step: finish it kindly.</p>';REFRAME.endings.forEach(e=>{const o=h('<button class="opt"></button>');o.textContent='…'+e;o.onclick=()=>{ending=e;twinkle();render()};opts.appendChild(o)})}
-  if(ending){opts.innerHTML='';why.hidden=false;why.innerHTML='<b>Before:</b> <span class="before">I always mess things up at work.</span><br>Read your new sentence once, slowly. That’s the rep.';cta.hidden=false;run.reframe=sent.textContent.trim()}}
+  if(ending){opts.innerHTML='';why.hidden=false;why.innerHTML='<b>Before:</b> <span class="before">'+esc(original)+'</span><br>Read your new sentence once, slowly. That’s the rep.';cta.hidden=false;run.reframe=sent.textContent.trim()}}
  function pick(i){const p=REFRAME.parts[i];why.hidden=false;why.innerHTML=p.why;opts.innerHTML='';p.opts.forEach(o=>{const b=h('<button class="opt"></button>');b.textContent=o;b.onclick=()=>{chosen[i]=o;chime();opts.innerHTML='';render()};opts.appendChild(b)})}
  render();s.append(box,why,opts,h('<div class="spacer"></div>'),cta);return s};
 
 SCREENS.mission=()=>{const s=h('<section class="screen"></section>');s.appendChild(topBar());
- const list=(run.guide&&run.guide.missions&&run.guide.missions.length?run.guide.missions:MISSIONS);let m=0;
+ const list=(run.guide&&run.guide.missions&&run.guide.missions.length?run.guide.missions:[0,1,2].map(k=>turn(MISSION_LIST,rep(),k)));let m=0;
  s.appendChild(h('<div><p class="eyebrow">Practice in real life</p><h2>One small commitment</h2><p class="lede">Change happens out there, one repetition at a time.</p></div>'));
  const box=h('<div class="mission"><p class="eyebrow">'+(run.mode==='personal'?'Made for what you shared':'Today’s mission')+'</p><p class="big"></p></div>');const big=box.querySelector('.big');big.textContent=list[0];
  const other=h('<button class="ghost">Show me a different one</button>');other.onclick=()=>{m=(m+1)%list.length;big.textContent=list[m];soft()};
@@ -360,7 +352,7 @@ function skyEl(igniteLast){const n=S.stars.length,ch=Math.floor((n-1)/7),inCh=n-
   svg+=done?'<g class="star-on'+(isNew?' ignite':'')+'"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="8" fill="#C25B3F"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="#FFFFFF"/></g>'
    :(k===inCh?'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7" fill="#FFFFFF" stroke="#C25B3F" stroke-width="2.5"/>':'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="#FFFFFF" opacity=".85"/>')});
  svg+='</svg>';return h('<div class="skycard"><span class="tag">'+(S.example?'Example path':'Your path \u00b7 day '+n)+'</span>'+svg+'<span class="tag2">'+ASCENTS[ch%4]+' \u00b7 step '+inCh+' of 7</span></div>')}
-function finish(){const first=S.lastDone!==dayKey();if(first){if(S.example){S.example=false;S.stars=[]}S.stars.push(run.weather||'clear');S.days=S.days.concat(dayKey()).slice(-400);S.lastDone=dayKey()}
+function finish(){const first=S.lastDone!==dayKey();S.rep=rep()+1;if(first){if(S.example){S.example=false;S.stars=[]}S.stars.push(run.weather||'clear');S.days=S.days.concat(dayKey()).slice(-400);S.lastDone=dayKey()}
  remember({date:dayKey(),weather:run.weather,topic:run.mode==='personal'?run.topic.slice(0,70):'',pattern:run.guide?run.guide.pattern.name:'',rewrite:run.reframe||'',mission:run.mission||'',feeling:run.followUp||'',plan:run.plan,before:run.before,after:run.after});save();
  const s=h('<section class="screen"></section>');const n=S.stars.length,inCh=n-Math.floor((n-1)/7)*7;
  s.appendChild(h('<div style="text-align:center;padding-top:10px"><p class="eyebrow">Session complete</p><h1 style="margin-top:6px">'+(inCh===7?'You reached the top of '+ASCENTS[Math.floor((n-1)/7)%4]+'.':'One step higher.')+'</h1></div>'));
