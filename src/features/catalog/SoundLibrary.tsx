@@ -527,7 +527,8 @@ export function SoundLibrary({ kind, title, kicker, description, cover, tracks, 
               {playing ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" className="ml-0.5" />}
             </button>
             <button aria-label="Next" onClick={() => step(1)} className="p-2 text-[var(--text-secondary)]"><SkipForward size={18} /></button>
-            {tools && <SleepTimerButton />}
+            {/* Both passes include the sleep timer (catalog.ts). */}
+            {unlocked && <SleepTimerButton />}
             <button aria-label={loop ? 'Loop on' : 'Loop off'} aria-pressed={loop && unlocked} onClick={toggleLoop}
               title={!unlocked ? 'Unlock to loop this track' : loop ? 'Loop is on. Click to turn off' : 'Turn on loop mode'}
               className={cn('relative w-10 h-10 grid place-items-center rounded-full border transition-colors',

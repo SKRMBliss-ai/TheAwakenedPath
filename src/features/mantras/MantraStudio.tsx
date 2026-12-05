@@ -1545,10 +1545,10 @@ function MusicPassSales() {
   const items: [typeof Moon, string, string][] = [
     [Moon, 'Music for sleep', 'Slow, quiet tracks with a sleep timer that fades out as you drift off.'],
     [Repeat, 'Loop as long as you sit', 'Play one track on repeat for your whole practice, with no ads and no breaks.'],
-    [ListMusic, 'Playlists by mood', 'Calm, focus, sleep and deep practice, already put together for you.'],
+    [ListMusic, 'Playlists by mood', 'Calm, deep, uplifting and healing, already sorted for you.'],
     [Bell, 'Lock-screen controls', 'Pause or skip from your phone without opening the app.'],
     [Sunrise, 'A calm start or close', 'Begin the morning or end the day with the same few quiet minutes.'],
-    [Play, 'Hear it before you pay', 'Every track plays as a free preview in the Mind Gym.'],
+    [Play, 'Hear it before you pay', 'Every track plays as a short free preview on our meditation music page.'],
   ];
 
   return (
