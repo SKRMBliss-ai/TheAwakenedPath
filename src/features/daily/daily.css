@@ -236,3 +236,6 @@ body.dark-mode .md-daily .toast{background:#F1EEF8;color:#25233A}
 /* ---------- membership note, after a win ---------- */
 .md-daily .offer{display:flex;flex-direction:column;gap:10px}
 .md-daily .offer ul{margin:0;padding-left:18px}
+
+.md-daily .help a,.md-daily .note a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.md-daily .help .num a{display:inline-block;min-height:44px;color:var(--rose)}

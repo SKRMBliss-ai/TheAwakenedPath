@@ -23,6 +23,7 @@
  */
 import { REST_DAYS, runLength, reminderIcs, googleCalendarUrl, weekReport, winSoFar } from './progress';
 import { CALM } from './calm';
+import { isCrisis } from './safety';
 import { SORT_SETS, STREAM_SETS, REFRAMES, MISSION_LIST, turn } from './content';
 
 export interface DailyOptions {
@@ -106,17 +107,17 @@ const rep=()=>S.rep||0;
 const PATTERNS=[[/\b(should|must|have to|ought)\b/i,'Should statements','Rules for yourself that turn every slip into failure.'],[/\b(always|never|everyone|nobody|everything|nothing)\b/i,'All-or-nothing','One moment gets stretched into “every time”.'],[/\b(they think|she thinks|he thinks|must think|judg|hate me|upset with me|annoyed)\b/i,'Mind reading','Guessing what others think, then treating the guess as fact.'],[/\b(what if|going to fail|will go wrong|disaster|ruin)\b/i,'Fortune telling','Predicting the worst ending before it has happened.'],[/\b(compar|better than me|than everyone|behind everyone)\b/i,'Comparison','Measuring your inside against someone else’s outside.'],[/\b(stupid|useless|failure|idiot|not good enough|loser)\b/i,'Labelling','A whole-person verdict from one moment.']];
 function fallbackGuide(topic,weather){const m=PATTERNS.find(p=>p[0].test(topic))||[null,'Overthinking loop','The mind replays the same worry, hoping to solve it by going round again.'];
  const first=(topic.split(/[.!?\n]/)[0]||topic).trim().slice(0,90);
- return {crisis:/\b(kill myself|end my life|suicid|hurt myself|self.harm|don.t want to live)\b/i.test(topic),reflection:'That sounds like a lot to carry. Thank you for putting it into words — that alone takes some of its power away.',pattern:{name:m[1],explain:m[2]},question:'If a close friend told you this, what would you gently say to them?',
+ return {crisis:isCrisis(topic),reflection:'That sounds like a lot to carry. Thank you for putting it into words — that alone takes some of its power away.',pattern:{name:m[1],explain:m[2]},question:'If a close friend told you this, what would you gently say to them?',
   cards:turn(SORT_SETS,rep()),streamThoughts:turn(STREAM_SETS,rep()),harsh:first||'I’m not handling this well.',rewrites:['This is hard, and I’m doing my best with it.','One difficult moment isn’t the whole story of me.','I can take one small step on this today.'],missions:[turn(MISSION_LIST,rep()),turn(MISSION_LIST,rep(),1)]}}
 async function askGuide(topic,weather,followUp){
- if(!opts.guide)return fallbackGuide(topic,weather);
+ if(!opts.guide||isCrisis(topic))return fallbackGuide(topic,weather);
  try{const r=await opts.guide({topic,weather,followUp,history:S.history.slice(0,6).map(e=>({date:e.date,topic:e.topic,pattern:e.pattern,rewrite:e.rewrite,mission:e.mission,feeling:e.feeling,tried:S.missionTried[e.date]||''}))});
   if(!r)throw 0;if(r.crisis)return Object.assign(fallbackGuide(topic,weather),{crisis:true});
   const fb=fallbackGuide(topic,weather);['streamThoughts','rewrites','missions'].forEach(k=>{if(!Array.isArray(r[k])||!r[k].length)r[k]=fb[k]});r.pattern=r.pattern&&r.pattern.name?r.pattern:fb.pattern;r.harsh=r.harsh||fb.harsh;r.question=r.question||fb.question;r.ai=true;return r}
  catch(e){return fallbackGuide(topic,weather)}}
 
 const CRISIS_WORDS='I’m really glad you told me. What you’re feeling matters, and you deserve support from a real person right now.';
-const HELP='<div class="help"><p class="eyebrow" style="color:var(--rose)">Talk to someone now</p><p>Tele-MANAS (India), free, any time:</p><p class="num">14416</p><p class="muted" style="font-size:14px">or 1-800-891-4416. If you are in immediate danger, call <b style="color:var(--mist)">112</b>. Outside India, contact your local emergency number.</p></div>';
+const HELP='<div class="help"><p class="eyebrow" style="color:var(--rose)">Talk to someone now</p><p>Tele-MANAS (India), free, any time:</p><p class="num"><a href="tel:14416">14416</a></p><p class="muted" style="font-size:14px">or <a href="tel:18008914416">1-800-891-4416</a>. If you are in immediate danger, call <a href="tel:112"><b style="color:var(--mist)">112</b></a>. Outside India, contact your local emergency number.</p></div>';
 
 /* ---------- session flow ---------- */
 let run=null;
@@ -189,7 +190,7 @@ SCREENS.share=()=>{const s=h('<section class="screen"></section>');s.appendChild
  const ta=h('<textarea class="box" id="share-text" aria-label="What is on your mind" placeholder="e.g. My manager went quiet after my presentation and I keep thinking I’ve messed up."></textarea>');
  const chips=h('<div class="chips" aria-label="Or start from a topic"></div>');['Work pressure','A relationship','Self-doubt','Worry about the future','Comparing myself','Feeling stuck'].forEach(c=>{const b=h('<button class="chip"></button>');b.textContent=c;b.onclick=()=>{ta.value=(ta.value?ta.value+' ':'')+c+': ';ta.focus();cta.disabled=false;soft()};chips.appendChild(b)});
  const cta=h('<button class="cta" disabled>Help me with this</button>');ta.oninput=()=>{cta.disabled=ta.value.trim().length<3};
- cta.onclick=()=>{run.topic=ta.value.trim();setPath();run.guideP=askGuide(run.topic,mood(run.before),run.followUp);chime();next()};
+ cta.onclick=()=>{if(isCrisis(ta.value)){if(MIC.on&&DICT)DICT.stop();crisisScreen();return}run.topic=ta.value.trim();setPath();run.guideP=askGuide(run.topic,mood(run.before),run.followUp);chime();next()};
  s.append(ta,micFor(ta),chips,h('<p class="note">Your words are sent securely to our AI to shape today’s practice. Your history stays on this device. This is mind practice, not therapy.</p>'),h('<div class="spacer"></div>'),cta);return s};
 
 SCREENS.guide=()=>{const s=h('<section class="screen"></section>');s.appendChild(topBar());
@@ -209,7 +210,7 @@ SCREENS.guide=()=>{const s=h('<section class="screen"></section>');s.appendChild
   const ans=h('<textarea class="box" id="guide-answer" style="min-height:80px" aria-label="Your answer" placeholder="Answer in a line, if you like"></textarea>');
   const send=h('<button class="ghost">Send</button>');const skip=h('<button class="ghost" style="border:0;color:var(--mist-2);min-height:40px">Skip to the exercises</button>');
   skip.onclick=next;
-  send.onclick=async()=>{const a=ans.value.trim();if(!a){ans.focus();return}send.disabled=true;ans.disabled=true;skip.hidden=true;if(MIC.on&&DICT)DICT.stop();am.remove();const yb=h('<div class="guide" style="justify-content:flex-end"><div class="bubble2 you"></div></div>');yb.firstElementChild.textContent=a;tail.insertBefore(yb,ans);ans.remove();send.remove();
+  send.onclick=async()=>{const a=ans.value.trim();if(!a){ans.focus();return}if(isCrisis(a)){if(MIC.on&&DICT)DICT.stop();crisisScreen();return}send.disabled=true;ans.disabled=true;skip.hidden=true;if(MIC.on&&DICT)DICT.stop();am.remove();const yb=h('<div class="guide" style="justify-content:flex-end"><div class="bubble2 you"></div></div>');yb.firstElementChild.textContent=a;tail.insertBefore(yb,ans);ans.remove();send.remove();
    const rb=h('<div class="guide"><div class="avatar" aria-hidden="true">'+ICON.star+'</div><div class="bubble2"><span class="dots"><i></i><i></i><i></i></span></div></div>');tail.appendChild(rb);const out=rb.querySelector('.bubble2');
    const fallback='That’s a wise answer. Notice how much kinder it is than what your mind was telling you. Let’s train that voice now.';
    if(opts.reply){try{const t=await opts.reply({topic:run.topic,reflection:G.reflection,question:G.question,pattern:G.pattern.name,answer:a});out.textContent=t||fallback}catch(e){out.textContent=fallback}}else out.textContent=fallback;
@@ -296,7 +297,7 @@ SCREENS.rewrite=()=>{const s=h('<section class="screen"></section>');s.appendChi
  own.oninput=()=>{if(own.value.trim()){pick=own.value.trim();opts.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed','false'));cta.disabled=false}else{pick=null;cta.disabled=true}};
  const confirmBox=h('<div style="display:flex;flex-direction:column;gap:12px"><div class="panel"><p class="eyebrow" style="color:var(--sky)">Read it once, slowly</p><p class="sentence" style="font-size:22px;margin-top:6px"></p></div><button class="cta">Continue</button></div>');
  confirmBox.querySelector('.cta').onclick=next;
- cta.onclick=()=>{run.reframe=pick;confirmBox.querySelector('.sentence').textContent='“'+pick+'”';opts.querySelectorAll('.opt').forEach(x=>x.disabled=true);own.disabled=true;twinkle();cta.replaceWith(confirmBox)};
+ cta.onclick=()=>{if(isCrisis(pick)){crisisScreen();return}run.reframe=pick;confirmBox.querySelector('.sentence').textContent='“'+pick+'”';opts.querySelectorAll('.opt').forEach(x=>x.disabled=true);own.disabled=true;twinkle();cta.replaceWith(confirmBox)};
  s.append(opts,own,h('<p class="whyline"><b>Why it works.</b> Research on self-compassion links a kinder inner voice to more resilience and steadier motivation, not less drive.</p>'),h('<div class="spacer"></div>'),cta);return s};
 
 SCREENS.reframe=()=>{const s=h('<section class="screen"></section>');s.appendChild(topBar());
@@ -362,7 +363,7 @@ let calmT=null;const stopCalm=()=>{clearInterval(calmT);calmT=null};
 function helpNow(){stopCalm();run=null;const s=h('<section class="screen"></section>');
  s.appendChild(h('<div><p class="eyebrow">Right now</p><h2>What’s happening?</h2></div>'));
  Object.keys(CALM).forEach(k=>{const b=h('<button class="opt"></button>');b.textContent=CALM[k].name;b.onclick=()=>calm(k);s.appendChild(b)});
- const back=h('<button class="ghost">Back</button>');back.onclick=home;s.append(h(HELP),h('<p class="note">New chest pain or trouble breathing needs a doctor, not a breathing exercise. Call 112.</p>'),back);app.innerHTML='';app.appendChild(s);scrollTo(0,0)}
+ const back=h('<button class="ghost">Back</button>');back.onclick=home;s.append(h(HELP),h('<p class="note">New chest pain or trouble breathing needs a doctor, not a breathing exercise. Call <a href="tel:112">112</a>.</p>'),back);app.innerHTML='';app.appendChild(s);scrollTo(0,0)}
 function calm(key){const steps=CALM[key].steps;let i=0,t=0,left=steps.reduce((a,x)=>a+x[0],0);
  const s=h('<section class="screen"><div><p class="eyebrow"></p><h2 aria-live="polite"></h2></div><div class="orbwrap"><div class="orb"><b></b></div></div><p class="phase"></p><div class="spacer"></div><button class="ghost">Stop</button></section>');
  s.querySelector('.eyebrow').textContent=CALM[key].name;const title=s.querySelector('h2'),orb=s.querySelector('.orb'),num=orb.querySelector('b'),phase=s.querySelector('.phase');
@@ -375,11 +376,11 @@ function calmDone(){const s=h('<section class="screen"><div><p class="eyebrow">T
  const again=h('<button class="ghost">Another two minutes</button>');again.onclick=helpNow;const back=h('<button class="cta">Done</button>');back.onclick=home;s.append(again,h('<div class="spacer"></div>'),back);app.innerHTML='';app.appendChild(s);chime()}
 
 /* ---------- quick taster (no account) ---------- */
-function quickStart(topic){if(fallbackGuide(topic,'').crisis){quickCrisis();return}
+function quickStart(topic){if(fallbackGuide(topic,'').crisis){crisisScreen();return}
  const harsh=/\b(should|must|always|never|stupid|useless|failure|idiot|not good enough|loser|compar)/i.test(topic);
  const worried=/\b(anxi|stress|panic|worr|overwhelm|nervous|scared|afraid|tense|angry|sleep|what if)/i.test(topic);
  run=newRun({mode:'quick',topic,guide:fallbackGuide(topic,''),steps:['before',harsh?'rewrite':worried?'breathe':'shred','after']});chime();go()}
-function quickCrisis(){const s=h('<section class="screen"></section>');s.appendChild(h('<p>'+CRISIS_WORDS+'</p>'));s.appendChild(h(HELP));
+function crisisScreen(){const s=h('<section class="screen"></section>');s.appendChild(h('<p>'+CRISIS_WORDS+'</p>'));s.appendChild(h(HELP));
  const b=h('<button class="cta">Breathe with me for a minute</button>');b.onclick=()=>{run=newRun({only:'breathe',steps:['breathe']});go()};s.appendChild(b);run=null;app.innerHTML='';app.appendChild(s)}
 function quickHome(){run=null;const s=h('<section class="screen"></section>');
  s.appendChild(h('<div><p class="eyebrow">One minute · no sign-up</p><h2>What’s on your mind?</h2><p class="lede">Put it in a line. You’ll get one short practice for it, straight away.</p></div>'));
