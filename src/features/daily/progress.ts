@@ -51,3 +51,52 @@ export function googleCalendarUrl(time: string, from = new Date()): string {
   });
   return `https://calendar.google.com/calendar/render?${q}`;
 }
+
+export interface DayEntry {
+  date: string;
+  weather?: string;
+  topic?: string;
+  pattern?: string;
+  plan?: string;
+  before?: number | null;
+  after?: number | null;
+}
+
+type Count = [string, number];
+
+const tally = (items: (string | undefined)[]): Count[] => {
+  const m = new Map<string, number>();
+  for (const i of items) if (i) m.set(i, (m.get(i) ?? 0) + 1);
+  return [...m].sort((a, b) => b[1] - a[1]);
+};
+
+const average = (nums: number[]) =>
+  nums.length ? Math.round((nums.reduce((a, b) => a + b, 0) / nums.length) * 10) / 10 : null;
+
+/** The last seven days: moods, what set things off, and which practices moved the score most. */
+export function weekReport(history: DayEntry[], tried: Record<string, string>, today: string, planNames: Record<string, string>) {
+  const week = history.filter((e) => {
+    const age = dayNumber(today) - dayNumber(e.date);
+    return age >= 0 && age < 7;
+  });
+  const scored = week.filter((e): e is DayEntry & { before: number; after: number } => !!e.before && !!e.after);
+  const byPractice = new Map<string, number[]>();
+  for (const e of scored) {
+    const name = (e.plan && planNames[e.plan]) || 'Working it through with your guide';
+    byPractice.set(name, [...(byPractice.get(name) ?? []), e.after - e.before]);
+  }
+  return {
+    sessions: week.length,
+    days: new Set(week.map((e) => e.date)).size,
+    before: average(scored.map((e) => e.before)),
+    after: average(scored.map((e) => e.after)),
+    moods: tally(week.map((e) => e.weather)),
+    patterns: tally(week.map((e) => e.pattern)),
+    topics: week.map((e) => e.topic).filter((t): t is string => !!t).slice(0, 4),
+    helped: [...byPractice]
+      .map(([name, changes]) => ({ name, change: average(changes) as number, times: changes.length }))
+      .filter((p) => p.change > 0)
+      .sort((a, b) => b.change - a.change),
+    missions: [...new Set(week.map((e) => e.date))].filter((d) => tried[d] === 'yes').length,
+  };
+}

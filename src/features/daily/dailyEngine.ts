@@ -19,7 +19,7 @@
  * Deliberately not React: it is a small state machine over a handful of
  * screens, and was verified as is. Mount with mountDailyPractice().
  */
-import { REST_DAYS, runLength, reminderIcs, googleCalendarUrl } from './progress';
+import { REST_DAYS, runLength, reminderIcs, googleCalendarUrl, weekReport } from './progress';
 
 export interface DailyOptions {
   guide?: (input: any) => Promise<any>;
@@ -131,7 +131,7 @@ const HELP='<div class="help"><p class="eyebrow" style="color:var(--rose)">Talk 
 
 /* ---------- session flow ---------- */
 let run=null;
-const newRun=(extra)=>Object.assign({only:null,i:0,mode:null,weather:'clear',topic:'',followUp:null,guide:null,guideP:null,sortOk:0,sortN:0,letGo:0,reframe:null,mission:null,before:null,after:null,plan:'',steps:[]},extra);
+const newRun=(extra)=>Object.assign({only:null,i:0,mode:null,weather:'',topic:'',followUp:null,guide:null,guideP:null,sortOk:0,sortN:0,letGo:0,reframe:null,mission:null,before:null,after:null,plan:'',steps:[]},extra);
 function startRun(only){run=newRun({only:only||null,steps:only?[only]:['checkin','before','share']});go()}
 function setPath(mode){run.mode=mode;run.steps=mode==='personal'?['checkin','before','share','guide','breathe','sort','shred','rewrite','mission','after']:['checkin','before','share','breathe','sort','stream','reframe','mission','after']}
 /* One session chosen for the person, from what this device remembers. About 3-5 minutes. */
@@ -159,6 +159,16 @@ function reminderEl(){const el=h('<div class="remind"><button class="ghost open"
  open.onclick=()=>{box.hidden=!box.hidden;open.setAttribute('aria-expanded',String(!box.hidden))};
  el.querySelector('.ics').onclick=()=>{const url=URL.createObjectURL(new Blob([reminderIcs(val())],{type:'text/calendar'}));const a=document.createElement('a');a.href=url;a.download='mind-gym-reminder.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Open the file to add it to your calendar.')};
  return el}
+/* The last seven days, from what this device remembers. */
+function report(){const names=Object.fromEntries(Object.keys(PLANS).map(k=>[k,PLANS[k].name]));const r=weekReport(S.history,S.missionTried,dayKey(),names);
+ const s=h('<section class="screen"></section>');const back=h('<button class="ghost">Back</button>');back.onclick=home;
+ s.appendChild(h('<div><p class="eyebrow">Last 7 days</p><h2>Your week</h2><p class="lede">'+r.days+(r.days===1?' day':' days')+' practised, '+r.sessions+(r.sessions===1?' session':' sessions')+'.'+(r.sessions<3?' A few more sessions will make patterns easier to see.':'')+'</p></div>'));
+ const card=(title,lines)=>{if(!lines.length)return;const c=h('<div class="panel"><p class="eyebrow">'+title+'</p></div>');lines.forEach(l=>{const p=h('<p></p>');p.textContent=l;c.appendChild(p)});s.appendChild(c)};
+ const times=n=>n===1?'once':n+' times';
+ card('How you felt',[].concat(r.before!==null?['Average score: '+r.before+' before practice, '+r.after+' after.']:[],r.moods.map(m=>((WX[m[0]]||{}).label||m[0])+' mind: '+times(m[1]))));
+ card('What set things off',r.patterns.map(p=>p[0]+': '+times(p[1])).concat(r.topics.map(t=>'“'+t+'”')));
+ card('What helped',r.helped.map(p=>p.name+': up '+p.change+' on average ('+times(p.times)+')').concat(r.missions?['You tried your real-life mission '+times(r.missions)+'.']:[]));
+ s.append(h('<p class="note">Made on this device from your own entries. It is not a diagnosis.</p>'),h('<div class="spacer"></div>'),back);app.innerHTML='';app.appendChild(s);scrollTo(0,0)}
 function startToday(){const p=pickPlan();run=newRun({mode:'today',plan:p.key,steps:['before',...p.steps,'mission','after']});go()}
 function go(){if(MIC.on&&DICT)DICT.stop();const id=run.steps[run.i];app.innerHTML='';app.appendChild(SCREENS[id]());scrollTo(0,0)}
 function next(){run.i++;if(run.i>=run.steps.length){if(run.only){toast(run.only==='breathe'?'Nicely done. Come back any time.':'Lighter already.');home()}else if(run.mode==='quick')quickDone();else finish()}else go()}
@@ -388,6 +398,7 @@ function home(){if(opts.quick){if(MIC.on&&DICT)DICT.stop();quickHome();return}ru
  const t=h('<div class="today"><p class="eyebrow">'+(done?'Done for today':'Today’s session · 3–5 min')+'</p><h2>'+(done?'Come back tomorrow':esc(plan.name))+'</h2><p class="muted" style="font-size:15px">'+(done?'Or practise again if you’d like to.':esc(plan.why))+'</p><button class="cta">'+(done?'Practise again':ICON.play+' Start today')+'</button><button class="ghost own">Something on your mind? Tell your guide</button></div>');
  t.querySelector('.cta').onclick=()=>{chime();startToday()};t.querySelector('.own').onclick=()=>{chime();startRun()};s.appendChild(t);
  s.appendChild(journeyEl(done));
+ if(!S.example&&S.history.length){const w=h('<button class="ghost">See your week</button>');w.onclick=report;s.appendChild(w)}
  const wk=h('<div><p class="eyebrow" style="color:var(--mist-2)">This week</p><div class="week" style="margin-top:8px"></div></div>');const tdy=(new Date().getDay()+6)%7;
  ['M','T','W','T','F','S','S'].forEach((d,i)=>{const dt=new Date();dt.setDate(dt.getDate()-(tdy-i));const past=i<tdy&&S.days.includes(dayKey(dt));wk.lastChild.appendChild(h('<div><span>'+d+'</span><i class="'+(i===tdy?(done?'done':'now'):(past?'done':''))+'"></i></div>'))});wk.appendChild(h('<p class="note" style="margin-top:8px">Rest days are fine. Your run carries on with up to '+REST_DAYS+' of them in a row.</p>'));s.appendChild(wk);s.appendChild(reminderEl());
  s.appendChild(h('<p class="eyebrow" style="color:var(--mist-2)">For hard moments</p>'));
