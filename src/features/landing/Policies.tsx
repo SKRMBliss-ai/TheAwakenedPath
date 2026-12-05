@@ -7,6 +7,20 @@ import SiteBackdrop from '../../components/site/SiteBackdrop';
 import { ShieldCheck, Lock, FileText, ArrowLeft, Mail, MessageSquare } from 'lucide-react';
 import { usePageView } from '../../lib/analytics';
 
+import { refundOf } from '../catalog/catalog';
+
+/** One row per thing we sell; the wording comes from catalog.ts, which checkout also shows. */
+const REFUND_ROWS: [string, string][] = [
+  ['Feelings & Emotions course', 'emotion_feelings_course'],
+  ['Adult Mind Gym (monthly or yearly)', 'membership_monthly'],
+  ['Kids Mind Gym, monthly', 'kids_zoom_monthly'],
+  ['Kids Mind Gym, yearly', 'kids_zoom_yearly'],
+  ['Kids + Adult Mind Gym, monthly', 'family_monthly'],
+  ['Kids + Adult Mind Gym, yearly', 'family_yearly'],
+  ['Mantra Pass and Meditation Music Pass', 'mantra_lifetime_pass'],
+  ['All Access', 'all_access'],
+];
+
 const CONTACT_EMAIL = 'connect@skrmblissai.in';
 const WHATSAPP_HUMAN = '+91 82175 81238';
 const LAST_UPDATED = 'July 5, 2026';
@@ -205,12 +219,17 @@ export default function Policies() {
             }}
           >
             <p style={{ fontSize: 16, fontWeight: 700, margin: '0 0 6px', color: ink }}>
-              🛡️ 100% Money-Back Guarantee — Anytime, No Questions Asked.
+              🛡️ 100% money back, no questions asked, within each plan&apos;s window.
             </p>
-            <p style={{ fontSize: 14.5, lineHeight: 1.6, color: inkSub, margin: 0 }}>
-              If the course doesn&apos;t resonate with you for any reason, simply let us know and we will refund you in full.
-              There are no complex forms to fill and no justification needed.
+            <p style={{ fontSize: 14.5, lineHeight: 1.6, color: inkSub, margin: '0 0 12px' }}>
+              If something doesn&apos;t resonate with you, simply let us know and we will refund you in full.
+              There are no complex forms to fill and no justification needed. The window depends on what you bought:
             </p>
+            <ul style={{ fontSize: 14.5, lineHeight: 1.7, color: inkSub, margin: 0, paddingLeft: 20 }}>
+              {REFUND_ROWS.map(([label, id]) => (
+                <li key={id}><strong style={{ color: ink }}>{label}:</strong> {refundOf(id)}</li>
+              ))}
+            </ul>
           </div>
 
           <div
@@ -224,10 +243,10 @@ export default function Policies() {
             }}
           >
             <p style={{ fontSize: 16, fontWeight: 700, margin: '0 0 6px', color: ink }}>
-              Mantra Pass (Soulful Mantra Studio): full refund within 7 days
+              Mantra Pass and Meditation Music Pass: full refund within 7 days
             </p>
             <p style={{ fontSize: 14.5, lineHeight: 1.6, color: inkSub, margin: 0 }}>
-              If the Mantra Pass is not right for you, tell us within 7 days of your payment and we will refund you in full,
+              If a pass is not right for you, tell us within 7 days of your payment and we will refund you in full,
               with no questions asked. After 7 days the pass is not refundable. Access to the pass ends when a refund is made.
             </p>
           </div>

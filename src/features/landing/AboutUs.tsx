@@ -94,9 +94,9 @@ const LINEAGE = [
 
 const PROMISE = [
   { title: 'Nothing here is theory', body: 'Every practice was lived through before it was taught. If it did not work in the worst year of her life, it did not make it in.' },
-  { title: 'Pay what it is worth to you', body: 'Our courses are pay-what-you-feel with a real floor, not a fake discount. If money is the obstacle, it should not be the obstacle.' },
+  { title: 'Honest prices', body: 'Every price is on one page, paid in the open. No struck-through "was" prices and no countdown clocks.' },
   { title: 'We name our sources', body: 'The teachers named on this page did the original work. We point you to them rather than dressing their ideas up as our own.' },
-  { title: 'Leave whenever you want', body: 'No lock-in, no auto-renewing trap, and a 14-day refund on anything paid — asked for by email, granted without an interrogation.' },
+  { title: 'Leave whenever you want', body: 'Cancel when you like, and ask for a refund by email, granted without an interrogation. Each plan’s refund window is on our refund policy page.' },
 ];
 
 export default function AboutUs() {
@@ -477,7 +477,7 @@ export default function AboutUs() {
               fontFamily: SERIF, fontSize: 'clamp(18px, 2.2vw, 24px)', fontStyle: 'italic',
               color: ink, lineHeight: 1.6, textAlign: 'center', margin: '48px auto 0', maxWidth: 620,
             }}>
-              &ldquo;Take what you need. Give what you can. Everything here is offered pay-what-you-feel.&rdquo;
+              &ldquo;Take what you need. Try a practice free before you pay for anything.&rdquo;
             </p>
             <p style={{
               fontFamily: SANS, fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase',

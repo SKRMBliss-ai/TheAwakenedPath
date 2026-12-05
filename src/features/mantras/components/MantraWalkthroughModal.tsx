@@ -4,6 +4,7 @@ import { X, Repeat, Sunrise, ListMusic, Moon, ShieldCheck, CheckCircle2 } from '
 import { type Palette } from '../../../lib/siteTheme';
 import { SERIF, SANS } from '../../../components/site/SiteChrome';
 import { passPrice } from '../mantraData';
+import { refundOf } from '../../catalog/catalog';
 
 interface MantraWalkthroughModalProps {
   isOpen: boolean;
@@ -153,7 +154,7 @@ export const MantraWalkthroughModal: React.FC<MantraWalkthroughModalProps> = ({ 
                     {
                       icon: ShieldCheck,
                       title: 'Pay Once, Lifetime Access',
-                      desc: `Just ${passPrice()} once. All future mantras added free. 14-day refund guarantee.`,
+                      desc: `Just ${passPrice()} once. All future mantras added free. ${refundOf('mantra_lifetime_pass')}`,
                     },
                   ].map(({ icon: Icon, title, desc }) => (
                     <div
@@ -206,7 +207,7 @@ export const MantraWalkthroughModal: React.FC<MantraWalkthroughModalProps> = ({ 
                   style={{ color: palette.INK2 }}
                   className="text-xs m-0"
                 >
-                  Pay once, keep forever. 14-day full refund guarantee.
+                  Pay once, keep forever. {refundOf('mantra_lifetime_pass')}
                 </p>
               </div>
               <a
