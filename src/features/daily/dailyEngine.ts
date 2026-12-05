@@ -99,13 +99,6 @@ const ICON={
  mic:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>',
  speaker:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 010 7"/></svg>'
 };
-const WX={
- clear:{label:'Clear',sub:'Light and steady',color:'#F5C46B',line:'Lovely. Let’s train while it’s easy, so it’s there when it’s hard.',svg:'<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="6.5"/><path d="M20 5v4M20 31v4M5 20h4M31 20h4M9.4 9.4l2.8 2.8M27.8 27.8l2.8 2.8M9.4 30.6l2.8-2.8M27.8 12.2l2.8-2.8"/></svg>'},
- cloudy:{label:'Cloudy',sub:'A bit heavy',color:'#A9C2F5',line:'Thanks for noticing. A few gentle minutes can lift the edge off.',svg:'<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 29h17a6 6 0 000-12 8.5 8.5 0 00-16-1.5A7 7 0 0012 29z"/></svg>'},
- foggy:{label:'Foggy',sub:'Scattered, busy',color:'#B9C1DA',line:'Busy minds benefit the most. Let’s clear a little space.',svg:'<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14h20M12 20h22M6 26h22M14 32h16"/></svg>'},
- stormy:{label:'Stormy',sub:'Upset or anxious',color:'#F3A28E',line:'You showed up anyway. That matters. We’ll go slowly.',svg:'<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 25h17a6 6 0 000-12 8.5 8.5 0 00-16-1.5A7 7 0 0012 25z"/><path d="M21 25l-4 6h5l-3 5"/></svg>'}
-};
-
 /* How many sessions this person has finished: steps through the material so each day differs. */
 const rep=()=>S.rep||0;
 
@@ -128,8 +121,10 @@ const HELP='<div class="help"><p class="eyebrow" style="color:var(--rose)">Talk 
 /* ---------- session flow ---------- */
 let run=null;
 const newRun=(extra)=>Object.assign({only:null,i:0,mode:null,weather:'',topic:'',followUp:null,guide:null,guideP:null,sortOk:0,sortN:0,letGo:0,reframe:null,mission:null,before:null,after:null,plan:'',steps:[]},extra);
-function startRun(only){run=newRun({only:only||null,steps:only?[only]:['checkin','before','share']});go()}
-function setPath(mode){run.mode=mode;run.steps=mode==='personal'?['checkin','before','share','guide','breathe','sort','shred','rewrite','mission','after']:['checkin','before','share','breathe','sort','stream','reframe','mission','after']}
+function startRun(only){run=newRun({only:only||null,steps:only?[only]:['before','share']});go()}
+function setPath(){run.mode='personal';run.steps=['before','share','guide','breathe','sort','rewrite','mission','after']}
+/* The guide's idea of how heavy today is, from the 1-10 score. */
+const mood=n=>!n?'Clear':n<=3?'Stormy':n<=5?'Cloudy':n<=7?'Foggy':'Clear';
 /* One session chosen for the person, from what this device remembers. About 3-5 minutes. */
 const PLANS={
  settle:{name:'Settle a busy mind',steps:['breathe','stream','reframe']},
@@ -161,7 +156,7 @@ function report(){const names=Object.fromEntries(Object.keys(PLANS).map(k=>[k,PL
  s.appendChild(h('<div><p class="eyebrow">Last 7 days</p><h2>Your week</h2><p class="lede">'+r.days+(r.days===1?' day':' days')+' practised, '+r.sessions+(r.sessions===1?' session':' sessions')+'.'+(r.sessions<3?' A few more sessions will make patterns easier to see.':'')+'</p></div>'));
  const card=(title,lines)=>{if(!lines.length)return;const c=h('<div class="panel"><p class="eyebrow">'+title+'</p></div>');lines.forEach(l=>{const p=h('<p></p>');p.textContent=l;c.appendChild(p)});s.appendChild(c)};
  const times=n=>n===1?'once':n+' times';
- card('How you felt',[].concat(r.before!==null?['Average score: '+r.before+' before practice, '+r.after+' after.']:[],r.moods.map(m=>((WX[m[0]]||{}).label||m[0])+' mind: '+times(m[1]))));
+ card('How you felt',[].concat(r.before!==null?['Average score: '+r.before+' before practice, '+r.after+' after.']:[],r.moods.map(m=>m[0].charAt(0).toUpperCase()+m[0].slice(1)+' mind: '+times(m[1]))));
  card('What set things off',r.patterns.map(p=>p[0]+': '+times(p[1])).concat(r.topics.map(t=>'“'+t+'”')));
  card('What helped',r.helped.map(p=>p.name+': up '+p.change+' on average ('+times(p.times)+')').concat(r.missions?['You tried your real-life mission '+times(r.missions)+'.']:[]));
  s.append(h('<p class="note">Made on this device from your own entries. It is not a diagnosis.</p>'),h('<div class="spacer"></div>'),back);app.innerHTML='';app.appendChild(s);scrollTo(0,0)}
@@ -186,12 +181,6 @@ SCREENS.after=()=>{const s=h('<section class="screen"></section>');s.appendChild
  const out=h('<div aria-live="polite"></div>');const cta=h('<button class="cta" hidden>Finish</button>');cta.onclick=next;
  s.appendChild(scale(n=>{run.after=n;out.innerHTML='';out.appendChild(changeEl(run.before,n));cta.hidden=false}));s.append(out,h('<div class="spacer"></div>'),cta);return s};
 
-SCREENS.checkin=()=>{const s=h('<section class="screen"></section>');s.appendChild(topBar());
- s.appendChild(h('<div><p class="eyebrow">Notice</p><h2>What’s the weather in your mind?</h2><p class="lede">No right answer. Just notice.</p></div>'));
- const g=h('<div class="weather" role="group" aria-label="Mind weather"></div>');const reply=h('<p class="reply"></p>');const cta=h('<button class="cta" disabled>Continue</button>');
- Object.keys(WX).forEach(k=>{const w=WX[k];const b=h('<button class="wx" aria-pressed="false">'+w.svg+'<b>'+w.label+'</b><span>'+w.sub+'</span></button>');b.onclick=()=>{g.querySelectorAll('.wx').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');run.weather=k;reply.textContent=w.line;cta.disabled=false;soft()};g.appendChild(b)});
- cta.onclick=next;s.append(g,reply,h('<div class="spacer"></div>'),cta);return s};
-
 SCREENS.share=()=>{const s=h('<section class="screen"></section>');s.appendChild(topBar());
  s.appendChild(h('<div><p class="eyebrow">Your space</p><h2>What’s on your mind today?</h2><p class="lede">The thought that keeps coming back. Type it or say it, the way you’d tell a friend.</p></div>'));
  const last=S.history.find(e=>e.topic);
@@ -200,9 +189,8 @@ SCREENS.share=()=>{const s=h('<section class="screen"></section>');s.appendChild
  const ta=h('<textarea class="box" id="share-text" aria-label="What is on your mind" placeholder="e.g. My manager went quiet after my presentation and I keep thinking I’ve messed up."></textarea>');
  const chips=h('<div class="chips" aria-label="Or start from a topic"></div>');['Work pressure','A relationship','Self-doubt','Worry about the future','Comparing myself','Feeling stuck'].forEach(c=>{const b=h('<button class="chip"></button>');b.textContent=c;b.onclick=()=>{ta.value=(ta.value?ta.value+' ':'')+c+': ';ta.focus();cta.disabled=false;soft()};chips.appendChild(b)});
  const cta=h('<button class="cta" disabled>Help me with this</button>');ta.oninput=()=>{cta.disabled=ta.value.trim().length<3};
- cta.onclick=()=>{run.topic=ta.value.trim();setPath('personal');run.guideP=askGuide(run.topic,WX[run.weather].label,run.followUp);chime();next()};
- const good=h('<button class="ghost">Nothing specific — you choose for me</button>');good.onclick=()=>{setPath('learning');soft();next()};
- s.append(ta,micFor(ta),chips,h('<p class="note">Your words are sent securely to shape today’s practice around you. Your history stays on this device only.</p>'),h('<div class="spacer"></div>'),cta,good);return s};
+ cta.onclick=()=>{run.topic=ta.value.trim();setPath();run.guideP=askGuide(run.topic,mood(run.before),run.followUp);chime();next()};
+ s.append(ta,micFor(ta),chips,h('<p class="note">Your words are sent securely to our AI to shape today’s practice. Your history stays on this device. This is mind practice, not therapy.</p>'),h('<div class="spacer"></div>'),cta);return s};
 
 SCREENS.guide=()=>{const s=h('<section class="screen"></section>');s.appendChild(topBar());
  s.appendChild(h('<div><p class="eyebrow">Your guide</p><h2>Let’s look at it together</h2></div>'));
@@ -213,7 +201,7 @@ SCREENS.guide=()=>{const s=h('<section class="screen"></section>');s.appendChild
  run.guideP.then(G=>{run.guide=G;const b=g.querySelector('.bubble2');
   if(G.crisis){b.innerHTML='';b.append(h('<p>'+CRISIS_WORDS+'</p>'));
    tail.appendChild(h(HELP));
-   cta.textContent='Breathe with me for a minute';cta.hidden=false;run.steps=['checkin','before','share','guide','breathe'];return}
+   cta.textContent='Breathe with me for a minute';cta.hidden=false;run.steps=['before','share','guide','breathe'];return}
   b.innerHTML='';const p=h('<p></p>');p.textContent=G.reflection;b.appendChild(p);
   const pat=h('<div style="margin-top:12px"><span class="pattern"></span><p class="muted" style="font-size:14px;margin-top:6px"></p></div>');pat.querySelector('.pattern').textContent='Pattern: '+G.pattern.name;pat.querySelector('p').textContent=G.pattern.explain;b.appendChild(pat);
   const q=h('<p style="margin-top:12px;font-weight:700"></p>');q.textContent=G.question;b.appendChild(q);
