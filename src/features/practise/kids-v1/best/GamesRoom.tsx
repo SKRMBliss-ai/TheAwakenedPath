@@ -15,7 +15,7 @@ import { Steady } from '../ui/Steady';
 import { STEADY_GROWNUP } from '../kit/steady';
 import { childAge } from '../kit/band';
 import { createPracticeSession, createScenarioPool, eligibleScenarios } from '../kit/behaviourPractice';
-import { withLiveGames } from '../kit/liveContent';
+import { withLiveGames } from '../kit/liveGames';
 import { themeForFeeling, roomIdForTheme, type GamesTheme } from '../kit/gamesRoomThemes';
 import { todaysFeeling } from '../kit/todaysFeeling';
 import * as sound from '../kit/sound';

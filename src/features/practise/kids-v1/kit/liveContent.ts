@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import type { AgeBand, SafetyRouting, Theme } from './storyLabContent';
-import {
-  BEHAVIOUR_PILLARS, CATEGORISED_SCENARIOS, type BehaviourPillar, type PillarScenario,
+/* Types only: the question file itself is large and belongs to the Games Room. */
+import type {
+  BEHAVIOUR_PILLARS, BehaviourPillar, PillarScenario,
 } from '../../../../assets/mind-gym-180-balanced-behaviour-scenarios';
 import { MAX_PAGES, MAX_PAGE_TEXT, type ParentStory } from '../../../kids/delight';
 
@@ -31,7 +32,12 @@ export const THEMES = [
   'rejection', 'failure', 'unfairness', 'uncertainty', 'loss', 'conflict', 'pressure', 'comparison', 'bright',
 ] as const satisfies readonly Theme[];
 export const AGE_BANDS = ['3-5', '6-8', '9-11', '12-14'] as const satisfies readonly AgeBand[];
-export const PILLARS = Object.keys(BEHAVIOUR_PILLARS) as BehaviourPillar[];
+/** Checked against the question file by the compiler, without importing it. */
+const PILLAR_TITLES: { [K in BehaviourPillar]: (typeof BEHAVIOUR_PILLARS)[K]['title'] } = {
+  BeKind: 'Be Kind', TellTheTruth: 'Tell the Truth', MakeGoodChoices: 'Make Good Choices',
+  IncludeEveryone: 'Include Everyone', TakeCareOfMyBody: 'Take Care of My Body', HelpOthers: 'Help Others',
+};
+export const PILLARS = Object.keys(PILLAR_TITLES) as BehaviourPillar[];
 /** The Feelings Crew who comment on a Games Room question, as the 180 built-in ones use them. */
 export const CREW = ['sunny', 'willow', 'pip', 'fizz', 'coco', 'sage', 'ember', 'lull'] as const;
 
@@ -151,7 +157,7 @@ function gameFrom(id: string, d: Data): LiveGame | null {
   const game: LiveGame = {
     id, pillar,
     behaviour: ROOM_FOR_PILLAR[pillar],
-    world: BEHAVIOUR_PILLARS[pillar].title,
+    world: PILLAR_TITLES[pillar],
     title: str(d.title, 60),
     setup: str(d.setup, 300),
     reactions: list(d.reactions).slice(0, 4)
@@ -249,21 +255,4 @@ export function addedLines(prefix: string, texts: Record<string, LiveText> = use
 /** Normalised feeling id for a label a child picked ("Worried" -> "worried"). */
 export function feelingId(feeling: string | undefined): string {
   return (feeling ?? '').trim().toLowerCase();
-}
-
-const BUILT_IN_GAME_IDS = new Set(CATEGORISED_SCENARIOS.map((s) => s.id));
-
-/** The Games Room's questions for one room, with admin changes, hidden ones and new ones applied. */
-export function withLiveGames(pillar: BehaviourPillar, age: number | undefined, base: PillarScenario[]): PillarScenario[] {
-  const games = useLiveContent.getState().games;
-  if (!games.length) return base;
-  const byId = new Map(games.map((g) => [g.id, g]));
-  const builtIn = base
-    .filter((s) => !byId.get(s.id)?.hidden)
-    .map((s) => byId.get(s.id) ?? s);
-  const fits = (g: LiveGame) => age === undefined
-    || ((g.minAge === undefined || age >= g.minAge) && (g.maxAge === undefined || age <= g.maxAge));
-  const added = games.filter((g) => !g.hidden && g.pillar === pillar && !BUILT_IN_GAME_IDS.has(g.id) && fits(g));
-  const merged = [...builtIn, ...added];
-  return merged.length ? merged : base;
 }

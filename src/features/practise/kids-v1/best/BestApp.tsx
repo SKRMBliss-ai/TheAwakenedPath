@@ -1,28 +1,20 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, Volume2, VolumeX } from 'lucide-react';
 import { useKidStore } from '../../../kids/store';
 import { isMuted, setMuted } from '../../../../lib/sfx';
 import { BEHAVIOURS } from '../../../kids/data';
-import { RewardsScreen, Friends } from '../../../kids/screens';
 import { CHROME, Cta, FONT, QuietProvider, BackButton, GrownUpExit } from '../ui/chrome';
 import { useMotion, useQuiet } from '../ui/quiet';
 import { useIdleChrome } from '../ui/idleChrome';
 import { RoomScene } from '../ui/scene';
 import { timeOfDayForHour } from '../rooms';
 import { GrownUp } from '../GrownUp';
-import { DeepDive } from './DeepDive';
 import { HubBoy, HubGreeting, HubHotspot, HubStage, HUB_BOXES, PhoneHub, type Hotspot, type HotspotKey } from './PaintedHub';
 import { FloatingJar } from './FloatingJar';
 import { DoorHandle } from '../ui/DoorHandle';
-import { HelpChirpy } from './HelpChirpy';
-import { StoryLabRoom } from './StoryLabRoom';
 import type { DeepDiveAnswers } from './DeepDive';
-import { TruthLabRoom } from './TruthLabRoom';
-import { ReflectionRoom } from './ReflectionRoom';
-import { DiaryRoom } from './DiaryRoom';
 import { VIRTUE_ROOMS, PAUSE_ROOM, accentFor, artRoomFor, type VirtueRoom } from './rooms';
-import { VirtueRoomView } from './VirtueRoomView';
 import { ChirpyRemembers } from './ChirpyRemembers';
 import { ChirpyArc } from './ChirpyArc';
 import { GuessWhat } from './GuessWhat';
@@ -31,21 +23,11 @@ import { SecretGameBack, SecretGameGiven } from './SecretGame';
 import { ReleasedSky } from './LetThemGo';
 import { TheVisitor } from './TheVisitor';
 import { NoteFound } from './NoteFound';
-import { LeaveANote } from './LeaveANote';
-import { OneMinute } from './OneMinute';
-import { SeasonEnd } from './SeasonEnd';
-import { FirstNight } from './FirstNight';
 import { useKidAccountSync } from '../kit/kidAccount';
 import { loadLiveContent } from '../kit/liveContentApi';
 import { HomeScreen } from './HomeScreen';
-import { GamesRoom } from './GamesRoom';
-import { Garden } from './Garden';
-import { MyCorner } from './MyCorner';
-import { AdventureMap } from './AdventureMap';
-import { BuddiesRoom } from './buddies/BuddiesRoom';
 import { RewardLayer } from './buddies/RewardLayer';
 import { ChildBadge } from './ChildBadge';
-import { ROOM_PILLARS } from '../kit/behaviourPractice';
 import { seasonJustEnded, type Keepsake } from '../kit/seasons';
 import { reportingDay, type ReportingDay } from '../kit/reportingDay';
 import { visitorForToday, type Visitor } from '../kit/visitor';
@@ -59,6 +41,28 @@ import { COMPANY } from '../kit/feelingCompanions';
 import { markVisit, releasedCount } from '../kit/sky';
 import { startSkyAmbience, stopAmbience } from '../kit/ambience';
 import * as sound from '../kit/sound';
+import { NightLoader } from './NightLoader';
+
+/* Every screen but home arrives when it is first opened. GrownUp stays in the
+   main bundle: the safety page must never wait on the network. */
+const DeepDive = lazy(() => import('./DeepDive').then((m) => ({ default: m.DeepDive })));
+const StoryLabRoom = lazy(() => import('./StoryLabRoom').then((m) => ({ default: m.StoryLabRoom })));
+const TruthLabRoom = lazy(() => import('./TruthLabRoom').then((m) => ({ default: m.TruthLabRoom })));
+const ReflectionRoom = lazy(() => import('./ReflectionRoom').then((m) => ({ default: m.ReflectionRoom })));
+const DiaryRoom = lazy(() => import('./DiaryRoom').then((m) => ({ default: m.DiaryRoom })));
+const VirtueRoomView = lazy(() => import('./VirtueRoomView').then((m) => ({ default: m.VirtueRoomView })));
+const Garden = lazy(() => import('./Garden').then((m) => ({ default: m.Garden })));
+const MyCorner = lazy(() => import('./MyCorner').then((m) => ({ default: m.MyCorner })));
+const AdventureMap = lazy(() => import('./AdventureMap').then((m) => ({ default: m.AdventureMap })));
+const HelpChirpy = lazy(() => import('./HelpChirpy').then((m) => ({ default: m.HelpChirpy })));
+const OneMinute = lazy(() => import('./OneMinute').then((m) => ({ default: m.OneMinute })));
+const LeaveANote = lazy(() => import('./LeaveANote').then((m) => ({ default: m.LeaveANote })));
+const FirstNight = lazy(() => import('./FirstNight').then((m) => ({ default: m.FirstNight })));
+const SeasonEnd = lazy(() => import('./SeasonEnd').then((m) => ({ default: m.SeasonEnd })));
+const BuddiesRoom = lazy(() => import('./buddies/BuddiesRoom').then((m) => ({ default: m.BuddiesRoom })));
+const PracticeRoom = lazy(() => import('./PracticeRoom'));
+const RewardsScreen = lazy(() => import('../../../kids/screens').then((m) => ({ default: m.RewardsScreen })));
+const Friends = lazy(() => import('../../../kids/screens').then((m) => ({ default: m.Friends })));
 
 /**
  * MIND GYM — the one app.
@@ -215,7 +219,7 @@ export default function BestApp({ onExitGym }: { onExitGym: () => void }) {
 
   // The gym's own opening, not the shared one — see FirstNight. The old
   // Onboarding is still what MyBestEveryDay uses and is untouched.
-  if (!onboarded) return <FirstNight />;
+  if (!onboarded) return <Suspense fallback={<NightLoader />}><FirstNight /></Suspense>;
 
   /*
     THE CURTAIN COMES DOWN OVER EVERYTHING. A season ending is not a card on
@@ -227,7 +231,9 @@ export default function BestApp({ onExitGym }: { onExitGym: () => void }) {
   if (seasonOver) {
     return (
       <QuietProvider quiet={quiet}>
-        <SeasonEnd keepsake={seasonOver} onDone={() => setSeasonOver(null)} />
+        <Suspense fallback={<NightLoader />}>
+          <SeasonEnd keepsake={seasonOver} onDone={() => setSeasonOver(null)} />
+        </Suspense>
       </QuietProvider>
     );
   }
@@ -258,6 +264,7 @@ export default function BestApp({ onExitGym }: { onExitGym: () => void }) {
             key={view.at + (view.at === 'room' ? view.room.id : '')}
             {...archWipe(plainMotion)}
           >
+            <Suspense fallback={<NightLoader />}>
             {view.at === 'map' && (
               <HomeScreen
                 name={name}
@@ -282,8 +289,8 @@ export default function BestApp({ onExitGym }: { onExitGym: () => void }) {
             {view.at === 'corner' && <MyCorner fresh={view.fresh} onExit={back} onGrownUp={() => setView({ at: 'grownup' })} onGarden={() => setView({ at: 'garden' })} onAdventure={() => setView({ at: 'adventure' })} />}
             {view.at === 'adventure' && <AdventureMap onExit={back} onGrownUp={() => setView({ at: 'grownup' })} onCorner={() => setView({ at: 'corner' })} />}
 
-            {view.at === 'practice' && <GamesRoom key={view.room.id}
-              room={view.room} pillar={ROOM_PILLARS[view.room.id]} onExit={back}
+            {view.at === 'practice' && <PracticeRoom key={view.room.id}
+              room={view.room} onExit={back}
               onGrownUp={() => setView({ at: 'grownup' })} onCorner={() => setView({ at: 'corner' })} />}
 
             {/*
@@ -376,6 +383,7 @@ export default function BestApp({ onExitGym }: { onExitGym: () => void }) {
             {view.at === 'friends' && <Panel onClose={back}><Friends /></Panel>}
             {view.at === 'rewards' && <Panel onClose={back}><RewardsScreen /></Panel>}
             {view.at === 'grownup' && <GrownUp onBack={back} />}
+            </Suspense>
           </motion.div>
         </AnimatePresence>
         {/* Stars landing, wherever they are earned: see buddies/RewardLayer.
