@@ -1492,3 +1492,33 @@
 @media(max-width:760px),(max-aspect-ratio:1/1){
   .hs-note{position:relative;left:auto;top:auto;translate:none;width:auto;margin:0 4vw 2vw 24vw;flex:none}
 }
+
+/* ===== Readable text: nothing a child needs is under 12px ===== */
+.mg-home .hb-name,.mg-home .hb-left{font-size:12px}
+.mg-home .hb-badge small{font-size:8.5px}
+@media(max-width:760px){.mg-home .hs-meet-m,.mg-home .mg-tapme{font-size:max(13px,3vw)}.mg-home .hs-meet-m em{font-size:12px}}
+.mg-home .hs-meet,.mg-home .hs-meet em{font-size:max(12px,.85vw)}
+
+/* Rooms list on a phone: no sun over the title, no empty bands between the shelves. */
+@media(max-width:760px){
+  .mg-home .hs-card p{font-size:max(11.5px,3.1vw);line-height:1.2}
+  .mg-home .mg-logo small{display:none}
+  .hs-rooms .mg-shelf-title>span{display:none}
+  .hs-rooms .mg-shelf{grid-template-rows:repeat(4,clamp(112px,16svh,150px))}
+}
+
+/* Tablet held upright: the phone column drawn at 74%, so it fits the screen and
+   the explorer no longer covers the cards. Buttons are sized up to stay 44px+. */
+@media(min-width:600px) and (max-aspect-ratio:1/1){
+  .mg-home .hs-stage{zoom:.74;min-height:calc(100svh / .74)}
+  .mg-home .hs-side-l{width:28vw}
+  .mg-home .hs-quick>button,.mg-home .mg-sound,.mg-home .hb-hud-open,.mg-home .mg-safety button{min-height:60px}
+  .mg-home .mg-sound{min-width:60px}
+  .mg-home .hs-quick>button{font-size:20px}
+  .mg-home .hs-meet-m{top:14vw;font-size:19px}
+}
+/* Rooms list held upright: no sideways scroll, and no sun over the title. */
+@media(max-aspect-ratio:1/1){
+  .hs-rooms .hs-rooms-panel{overflow-x:hidden}
+  .hs-rooms .mg-shelf-title>span{display:none}
+}

@@ -835,3 +835,14 @@
 
 /* Touch: the plant is a button too. */
 .gr-plant-btn{min-width:44px;min-height:44px}
+
+/* ===== Readable and tappable on small screens ===== */
+.gr-room .gr-chip{font-size:13px;min-height:44px}
+.gr-room .gr-board-ribbon>span{font-size:12.5px}
+.gr-room .gr-board-content p{font-size:max(13px,1em)}
+.gr-room .gr-plaque,.gr-room .gr-bubble,.gr-room .stk-hud-note,.gr-room .stk-hud-head b{font-size:max(12.5px,1em)}
+.gr-room .gr-prompt,.gr-room .gr-prompt>span{font-size:max(13px,1em)}
+/* The speaker is drawn small on the board; its touch area is not. */
+.gr-room .gr-board button::after{content:'';position:absolute;inset:-12px}
+/* The name tag in this corner already says the age; the second badge sat behind it. */
+.gr-room .gr-statcard:has(.child-badge) .gr-age-badge{display:none}

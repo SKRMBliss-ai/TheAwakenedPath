@@ -25,3 +25,6 @@
 .fk-intro-card button{min-height:44px;margin-top:6px;padding:8px 22px;border:0;border-radius:30px;background:linear-gradient(#ff9ad0,#a85cff);color:#fff;font-weight:900;font-size:16px}
 @media(max-width:760px){.fk-shelf{top:auto;bottom:84px;right:auto;left:50%;transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.fk-orb,.fk-orb.is-fresh .fk-glass{animation:none}}
+
+/* Phone: sit above the tray instead of on top of it. */
+@media(max-width:760px){.fk-shelf{bottom:184px}.fk-row{padding-top:6px}.fk-title{min-height:44px;margin:-6px 0}}
