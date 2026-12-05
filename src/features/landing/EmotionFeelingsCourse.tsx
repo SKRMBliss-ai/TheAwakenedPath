@@ -12,7 +12,7 @@ import { getAuth } from 'firebase/auth';
 import { useRazorpay } from '../../hooks/useRazorpay';
 import { usePaypal } from '../../hooks/usePaypal';
 import { usePageSeo } from '../../lib/seo';
-import { priceOf, refundOf } from '../catalog/catalog';
+import { priceOf, product, refundOf } from '../catalog/catalog';
 import { useSiteTheme } from '../../lib/siteTheme';
 import { SiteHeader, SiteFooter } from '../../components/site/SiteChrome';
 import SacredGeometry from './components/SacredGeometry';
@@ -718,7 +718,7 @@ export default function EmotionFeelingsCourse() {
           },
           offers: {
             '@type': 'Offer',
-            price: '4999',
+            price: String(product('emotion_feelings_course').price.INR),
             priceCurrency: 'INR',
             availability: 'https://schema.org/InStock',
             url: 'https://www.skrmblissai.in/feelingsandemotioncourse',

@@ -73,6 +73,7 @@ const ROUTES = [
   '/aboutmindgym',
   '/meditation-course',
   '/policies',
+  '/about-us',
   '/guides',
   '/guides/feelings-vs-emotions',
   '/guides/witness-consciousness-guide',
