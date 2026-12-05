@@ -578,8 +578,10 @@ export default function EmotionFeelingsCourse() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   // All purchases go through the one /pricing page.
-  const openCheckout = () => {
-    const id = selectedPlan === 'course' ? 'emotion_feelings_course' : appSubPeriod === 'yearly' ? 'membership_yearly' : 'membership_monthly';
+  // "Join the Course" buttons always mean the course; only the price card's
+  // own button follows the plan chosen on the card.
+  const openCheckout = (fromCard = false) => {
+    const id = !fromCard || selectedPlan === 'course' ? 'emotion_feelings_course' : appSubPeriod === 'yearly' ? 'membership_yearly' : 'membership_monthly';
     window.location.href = `/pricing?select=${id}`;
   };
 
@@ -2629,7 +2631,7 @@ export default function EmotionFeelingsCourse() {
             </div>
 
             <button
-              onClick={() => openCheckout()}
+              onClick={() => openCheckout(true)}
               className="si-btn-breathe"
               style={{
                 width: '100%',
