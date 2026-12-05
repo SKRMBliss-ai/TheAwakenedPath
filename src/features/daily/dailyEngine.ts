@@ -19,6 +19,8 @@
  * Deliberately not React: it is a small state machine over a handful of
  * screens, and was verified as is. Mount with mountDailyPractice().
  */
+import { REST_DAYS, runLength } from './progress';
+
 export interface DailyOptions {
   guide?: (input: any) => Promise<any>;
   reply?: (input: any) => Promise<string | null>;
@@ -42,6 +44,8 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 /* Three example stars so the sky isn't empty on first open; the sky is labelled as an example until the first real session. */
 let S=load()||{stars:['clear','cloudy','foggy'],streak:3,lastDone:null,mission:null,missionDay:null,missionTried:{},history:[],example:true};
 S.history=S.history||[];
+/* Days practised, one key per day. Older saves only have history, so rebuild from it. */
+S.days=S.days||(S.example?[]:[...new Set(S.history.map(e=>e.date).concat(S.lastDone||[]))].sort());
 
 /* ---------- adapters: the host app supplies the AI guide, voice and dictation ---------- */
 let TTS=opts.speak||null;
@@ -58,7 +62,7 @@ if(SR){DICT={
 }}
 function micFor(box){const wrap=h('<div style="display:flex;flex-direction:column;gap:6px"><button class="mic" type="button">'+ICON.mic+'<span>Speak instead</span></button><p class="live" aria-live="polite"></p></div>');const btn=wrap.querySelector('.mic'),live=wrap.querySelector('.live');btn.hidden=!DICT;
  btn.onclick=()=>{if(!DICT)return;if(MIC.on&&MIC.btn===btn){DICT.stop();return}if(MIC.on)DICT.stop();MIC.box=box;MIC.btn=btn;MIC.live=live;try{DICT.start(box,live)}catch(e){toast('Couldn\u2019t start listening. Try again, or type.')}};return wrap}
-function remember(entry){S.history.unshift(entry);S.history=S.history.slice(0,20);save()}
+function remember(entry){S.history.unshift(entry);S.history=S.history.slice(0,60);save()}
 
 /* ---------- sound ---------- */
 const readSound=()=>{try{return localStorage.getItem('mg-daily-sound')!=='off'}catch(e){return true}};
@@ -136,12 +140,17 @@ const PLANS={
  story:{name:'Fact or story?',steps:['breathe','sort','stream']},
  kind:{name:'A kinder inner voice',steps:['breathe','reframe','sort']}
 };
-function pickPlan(){const keys=Object.keys(PLANS),last=S.history[0],score=last?(last.after||last.before):null;
- let key=keys[Math.floor(Date.parse(dayKey()+'T12:00:00')/864e5)%keys.length],why='A different skill each day. Today’s is ready.';
+function pickPlan(day=dayKey()){const keys=Object.keys(PLANS),last=S.history[0],score=last?(last.after||last.before):null;
+ let key=keys[Math.floor(Date.parse(day+'T12:00:00')/864e5)%keys.length],why='A different skill each day. Today’s is ready.';
  if(score&&score<=4){key='settle';why='Last time you rated yourself '+score+' out of 10, so today starts gently.'}
  else if(last&&['Labelling','Should statements','Comparison','All-or-nothing'].includes(last.pattern)){key='kind';why='Last time your guide noticed “'+last.pattern+'”. Today works on that.'}
- if(last&&last.plan===key&&last.date!==dayKey()){key=keys[(keys.indexOf(key)+1)%keys.length];why='Something different from last time.'}
+ if(last&&last.plan===key&&last.date!==day){key=keys[(keys.indexOf(key)+1)%keys.length];why='Something different from last time.'}
  return Object.assign({key,why},PLANS[key])}
+/* The 7-day path, then 21 days. Tomorrow is shown, and opens tomorrow (never behind payment). */
+function journeyEl(done){const n=S.days.length,goal=n<7?7:21,filled=n===0?0:(n-1)%goal+1;
+ const t=new Date();t.setDate(t.getDate()+1);const next=pickPlan(dayKey(t));
+ const el=h('<div class="panel journey"><p class="eyebrow">'+(n>21?'Day '+n+' · a new 21 days':goal===7?'Your first 7 days':'Your 21-day journey')+'</p><p class="muted">'+filled+' of '+goal+' practised</p><div class="jdots" aria-hidden="true"></div><div class="locked"><span aria-hidden="true">🔒</span><div><b>Tomorrow: '+(done?esc(next.name):'your next session')+'</b><span>'+(done?'Opens tomorrow.':'Shown once today’s is done.')+(n<7?' A 21-day journey follows day 7.':'')+'</span></div></div></div>');
+ for(let k=0;k<goal;k++)el.querySelector('.jdots').appendChild(h('<i class="'+(k<filled?'on':'')+'"></i>'));return el}
 function startToday(){const p=pickPlan();run=newRun({mode:'today',plan:p.key,steps:['before',...p.steps,'mission','after']});go()}
 function go(){if(MIC.on&&DICT)DICT.stop();const id=run.steps[run.i];app.innerHTML='';app.appendChild(SCREENS[id]());scrollTo(0,0)}
 function next(){run.i++;if(run.i>=run.steps.length){if(run.only){toast(run.only==='breathe'?'Nicely done. Come back any time.':'Lighter already.');home()}else if(run.mode==='quick')quickDone();else finish()}else go()}
@@ -328,13 +337,13 @@ function skyEl(igniteLast){const n=S.stars.length,ch=Math.floor((n-1)/7),inCh=n-
   svg+=done?'<g class="star-on'+(isNew?' ignite':'')+'"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="8" fill="#C25B3F"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="#FFFFFF"/></g>'
    :(k===inCh?'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7" fill="#FFFFFF" stroke="#C25B3F" stroke-width="2.5"/>':'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="#FFFFFF" opacity=".85"/>')});
  svg+='</svg>';return h('<div class="skycard"><span class="tag">'+(S.example?'Example path':'Your path \u00b7 day '+n)+'</span>'+svg+'<span class="tag2">'+ASCENTS[ch%4]+' \u00b7 step '+inCh+' of 7</span></div>')}
-function finish(){const first=S.lastDone!==dayKey();if(first){if(S.example){S.example=false;S.stars=[];S.streak=0}S.stars.push(run.weather||'clear');S.streak=(S.streak||0)+1;S.lastDone=dayKey()}
+function finish(){const first=S.lastDone!==dayKey();if(first){if(S.example){S.example=false;S.stars=[]}S.stars.push(run.weather||'clear');S.days=S.days.concat(dayKey()).slice(-400);S.lastDone=dayKey()}
  remember({date:dayKey(),weather:run.weather,topic:run.mode==='personal'?run.topic.slice(0,70):'',pattern:run.guide?run.guide.pattern.name:'',rewrite:run.reframe||'',mission:run.mission||'',feeling:run.followUp||'',plan:run.plan,before:run.before,after:run.after});save();
  const s=h('<section class="screen"></section>');const n=S.stars.length,inCh=n-Math.floor((n-1)/7)*7;
  s.appendChild(h('<div style="text-align:center;padding-top:10px"><p class="eyebrow">Session complete</p><h1 style="margin-top:6px">'+(inCh===7?'You reached the top of '+ASCENTS[Math.floor((n-1)/7)%4]+'.':'One step higher.')+'</h1></div>'));
  if(run.before&&run.after)s.appendChild(changeEl(run.before,run.after));
  s.appendChild(skyEl(true));
- s.appendChild(h('<div class="stats"><div class="stat"><b>'+S.streak+'</b><span>days in a row</span></div>'+(run.sortN?'<div class="stat"><b>'+run.sortOk+'/'+run.sortN+'</b><span>stories spotted</span></div>':'')+'<div class="stat"><b>'+(run.mode==='personal'?'1':run.letGo)+'</b><span>'+(run.mode==='personal'?'thought discarded':'thoughts let go')+'</span></div><div class="stat"><b style="font-size:19px;line-height:1.25">'+(run.guide&&run.guide.pattern?esc(run.guide.pattern.name):run.plan?PLANS[run.plan].name:'Kinder self-talk')+'</b><span>'+(run.guide?'pattern you caught':'skill trained')+'</span></div></div>'));
+ s.appendChild(h('<div class="stats"><div class="stat"><b>'+runLength(S.days,dayKey())+'</b><span>'+(runLength(S.days,dayKey())===1?'day':'days')+' in this run</span></div>'+(run.sortN?'<div class="stat"><b>'+run.sortOk+'/'+run.sortN+'</b><span>stories spotted</span></div>':'')+'<div class="stat"><b>'+(run.mode==='personal'?'1':run.letGo)+'</b><span>'+(run.mode==='personal'?'thought discarded':'thoughts let go')+'</span></div><div class="stat"><b style="font-size:19px;line-height:1.25">'+(run.guide&&run.guide.pattern?esc(run.guide.pattern.name):run.plan?PLANS[run.plan].name:'Kinder self-talk')+'</b><span>'+(run.guide?'pattern you caught':'skill trained')+'</span></div></div>'));
  if(run.reframe){const q=h('<div class="panel"><p class="eyebrow" style="color:var(--sky)">Your new sentence</p><p style="font-family:var(--display);font-size:21px;font-weight:500;margin-top:6px"></p></div>');q.lastChild.textContent='“'+run.reframe+'”';s.appendChild(q)}
  s.appendChild(h('<div class="panel"><p class="eyebrow">Tomorrow</p><h3>Your guide will ask how it went</h3><p class="muted" style="font-size:14px">and whether you tried your mission.</p></div>'));
  const cta=h('<button class="cta">See you tomorrow</button>');cta.onclick=home;s.appendChild(cta);run=null;app.innerHTML='';app.appendChild(s);scrollTo(0,0);twinkle()}
@@ -370,8 +379,9 @@ function home(){if(opts.quick){if(MIC.on&&DICT)DICT.stop();quickHome();return}ru
  const plan=pickPlan();
  const t=h('<div class="today"><p class="eyebrow">'+(done?'Done for today':'Today’s session · 3–5 min')+'</p><h2>'+(done?'Come back tomorrow':esc(plan.name))+'</h2><p class="muted" style="font-size:15px">'+(done?'Or practise again if you’d like to.':esc(plan.why))+'</p><button class="cta">'+(done?'Practise again':ICON.play+' Start today')+'</button><button class="ghost own">Something on your mind? Tell your guide</button></div>');
  t.querySelector('.cta').onclick=()=>{chime();startToday()};t.querySelector('.own').onclick=()=>{chime();startRun()};s.appendChild(t);
+ s.appendChild(journeyEl(done));
  const wk=h('<div><p class="eyebrow" style="color:var(--mist-2)">This week</p><div class="week" style="margin-top:8px"></div></div>');const tdy=(new Date().getDay()+6)%7;
- ['M','T','W','T','F','S','S'].forEach((d,i)=>{const past=i<tdy&&i>=tdy-Math.min(S.streak-(done?1:0),7);wk.lastChild.appendChild(h('<div><span>'+d+'</span><i class="'+(i===tdy?(done?'done':'now'):(past?'done':''))+'"></i></div>'))});s.appendChild(wk);
+ ['M','T','W','T','F','S','S'].forEach((d,i)=>{const dt=new Date();dt.setDate(dt.getDate()-(tdy-i));const past=i<tdy&&S.days.includes(dayKey(dt));wk.lastChild.appendChild(h('<div><span>'+d+'</span><i class="'+(i===tdy?(done?'done':'now'):(past?'done':''))+'"></i></div>'))});wk.appendChild(h('<p class="note" style="margin-top:8px">Rest days are fine. Your run carries on with up to '+REST_DAYS+' of them in a row.</p>'));s.appendChild(wk);
  s.appendChild(h('<p class="eyebrow" style="color:var(--mist-2)">For hard moments</p>'));
  const tools=h('<div class="tools"><button class="tool">'+ICON.breath+'<b>Calm in 60 seconds</b><span>Three slow breaths</span></button><button class="tool">'+ICON.leaf+'<b>Let a thought go</b><span>Leaves on the stream</span></button></div>');
  tools.children[0].onclick=()=>startRun('breathe');tools.children[1].onclick=()=>startRun('stream');s.appendChild(tools);
