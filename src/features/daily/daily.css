@@ -229,3 +229,6 @@ body.dark-mode .md-daily .toast{background:#F1EEF8;color:#25233A}
 .md-daily .remind label{font-weight:600}
 .md-daily .remind input{font:inherit;color:inherit;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel);padding:0 14px}
 .md-daily .remind a.ghost{text-decoration:none}
+
+/* ---------- I need help now ---------- */
+.md-daily .sos{border-color:var(--rose);color:var(--rose);font-weight:700}

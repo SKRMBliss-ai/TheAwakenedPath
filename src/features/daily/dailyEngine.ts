@@ -20,6 +20,7 @@
  * screens, and was verified as is. Mount with mountDailyPractice().
  */
 import { REST_DAYS, runLength, reminderIcs, googleCalendarUrl, weekReport } from './progress';
+import { CALM } from './calm';
 
 export interface DailyOptions {
   guide?: (input: any) => Promise<any>;
@@ -366,6 +367,24 @@ function finish(){const first=S.lastDone!==dayKey();if(first){if(S.example){S.ex
  s.appendChild(h('<div class="panel"><p class="eyebrow">Tomorrow</p><h3>Your guide will ask how it went</h3><p class="muted" style="font-size:14px">and whether you tried your mission.</p></div>'));
  const cta=h('<button class="cta">See you tomorrow</button>');cta.onclick=home;s.appendChild(cta);run=null;app.innerHTML='';app.appendChild(s);scrollTo(0,0);twinkle()}
 
+/* ---------- I need help now: two minutes, always free ---------- */
+const helpButton=()=>{const b=h('<button class="ghost sos" type="button">I need help now · 2 minutes, always free</button>');b.onclick=helpNow;return b};
+let calmT=null;const stopCalm=()=>{clearInterval(calmT);calmT=null};
+function helpNow(){stopCalm();run=null;const s=h('<section class="screen"></section>');
+ s.appendChild(h('<div><p class="eyebrow">Right now</p><h2>What’s happening?</h2></div>'));
+ Object.keys(CALM).forEach(k=>{const b=h('<button class="opt"></button>');b.textContent=CALM[k].name;b.onclick=()=>calm(k);s.appendChild(b)});
+ const back=h('<button class="ghost">Back</button>');back.onclick=home;s.append(h(HELP),h('<p class="note">New chest pain or trouble breathing needs a doctor, not a breathing exercise. Call 112.</p>'),back);app.innerHTML='';app.appendChild(s);scrollTo(0,0)}
+function calm(key){const steps=CALM[key].steps;let i=0,t=0,left=steps.reduce((a,x)=>a+x[0],0);
+ const s=h('<section class="screen"><div><p class="eyebrow"></p><h2 aria-live="polite"></h2></div><div class="orbwrap"><div class="orb"><b></b></div></div><p class="phase"></p><div class="spacer"></div><button class="ghost">Stop</button></section>');
+ s.querySelector('.eyebrow').textContent=CALM[key].name;const title=s.querySelector('h2'),orb=s.querySelector('.orb'),num=orb.querySelector('b'),phase=s.querySelector('.phase');
+ s.querySelector('button').onclick=()=>{stopCalm();helpNow()};app.innerHTML='';app.appendChild(s);scrollTo(0,0);
+ const draw=()=>{const st=steps[i],out=st[2];title.textContent=st[1];num.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+  if(!out){phase.textContent='';orb.style.transform='scale(.8)';return}
+  const c=t%(4+out),inb=c<4;phase.textContent=inb?'Breathe in':'Breathe out';orb.style.transitionDuration=(inb?4:out)+'s';orb.style.transform=inb?'scale(1)':'scale(.62)';if(c===0)tone(392,3.8,'sine',.03);if(c===4)tone(294,out-.2,'sine',.03)};
+ draw();calmT=setInterval(()=>{if(!s.isConnected){stopCalm();return}left--;t++;if(t>=steps[i][0]){i++;t=0}if(i>=steps.length){stopCalm();calmDone();return}draw()},1000)}
+function calmDone(){const s=h('<section class="screen"><div><p class="eyebrow">Two minutes done</p><h2>You stayed with it.</h2><p class="lede">If it’s still strong, go again, or call someone you trust.</p></div></section>');
+ const again=h('<button class="ghost">Another two minutes</button>');again.onclick=helpNow;const back=h('<button class="cta">Done</button>');back.onclick=home;s.append(again,h('<div class="spacer"></div>'),back);app.innerHTML='';app.appendChild(s);chime()}
+
 /* ---------- quick taster (no account) ---------- */
 function quickStart(topic){if(fallbackGuide(topic,'').crisis){quickCrisis();return}
  const harsh=/\b(should|must|always|never|stupid|useless|failure|idiot|not good enough|loser|compar)/i.test(topic);
@@ -378,7 +397,7 @@ function quickHome(){run=null;const s=h('<section class="screen"></section>');
  const ta=h('<textarea class="box" aria-label="What is on your mind" placeholder="e.g. I keep worrying about tomorrow’s meeting."></textarea>');
  const cta=h('<button class="cta" disabled>'+ICON.play+' Help me now</button>');ta.oninput=()=>{cta.disabled=ta.value.trim().length<3};cta.onclick=()=>quickStart(ta.value.trim());
  const chips=h('<div class="chips" aria-label="Or tap a topic"></div>');[['Work stress','I feel stressed about work'],['Worry','I am worried about what comes next'],['Self-doubt','I feel I am not good enough'],['A relationship','Something with someone close keeps replaying']].forEach(c=>{const b=h('<button class="chip" type="button"></button>');b.textContent=c[0];b.onclick=()=>quickStart(c[1]);chips.appendChild(b)});
- s.append(ta,micFor(ta),chips,cta,h('<p class="note">No account needed. What you type is not sent to us or saved.</p>'));app.innerHTML='';app.appendChild(s)}
+ s.append(ta,micFor(ta),chips,cta,h('<p class="note">No account needed. What you type is not sent to us or saved.</p>'),helpButton());app.innerHTML='';app.appendChild(s)}
 function quickDone(){const s=h('<section class="screen"></section>');
  s.appendChild(h('<div><p class="eyebrow">Practice complete</p><h2>That was one minute for your mind</h2></div>'));s.appendChild(changeEl(run.before,run.after));
  if(opts.onSignUp){s.appendChild(h('<p class="muted">With a free account, a session is chosen for you each day.</p>'));const j=h('<button class="cta">Create a free account</button>');j.onclick=opts.onSignUp;s.appendChild(j)}
@@ -397,7 +416,7 @@ function home(){if(opts.quick){if(MIC.on&&DICT)DICT.stop();quickHome();return}ru
  const plan=pickPlan();
  const t=h('<div class="today"><p class="eyebrow">'+(done?'Done for today':'Today’s session · 3–5 min')+'</p><h2>'+(done?'Come back tomorrow':esc(plan.name))+'</h2><p class="muted" style="font-size:15px">'+(done?'Or practise again if you’d like to.':esc(plan.why))+'</p><button class="cta">'+(done?'Practise again':ICON.play+' Start today')+'</button><button class="ghost own">Something on your mind? Tell your guide</button></div>');
  t.querySelector('.cta').onclick=()=>{chime();startToday()};t.querySelector('.own').onclick=()=>{chime();startRun()};s.appendChild(t);
- s.appendChild(journeyEl(done));
+ s.appendChild(helpButton());s.appendChild(journeyEl(done));
  if(!S.example&&S.history.length){const w=h('<button class="ghost">See your week</button>');w.onclick=report;s.appendChild(w)}
  const wk=h('<div><p class="eyebrow" style="color:var(--mist-2)">This week</p><div class="week" style="margin-top:8px"></div></div>');const tdy=(new Date().getDay()+6)%7;
  ['M','T','W','T','F','S','S'].forEach((d,i)=>{const dt=new Date();dt.setDate(dt.getDate()-(tdy-i));const past=i<tdy&&S.days.includes(dayKey(dt));wk.lastChild.appendChild(h('<div><span>'+d+'</span><i class="'+(i===tdy?(done?'done':'now'):(past?'done':''))+'"></i></div>'))});wk.appendChild(h('<p class="note" style="margin-top:8px">Rest days are fine. Your run carries on with up to '+REST_DAYS+' of them in a row.</p>'));s.appendChild(wk);s.appendChild(reminderEl());
