@@ -19,7 +19,7 @@
  * Deliberately not React: it is a small state machine over a handful of
  * screens, and was verified as is. Mount with mountDailyPractice().
  */
-import { REST_DAYS, runLength } from './progress';
+import { REST_DAYS, runLength, reminderIcs, googleCalendarUrl } from './progress';
 
 export interface DailyOptions {
   guide?: (input: any) => Promise<any>;
@@ -151,6 +151,14 @@ function journeyEl(done){const n=S.days.length,goal=n<7?7:21,filled=n===0?0:(n-1
  const t=new Date();t.setDate(t.getDate()+1);const next=pickPlan(dayKey(t));
  const el=h('<div class="panel journey"><p class="eyebrow">'+(n>21?'Day '+n+' · a new 21 days':goal===7?'Your first 7 days':'Your 21-day journey')+'</p><p class="muted">'+filled+' of '+goal+' practised</p><div class="jdots" aria-hidden="true"></div><div class="locked"><span aria-hidden="true">🔒</span><div><b>Tomorrow: '+(done?esc(next.name):'your next session')+'</b><span>'+(done?'Opens tomorrow.':'Shown once today’s is done.')+(n<7?' A 21-day journey follows day 7.':'')+'</span></div></div></div>');
  for(let k=0;k<goal;k++)el.querySelector('.jdots').appendChild(h('<i class="'+(k<filled?'on':'')+'"></i>'));return el}
+/* Opt-in only: nothing is sent by us. It adds a repeating event to the person's own calendar. */
+function reminderEl(){const el=h('<div class="remind"><button class="ghost open" type="button" aria-expanded="false">Set a daily reminder (optional)</button><div class="panel" hidden><label for="md-remind">Remind me every day at</label><input id="md-remind" type="time"><button class="cta ics" type="button">Add to my calendar</button><a class="ghost" target="_blank" rel="noopener noreferrer">Use Google Calendar</a><p class="note">Your calendar sends the reminder. Delete the event there to stop it.</p></div></div>');
+ const open=el.querySelector('.open'),box=el.querySelector('.panel'),time=el.querySelector('input'),link=el.querySelector('a');
+ time.value=S.remindAt||'08:00';const val=()=>/^[0-9][0-9]:[0-9][0-9]/.test(time.value)?time.value.slice(0,5):'08:00';const sync=()=>{link.href=googleCalendarUrl(val())};sync();
+ time.oninput=()=>{S.remindAt=val();save();sync()};
+ open.onclick=()=>{box.hidden=!box.hidden;open.setAttribute('aria-expanded',String(!box.hidden))};
+ el.querySelector('.ics').onclick=()=>{const url=URL.createObjectURL(new Blob([reminderIcs(val())],{type:'text/calendar'}));const a=document.createElement('a');a.href=url;a.download='mind-gym-reminder.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Open the file to add it to your calendar.')};
+ return el}
 function startToday(){const p=pickPlan();run=newRun({mode:'today',plan:p.key,steps:['before',...p.steps,'mission','after']});go()}
 function go(){if(MIC.on&&DICT)DICT.stop();const id=run.steps[run.i];app.innerHTML='';app.appendChild(SCREENS[id]());scrollTo(0,0)}
 function next(){run.i++;if(run.i>=run.steps.length){if(run.only){toast(run.only==='breathe'?'Nicely done. Come back any time.':'Lighter already.');home()}else if(run.mode==='quick')quickDone();else finish()}else go()}
@@ -381,7 +389,7 @@ function home(){if(opts.quick){if(MIC.on&&DICT)DICT.stop();quickHome();return}ru
  t.querySelector('.cta').onclick=()=>{chime();startToday()};t.querySelector('.own').onclick=()=>{chime();startRun()};s.appendChild(t);
  s.appendChild(journeyEl(done));
  const wk=h('<div><p class="eyebrow" style="color:var(--mist-2)">This week</p><div class="week" style="margin-top:8px"></div></div>');const tdy=(new Date().getDay()+6)%7;
- ['M','T','W','T','F','S','S'].forEach((d,i)=>{const dt=new Date();dt.setDate(dt.getDate()-(tdy-i));const past=i<tdy&&S.days.includes(dayKey(dt));wk.lastChild.appendChild(h('<div><span>'+d+'</span><i class="'+(i===tdy?(done?'done':'now'):(past?'done':''))+'"></i></div>'))});wk.appendChild(h('<p class="note" style="margin-top:8px">Rest days are fine. Your run carries on with up to '+REST_DAYS+' of them in a row.</p>'));s.appendChild(wk);
+ ['M','T','W','T','F','S','S'].forEach((d,i)=>{const dt=new Date();dt.setDate(dt.getDate()-(tdy-i));const past=i<tdy&&S.days.includes(dayKey(dt));wk.lastChild.appendChild(h('<div><span>'+d+'</span><i class="'+(i===tdy?(done?'done':'now'):(past?'done':''))+'"></i></div>'))});wk.appendChild(h('<p class="note" style="margin-top:8px">Rest days are fine. Your run carries on with up to '+REST_DAYS+' of them in a row.</p>'));s.appendChild(wk);s.appendChild(reminderEl());
  s.appendChild(h('<p class="eyebrow" style="color:var(--mist-2)">For hard moments</p>'));
  const tools=h('<div class="tools"><button class="tool">'+ICON.breath+'<b>Calm in 60 seconds</b><span>Three slow breaths</span></button><button class="tool">'+ICON.leaf+'<b>Let a thought go</b><span>Leaves on the stream</span></button></div>');
  tools.children[0].onclick=()=>startRun('breathe');tools.children[1].onclick=()=>startRun('stream');s.appendChild(tools);
