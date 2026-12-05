@@ -36,3 +36,6 @@
 @media (prefers-reduced-motion: reduce) {
   .child-badge { transition: none; }
 }
+
+/* "Talk to a grown-up" owns the top corner: the name tag steps down below it. */
+body:has(.grownup-exit) .child-badge-pinned { top: 68px; }

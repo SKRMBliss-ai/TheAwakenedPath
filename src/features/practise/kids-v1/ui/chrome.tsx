@@ -106,7 +106,7 @@ export function GrownUpExit({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="chrome-fade flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-bold transition hover:brightness-125"
+      className="grownup-exit chrome-fade flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-bold transition hover:brightness-125"
       style={{ background: CHROME.adultExit, color: CHROME.text, border: `1px solid ${CHROME.backBorder}` }}
     >
       <Heart size={15} strokeWidth={2.4} />
