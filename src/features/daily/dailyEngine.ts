@@ -48,8 +48,8 @@ const KEY='mind-gym-daily-v2';
 const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-/* Three example stars so the sky isn't empty on first open; the sky is labelled as an example until the first real session. */
-let S=load()||{stars:['clear','cloudy','foggy'],streak:3,lastDone:null,mission:null,missionDay:null,missionTried:{},history:[],example:true};
+let S=load()||{stars:[],lastDone:null,mission:null,missionDay:null,missionTried:{},history:[]};
+if(S.example){S.example=false;S.stars=[]}
 S.history=S.history||[];
 /* Days practised, one key per day. Older saves only have history, so rebuild from it. */
 S.days=S.days||(S.example?[]:[...new Set(S.history.map(e=>e.date).concat(S.lastDone||[]))].sort());
@@ -138,11 +138,17 @@ function pickPlan(day=dayKey()){const keys=Object.keys(PLANS),last=S.history[0],
  else if(last&&['Labelling','Should statements','Comparison','All-or-nothing'].includes(last.pattern)){key='kind';why='Last time your guide noticed “'+last.pattern+'”. Today works on that.'}
  if(last&&last.plan===key&&last.date!==day){key=keys[(keys.indexOf(key)+1)%keys.length];why='Something different from last time.'}
  return Object.assign({key,why},PLANS[key])}
-/* The 7-day path, then 21 days. Tomorrow is shown, and opens tomorrow (never behind payment). */
-function journeyEl(done){const n=S.days.length,goal=n<7?7:21,filled=n===0?0:(n-1)%goal+1;
- const t=new Date();t.setDate(t.getDate()+1);const next=pickPlan(dayKey(t));
- const el=h('<div class="panel journey"><p class="eyebrow">'+(n>21?'Day '+n+' · a new 21 days':goal===7?'Your first 7 days':'Your 21-day journey')+'</p><p class="muted">'+filled+' of '+goal+' practised</p><div class="jdots" aria-hidden="true"></div><div class="locked"><span aria-hidden="true">🔒</span><div><b>Tomorrow: '+(done?esc(next.name):'your next session')+'</b><span>'+(done?'Opens tomorrow.':'Shown once today’s is done.')+(n<7?' A 21-day journey follows day 7.':'')+'</span></div></div></div>');
- for(let k=0;k<goal;k++)el.querySelector('.jdots').appendChild(h('<i class="'+(k<filled?'on':'')+'"></i>'));return el}
+/* One card for progress: the path, this week, the 21 days after day 7, and tomorrow. */
+function progressEl(done){const n=S.days.length,run_=runLength(S.days,dayKey());
+ const el=h('<div class="progress"></div>');el.appendChild(skyEl(false));
+ const card=h('<div class="panel journey"><p class="eyebrow">'+(n===0?'Your path starts today':n+(n===1?' day':' days')+' practised'+(run_>1?' · '+run_+' in this run':''))+'</p><div class="week"></div></div>');
+ const week=card.querySelector('.week'),tdy=(new Date().getDay()+6)%7;
+ ['M','T','W','T','F','S','S'].forEach((d,i)=>{const dt=new Date();dt.setDate(dt.getDate()-(tdy-i));const hit=i<=tdy&&S.days.includes(dayKey(dt));week.appendChild(h('<div><span>'+d+'</span><i class="'+(hit?'done':i===tdy?'now':'')+'"></i></div>'))});
+ if(n>=7){const filled=(n-1)%21+1,dots=h('<div class="jdots" aria-hidden="true"></div>');for(let k=0;k<21;k++)dots.appendChild(h('<i class="'+(k<filled?'on':'')+'"></i>'));card.append(h('<p class="muted">21-day journey: '+filled+' of 21</p>'),dots)}
+ const t=new Date();t.setDate(t.getDate()+1);
+ card.appendChild(h('<div class="locked"><span aria-hidden="true">🔒</span><div><b>Tomorrow: '+(done?esc(pickPlan(dayKey(t)).name):'your next session')+'</b><span>'+(done?'Opens tomorrow.':'Shown once today’s is done.')+(n<7?' A 21-day journey follows day 7.':'')+'</span></div></div>'));
+ card.appendChild(h('<p class="note">Rest days are fine: up to '+REST_DAYS+' in a row keep your run going.</p>'));
+ el.appendChild(card);return el}
 /* Opt-in only: nothing is sent by us. It adds a repeating event to the person's own calendar. */
 function reminderEl(){const el=h('<div class="remind"><button class="ghost open" type="button" aria-expanded="false">Set a daily reminder (optional)</button><div class="panel" hidden><label for="md-remind">Remind me every day at</label><input id="md-remind" type="time"><button class="cta ics" type="button">Add to my calendar</button><a class="ghost" target="_blank" rel="noopener noreferrer">Use Google Calendar</a><p class="note">Your calendar sends the reminder. Delete the event there to stop it.</p></div></div>');
  const open=el.querySelector('.open'),box=el.querySelector('.panel'),time=el.querySelector('input'),link=el.querySelector('a');
@@ -326,7 +332,7 @@ SCREENS.mission=()=>{const s=h('<section class="screen"></section>');s.appendChi
 const PATH=[[46,178],[92,166],[132,170],[170,150],[204,128],[238,104],[268,78]];
 const SUMMIT=[292,52];
 const ASCENTS=['The Foothills','The Ridge','The High Pass','The Summit'];
-function skyEl(igniteLast){const n=S.stars.length,ch=Math.floor((n-1)/7),inCh=n-ch*7;
+function skyEl(igniteLast){const n=S.stars.length,ch=Math.max(0,Math.floor((n-1)/7)),inCh=n-ch*7;
  let svg='<svg viewBox="0 0 360 200" role="img" aria-label="Your path: day '+n+', step '+inCh+' of 7 on '+ASCENTS[ch%4]+'">'
  +'<defs><linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9D3EA"/><stop offset="1" stop-color="#F6DDD0"/></linearGradient></defs>'
  +'<rect width="360" height="200" fill="url(#dawn)"/><circle cx="300" cy="44" r="18" fill="#F2B48F" opacity=".9"/>'
@@ -340,22 +346,23 @@ function skyEl(igniteLast){const n=S.stars.length,ch=Math.floor((n-1)/7),inCh=n-
  PATH.forEach((p,k)=>{const done=k<inCh,isNew=igniteLast&&k===inCh-1;
   svg+=done?'<g class="star-on'+(isNew?' ignite':'')+'"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="8" fill="#C25B3F"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="#FFFFFF"/></g>'
    :(k===inCh?'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7" fill="#FFFFFF" stroke="#C25B3F" stroke-width="2.5"/>':'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="#FFFFFF" opacity=".85"/>')});
- svg+='</svg>';return h('<div class="skycard"><span class="tag">'+(S.example?'Example path':'Your path \u00b7 day '+n)+'</span>'+svg+'<span class="tag2">'+ASCENTS[ch%4]+' \u00b7 step '+inCh+' of 7</span></div>')}
-function finish(){const first=S.lastDone!==dayKey();S.rep=rep()+1;if(first){if(S.example){S.example=false;S.stars=[]}S.stars.push(run.weather||'clear');S.days=S.days.concat(dayKey()).slice(-400);S.lastDone=dayKey()}
+ svg+='</svg>';return h('<div class="skycard"><span class="tag">'+(n?'Your path \u00b7 day '+n:'Your path')+'</span>'+svg+'<span class="tag2">'+ASCENTS[ch%4]+(n?' · step '+inCh+' of 7':'')+'</span></div>')}
+function finish(){const first=S.lastDone!==dayKey();S.rep=rep()+1;if(first){S.stars.push(run.weather||'clear');S.days=S.days.concat(dayKey()).slice(-400);S.lastDone=dayKey()}
  remember({date:dayKey(),weather:run.weather,topic:run.mode==='personal'?run.topic.slice(0,70):'',pattern:run.guide?run.guide.pattern.name:'',rewrite:run.reframe||'',mission:run.mission||'',feeling:run.followUp||'',plan:run.plan,before:run.before,after:run.after});save();
  const s=h('<section class="screen"></section>');const n=S.stars.length,inCh=n-Math.floor((n-1)/7)*7;
  s.appendChild(h('<div style="text-align:center;padding-top:10px"><p class="eyebrow">Session complete</p><h1 style="margin-top:6px">'+(inCh===7?'You reached the top of '+ASCENTS[Math.floor((n-1)/7)%4]+'.':'One step higher.')+'</h1></div>'));
  if(run.before&&run.after)s.appendChild(changeEl(run.before,run.after));
  s.appendChild(skyEl(true));
- s.appendChild(h('<div class="stats"><div class="stat"><b>'+runLength(S.days,dayKey())+'</b><span>'+(runLength(S.days,dayKey())===1?'day':'days')+' in this run</span></div>'+(run.sortN?'<div class="stat"><b>'+run.sortOk+'/'+run.sortN+'</b><span>stories spotted</span></div>':'')+'<div class="stat"><b>'+(run.mode==='personal'?'1':run.letGo)+'</b><span>'+(run.mode==='personal'?'thought discarded':'thoughts let go')+'</span></div><div class="stat"><b style="font-size:19px;line-height:1.25">'+(run.guide&&run.guide.pattern?esc(run.guide.pattern.name):run.plan?PLANS[run.plan].name:'Kinder self-talk')+'</b><span>'+(run.guide?'pattern you caught':'skill trained')+'</span></div></div>'));
+ const days=runLength(S.days,dayKey());
+ s.appendChild(h('<p style="text-align:center">'+(days>1?days+' days in this run. ':'')+'Skill trained: <b>'+esc(run.plan?PLANS[run.plan].name:run.guide&&run.guide.pattern?'Spotting “'+run.guide.pattern.name+'”':'Kinder self-talk')+'</b></p>'));
  if(run.reframe){const q=h('<div class="panel"><p class="eyebrow" style="color:var(--sky)">Your new sentence</p><p style="font-family:var(--display);font-size:21px;font-weight:500;margin-top:6px"></p></div>');q.lastChild.textContent='“'+run.reframe+'”';s.appendChild(q)}
- s.appendChild(h('<div class="panel"><p class="eyebrow">Tomorrow</p><h3>Your guide will ask how it went</h3><p class="muted" style="font-size:14px">and whether you tried your mission.</p></div>'));
+ if(run.mission){const m=h('<div class="mission"><p class="eyebrow">Carry this into your day</p><p style="font-size:16px"></p></div>');m.lastChild.textContent=run.mission;s.appendChild(m)}
  /* Shown once, after a win. The daily session itself stays free. */
  const win=!S.offerSeen&&opts.onMembership&&!(opts.isMember&&opts.isMember())?winSoFar(S.days,S.history):null;
  if(win){S.offerSeen=dayKey();save();const o=h('<div class="panel offer"><p class="eyebrow">Your progress so far</p><h3></h3><ul></ul><p class="muted">Your daily session stays free. If you’d like more practices and courses, membership is there; the pricing page lists what’s included.</p><button class="ghost" type="button">See membership</button></div>');
   o.querySelector('h3').textContent=win.days+' days of practice';win.recent.forEach(e=>{const li=h('<li></li>');li.textContent=fmtDay(e.date)+': '+e.before+' → '+e.after;o.querySelector('ul').appendChild(li)});
   o.querySelector('button').onclick=()=>opts.onMembership();s.appendChild(o)}
- const cta=h('<button class="cta">See you tomorrow</button>');cta.onclick=home;s.appendChild(cta);run=null;app.innerHTML='';app.appendChild(s);scrollTo(0,0);twinkle()}
+ const cta=h('<button class="cta">Done</button>');cta.onclick=home;s.appendChild(cta);run=null;app.innerHTML='';app.appendChild(s);scrollTo(0,0);twinkle()}
 
 /* ---------- I need help now: two minutes, always free ---------- */
 const helpButton=()=>{const b=h('<button class="ghost sos" type="button">I need help now · 2 minutes, always free</button>');b.onclick=helpNow;return b};
@@ -399,29 +406,19 @@ function home(){if(opts.quick){if(MIC.on&&DICT)DICT.stop();quickHome();return}ru
  const top=h('<div class="top">'+(opts.onBack?'<button class="backlink" type="button">‹ All sanctuaries</button>':'<span class="brand">Mind <b>Gym</b></span>')+'<div class="spacer"></div><button class="iconbtn" aria-label="Sound on or off">'+(soundOn?ICON.sound:ICON.mute)+'</button></div>');
  if(opts.onBack)top.firstChild.onclick=opts.onBack;
  top.lastChild.onclick=e=>{setSound(!soundOn);e.currentTarget.innerHTML=soundOn?ICON.sound:ICON.mute;if(soundOn)chime()};if(!opts.hostControls)s.appendChild(top);
- s.appendChild(h('<div><h1>'+greet()+'.</h1><p class="lede">'+(done?'You’ve trained today. You’re one step higher.':'Five minutes, one step up.')+'</p></div>'));
- s.appendChild(skyEl(false));
- if(S.mission&&S.missionDay&&S.missionDay!==dayKey()&&!S.missionTried[S.missionDay]){const f=h('<div class="mission"><p class="eyebrow">Your last mission</p><p style="font-size:16px"></p><div class="pair"><button class="opt" style="text-align:center">I tried it</button><button class="opt" style="text-align:center">Not yet</button></div></div>');f.children[1].textContent=S.mission;
+ s.appendChild(h('<div><h1>'+greet()+'.</h1><p class="lede">'+(done?'You’ve trained today. Well done.':S.days.length?'A few minutes, one step up.':'A few minutes a day to train your mind.')+'</p></div>'));
+ if(S.mission&&S.missionDay&&S.missionDay!==dayKey()&&!S.missionTried[S.missionDay]){const f=h('<div class="mission"><p class="eyebrow">Did you try this?</p><p style="font-size:16px"></p><div class="pair"><button class="opt" style="text-align:center">I tried it</button><button class="opt" style="text-align:center">Not yet</button></div></div>');f.children[1].textContent=S.mission;
   f.querySelectorAll('button').forEach((b,k)=>b.onclick=()=>{S.missionTried[S.missionDay]=k===0?'yes':'no';save();toast(k===0?'That’s the real training. Well done.':'No problem. It’ll come round again.');k===0?twinkle():soft();home()});s.appendChild(f)}
+ else if(done&&S.mission&&S.missionDay===dayKey()){const m=h('<div class="mission"><p class="eyebrow">Carry this into your day</p><p style="font-size:16px"></p></div>');m.lastChild.textContent=S.mission;s.appendChild(m)}
  const plan=pickPlan();
  const t=h('<div class="today"><p class="eyebrow">'+(done?'Done for today':'Today’s session · 3–5 min')+'</p><h2>'+(done?'Come back tomorrow':esc(plan.name))+'</h2><p class="muted" style="font-size:15px">'+(done?'Or practise again if you’d like to.':esc(plan.why))+'</p><button class="cta">'+(done?'Practise again':ICON.play+' Start today')+'</button><button class="ghost own">Something on your mind? Tell your guide</button></div>');
  t.querySelector('.cta').onclick=()=>{chime();startToday()};t.querySelector('.own').onclick=()=>{chime();startRun()};s.appendChild(t);
- s.appendChild(helpButton());s.appendChild(journeyEl(done));
- if(!S.example&&S.history.length){const w=h('<button class="ghost">See your week</button>');w.onclick=report;s.appendChild(w)}
- const wk=h('<div><p class="eyebrow" style="color:var(--mist-2)">This week</p><div class="week" style="margin-top:8px"></div></div>');const tdy=(new Date().getDay()+6)%7;
- ['M','T','W','T','F','S','S'].forEach((d,i)=>{const dt=new Date();dt.setDate(dt.getDate()-(tdy-i));const past=i<tdy&&S.days.includes(dayKey(dt));wk.lastChild.appendChild(h('<div><span>'+d+'</span><i class="'+(i===tdy?(done?'done':'now'):(past?'done':''))+'"></i></div>'))});wk.appendChild(h('<p class="note" style="margin-top:8px">Rest days are fine. Your run carries on with up to '+REST_DAYS+' of them in a row.</p>'));s.appendChild(wk);s.appendChild(reminderEl());
- s.appendChild(h('<p class="eyebrow" style="color:var(--mist-2)">For hard moments</p>'));
- const tools=h('<div class="tools"><button class="tool">'+ICON.breath+'<b>Calm in 60 seconds</b><span>Three slow breaths</span></button><button class="tool">'+ICON.leaf+'<b>Let a thought go</b><span>Leaves on the stream</span></button></div>');
- tools.children[0].onclick=()=>startRun('breathe');tools.children[1].onclick=()=>startRun('stream');s.appendChild(tools);
- if(opts.onMore){const m=h('<button class="ghost" style="margin-top:4px">More practices</button>');m.onclick=opts.onMore;s.appendChild(m)}
- s.appendChild(h('<p class="note" style="text-align:center;padding-top:6px">A new practice every day, shaped around you.</p>'));
- /* Wide screens: [greeting + start card | tall path], then the rest full width. Phones keep the original single-column order. */
- {const k=[...s.children];const top=k[0],greet=k[1],sky=k[2];const todayEl=s.querySelector('.today');const mission=s.querySelector('.mission');
-  const main=h('<div class="g-main"></div>');if(mission)main.appendChild(mission);main.appendChild(todayEl);
-  const rest=h('<div class="g-rest"></div>');k.slice(3).forEach(x=>{if(x!==mission&&x!==todayEl)rest.appendChild(x)});
-  greet.classList.add('g-greet');sky.classList.add('g-sky');
-  const cols=h('<div class="hcols"></div>');cols.append(greet,sky,main,rest);s.appendChild(cols);s.classList.add('home')}
- app.innerHTML='';app.appendChild(s);scrollTo(0,0)}
+ s.appendChild(helpButton());s.appendChild(progressEl(done));
+ if(S.history.length){const w=h('<button class="ghost">See your week</button>');w.onclick=report;s.appendChild(w)}
+ s.appendChild(reminderEl());
+ if(opts.onMore){const m=h('<button class="ghost">More practices</button>');m.onclick=opts.onMore;s.appendChild(m)}
+ s.appendChild(h('<p class="note" style="text-align:center;padding-top:6px">Mind practice, not therapy. Your history stays on this device.</p>'));
+ s.classList.add('home');app.innerHTML='';app.appendChild(s);scrollTo(0,0)}
 home();
 return()=>{window.removeEventListener('mg-daily-sound',onSoundEvt);if(MIC.on&&DICT)DICT.stop();clearTimeout(toastT);root.innerHTML=''};
 }

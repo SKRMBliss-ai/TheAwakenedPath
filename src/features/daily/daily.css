@@ -52,11 +52,6 @@
 .md-daily .week i{display:block;width:30px;height:30px;margin:4px auto 0;border-radius:50%;border:2px solid var(--line)}
 .md-daily .week i.done{background:var(--gold);border-color:var(--gold-ink)}
 .md-daily .week i.now{border-color:var(--gold-ink);border-width:3px}
-.md-daily .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.md-daily .tool{background:var(--panel);box-shadow:var(--shadow);border:1px solid var(--line);border-radius:var(--r-md);padding:14px;text-align:left;min-height:96px;display:flex;flex-direction:column;gap:6px}
-.md-daily .tool svg{color:var(--gold-ink)}
-.md-daily .tool b{font-size:15px}
-.md-daily .tool span{font-size:13px;color:var(--mist-2)}
 .md-daily /* check-in */ .weather{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .md-daily .wx{color:var(--mist);box-shadow:var(--shadow);background:var(--panel);border:2px solid var(--line);border-radius:var(--r-md);padding:16px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:128px;transition:border-color .2s,transform .2s}
 .md-daily .wx b{font-size:16px}
@@ -136,10 +131,6 @@
 .md-daily /* mission + reward */ .mission{background:linear-gradient(160deg,#FFF3EC,#FBE4D8);border:1px solid #F0C7B3;box-shadow:var(--shadow);border-radius:var(--r-lg);padding:20px;display:flex;flex-direction:column;gap:10px}
 .md-daily .mission .eyebrow{color:var(--gold-ink)}
 .md-daily .mission p.big{font-family:var(--display);font-size:22px;line-height:1.35;font-weight:500}
-.md-daily .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.md-daily .stat{background:var(--panel);box-shadow:var(--shadow);border:1px solid var(--line);border-radius:var(--r-md);padding:14px}
-.md-daily .stat b{display:block;font-family:var(--display);font-size:26px;color:var(--gold-ink);font-variant-numeric:tabular-nums;line-height:1.2}
-.md-daily .stat span{font-size:13px;color:var(--mist-2)}
 .md-daily .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#1B2342;color:#FFFFFF;padding:10px 16px;border-radius:20px;font-weight:600;font-size:14px;z-index:5;box-shadow:0 10px 24px rgba(0,0,0,.4)}
 @media (prefers-reduced-motion:reduce){.md-daily *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .md-daily{min-height:calc(100dvh - 120px);border-radius:0;background:transparent;color:var(--mist);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent;position:relative;overflow:hidden}
@@ -153,20 +144,12 @@
 .md-daily h1,.md-daily h2,.md-daily h3{font-weight:600}
 .md-daily .sentence,.md-daily .tcard .tx,.md-daily .paper{font-weight:600}
 
-/* Home layout: the same reading order everywhere (greeting, path, start card, week, tools). Tablet and up just gets a roomier, centred column with a horizontal start card. */
-.md-daily .hcols{display:flex;flex-direction:column;gap:18px}
-.md-daily .g-main,.md-daily .g-rest{display:flex;flex-direction:column;gap:18px;min-width:0}
-.md-daily .screen.home>.top{min-height:44px;justify-content:space-between}
+/* Home: one centred column in reading order; roomier from tablet up. */
+.md-daily .progress{display:flex;flex-direction:column;gap:12px}
 @media (min-width:720px){
-  .md-daily .md-app:has(.screen.home){max-width:760px;padding-top:0;position:relative}
-  .md-daily .hcols{gap:22px;padding-top:0}
-  .md-daily .g-main,.md-daily .g-rest{gap:22px}
-  .md-daily .screen.home h1{font-size:46px}
-  .md-daily .g-sky .skycard svg{min-height:300px;object-fit:cover}
-  .md-daily .today{display:grid;grid-template-columns:minmax(0,1fr) 240px;column-gap:28px;align-items:center;padding:24px 28px}
-  .md-daily .today>.eyebrow,.md-daily .today>h2,.md-daily .today>p{grid-column:1}
-  .md-daily .today>.cta{grid-column:2;grid-row:1 / span 3}
-  .md-daily .g-rest .tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .md-daily .md-app:has(.screen.home){max-width:600px}
+  .md-daily .screen.home h1{font-size:44px}
+  .md-daily .today{padding:28px}
 }
 
 .md-daily .backlink{min-height:44px;padding:0 4px;font-size:15px;font-weight:600;color:var(--mist-2);border-radius:12px}
@@ -174,8 +157,6 @@
 
 /* One standard top margin: the host top bar already carries the controls, so the greeting starts right below it. */
 .md-daily .md-app{padding-top:8px}
-.md-daily .screen.home{gap:0}
-.md-daily .screen.home>.hcols{margin-top:0}
 
 /* ---------- Dark mode: the same room at night (deep violet, warm coral, soft light text) ---------- */
 body.dark-mode .md-daily{
@@ -203,7 +184,6 @@ body.dark-mode .md-daily .toast{background:#F1EEF8;color:#25233A}
 .md-daily .scale-ends{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--mist-2)}
 .md-daily .change{text-align:center}
 .md-daily .today>.own{border:0;min-height:44px;font-size:14px;color:var(--mist-2)}
-@media (min-width:720px){.md-daily .today>.own{grid-column:1 / -1}}
 
 /* ---------- Visitor taster: soft scene behind it, with the site's hover-blur rule ---------- */
 .md-daily.md-quick{min-height:0;margin:0;isolation:isolate}
@@ -239,3 +219,8 @@ body.dark-mode .md-daily .toast{background:#F1EEF8;color:#25233A}
 
 .md-daily .help a,.md-daily .note a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .md-daily .help .num a{display:inline-block;min-height:44px;color:var(--rose)}
+
+/* Speaking is the second choice: quieter than the main button, and no gap while silent. */
+.md-daily .mic{background:transparent;color:var(--mist);border:1.5px solid var(--line)}
+.md-daily .mic.on{color:#FFFFFF;border-color:transparent;background:var(--gold)}
+.md-daily .live:empty{display:none}
