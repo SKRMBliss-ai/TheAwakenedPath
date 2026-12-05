@@ -42,6 +42,8 @@ import { markVisit, releasedCount } from '../kit/sky';
 import { startSkyAmbience, stopAmbience } from '../kit/ambience';
 import * as sound from '../kit/sound';
 import { NightLoader } from './NightLoader';
+import { KidsOops } from './KidsOops';
+import { ErrorBoundary } from '../../../../components/ui/ErrorBoundary';
 
 /* Every screen but home arrives when it is first opened. GrownUp stays in the
    main bundle: the safety page must never wait on the network. */
@@ -159,6 +161,15 @@ function archWipe(plain: boolean) {
 }
 
 export default function BestApp({ onExitGym }: { onExitGym: () => void }) {
+  /* The outer net, for a crash in the app itself or on the home page. */
+  return (
+    <ErrorBoundary featureName="MindGymKids" fallback={<KidsOops />}>
+      <MindGymKids onExitGym={onExitGym} />
+    </ErrorBoundary>
+  );
+}
+
+function MindGymKids({ onExitGym }: { onExitGym: () => void }) {
   useKidAccountSync();
   /* Stories, feelings, games and words added on the admin pages, shared by every child. */
   useEffect(() => { void loadLiveContent(); }, []);
@@ -264,6 +275,8 @@ export default function BestApp({ onExitGym }: { onExitGym: () => void }) {
             key={view.at + (view.at === 'room' ? view.room.id : '')}
             {...archWipe(plainMotion)}
           >
+            {/* A broken room only takes down itself: Back home still works. */}
+            <ErrorBoundary featureName={`MindGymKids:${view.at}`} fallback={<KidsOops onHome={view.at === 'map' ? undefined : back} />}>
             <Suspense fallback={<NightLoader />}>
             {view.at === 'map' && (
               <HomeScreen
@@ -384,6 +397,7 @@ export default function BestApp({ onExitGym }: { onExitGym: () => void }) {
             {view.at === 'rewards' && <Panel onClose={back}><RewardsScreen /></Panel>}
             {view.at === 'grownup' && <GrownUp onBack={back} />}
             </Suspense>
+            </ErrorBoundary>
           </motion.div>
         </AnimatePresence>
         {/* Stars landing, wherever they are earned: see buddies/RewardLayer.
