@@ -255,10 +255,10 @@ export function RewardsScreen() {
           {LEVELS.map((l) => {
             const reached = s.points >= l.at;
             return (
-              <div key={l.n} className="flex items-center gap-3 rounded-2xl p-2.5" style={{ background: reached ? '#fff' : 'transparent', opacity: reached ? 1 : 0.5 }}>
+              <div key={l.n} className="flex items-center gap-3 rounded-2xl p-2.5" style={{ background: reached ? '#fff' : 'transparent', opacity: reached ? 1 : 0.8 }}>
                 <span className="w-7 h-7 rounded-full flex items-center justify-center text-[13px] font-extrabold text-white" style={{ background: reached ? 'var(--kid-accent)' : 'var(--kid-ink-soft)' }}>{l.n}</span>
                 <span className="flex-1 text-[13.5px] font-bold text-[var(--kid-ink)]">{l.name}</span>
-                <span className="text-[12px] text-[var(--kid-ink-soft)]">{reached ? '✓' : `${l.at} pts`}</span>
+                <span className="text-[12px] text-[#5f5373]">{reached ? '✓' : `${l.at} pts`}</span>
               </div>
             );
           })}
@@ -271,7 +271,7 @@ export function RewardsScreen() {
           {BADGES.map((bd) => {
             const got = s.badges.includes(bd.id);
             return (
-              <div key={bd.id} className="rounded-2xl p-2 text-center" style={{ background: got ? '#fff' : 'var(--kid-line)', opacity: got ? 1 : 0.55 }} title={bd.how}>
+              <div key={bd.id} className="rounded-2xl p-2 text-center" style={{ background: got ? '#fff' : 'var(--kid-line)', opacity: got ? 1 : 0.8 }} title={bd.how}>
                 <div className="text-[26px]" style={{ filter: got ? 'none' : 'grayscale(1)' }}>{bd.icon}</div>
                 <div className="text-[12px] font-bold text-[var(--kid-ink)] leading-tight mt-0.5">{bd.name}</div>
               </div>
@@ -286,10 +286,10 @@ export function RewardsScreen() {
           {REWARDS.map((r) => {
             const got = s.rewards.includes(r.id);
             return (
-              <div key={r.id} className="rounded-2xl p-3 text-center" style={{ background: got ? '#fff' : 'var(--kid-line)', opacity: got ? 1 : 0.6 }}>
+              <div key={r.id} className="rounded-2xl p-3 text-center" style={{ background: got ? '#fff' : 'var(--kid-line)', opacity: got ? 1 : 0.8 }}>
                 <div className="text-[30px]" style={{ filter: got ? 'none' : 'grayscale(1)' }}>{r.icon}</div>
                 <div className="text-[12px] font-bold text-[var(--kid-ink)] leading-tight mt-1">{r.name}</div>
-                <div className="text-[12px] text-[var(--kid-ink-soft)] mt-0.5">{got ? 'Unlocked! ✨' : `${r.at} pts`}</div>
+                <div className="text-[12px] text-[#5f5373] mt-0.5">{got ? 'Unlocked! ✨' : `${r.at} pts`}</div>
               </div>
             );
           })}
