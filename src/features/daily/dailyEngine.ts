@@ -205,10 +205,10 @@ SCREENS.guide=()=>{const s=h('<section class="screen"></section>');s.appendChild
  const g=h('<div class="guide"><div class="avatar" aria-hidden="true">'+ICON.star+'</div><div class="bubble2"><span class="dots" aria-label="Your guide is reading"><i></i><i></i><i></i></span></div></div>');s.appendChild(g);
  const tail=h('<div style="display:flex;flex-direction:column;gap:12px"></div>');s.appendChild(tail);
  const cta=h('<button class="cta" hidden>Let’s work on it</button>');cta.onclick=next;s.append(h('<div class="spacer"></div>'),cta);
- run.guideP.then(G=>{run.guide=G;const b=g.querySelector('.bubble2');
+ const mine=run;run.guideP.then(G=>{if(run!==mine||!s.isConnected)return;run.guide=G;const b=g.querySelector('.bubble2');
   if(G.crisis){b.innerHTML='';b.append(h('<p>'+CRISIS_WORDS+'</p>'));
    tail.appendChild(h(HELP));
-   cta.textContent='Breathe with me for a minute';cta.hidden=false;run.steps=['before','share','guide','breathe'];return}
+   cta.textContent='Breathe with me for a minute';cta.hidden=false;run.steps=['before','share','guide','breathe'];run.only='breathe';return}
   b.innerHTML='';const p=h('<p></p>');p.textContent=G.reflection;b.appendChild(p);
   const pat=h('<div style="margin-top:12px"><span class="pattern"></span><p class="muted" style="font-size:14px;margin-top:6px"></p></div>');pat.querySelector('.pattern').textContent='Pattern: '+G.pattern.name;pat.querySelector('p').textContent=G.pattern.explain;b.appendChild(pat);
   const q=h('<p style="margin-top:12px;font-weight:700"></p>');q.textContent=G.question;b.appendChild(q);
@@ -230,7 +230,7 @@ SCREENS.breathe=()=>{const s=h('<section class="screen"></section>');s.appendChi
  const wrap=h('<div class="orbwrap"><svg viewBox="0 0 250 250"><circle cx="125" cy="125" r="117" fill="none" stroke="#E1DDEA" stroke-width="8"/><circle class="ring" cx="125" cy="125" r="117" fill="none" stroke="#C25B3F" stroke-width="8" stroke-linecap="round" stroke-dasharray="735" stroke-dashoffset="735" transform="rotate(-90 125 125)" style="transition:stroke-dashoffset .6s"/></svg><div class="orb"><b>4</b></div></div>');
  const phase=h('<p class="phase">Tap start when ready</p>');const cta=h('<button class="cta">'+ICON.play+' Start</button>');s.append(wrap,phase,h('<div class="spacer"></div>'),cta);
  let timer=null,rounds=0,started=false;const orb=wrap.querySelector('.orb'),num=orb.querySelector('b'),ring=wrap.querySelector('.ring');
- function count(n,cb){num.textContent=n;let k=n;timer=setInterval(()=>{k--;if(k<=0){clearInterval(timer);cb()}else num.textContent=k},1000)}
+ function count(n,cb){num.textContent=n;let k=n;timer=setInterval(()=>{if(!s.isConnected){clearInterval(timer);return}k--;if(k<=0){clearInterval(timer);cb()}else num.textContent=k},1000)}
  function cycle(){if(!s.isConnected)return;phase.textContent='Breathe in';orb.style.transitionDuration='4s';orb.style.transform='scale(1)';tone(392,3.8,'sine',.03);
   count(4,()=>{phase.textContent='Breathe out';orb.style.transitionDuration='6s';orb.style.transform='scale(.62)';tone(294,5.8,'sine',.03);
    count(6,()=>{rounds++;ring.style.strokeDashoffset=String(735-735*rounds/3);if(rounds<3)cycle();else{phase.textContent='Settled.';num.textContent='✓';chime();cta.disabled=false;cta.textContent='Continue';cta.onclick=next}})})}
@@ -420,5 +420,8 @@ function home(){if(opts.quick){if(MIC.on&&DICT)DICT.stop();quickHome();return}ru
  s.appendChild(h('<p class="note" style="text-align:center;padding-top:6px">Mind practice, not therapy. Your history stays on this device.</p>'));
  s.classList.add('home');app.innerHTML='';app.appendChild(s);scrollTo(0,0)}
 home();
-return()=>{window.removeEventListener('mg-daily-sound',onSoundEvt);if(MIC.on&&DICT)DICT.stop();clearTimeout(toastT);root.innerHTML=''};
+let shownDay=dayKey();
+const onWake=()=>{if(document.visibilityState!=='visible'||shownDay===dayKey())return;shownDay=dayKey();if(!run&&app.querySelector('.screen.home'))home()};
+document.addEventListener('visibilitychange',onWake);
+return()=>{document.removeEventListener('visibilitychange',onWake);stopCalm();window.removeEventListener('mg-daily-sound',onSoundEvt);if(MIC.on&&DICT)DICT.stop();clearTimeout(toastT);root.innerHTML=''};
 }
