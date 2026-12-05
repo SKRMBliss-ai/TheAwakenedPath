@@ -13,6 +13,7 @@ import { usePageSeo } from '../../lib/seo';
 import { track } from '../../lib/analytics';
 import { useSiteTheme, type Palette } from '../../lib/siteTheme';
 import { SiteHeader, SiteFooter, studioCols, SERIF, SANS, type NavLink } from '../../components/site/SiteChrome';
+import { studio } from '../../config/studios';
 import { useRazorpay } from '../../hooks/useRazorpay';
 import { usePaypal } from '../../hooks/usePaypal';
 import { VoiceService, useVoiceStatus } from '../../services/voiceService';
@@ -697,7 +698,7 @@ function MusicFooter({ palette }: { palette: Palette }) {
     <SiteFooter
       palette={palette}
       brand={MEDITATION_BRAND}
-      youtubeUrl="https://www.youtube.com/@SoulfulMeditationStudio?sub_confirmation=1"
+      youtubeUrl={studio('meditation').subscribe}
       socialLabels={['YouTube', 'WhatsApp']}
       description="Quiet meditation music for calm, sleep and deep practice. Part of the Soulful studios."
       cols={studioCols()}

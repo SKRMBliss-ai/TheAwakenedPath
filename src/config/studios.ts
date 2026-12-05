@@ -81,8 +81,11 @@ export const STUDIOS: Studio[] = [
     key: 'meditation',
     name: 'Soulful Meditation Studio',
     handle: '@SoulfulMeditationStudio',
-    url: yt('@SoulfulMeditationStudio'),
-    subscribe: `${yt('@SoulfulMeditationStudio')}?sub_confirmation=1`,
+    // The channel is named Soulful Meditation Studio but its YouTube handle is
+    // still @SoulfulIntelligenceStudio, so /@SoulfulMeditationStudio is a 404.
+    // Link by channel id, which keeps working whatever the handle becomes.
+    url: 'https://www.youtube.com/channel/UC4fWM05gXkqMz4-QCLuCcjA',
+    subscribe: 'https://www.youtube.com/channel/UC4fWM05gXkqMz4-QCLuCcjA?sub_confirmation=1',
     channelLine: 'Meditation music for calm, sleep and deep practice.',
     accent: '#3F7F86',
     logo: '/SoulfulStudios/Meditation/emblem.webp',
