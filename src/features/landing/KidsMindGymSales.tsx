@@ -599,6 +599,8 @@ export default function KidsMindGymSales() {
           <figure className="mgk-card" style={{ margin: 0, borderRadius: 32, overflow: 'hidden',
             border: `1px solid ${palette.BAND_BORDER}`, background: palette.BAND }}>
             <img src="/marketing/kids/hero-sim-diary.webp" width={1200} height={1272} fetchPriority="high"
+              srcSet="/marketing/kids/hero-sim-diary@640.webp 640w, /marketing/kids/hero-sim-diary.webp 1200w"
+              sizes="(max-width: 860px) 92vw, 520px"
               onError={(e) => { if (e.currentTarget.src !== KIDS_CHART_IMG) e.currentTarget.src = KIDS_CHART_IMG; }}
               alt="Sim Katyal with her son, holding the Let's Be Our Best Every Day! daily diary chart"
               style={{ width: '100%', height: 'auto', display: 'block' }} />
