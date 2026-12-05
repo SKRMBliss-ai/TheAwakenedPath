@@ -198,7 +198,7 @@ export default function AiKnowledgeBlock({ palette }: Props) {
                 textDecoration: 'none',
               }}
             >
-              <span>Kids Live Challenge</span>
+              <span>Kids Mind Gym</span>
               <ArrowRight size={13} color={gold} />
             </a>
             <a
