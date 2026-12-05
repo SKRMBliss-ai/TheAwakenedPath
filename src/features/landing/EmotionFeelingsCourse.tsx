@@ -12,7 +12,7 @@ import { getAuth } from 'firebase/auth';
 import { useRazorpay } from '../../hooks/useRazorpay';
 import { usePaypal } from '../../hooks/usePaypal';
 import { usePageSeo } from '../../lib/seo';
-import PriceSlider from '../../components/ui/PriceSlider';
+import { priceOf, refundOf } from '../catalog/catalog';
 import { useSiteTheme } from '../../lib/siteTheme';
 import { SiteHeader, SiteFooter } from '../../components/site/SiteChrome';
 import SacredGeometry from './components/SacredGeometry';
@@ -474,11 +474,11 @@ const FAQS = [
   },
   {
     q: 'Is there a money-back guarantee?',
-    a: 'Yes, absolutely. We offer a 100% risk-free 14-day money-back guarantee. If you do not feel a genuine inner shift, simply send an email for a full refund.',
+    a: `Yes. ${refundOf('emotion_feelings_course')} If the course does not help, email us and we refund you in full. Adult Mind Gym memberships: ${refundOf('membership_monthly').toLowerCase()}`,
   },
   {
-    q: 'How does the Pay-What-You-Feel pricing work?',
-    a: 'We believe inner peace should be accessible. You can choose between the standalone Course Only plan (suggested ₹1,499) or the Whole App + Course All-Access Pass (suggested ₹2,499), and adjust the price slider to pay what feels right for your current circumstances.',
+    q: 'What does it cost?',
+    a: `The course on its own is ${priceOf('emotion_feelings_course')}, paid once and yours to keep. It is also included in Adult Mind Gym (${priceOf('membership_monthly')} a month or ${priceOf('membership_yearly')} a year), together with the flagship Meditation Course, daily practice, mantras and meditation music.`,
   },
 ];
 
@@ -555,11 +555,6 @@ export default function EmotionFeelingsCourse() {
   const activePricingConfig = selectedPlan === 'course' ? coursePricingConfig : allAccessPricingConfig;
 
   // Subscription pricing for App + Course
-  const isINR = activePricingConfig.currency === 'INR';
-  const appMonthlyPrice = isINR ? 999 : 14;
-  const appYearlyPrice = isINR ? 7999 : 99;
-  const appYearlyMonthly = isINR ? 667 : 8;
-  const symbol = activePricingConfig.symbol;
 
   const ink     = isDark ? '#EDE9E3' : '#2A2118';
   const inkSub  = isDark ? 'rgba(237,233,227,0.6)' : '#6B5744';
@@ -584,7 +579,8 @@ export default function EmotionFeelingsCourse() {
 
   // All purchases go through the one /pricing page.
   const openCheckout = () => {
-    window.location.href = '/pricing?select=emotion_feelings_course';
+    const id = selectedPlan === 'course' ? 'emotion_feelings_course' : appSubPeriod === 'yearly' ? 'membership_yearly' : 'membership_monthly';
+    window.location.href = `/pricing?select=${id}`;
   };
 
   /** Leaves via history so the browser's own Back and this button land in the
@@ -2371,8 +2367,8 @@ export default function EmotionFeelingsCourse() {
           {[
             { value: '7', label: 'Episodes, released weekly' },
             { value: 'Free', label: 'First lessons to watch' },
-            { value: '15-day', label: 'Money-back guarantee' },
-            { value: 'Yours', label: 'Pay what you feel' },
+            { value: '100%', label: 'Money back, any time' },
+            { value: priceOf('emotion_feelings_course'), label: 'Once, yours to keep' },
           ].map((s, i) => (
             <div
               key={i}
@@ -2572,11 +2568,11 @@ export default function EmotionFeelingsCourse() {
                     >
                       <div style={{ fontSize: 11.5, fontWeight: 700 }}>
                         {period === 'monthly' ? 'Monthly' : (
-                          <span>Yearly <span style={{ fontSize: 9, fontWeight: 900, background: '#C4913A', color: '#1E1426', padding: '1px 5px', borderRadius: 99, marginLeft: 3 }}>SAVE 33%</span></span>
+                          <span>Yearly <span style={{ fontSize: 9, fontWeight: 900, background: '#C4913A', color: '#1E1426', padding: '1px 5px', borderRadius: 99, marginLeft: 3 }}>SAVE 17%</span></span>
                         )}
                       </div>
                       <div style={{ fontSize: 9.5, opacity: 0.65, marginTop: 2 }}>
-                        {period === 'monthly' ? 'Try it, cancel anytime' : isINR ? '≈ ₹22/day' : '≈ $0.27/day'}
+                        {period === 'monthly' ? 'Cancel anytime' : '12 months for the price of 10'}
                       </div>
                     </button>
                   ))}
@@ -2587,19 +2583,13 @@ export default function EmotionFeelingsCourse() {
                 {selectedPlan === 'allAccess' ? (
                   <>
                     <span style={{ fontFamily: SERIF, fontSize: 44, fontWeight: 500, color: '#EDE9E3' }}>
-                      {symbol}{(appSubPeriod === 'monthly' ? appMonthlyPrice : appYearlyPrice).toLocaleString()}
-                    </span>
-                    <span style={{ fontFamily: SANS, fontSize: 15, textDecoration: 'line-through', opacity: 0.45 }}>
-                      {symbol}{(appSubPeriod === 'monthly' ? (isINR ? 1499 : 20) : (isINR ? 11988 : 168)).toLocaleString()}
+                      {priceOf(appSubPeriod === 'monthly' ? 'membership_monthly' : 'membership_yearly')}
                     </span>
                   </>
                 ) : (
                   <>
                     <span style={{ fontFamily: SERIF, fontSize: 44, fontWeight: 500, color: '#EDE9E3' }}>
-                      {activePricingConfig.symbol}{customAmount.toLocaleString()}
-                    </span>
-                    <span style={{ fontFamily: SANS, fontSize: 15, textDecoration: 'line-through', opacity: 0.45 }}>
-                      {activePricingConfig.symbol}{activePricingConfig.strike.toLocaleString()}
+                      {priceOf('emotion_feelings_course')}
                     </span>
                   </>
                 )}
@@ -2607,26 +2597,11 @@ export default function EmotionFeelingsCourse() {
               <p style={{ fontFamily: SANS, fontSize: 11, color: 'rgba(237,233,227,0.6)', margin: '0 0 20px' }}>
                 {selectedPlan === 'allAccess'
                   ? appSubPeriod === 'yearly'
-                    ? `${symbol}${appYearlyMonthly}/month · billed annually · cancel anytime`
-                    : `Billed monthly · full app access · cancel anytime`
-                  : 'One-time payment · yours forever · no recurring fees'
+                    ? 'Adult Mind Gym · billed once a year · cancel anytime'
+                    : 'Adult Mind Gym · billed monthly · cancel anytime'
+                  : 'One-time payment · yours to keep · no recurring fees'
                 }
               </p>
-
-              {/* Price Slider — course only */}
-              {selectedPlan === 'course' && (
-                <div style={{ marginBottom: 24, textAlign: 'left' }}>
-                  <PriceSlider
-                    currency={activePricingConfig.currency}
-                    min={activePricingConfig.min}
-                    suggested={activePricingConfig.suggested}
-                    max={activePricingConfig.max}
-                    value={customAmount}
-                    onChange={(val) => setCustomAmount(val)}
-                    dark={true}
-                  />
-                </div>
-              )}
 
               <div style={{ display: 'grid', gap: 10, textAlign: 'left', marginBottom: 28 }}>
                 {(selectedPlan === 'course' ? [
