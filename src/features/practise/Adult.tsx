@@ -630,27 +630,29 @@ export function AdultGym({
               onMap={() => go('map')}
               onStart={(r) => { sfx.pop(); startSession(r, 'home'); }}
               onMind={() => { setSituation(''); go('intake'); }}
-              onCoach={() => go('coach')}
             />
           </div>
         )}
 
         {/* Larger screens (and the standalone gym) keep the full set of doors. */}
         <div className={embedded ? 'hidden sm:block' : undefined}>
-        <Card onClick={() => { sfx.pop(); go('coach'); }} ariaLabel="Daily check-in with your coach" className="mt-6 flex items-center gap-4 !p-4">
-          <div className="grid h-12 w-12 flex-shrink-0 place-items-center rounded-2xl" style={{ background: 'var(--p-accent-soft)', color: 'var(--p-accent)' }}>
-            <HeartHandshake size={22} aria-hidden />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="font-semibold leading-snug" style={{ color: 'var(--p-ink)' }}>Daily check-in</div>
-            <div className="line-clamp-2 text-[13px] leading-snug" style={{ color: 'var(--p-muted)' }}>
-              {store.checkins[0]?.date === getLocalDayString()
-                ? 'Checked in today — see how your responses are changing.'
-                : 'How are you today? Your coach helps you see progress and pick what’s next.'}
+        {/* Inside /mindgym the daily session is the one check-in; this card is only for the standalone gym. */}
+        {!embedded && (
+          <Card onClick={() => { sfx.pop(); go('coach'); }} ariaLabel="Daily check-in with your coach" className="mt-6 flex items-center gap-4 !p-4">
+            <div className="grid h-12 w-12 flex-shrink-0 place-items-center rounded-2xl" style={{ background: 'var(--p-accent-soft)', color: 'var(--p-accent)' }}>
+              <HeartHandshake size={22} aria-hidden />
             </div>
-          </div>
-          <ChevronRight size={18} className="flex-shrink-0" style={{ color: 'var(--p-line)' }} aria-hidden />
-        </Card>
+            <div className="min-w-0 flex-1">
+              <div className="font-semibold leading-snug" style={{ color: 'var(--p-ink)' }}>Daily check-in</div>
+              <div className="line-clamp-2 text-[13px] leading-snug" style={{ color: 'var(--p-muted)' }}>
+                {store.checkins[0]?.date === getLocalDayString()
+                  ? 'Checked in today — see how your responses are changing.'
+                  : 'How are you today? Your coach helps you see progress and pick what’s next.'}
+              </div>
+            </div>
+            <ChevronRight size={18} className="flex-shrink-0" style={{ color: 'var(--p-line)' }} aria-hidden />
+          </Card>
+        )}
 
         {activePlans.length > 0 && (
           <div className="mt-6">
@@ -765,13 +767,11 @@ function TodayPath({
   room,
   onStart,
   onMind,
-  onCoach,
   onMap,
 }: {
   room: PracticeRoom;
   onStart: (r: PracticeRoom) => void;
   onMind: () => void;
-  onCoach: () => void;
   onMap: () => void;
 }) {
   const store = usePractiseStore();
@@ -860,9 +860,6 @@ function TodayPath({
       <div className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-1">
         <button onClick={onMind} className="min-h-[44px] text-[13px] font-semibold underline-offset-4 hover:underline" style={{ color: 'var(--p-accent)' }}>
           Something on my mind
-        </button>
-        <button onClick={onCoach} className="min-h-[44px] text-[13px] font-semibold underline-offset-4 hover:underline" style={{ color: 'var(--p-accent)' }}>
-          Check in with my coach
         </button>
         <button onClick={onMap} className="min-h-[44px] text-[13px] font-semibold underline-offset-4 hover:underline" style={{ color: 'var(--p-accent)' }}>
           My journey
