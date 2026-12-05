@@ -165,11 +165,7 @@ export function ReflectionRoom({
             Chirpy keeps his line; it is the invitation this screen opens with.
           */}
           <Chirpy pose="hopeful" line="Come and see the whole map." align="left" />
-          <img
-            src="/mind-gym/diary/header_book_title.png"
-            alt="My Inner Diary"
-            className="max-h-28 w-full max-w-[31rem] object-contain"
-          />
+          <h1 className="whitespace-nowrap text-[24px] font-extrabold leading-tight" style={{ color: CHROME.text, fontFamily: 'inherit' }}><span aria-hidden="true">📖</span> My Inner Diary</h1>
           <Question room={art}>Look Back &amp; Learn</Question>
           <p className="max-w-md text-[13.5px] font-semibold" style={{ color: CHROME.textSoft }}>
             {stars === 1 ? 'One night in the gym' : `${stars} nights in the gym`}
@@ -182,7 +178,7 @@ export function ReflectionRoom({
               as much what this room is for as the grid is. */}
           <button
             onClick={() => setMeditating(true)}
-            className="mt-1 flex items-center gap-2 rounded-full px-5 py-2.5 text-[14px] font-extrabold text-white transition-transform hover:scale-[1.03]"
+            className="mt-1 flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2.5 text-[14px] font-extrabold text-white transition-transform hover:scale-[1.03]"
             style={{ background: `linear-gradient(100deg, ${accent}, #7f42dc)`, boxShadow: '0 6px 0 rgba(0,0,0,0.3)' }}
           >
             <span aria-hidden="true">🌙</span> Meditate for a moment
@@ -268,7 +264,7 @@ export function ReflectionRoom({
           <div className="flex items-center justify-between gap-3 px-1 pb-3">
             <button
               onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}
-              className="grid h-8 w-8 place-items-center rounded-full text-[15px] font-bold"
+              className="grid h-11 w-11 place-items-center rounded-full text-[17px] font-bold"
               style={{ background: '#7c4cc8', border: '1px solid rgba(255,255,255,0.8)', color: '#fff' }}
               aria-label="Previous month"
             >‹</button>
@@ -277,7 +273,7 @@ export function ReflectionRoom({
             </p>
             <button
               onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}
-              className="grid h-8 w-8 place-items-center rounded-full text-[15px] font-bold"
+              className="grid h-11 w-11 place-items-center rounded-full text-[17px] font-bold"
               style={{ background: '#7c4cc8', border: '1px solid rgba(255,255,255,0.8)', color: '#fff' }}
               aria-label="Next month"
             >›</button>
@@ -291,13 +287,13 @@ export function ReflectionRoom({
                 {days.map((d) => (
                   <span
                     key={d}
-                    className="w-[18px] shrink-0 text-center text-[9px] font-bold"
+                    className="w-[18px] shrink-0 text-center text-[11px] font-bold"
                     style={{ color: isThisMonth && d === now.getDate() ? '#c33c91' : '#6d5683' }}
                   >
                     {d}
                   </span>
                 ))}
-                <span className="ml-1 w-[26px] shrink-0 text-center text-[9px] font-extrabold" style={{ color: CHROME.textSoft }}>
+                <span className="ml-1 w-[26px] shrink-0 text-center text-[11px] font-extrabold" style={{ color: CHROME.textSoft }}>
                   ALL
                 </span>
               </div>
