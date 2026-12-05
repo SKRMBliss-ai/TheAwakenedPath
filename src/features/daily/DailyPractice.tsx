@@ -30,13 +30,21 @@ async function post(body: Record<string, unknown>): Promise<Record<string, unkno
  * The engine lives in dailyEngine.ts; this component only mounts it and
  * connects it to the app's AI route, voice and navigation.
  */
-export function DailyPractice({ onMore, onBack }: { onMore?: () => void; onBack?: () => void }) {
+export function DailyPractice({ onMore, onBack, quick, onSignUp }: {
+  onMore?: () => void;
+  onBack?: () => void;
+  /** The one-minute taster for visitors without an account. */
+  quick?: boolean;
+  onSignUp?: () => void;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const moreRef = useRef(onMore);
   const backRef = useRef(onBack);
+  const signUpRef = useRef(onSignUp);
   useEffect(() => {
     moreRef.current = onMore;
     backRef.current = onBack;
+    signUpRef.current = onSignUp;
   });
 
   useEffect(() => {
@@ -54,10 +62,12 @@ export function DailyPractice({ onMore, onBack }: { onMore?: () => void; onBack?
       onMore: () => moreRef.current?.(),
       onBack: onBack ? () => backRef.current?.() : undefined,
       hostControls: !!onBack,
+      quick,
+      onSignUp: onSignUp ? () => signUpRef.current?.() : undefined,
     });
   }, []);
 
-  return <div ref={ref} className="md-daily" />;
+  return <div ref={ref} className={quick ? 'md-daily md-quick' : 'md-daily'} />;
 }
 
 export default DailyPractice;

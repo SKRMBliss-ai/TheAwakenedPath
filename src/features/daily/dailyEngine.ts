@@ -10,6 +10,9 @@
  *   reply(input)  -> a short follow-up sentence (or null)
  *   speak(text)   -> read aloud with the app's own voice
  *   onMore()      -> open the rest of the practice library
+ *   onSignUp()    -> (quick mode) create a free account
+ * quick: the no-account taster. One question, one short practice, a 1-10 score
+ * before and after. It calls no network route and saves nothing.
  * With no guide, it falls back to a careful built-in set, so it always works.
  * Speech input uses the browser's own recognition where it exists.
  *
@@ -24,6 +27,9 @@ export interface DailyOptions {
   onBack?: () => void;
   /** The host app shows the back link and sound button in its own top bar. */
   hostControls?: boolean;
+  /** The no-account taster shown to visitors. */
+  quick?: boolean;
+  onSignUp?: () => void;
 }
 
 export function mountDailyPractice(root: HTMLElement, opts: DailyOptions = {}): () => void {
@@ -116,16 +122,46 @@ async function askGuide(topic,weather,followUp){
   const fb=fallbackGuide(topic,weather);['streamThoughts','rewrites','missions'].forEach(k=>{if(!Array.isArray(r[k])||!r[k].length)r[k]=fb[k]});r.pattern=r.pattern&&r.pattern.name?r.pattern:fb.pattern;r.harsh=r.harsh||fb.harsh;r.question=r.question||fb.question;r.ai=true;return r}
  catch(e){return fallbackGuide(topic,weather)}}
 
+const CRISIS_WORDS='I’m really glad you told me. What you’re feeling matters, and you deserve support from a real person right now.';
+const HELP='<div class="help"><p class="eyebrow" style="color:var(--rose)">Talk to someone now</p><p>Tele-MANAS (India), free, any time:</p><p class="num">14416</p><p class="muted" style="font-size:14px">or 1-800-891-4416. If you are in immediate danger, call <b style="color:var(--mist)">112</b>. Outside India, contact your local emergency number.</p></div>';
+
 /* ---------- session flow ---------- */
 let run=null;
-function startRun(only){run={only:only||null,i:0,mode:null,weather:'clear',topic:'',followUp:null,guide:null,guideP:null,sortOk:0,sortN:0,letGo:0,reframe:null,mission:null,steps:only?[only]:['checkin','share']};go()}
-function setPath(mode){run.mode=mode;run.steps=mode==='personal'?['checkin','share','guide','breathe','sort','shred','rewrite','mission']:['checkin','share','breathe','sort','stream','reframe','mission']}
+const newRun=(extra)=>Object.assign({only:null,i:0,mode:null,weather:'clear',topic:'',followUp:null,guide:null,guideP:null,sortOk:0,sortN:0,letGo:0,reframe:null,mission:null,before:null,after:null,plan:'',steps:[]},extra);
+function startRun(only){run=newRun({only:only||null,steps:only?[only]:['checkin','before','share']});go()}
+function setPath(mode){run.mode=mode;run.steps=mode==='personal'?['checkin','before','share','guide','breathe','sort','shred','rewrite','mission','after']:['checkin','before','share','breathe','sort','stream','reframe','mission','after']}
+/* One session chosen for the person, from what this device remembers. About 3-5 minutes. */
+const PLANS={
+ settle:{name:'Settle a busy mind',steps:['breathe','stream','reframe']},
+ story:{name:'Fact or story?',steps:['breathe','sort','stream']},
+ kind:{name:'A kinder inner voice',steps:['breathe','reframe','sort']}
+};
+function pickPlan(){const keys=Object.keys(PLANS),last=S.history[0],score=last?(last.after||last.before):null;
+ let key=keys[Math.floor(Date.parse(dayKey()+'T12:00:00')/864e5)%keys.length],why='A different skill each day. Today’s is ready.';
+ if(score&&score<=4){key='settle';why='Last time you rated yourself '+score+' out of 10, so today starts gently.'}
+ else if(last&&['Labelling','Should statements','Comparison','All-or-nothing'].includes(last.pattern)){key='kind';why='Last time your guide noticed “'+last.pattern+'”. Today works on that.'}
+ if(last&&last.plan===key&&last.date!==dayKey()){key=keys[(keys.indexOf(key)+1)%keys.length];why='Something different from last time.'}
+ return Object.assign({key,why},PLANS[key])}
+function startToday(){const p=pickPlan();run=newRun({mode:'today',plan:p.key,steps:['before',...p.steps,'mission','after']});go()}
 function go(){if(MIC.on&&DICT)DICT.stop();const id=run.steps[run.i];app.innerHTML='';app.appendChild(SCREENS[id]());scrollTo(0,0)}
-function next(){run.i++;if(run.i>=run.steps.length){if(run.only){toast(run.only==='breathe'?'Nicely done. Come back any time.':'Lighter already.');home()}else finish()}else go()}
+function next(){run.i++;if(run.i>=run.steps.length){if(run.only){toast(run.only==='breathe'?'Nicely done. Come back any time.':'Lighter already.');home()}else if(run.mode==='quick')quickDone();else finish()}else go()}
 function topBar(){const n=run.mode?run.steps.length:8;const bar=run.only?'<div class="spacer"></div>':'<div class="bar" aria-hidden="true">'+Array.from({length:n},(_,k)=>'<i class="'+(k<=run.i?'on':'')+'"></i>').join('')+'</div>';
  const el=h('<div class="top"><button class="iconbtn" aria-label="Leave and go home">'+ICON.x+'</button>'+bar+'<button class="iconbtn" aria-label="Sound on or off">'+(soundOn?ICON.sound:ICON.mute)+'</button></div>');
  el.children[0].onclick=home;el.lastElementChild.onclick=e=>{setSound(!soundOn);e.currentTarget.innerHTML=soundOn?ICON.sound:ICON.mute;if(soundOn)chime()};return el}
 const SCREENS={};
+
+/* ---------- how do you feel, 1 to 10 (higher is better) ---------- */
+function scale(onPick){const g=h('<div><div class="scale" role="group" aria-label="How you feel, from 1 to 10"></div><div class="scale-ends"><span>1 · very low</span><span>10 · very good</span></div></div>');
+ for(let n=1;n<=10;n++){const b=h('<button type="button" aria-pressed="false">'+n+'</button>');b.onclick=()=>{g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');soft();onPick(n)};g.firstChild.appendChild(b)}return g}
+const changeLine=(a,b)=>b>a?'Up '+(b-a)+'. That shift came from what you just did.':b===a?'No change this time, and that’s all right. Noticing is part of the practice.':'Down '+(a-b)+'. Some days are like that. If it stays heavy, please talk to someone you trust.';
+const changeEl=(a,b)=>h('<div class="panel change"><p class="eyebrow">How you feel</p><p class="sentence">'+a+' → '+b+'</p><p class="muted">'+changeLine(a,b)+'</p></div>');
+SCREENS.before=()=>{const s=h('<section class="screen"></section>');s.appendChild(topBar());
+ s.appendChild(h('<div><p class="eyebrow">Before we start</p><h2>How do you feel right now?</h2></div>'));
+ s.appendChild(scale(n=>{if(run.before!==null)return;run.before=n;const r=run;setTimeout(()=>{if(run===r&&s.isConnected)next()},250)}));return s};
+SCREENS.after=()=>{const s=h('<section class="screen"></section>');s.appendChild(topBar());
+ s.appendChild(h('<div><p class="eyebrow">After the practice</p><h2>And how do you feel now?</h2></div>'));
+ const out=h('<div aria-live="polite"></div>');const cta=h('<button class="cta" hidden>Finish</button>');cta.onclick=next;
+ s.appendChild(scale(n=>{run.after=n;out.innerHTML='';out.appendChild(changeEl(run.before,n));cta.hidden=false}));s.append(out,h('<div class="spacer"></div>'),cta);return s};
 
 SCREENS.checkin=()=>{const s=h('<section class="screen"></section>');s.appendChild(topBar());
  s.appendChild(h('<div><p class="eyebrow">Notice</p><h2>What’s the weather in your mind?</h2><p class="lede">No right answer. Just notice.</p></div>'));
@@ -152,9 +188,9 @@ SCREENS.guide=()=>{const s=h('<section class="screen"></section>');s.appendChild
  const tail=h('<div style="display:flex;flex-direction:column;gap:12px"></div>');s.appendChild(tail);
  const cta=h('<button class="cta" hidden>Let’s work on it</button>');cta.onclick=next;s.append(h('<div class="spacer"></div>'),cta);
  run.guideP.then(G=>{run.guide=G;const b=g.querySelector('.bubble2');
-  if(G.crisis){b.innerHTML='';b.append(h('<p>I’m really glad you told me. What you’re feeling matters, and you deserve support from a real person right now.</p>'));
-   tail.appendChild(h('<div class="help"><p class="eyebrow" style="color:var(--rose)">Talk to someone now</p><p>Tele-MANAS (India), free, any time:</p><p class="num">14416</p><p class="muted" style="font-size:14px">or 1-800-891-4416. If you are in immediate danger, call <b style="color:var(--mist)">112</b>. Outside India, contact your local emergency number.</p></div>'));
-   cta.textContent='Breathe with me for a minute';cta.hidden=false;run.steps=['checkin','share','guide','breathe'];return}
+  if(G.crisis){b.innerHTML='';b.append(h('<p>'+CRISIS_WORDS+'</p>'));
+   tail.appendChild(h(HELP));
+   cta.textContent='Breathe with me for a minute';cta.hidden=false;run.steps=['checkin','before','share','guide','breathe'];return}
   b.innerHTML='';const p=h('<p></p>');p.textContent=G.reflection;b.appendChild(p);
   const pat=h('<div style="margin-top:12px"><span class="pattern"></span><p class="muted" style="font-size:14px;margin-top:6px"></p></div>');pat.querySelector('.pattern').textContent='Pattern: '+G.pattern.name;pat.querySelector('p').textContent=G.pattern.explain;b.appendChild(pat);
   const q=h('<p style="margin-top:12px;font-weight:700"></p>');q.textContent=G.question;b.appendChild(q);
@@ -293,18 +329,37 @@ function skyEl(igniteLast){const n=S.stars.length,ch=Math.floor((n-1)/7),inCh=n-
    :(k===inCh?'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7" fill="#FFFFFF" stroke="#C25B3F" stroke-width="2.5"/>':'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="#FFFFFF" opacity=".85"/>')});
  svg+='</svg>';return h('<div class="skycard"><span class="tag">'+(S.example?'Example path':'Your path \u00b7 day '+n)+'</span>'+svg+'<span class="tag2">'+ASCENTS[ch%4]+' \u00b7 step '+inCh+' of 7</span></div>')}
 function finish(){const first=S.lastDone!==dayKey();if(first){if(S.example){S.example=false;S.stars=[];S.streak=0}S.stars.push(run.weather||'clear');S.streak=(S.streak||0)+1;S.lastDone=dayKey()}
- remember({date:dayKey(),weather:run.weather,topic:run.mode==='personal'?run.topic.slice(0,70):'',pattern:run.guide?run.guide.pattern.name:'',rewrite:run.reframe||'',mission:run.mission||'',feeling:run.followUp||''});save();
+ remember({date:dayKey(),weather:run.weather,topic:run.mode==='personal'?run.topic.slice(0,70):'',pattern:run.guide?run.guide.pattern.name:'',rewrite:run.reframe||'',mission:run.mission||'',feeling:run.followUp||'',plan:run.plan,before:run.before,after:run.after});save();
  const s=h('<section class="screen"></section>');const n=S.stars.length,inCh=n-Math.floor((n-1)/7)*7;
  s.appendChild(h('<div style="text-align:center;padding-top:10px"><p class="eyebrow">Session complete</p><h1 style="margin-top:6px">'+(inCh===7?'You reached the top of '+ASCENTS[Math.floor((n-1)/7)%4]+'.':'One step higher.')+'</h1></div>'));
+ if(run.before&&run.after)s.appendChild(changeEl(run.before,run.after));
  s.appendChild(skyEl(true));
- s.appendChild(h('<div class="stats"><div class="stat"><b>'+S.streak+'</b><span>days in a row</span></div><div class="stat"><b>'+run.sortOk+'/'+(run.sortN||0)+'</b><span>stories spotted</span></div><div class="stat"><b>'+(run.mode==='personal'?'1':run.letGo)+'</b><span>'+(run.mode==='personal'?'thought discarded':'thoughts let go')+'</span></div><div class="stat"><b style="font-size:19px;line-height:1.25">'+(run.guide&&run.guide.pattern?esc(run.guide.pattern.name):'Kinder self-talk')+'</b><span>'+(run.guide?'pattern you caught':'skill trained')+'</span></div></div>'));
+ s.appendChild(h('<div class="stats"><div class="stat"><b>'+S.streak+'</b><span>days in a row</span></div>'+(run.sortN?'<div class="stat"><b>'+run.sortOk+'/'+run.sortN+'</b><span>stories spotted</span></div>':'')+'<div class="stat"><b>'+(run.mode==='personal'?'1':run.letGo)+'</b><span>'+(run.mode==='personal'?'thought discarded':'thoughts let go')+'</span></div><div class="stat"><b style="font-size:19px;line-height:1.25">'+(run.guide&&run.guide.pattern?esc(run.guide.pattern.name):run.plan?PLANS[run.plan].name:'Kinder self-talk')+'</b><span>'+(run.guide?'pattern you caught':'skill trained')+'</span></div></div>'));
  if(run.reframe){const q=h('<div class="panel"><p class="eyebrow" style="color:var(--sky)">Your new sentence</p><p style="font-family:var(--display);font-size:21px;font-weight:500;margin-top:6px"></p></div>');q.lastChild.textContent='“'+run.reframe+'”';s.appendChild(q)}
  s.appendChild(h('<div class="panel"><p class="eyebrow">Tomorrow</p><h3>Your guide will ask how it went</h3><p class="muted" style="font-size:14px">and whether you tried your mission.</p></div>'));
  const cta=h('<button class="cta">See you tomorrow</button>');cta.onclick=home;s.appendChild(cta);run=null;app.innerHTML='';app.appendChild(s);scrollTo(0,0);twinkle()}
 
+/* ---------- quick taster (no account) ---------- */
+function quickStart(topic){if(fallbackGuide(topic,'').crisis){quickCrisis();return}
+ const harsh=/\b(should|must|always|never|stupid|useless|failure|idiot|not good enough|loser|compar)/i.test(topic);
+ const worried=/\b(anxi|stress|panic|worr|overwhelm|nervous|scared|afraid|tense|angry|sleep|what if)/i.test(topic);
+ run=newRun({mode:'quick',topic,guide:fallbackGuide(topic,''),steps:['before',harsh?'rewrite':worried?'breathe':'shred','after']});chime();go()}
+function quickCrisis(){const s=h('<section class="screen"></section>');s.appendChild(h('<p>'+CRISIS_WORDS+'</p>'));s.appendChild(h(HELP));
+ const b=h('<button class="cta">Breathe with me for a minute</button>');b.onclick=()=>{run=newRun({only:'breathe',steps:['breathe']});go()};s.appendChild(b);run=null;app.innerHTML='';app.appendChild(s)}
+function quickHome(){run=null;const s=h('<section class="screen"></section>');
+ s.appendChild(h('<div><p class="eyebrow">One minute · no sign-up</p><h2>What’s on your mind?</h2><p class="lede">Put it in a line. You’ll get one short practice for it, straight away.</p></div>'));
+ const ta=h('<textarea class="box" aria-label="What is on your mind" placeholder="e.g. I keep worrying about tomorrow’s meeting."></textarea>');
+ const cta=h('<button class="cta" disabled>'+ICON.play+' Help me now</button>');ta.oninput=()=>{cta.disabled=ta.value.trim().length<3};cta.onclick=()=>quickStart(ta.value.trim());
+ const chips=h('<div class="chips" aria-label="Or tap a topic"></div>');[['Work stress','I feel stressed about work'],['Worry','I am worried about what comes next'],['Self-doubt','I feel I am not good enough'],['A relationship','Something with someone close keeps replaying']].forEach(c=>{const b=h('<button class="chip" type="button"></button>');b.textContent=c[0];b.onclick=()=>quickStart(c[1]);chips.appendChild(b)});
+ s.append(ta,micFor(ta),chips,cta,h('<p class="note">No account needed. What you type is not sent to us or saved.</p>'));app.innerHTML='';app.appendChild(s)}
+function quickDone(){const s=h('<section class="screen"></section>');
+ s.appendChild(h('<div><p class="eyebrow">Practice complete</p><h2>That was one minute for your mind</h2></div>'));s.appendChild(changeEl(run.before,run.after));
+ if(opts.onSignUp){s.appendChild(h('<p class="muted">With a free account, a session is chosen for you each day.</p>'));const j=h('<button class="cta">Create a free account</button>');j.onclick=opts.onSignUp;s.appendChild(j)}
+ const again=h('<button class="ghost">Try another thought</button>');again.onclick=home;s.appendChild(again);run=null;app.innerHTML='';app.appendChild(s);twinkle()}
+
 /* ---------- home ---------- */
 const greet=()=>{const hr=new Date().getHours();return hr<12?'Good morning':hr<18?'Good afternoon':'Good evening'};
-function home(){run=null;const done=S.lastDone===dayKey();const s=h('<section class="screen"></section>');
+function home(){if(opts.quick){if(MIC.on&&DICT)DICT.stop();quickHome();return}run=null;const done=S.lastDone===dayKey();const s=h('<section class="screen"></section>');
  const top=h('<div class="top">'+(opts.onBack?'<button class="backlink" type="button">‹ All sanctuaries</button>':'<span class="brand">Mind <b>Gym</b></span>')+'<div class="spacer"></div><button class="iconbtn" aria-label="Sound on or off">'+(soundOn?ICON.sound:ICON.mute)+'</button></div>');
  if(opts.onBack)top.firstChild.onclick=opts.onBack;
  top.lastChild.onclick=e=>{setSound(!soundOn);e.currentTarget.innerHTML=soundOn?ICON.sound:ICON.mute;if(soundOn)chime()};if(!opts.hostControls)s.appendChild(top);
@@ -312,9 +367,9 @@ function home(){run=null;const done=S.lastDone===dayKey();const s=h('<section cl
  s.appendChild(skyEl(false));
  if(S.mission&&S.missionDay&&S.missionDay!==dayKey()&&!S.missionTried[S.missionDay]){const f=h('<div class="mission"><p class="eyebrow">Your last mission</p><p style="font-size:16px"></p><div class="pair"><button class="opt" style="text-align:center">I tried it</button><button class="opt" style="text-align:center">Not yet</button></div></div>');f.children[1].textContent=S.mission;
   f.querySelectorAll('button').forEach((b,k)=>b.onclick=()=>{S.missionTried[S.missionDay]=k===0?'yes':'no';save();toast(k===0?'That’s the real training. Well done.':'No problem. It’ll come round again.');k===0?twinkle():soft();home()});s.appendChild(f)}
- const last=S.history.find(e=>e.topic);
- const t=h('<div class="today"><p class="eyebrow">'+(done?'Done for today':'Today’s session · 5 min')+'</p><h2>'+(done?'Come back tomorrow':'What’s on your mind?')+'</h2><p class="muted" style="font-size:15px">'+(last&&!done?'Last time: “'+esc(last.topic)+'”. Your guide will ask how it’s going.':'Bring what’s weighing on you, or let your guide choose today’s practice.')+'</p><button class="cta">'+(done?'Practise again':ICON.play+' Start')+'</button></div>');
- t.querySelector('.cta').onclick=()=>{chime();startRun()};s.appendChild(t);
+ const plan=pickPlan();
+ const t=h('<div class="today"><p class="eyebrow">'+(done?'Done for today':'Today’s session · 3–5 min')+'</p><h2>'+(done?'Come back tomorrow':esc(plan.name))+'</h2><p class="muted" style="font-size:15px">'+(done?'Or practise again if you’d like to.':esc(plan.why))+'</p><button class="cta">'+(done?'Practise again':ICON.play+' Start today')+'</button><button class="ghost own">Something on your mind? Tell your guide</button></div>');
+ t.querySelector('.cta').onclick=()=>{chime();startToday()};t.querySelector('.own').onclick=()=>{chime();startRun()};s.appendChild(t);
  const wk=h('<div><p class="eyebrow" style="color:var(--mist-2)">This week</p><div class="week" style="margin-top:8px"></div></div>');const tdy=(new Date().getDay()+6)%7;
  ['M','T','W','T','F','S','S'].forEach((d,i)=>{const past=i<tdy&&i>=tdy-Math.min(S.streak-(done?1:0),7);wk.lastChild.appendChild(h('<div><span>'+d+'</span><i class="'+(i===tdy?(done?'done':'now'):(past?'done':''))+'"></i></div>'))});s.appendChild(wk);
  s.appendChild(h('<p class="eyebrow" style="color:var(--mist-2)">For hard moments</p>'));

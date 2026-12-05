@@ -1269,6 +1269,16 @@ export default function UntetheredApp() {
               Sign In
             </button>
           </header>
+          {/* Value before sign-up: one question, one short practice. */}
+          <Suspense fallback={<TabFallback />}>
+            <DailyPractice
+              quick
+              onSignUp={() => {
+                try { localStorage.setItem('user-path-chosen', 'adult'); } catch { /* storage unavailable */ }
+                setShowPortalForGuest(false);
+              }}
+            />
+          </Suspense>
           <StartHerePortal
             onSelectAdult={() => {
               try { localStorage.setItem('user-path-chosen', 'adult'); } catch {}
