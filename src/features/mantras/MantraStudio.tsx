@@ -1532,7 +1532,7 @@ function MusicPassSales() {
     title: 'Meditation Music Pass: Calm, Sleep & Deep Practice | Soulful Meditation Studio',
     description: 'One payment for all our meditation music, with loop, playlists by mood and a sleep timer. No subscription.',
     url,
-    image: 'https://www.skrmblissai.in/SoulfulStudios/Mantra/lockup.webp',
+    image: 'https://www.skrmblissai.in/og/meditation-music.jpg',
     jsonLd: [{
       '@context': 'https://schema.org', '@type': 'FAQPage',
       mainEntity: MUSIC_FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
@@ -1708,7 +1708,7 @@ function MusicHub() {
     title: 'Soulful Meditation Studio: Meditation Music for Calm, Sleep & Deep Practice',
     description: 'Meditation music for calm, sleep and deep practice. Listen to a preview of every track, then get the whole library with the Meditation Music Pass.',
     url,
-    image: 'https://www.skrmblissai.in/SoulfulStudios/Mantra/lockup.webp',
+    image: 'https://www.skrmblissai.in/og/meditation-music.jpg',
   });
   useEffect(() => { t('PAGE_VISIT_MUSIC_HUB'); }, []);
   // The hero video plays once on its own, then the words fade in over its last frame.
