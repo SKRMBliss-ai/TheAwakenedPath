@@ -832,3 +832,6 @@
   filter: brightness(1.5) saturate(1.4);
   transition: filter 0.2s ease;
 }
+
+/* Touch: the plant is a button too. */
+.gr-plant-btn{min-width:44px;min-height:44px}

@@ -6,7 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { BEHAVIOUR_PILLARS, type BehaviourPillar } from '../../../../assets/mind-gym-180-balanced-behaviour-scenarios';
 import { useKidStore, stickerStatsOf } from '../../../kids/store';
 import { STICKER_BY_ID, nextSticker } from '../../../kids/stickers';
-import { isMuted, setMuted } from '../../../../lib/sfx';
+import { SoundSwitch } from './SoundSwitch';
 import { RoomScene } from '../ui/scene';
 import { useQuiet } from '../ui/quiet';
 import { FONT } from '../ui/chrome';
@@ -207,7 +207,6 @@ export function GamesRoom({ room, pillar, onExit, onGrownUp }: {
   const quiet = useQuiet();
   const reduced = useReducedMotion();
   const still = quiet || !!reduced;
-  const [muted, setMutedState] = useState(isMuted);
   const points = useKidStore(s => s.points);
   const gameStats = useKidStore(s => s.gameStats);
   const scenariosDone = useKidStore(s => s.scenariosDone);
@@ -489,10 +488,7 @@ export function GamesRoom({ room, pillar, onExit, onGrownUp }: {
 
     <header className="gr-top">
       <div className="gr-top-left">
-        <button className="gr-chip" aria-pressed={muted} onClick={() => {
-          const next = !isMuted(); setMuted(next); setMutedState(next);
-          if (next) { sound.stopAll(); sound.stopMusic(); stopSpeaking(); }
-        }}>{muted ? 'Sound off' : 'Sound on'}</button>
+        <SoundSwitch className="gr-chip" words />
       </div>
 
       <div className="gr-sign">

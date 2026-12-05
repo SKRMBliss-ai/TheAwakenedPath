@@ -53,7 +53,7 @@ export function SpeakButton({
       type="button"
       onClick={say}
       aria-label={label}
-      className="grid h-9 w-9 shrink-0 place-items-center rounded-full"
+      className="grid h-11 w-11 shrink-0 place-items-center rounded-full"
       style={{
         background: saying ? accent : 'rgba(255,255,255,0.08)',
         border: `1px solid ${saying ? accent : CHROME.pillBorder}`,

@@ -18,7 +18,8 @@ import * as sound from '../kit/sound';
 import { liveAffirmations } from '../kit/affirmations';
 import { useLiveContent } from '../kit/liveContent';
 import { speak } from '../kit/chirpyVoice';
-import { isMuted, setMuted } from '../../../../lib/sfx';
+import { isMuted } from '../../../../lib/sfx';
+import { SoundSwitch } from './SoundSwitch';
 import { useDiaryFilledToday } from '../kit/diaryToday';
 import { BuddyHud, FloorBuddy } from './buddies/HomeBuddy';
 import { loadGameFont } from './buddies/gameFont';
@@ -506,12 +507,7 @@ export function HomeScreen({ name, onDeepDive, onOpenRoom, onPractice, onGrownUp
           <button className="mg-logo" onClick={onExitGym} aria-label="Leave Mind Gym">Mind<span>Gym</span><small>A BRIGHTER<br />YOU INSIDE</small></button>
           <span className="mg-badge-home" hidden><BadgeSlot /></span>
         </div>
-        <div className="mg-tools"><button
-            className="mg-sound" title={mutedState ? 'Turn sound on' : 'Turn sound off'}
-            onClick={() => { const next = !mutedState; setMuted(next); setMutedState(next); if (!next) sound.play('tap'); }}
-            aria-pressed={!mutedState}
-            aria-label={mutedState ? 'Sounds are off. Turn sounds on.' : 'Sounds are on. Turn sounds off.'}
-          ><span aria-hidden="true">{mutedState ? '🔇' : '🔊'}</span></button>
+        <div className="mg-tools"><SoundSwitch className="mg-sound" onChange={setMutedState} />
           <BuddyHud name={name} onOpen={onBuddies} /></div>
       </header>
 

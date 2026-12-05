@@ -1,6 +1,6 @@
 /* Wide screens: sits on the rug, between the cards and the grown-up button. */
 .hs-quick{position:absolute;left:50%;bottom:11.5%;transform:translateX(-50%);display:flex;gap:10px;z-index:6;font-family:'Fredoka','Outfit',system-ui,sans-serif}
-.hs-quick>button{min-height:44px;padding:8px 18px;border-radius:99px;border:1px solid #b8a5d5;background:#1d1446e6;color:#fff;font:700 15px/1 inherit;white-space:nowrap;cursor:pointer}
+.hs-quick>button{min-height:44px;padding:8px 18px;border-radius:99px;border:1px solid #b8a5d5;background:#1d1446e6;color:#fff;font-family:inherit;font-size:15px;font-weight:700;white-space:nowrap;cursor:pointer}
 .hs-quick>button:hover{filter:brightness(1.25)}
 .hs-quick button:focus-visible{outline:3px solid #ffe27a;outline-offset:2px}
 

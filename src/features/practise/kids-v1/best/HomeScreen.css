@@ -1468,3 +1468,21 @@
 .mg-safety{gap:8px}
 .mg-safety .mg-safety-parents,.hs-stage .mg-safety .mg-safety-parents{background:transparent;border:1px solid #8f84d866;color:#ffffffb3;font-weight:600}
 @media (max-width:760px){.hs-stage .mg-safety{display:flex;gap:2vw;justify-content:flex-end}}
+
+/* ===== Touch: every control at least 44px, and nothing over the grown-up button ===== */
+.mg-home .mg-safety button,.mg-home .mg-sound,.mg-home .hs-meet-m,.mg-home .hs-rooms-close{min-height:44px}
+.mg-home .mg-sound,.mg-home .hs-rooms-close{min-width:44px}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+  /* The friends counter sat on top of "Talk to a grown-up"; it lives under the logo now. */
+  .mg-home .hs-meet-m{top:calc(env(safe-area-inset-top) + 24.5vw);bottom:auto;left:3vw}
+}
+/* Web: the room blurs behind the quick buttons too, as it does behind the cards. */
+@media(hover:hover){
+  .mg-home:has(.hs-quick>button:hover,.hs-quick>button:focus-visible) .hs-veil{opacity:1}
+}
+
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .mg-home .hs-go,.mg-home .hb-hud-open{min-height:44px}
+  /* The key stays slim; its touch area does not. */
+  .mg-home .hs-meet::after{content:'';position:absolute;inset:-9px 0}
+}
