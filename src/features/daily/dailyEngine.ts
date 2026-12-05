@@ -168,7 +168,9 @@ function report(){const names=Object.fromEntries(Object.keys(PLANS).map(k=>[k,PL
  card('What helped',r.helped.map(p=>p.name+': up '+p.change+' on average ('+times(p.times)+')').concat(r.missions?['You tried your real-life mission '+times(r.missions)+'.']:[]));
  s.append(h('<p class="note">Made on this device from your own entries. It is not a diagnosis.</p>'),h('<div class="spacer"></div>'),back);app.innerHTML='';app.appendChild(s);scrollTo(0,0)}
 function startToday(){const p=pickPlan();run=newRun({mode:'today',plan:p.key,steps:['before',...p.steps,'mission','after']});go()}
-function go(){if(MIC.on&&DICT)DICT.stop();const id=run.steps[run.i];app.innerHTML='';app.appendChild(SCREENS[id]());scrollTo(0,0)}
+function go(){if(MIC.on&&DICT)DICT.stop();const id=run.steps[run.i];app.innerHTML='';app.appendChild(SCREENS[id]());scrollTo(0,0);
+ /* keyboard and screen-reader users land on the new step's heading */
+ const head=app.querySelector('h2');if(head){head.tabIndex=-1;head.focus({preventScroll:true})}}
 function next(){run.i++;if(run.i>=run.steps.length){if(run.only){toast(run.only==='breathe'?'Nicely done. Come back any time.':'Lighter already.');home()}else if(run.mode==='quick')quickDone();else finish()}else go()}
 function topBar(){const n=run.mode?run.steps.length:8;const bar=run.only?'<div class="spacer"></div>':'<div class="bar" aria-hidden="true">'+Array.from({length:n},(_,k)=>'<i class="'+(k<=run.i?'on':'')+'"></i>').join('')+'</div>';
  const el=h('<div class="top"><button class="iconbtn" aria-label="Leave and go home">'+ICON.x+'</button>'+bar+'<button class="iconbtn" aria-label="Sound on or off">'+(soundOn?ICON.sound:ICON.mute)+'</button></div>');

@@ -224,3 +224,9 @@ body.dark-mode .md-daily .toast{background:#F1EEF8;color:#25233A}
 .md-daily .mic{background:transparent;color:var(--mist);border:1.5px solid var(--line)}
 .md-daily .mic.on{color:#FFFFFF;border-color:transparent;background:var(--gold)}
 .md-daily .live:empty{display:none}
+
+/* ---------- reading and tapping comfort ---------- */
+.md-daily h2:focus{outline:none}
+.md-daily .chip{min-height:44px}
+.md-daily textarea.box::placeholder{color:#6B7290}
+body.dark-mode .md-daily textarea.box::placeholder{color:#9C97B8}
