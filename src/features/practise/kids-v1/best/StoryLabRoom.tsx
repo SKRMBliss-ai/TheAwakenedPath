@@ -901,7 +901,7 @@ export function StoryLabRoom({ carried, onExit, onGrownUp, onSave, onKeepsakes }
                 {/* ── Story scene: bubble + badges + boy ───────────── */}
                 <div className="sl-story-scene" aria-label="Your feeling, body, thought and event joining together">
                   <div className="sl-scene-center">
-                    <img className="sl-scene-bubble" src="/mind-gym/story-lab/story-bubble-magic.png" alt="" aria-hidden="true" />
+                    <img className="sl-scene-bubble" src="/mind-gym/story-lab/story-bubble-magic.webp" alt="" aria-hidden="true" />
                     {/* Was story-boy-sad.png, hard-coded: a child who had
                         said "excited" four panels ago watched their story
                         assemble around a boy who was plainly miserable. */}
@@ -922,7 +922,7 @@ export function StoryLabRoom({ carried, onExit, onGrownUp, onSave, onKeepsakes }
 
                 {/* ── Story book ───────────────────────────────────── */}
                 <div className="sl-story-book" {...say(story)}>
-                  <img className="sl-book-frame" src="/mind-gym/story-lab/story-book-open.png" alt="" aria-hidden="true" />
+                  <img className="sl-book-frame" src="/mind-gym/story-lab/story-book-open.webp" alt="" aria-hidden="true" />
                   <div className="sl-book-text">
                     <p className="sl-book-heading">Story my mind made:</p>
                     <p className="sl-book-quote" key={story}>{story.split(' ').map((w, i) => <span key={i} style={{ animationDelay: `${i * 0.09}s` }}>{w} </span>)}</p>
