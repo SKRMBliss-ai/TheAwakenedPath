@@ -16,9 +16,11 @@ export interface PageSeo {
   image?: string;
   /** Optional schema.org object or array rendered as <script type="application/ld+json"> */
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+  /** Keep this page out of search results (internal tools, retired offers). */
+  noindex?: boolean;
 }
 
-export function usePageSeo({ title, description, url, image, jsonLd }: PageSeo) {
+export function usePageSeo({ title, description, url, image, jsonLd, noindex }: PageSeo) {
   // Serialize jsonLd so the effect only re-runs when its content actually changes.
   const jsonLdStr = jsonLd ? JSON.stringify(jsonLd) : '';
 
@@ -33,6 +35,7 @@ export function usePageSeo({ title, description, url, image, jsonLd }: PageSeo) 
       el.dataset.seoDynamic = '1';
     };
 
+    if (noindex) meta('name', 'robots', 'noindex, follow');
     meta('name', 'description', description);
     meta('property', 'og:type', 'website');
     meta('property', 'og:title', title);
@@ -63,5 +66,5 @@ export function usePageSeo({ title, description, url, image, jsonLd }: PageSeo) 
       document.title = prevTitle;
       document.head.querySelectorAll('[data-seo-dynamic="1"]').forEach((n) => n.remove());
     };
-  }, [title, description, url, image, jsonLdStr]);
+  }, [title, description, url, image, jsonLdStr, noindex]);
 }

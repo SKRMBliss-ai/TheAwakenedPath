@@ -30,7 +30,10 @@ export default function KidsChallengeRegister() {
   usePageSeo({
     title: `Register | ${KIDS_TITLE}`,
     description: 'Reserve your child\'s place in the 3-day live kids challenge — Friday to Sunday on Zoom.',
-    url: 'https://www.skrmblissai.in/kidschallenge/register',
+    url: 'https://www.skrmblissai.in/tiny-kids-transformations/register',
+    // The old donation-based 3-day challenge; Kids Mind Gym is now a membership.
+    // Still reachable by direct link, but kept out of search results.
+    noindex: true,
     image: 'https://firebasestorage.googleapis.com/v0/b/awakened-path-2026.firebasestorage.app/o/Marketting%2Fposter.png?alt=media',
   });
 

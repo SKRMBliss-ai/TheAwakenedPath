@@ -35,6 +35,8 @@ export default function EditorialIntelligenceView() {
     title: 'AI Editorial Director Intelligence Hub | SKRM Bliss AI',
     description: 'Autonomous Content Intelligence Dashboard monitoring topical authority scores, AI citation readiness, entity registries, and quality audits.',
     url: 'https://www.skrmblissai.in/editorial',
+    // An internal admin dashboard, not content for visitors.
+    noindex: true,
   });
 
   // Not the shared usePageView: auth resolves asynchronously (useAuth starts
