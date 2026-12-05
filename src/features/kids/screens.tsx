@@ -309,7 +309,7 @@ export function Friends() {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-[18px] font-extrabold text-[var(--kid-ink)]">7-Day Kindness Challenge 🌈</h2>
+      <h2 className="text-[18px] font-extrabold text-[var(--kid-ink)]">Practice pals 🌈</h2>
       <Card>
         <p className="text-[13px] font-bold text-[var(--kid-ink)] text-center">Together we earned</p>
         <p className="text-[30px] font-extrabold text-center" style={{ color: 'var(--kid-accent)' }}>{team} points! 🎉</p>
@@ -327,8 +327,7 @@ export function Friends() {
       </div>
       <Card>
         <p className="text-[12px] text-[var(--kid-ink-soft)] text-center">
-          👨‍👩‍👧 Friends join with a safe invite code approved by a parent or teacher.
-          Real invites arrive in the next update — for now, meet your practice pals!
+          These pals are pretend friends to practise with. They are not real children.
         </p>
       </Card>
     </div>

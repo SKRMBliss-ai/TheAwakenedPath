@@ -269,6 +269,11 @@ export default function BestApp({ onExitGym }: { onExitGym: () => void }) {
                 onExitGym={onExitGym}
                 onGrownUp={() => setView({ at: 'grownup' })}
                 onBuddies={() => setView({ at: 'buddies' })}
+                onPause={() => setView({ at: 'pause' })}
+                onRewards={() => setView({ at: 'rewards' })}
+                onStory={() => setView({ at: 'story' })}
+                onHelpChirpy={() => setView({ at: 'helpchirpy' })}
+                onOneMinute={() => setView({ at: 'oneminute' })}
               />
             )}
             {view.at === 'buddies' && <BuddiesRoom onExit={back} />}
@@ -324,7 +329,7 @@ export default function BestApp({ onExitGym }: { onExitGym: () => void }) {
               <HelpChirpy onExit={back} onGrownUp={() => setView({ at: 'grownup' })} />
             )}
 
-            {view.at === 'pause' && <PauseRoom onExit={back} />}
+            {view.at === 'pause' && <PauseRoom onExit={back} onGrownUp={() => setView({ at: 'grownup' })} />}
             {view.at === 'story' && (
               <StoryLabRoom
                 carried={storyAnswers}
@@ -1307,11 +1312,12 @@ function WelcomeBackCard({ line, onDone }: { line: string; onDone: () => void })
 
 /* ── Pause ───────────────────────────────────────────────────────────── */
 
-function PauseRoom({ onExit }: { onExit: () => void }) {
+function PauseRoom({ onExit, onGrownUp }: { onExit: () => void; onGrownUp: () => void }) {
   const art = artRoomFor(PAUSE_ROOM);
   return (
     <div className="relative min-h-[100svh] w-full overflow-hidden" style={{ fontFamily: FONT }}>
       <RoomScene room={art} dim={0.2} />
+      <div className="absolute right-3 top-3 z-10"><GrownUpExit onClick={onGrownUp} /></div>
       <div className="relative grid min-h-[100svh] place-items-center px-6">
         <div className="flex max-w-sm flex-col items-center gap-5 text-center">
           {/*
@@ -1351,12 +1357,18 @@ function PauseRoom({ onExit }: { onExit: () => void }) {
 
 /* ── Panels that wrap the existing My Best screens ───────────────────── */
 
+/** The colours the shared My Best screens read; MyBestEveryDay sets the same ones. */
+const KID_VARS = {
+  '--kid-ink': '#3A2E4F', '--kid-ink-soft': '#8A7E9A', '--kid-line': '#ECE4F2',
+  '--kid-accent': '#9B5DE5', '--kid-accent2': '#F15BB5',
+} as React.CSSProperties;
+
 function Panel({ children, onClose }: { children: React.ReactNode; onClose: () => void }) {
   return (
-    <div className="min-h-[100svh]" style={{ background: 'linear-gradient(180deg,#FDF4FF 0%,#F0F9FF 100%)', color: '#3A2E4F' }}>
+    <div className="min-h-[100svh]" style={{ background: 'linear-gradient(180deg,#FDF4FF 0%,#F0F9FF 100%)', color: '#3A2E4F', ...KID_VARS }}>
       <div className="mx-auto max-w-md px-4 pb-28 pt-4 sm:max-w-xl">
-        <button onClick={onClose} className="mb-3 rounded-full bg-white px-3.5 py-2 text-[12.5px] font-bold shadow">
-          ← Back to the rooms
+        <button onClick={onClose} className="mb-3 min-h-[44px] rounded-full bg-white px-4 py-2 text-[14px] font-bold shadow">
+          ← Back home
         </button>
         {children}
       </div>

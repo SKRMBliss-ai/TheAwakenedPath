@@ -1,0 +1,28 @@
+/* Wide screens: sits on the rug, between the cards and the grown-up button. */
+.hs-quick{position:absolute;left:50%;bottom:11.5%;transform:translateX(-50%);display:flex;gap:10px;z-index:6;font-family:'Fredoka','Outfit',system-ui,sans-serif}
+.hs-quick>button{min-height:44px;padding:8px 18px;border-radius:99px;border:1px solid #b8a5d5;background:#1d1446e6;color:#fff;font:700 15px/1 inherit;white-space:nowrap;cursor:pointer}
+.hs-quick>button:hover{filter:brightness(1.25)}
+.hs-quick button:focus-visible{outline:3px solid #ffe27a;outline-offset:2px}
+
+.hs-more{margin:auto;width:min(420px,92vw);max-height:90svh;padding:0;border:2px solid #e9c27a;border-radius:26px;background:linear-gradient(#33215c,#170f33);color:#fff}
+/* Phone: a constant light blur. Web: the room only blurs while the panel is pointed at. */
+.hs-more::backdrop{background:#0d0824a6;backdrop-filter:blur(3px)}
+@media(hover:hover){
+  .hs-more::backdrop{backdrop-filter:none}
+  .hs-more:has(.hs-more-panel:hover)::backdrop{backdrop-filter:blur(6px)}
+}
+.hs-more-panel{display:flex;flex-direction:column;gap:10px;padding:14px}
+.hs-more header{display:flex;align-items:center;justify-content:space-between}
+.hs-more h2{margin:0 0 0 6px;font-size:20px}
+.hs-more-close{width:44px;height:44px;border:0;border-radius:50%;background:#ffffff1f;color:#fff;font-size:26px;cursor:pointer}
+.hs-more-item{display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 16px;text-align:left;border:1px solid #8f84d8;border-radius:18px;background:#ffffff12;color:#fff;cursor:pointer}
+.hs-more-item:hover{background:#ffffff24}
+.hs-more-item>span:first-child{font-size:28px}
+.hs-more-item b{display:block;font-size:16px}
+.hs-more-item small{display:block;font-size:13px;color:#d8d0f2}
+
+/* Phone and tall windows: the stage is a column, so this is a row of its own. */
+@media(max-width:760px),(max-aspect-ratio:1/1){
+  .hs-quick{position:relative;left:auto;bottom:auto;transform:none;flex:none;flex-wrap:wrap;justify-content:center;gap:8px;margin:3vw auto 0;padding:0 8px}
+  .hs-quick>button{padding:8px 14px;font-size:14px}
+}

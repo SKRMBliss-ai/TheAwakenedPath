@@ -26,6 +26,7 @@ import { playHoverNote, playWoodTap } from '../kit/doorbell';
 import { FRIENDS, type Friend } from './homeFriends';
 import { startSkyAmbience, stopAmbience } from '../kit/ambience';
 import { timeOfDayForHour } from '../rooms';
+import { HomeShelf } from './HomeShelf';
 import './HomeScreen.css';
 import './DiaryNudge.css';
 
@@ -101,12 +102,14 @@ function ArcTitle({ id, children }: { id: string; children: string }) {
 }
 /** Composed from the approved two-flow home handoff; all controls are semantic. */
 
-export function HomeScreen({ name, onDeepDive, onOpenRoom, onPractice, onGrownUp, onExitGym, onReflection, onKeepsakes, onBuddies }: {
+export function HomeScreen({ name, onDeepDive, onOpenRoom, onPractice, onGrownUp, onExitGym, onReflection, onKeepsakes, onBuddies, onPause, onRewards, onStory, onHelpChirpy, onOneMinute }: {
   name: string; onDeepDive: () => void; onOpenRoom: (room: VirtueRoom) => void;
   onPractice: (room: VirtueRoom) => void;
   onGrownUp: () => void; onExitGym: () => void; onReflection: () => void;
   onKeepsakes?: () => void;
   onBuddies: () => void;
+  onPause: () => void; onRewards: () => void; onStory: () => void;
+  onHelpChirpy: () => void; onOneMinute: () => void;
 }) {
   const s = useKidStore();
   useEffect(() => { loadGameFont(); }, []);
@@ -551,6 +554,8 @@ export function HomeScreen({ name, onDeepDive, onOpenRoom, onPractice, onGrownUp
         {s.streak >= 2 && <span className="hs-chip hs-chip-streak"><span aria-hidden="true">🔥</span> {s.streak}-day streak</span>}
         {!diaryDone && <span className="hs-today"><span aria-hidden="true">★</span> Today’s page<br />is waiting</span>}
       </div>
+
+      <HomeShelf onPause={onPause} onRewards={onRewards} onStory={onStory} onHelpChirpy={onHelpChirpy} onOneMinute={onOneMinute} />
 
       {onKeepsakes && <button className="hs-corner" onClick={onKeepsakes} aria-label="My Corner. Rest, reflect and revisit.">
         <img className="hs-bean" src="/mind-gym/corner/hs-beanbag.webp" alt="" />
