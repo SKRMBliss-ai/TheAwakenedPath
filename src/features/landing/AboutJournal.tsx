@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, useMotionTemplate, useScroll, useTransform } from 'framer-motion';
 import { PresenceBreath } from '../../components/ui/PresenceBreath';
 import { usePageSeo } from '../../lib/seo';
-import { FLAGSHIP } from '../catalog/catalog';
+import { FLAGSHIP, priceOf, refundOf } from '../catalog/catalog';
 import {
     ArrowRight,
     Sparkles,
@@ -637,6 +637,62 @@ const FlagshipCourse = () => (
     </section>
 );
 
+// ─── Section: Free vs membership ──────────────────────────────────────────────
+// What anyone can use today without paying, what Adult Mind Gym adds, and the
+// price, read from catalog.ts so it always matches checkout.
+const FREE_ITEMS = [
+    'A one-minute practice, no sign-up needed',
+    '“I need help now”: a two-minute calm practice for anger, panic or sleeplessness',
+    'A daily session you choose, with a 1 to 10 feeling score',
+    'A 7-day, then 21-day journey, with rest days that keep your streak',
+    'A weekly report of your moods, triggers and what helped',
+    'An optional daily calendar reminder at the time you pick',
+];
+const MEMBER_ITEMS = [
+    `${FLAGSHIP.name}, the flagship mind-training programme`,
+    'Every course, including Feelings & Emotions',
+    'All mantras and all meditation music',
+    'Journal, Breathe and the full practice library',
+];
+const PlansSection = () => (
+    <section id="plans" className={`px-6 py-12 md:py-16 border-b ${GOLD_BORDER}`}>
+        <div className="max-w-5xl mx-auto">
+            <p className="text-[11px] uppercase tracking-[0.22em] text-[#A98A67] mb-3 font-semibold text-center">Free to start</p>
+            <h2 className="font-[Outfit] text-[clamp(26px,4vw,38px)] font-light tracking-tight text-black dark:text-white leading-tight text-center">
+                Start free. Join when it helps.
+            </h2>
+            <div className="mt-8 grid md:grid-cols-2 gap-5">
+                <div className="rounded-3xl border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.03] p-6">
+                    <h3 className="text-lg font-semibold text-black dark:text-white">Free, every day</h3>
+                    <p className="mt-1 text-xs text-black/55 dark:text-white/55">The first two need no sign-up. The rest need a free account.</p>
+                    <ul className="mt-4 grid gap-2.5 text-sm text-black/75 dark:text-white/75">
+                        {FREE_ITEMS.map((x) => <li key={x} className="flex gap-3"><span className="text-[#A98A67] font-bold" aria-hidden="true">✓</span>{x}</li>)}
+                    </ul>
+                    <a href="/mindgym" className="mt-6 inline-flex items-center justify-center min-h-[48px] px-6 rounded-full border border-black/15 dark:border-white/20 text-black dark:text-white font-semibold text-sm">
+                        Try it free
+                    </a>
+                </div>
+                <div className="rounded-3xl border-2 border-[#A98A67]/50 bg-[#8C7B8A]/[0.06] p-6">
+                    <h3 className="text-lg font-semibold text-black dark:text-white">Adult Mind Gym</h3>
+                    <p className="mt-1 text-sm text-black/70 dark:text-white/70">
+                        <strong className="text-2xl font-semibold text-black dark:text-white">{priceOf('membership_monthly')}</strong> a month, or {priceOf('membership_yearly')} a year
+                    </p>
+                    <ul className="mt-4 grid gap-2.5 text-sm text-black/75 dark:text-white/75">
+                        <li className="flex gap-3"><span className="text-[#A98A67] font-bold" aria-hidden="true">✓</span>Everything that is free, plus:</li>
+                        {MEMBER_ITEMS.map((x) => <li key={x} className="flex gap-3"><span className="text-[#A98A67] font-bold" aria-hidden="true">✓</span>{x}</li>)}
+                    </ul>
+                    <a href="/pricing?select=membership_monthly" className="mt-6 inline-flex items-center justify-center min-h-[48px] px-6 rounded-full bg-[#4A3260] dark:bg-[#C4913A] text-white dark:text-[#1a1410] font-semibold text-sm">
+                        See plans
+                    </a>
+                    <p className="mt-3 text-xs text-black/55 dark:text-white/55">
+                        {refundOf('membership_monthly')} <a href="/policies#refund" className="underline">Refund policy</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+);
+
 const JournalFeatures = () => (
     <section className={`px-6 py-12 md:py-16 border-b ${GOLD_BORDER}`}>
         <div className="max-w-6xl mx-auto">
@@ -989,6 +1045,7 @@ export default function AboutJournal() {
             <FlagshipCourse />
             <HowItWorks theme={theme} />
             <JournalFeatures />
+            <PlansSection />
             <JournalDownload />
             <Footer />
             <FloatingActions />
