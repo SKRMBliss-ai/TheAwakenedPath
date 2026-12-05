@@ -28,6 +28,8 @@ import { FRIENDS, type Friend } from './homeFriends';
 import { startSkyAmbience, stopAmbience } from '../kit/ambience';
 import { timeOfDayForHour } from '../rooms';
 import { HomeShelf } from './HomeShelf';
+import { NoteFound } from './NoteFound';
+import { noteWaiting } from '../kit/notes';
 import './HomeScreen.css';
 import './DiaryNudge.css';
 
@@ -116,6 +118,8 @@ export function HomeScreen({ name, onDeepDive, onOpenRoom, onPractice, onGrownUp
   useEffect(() => { loadGameFont(); }, []);
   const quiet = useQuiet();
   const diaryDone = useDiaryFilledToday();
+  /* A line a grown-up left for this child (see kit/notes). It stays until put away. */
+  const [parentNote, setParentNote] = useState(() => noteWaiting());
   const playedToday = (s.scenariosDone[todayKey()] ?? []).length;
   const reduced = useReducedMotion();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -522,6 +526,8 @@ export function HomeScreen({ name, onDeepDive, onOpenRoom, onPractice, onGrownUp
           <span className="mg-tapme hs-tapme" aria-hidden="true">Tap me</span>
         </button>
       </section>
+
+      {parentNote && !quiet && <div className="hs-note"><NoteFound note={parentNote} onDone={() => setParentNote(null)} /></div>}
 
       <div className={`hs-card hs-card-1${hint === 0 && look === null ? ' hs-hint' : ''}`} onPointerEnter={() => hearCard(0)} onPointerMove={tilt} onPointerLeave={(e) => { setLook(null); untilt(e); }} onFocus={() => hearCard(0)} onBlur={() => setLook(null)}>
         <img className="hs-card-art" src={`${A}card-HomeScreen.webp`} alt="" />

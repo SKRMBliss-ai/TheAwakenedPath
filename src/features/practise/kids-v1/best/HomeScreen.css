@@ -1486,3 +1486,9 @@
   /* The key stays slim; its touch area does not. */
   .mg-home .hs-meet::after{content:'';position:absolute;inset:-9px 0}
 }
+
+/* A grown-up's note: above the cards on a wide screen, first in the column on a phone. */
+.hs-note{position:absolute;left:50%;top:21%;translate:-50% 0;width:min(360px,80%);z-index:7}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+  .hs-note{position:relative;left:auto;top:auto;translate:none;width:auto;margin:0 4vw 2vw 24vw;flex:none}
+}

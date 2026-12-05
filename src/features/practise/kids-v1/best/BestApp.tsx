@@ -149,6 +149,15 @@ export default function BestApp({ onExitGym }: { onExitGym: () => void }) {
 
 function MindGymKids({ onExitGym }: { onExitGym: () => void }) {
   useKidAccountSync();
+  /* The two most used doors are fetched once home has settled, so they open without a wait.
+     A failed fetch is left for the door itself to report. */
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      import('./DeepDive').catch(() => {});
+      import('./DiaryRoom').catch(() => {});
+    }, 4000);
+    return () => window.clearTimeout(t);
+  }, []);
   /* Stories, feelings, games and words added on the admin pages, shared by every child. */
   useEffect(() => { void loadLiveContent(); }, []);
   const onboarded = useKidStore((s) => s.onboarded);
