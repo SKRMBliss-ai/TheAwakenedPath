@@ -1071,6 +1071,28 @@ exports.getWisdomVideos = onRequest({ secrets: [youtubeApiKey], cors: true }, as
     } catch (err) {
         console.error('[getWisdomVideos] failed:', err.message);
         if (hasVideos) return res.json({ videos: cached.videos, source: cached.source, cached: true, stale: true });
+        // No cache and the Data API failed (quota, key): the playlist's public RSS
+        // feed needs no key and lists the latest 15.
+        if (playlistId) {
+            try {
+                const xml = await new Promise((resolve, reject) => {
+                    require('https').get(`https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(playlistId)}`, { headers: { 'User-Agent': 'MindGym/1.0' } }, (r) => {
+                        let raw = '';
+                        r.on('data', (c) => { raw += c; });
+                        r.on('end', () => (r.statusCode === 200 ? resolve(raw) : reject(new Error(`HTTP ${r.statusCode}`))));
+                    }).on('error', reject);
+                });
+                const videos = (xml.match(/<entry>[\s\S]*?<\/entry>/g) || []).map((e) => {
+                    const id = (e.match(/<yt:videoId>([^<]+)</) || [])[1];
+                    const title = ((e.match(/<media:title>([^<]*)</) || [])[1] || '').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+                    const publishedAt = (e.match(/<published>([^<]+)</) || [])[1] || null;
+                    return id ? { id, title, publishedAt, durationSec: 0, thumb: `https://i.ytimg.com/vi/${id}/hqdefault.jpg` } : null;
+                }).filter(Boolean).sort((a, b) => new Date(b.publishedAt || 0).getTime() - new Date(a.publishedAt || 0).getTime());
+                if (videos.length) return res.json({ videos, source: 'playlist', cached: false, feed: true });
+            } catch (e) {
+                console.warn('[getWisdomVideos] RSS fallback failed:', e.message);
+            }
+        }
         return res.status(200).json({ videos: [], error: 'unavailable' });
     }
 });

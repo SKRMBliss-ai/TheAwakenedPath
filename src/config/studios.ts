@@ -100,4 +100,4 @@ export const studio = (key: StudioKey) => STUDIOS.find((s) => s.key === key)!;
 // The id is the part after `list=` in the playlist URL (a real one is 34
 // characters and starts with PL). While it is empty or unreadable, the page
 // shows the latest uploads of the Soulful Mind Studio channel instead.
-export const WISDOM_PLAYLIST_ID = '';
+export const WISDOM_PLAYLIST_ID = 'PLcKxE6SWvbt0'; // confirmed by the owner (short id is correct)
