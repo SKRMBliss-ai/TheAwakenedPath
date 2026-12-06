@@ -1,0 +1,503 @@
+/* ── Ecosystem Constellation UI Refinement ── */
+
+.ecosystem-container {
+    width: 100%;
+    margin: 4rem 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* 1. Global Pill Navigation (Apps / Websites) */
+.pill-toggle {
+    display: flex;
+    background: rgba(0, 0, 0, 0.04);
+    backdrop-filter: blur(15px);
+    padding: 6px;
+    border-radius: 100px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    margin-bottom: 60px;
+}
+
+.dark-mode .pill-toggle {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.pill-toggle button {
+    padding: 12px 36px;
+    border-radius: 100px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.pill-toggle button.active {
+    background: var(--text-color);
+    color: var(--bg-color);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.dark-mode .pill-toggle button.active {
+    background: #FFFFFF;
+    color: #000000;
+    box-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+}
+
+/* 2. The Constellation Stage */
+.orbit-stage-container {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1000px;
+}
+
+.orbit-stage {
+    position: relative;
+    width: 100%;
+    max-width: 650px;
+    /* Slightly tighter for better focus */
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at center, rgba(169,138,103, 0.04) 0%, transparent 70%);
+}
+
+.svg-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+}
+
+.conn-line {
+    stroke: var(--text-muted);
+    opacity: 0.15;
+    stroke-width: 1.2;
+    stroke-dasharray: 4, 4;
+}
+
+.dark-mode .conn-line {
+    stroke: rgba(255, 255, 255, 0.2);
+    opacity: 0.4;
+}
+
+/* 3. Central Hub & High-Fidelity Rings */
+.core-hub-container {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.core-glow-pulse {
+    position: absolute;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at center, rgba(169,138,103, 0.15) 0%, transparent 60%);
+    animation: core-glow 4s infinite ease-in-out;
+    pointer-events: none;
+}
+
+/* Hub Ripple Animation */
+.hub-ripple {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 1px solid rgba(170, 152, 169, 0.4);
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    animation: hub-ripple-out 4s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+}
+
+.dark-mode .hub-ripple {
+    border-color: rgba(169,138,103, 0.3);
+}
+
+.ripple-2 {
+    animation-delay: 1.3s;
+}
+
+.ripple-3 {
+    animation-delay: 2.6s;
+}
+
+@keyframes hub-ripple-out {
+    0% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 0.8;
+    }
+
+    100% {
+        transform: translate(-50%, -50%) scale(3.5);
+        opacity: 0;
+    }
+}
+
+@keyframes core-glow {
+
+    0%,
+    100% {
+        opacity: 0.5;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.8;
+        transform: scale(1.1);
+    }
+}
+
+.core-hub {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.7) 100%);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 10;
+    box-shadow:
+        0 15px 40px rgba(0, 0, 0, 0.1),
+        inset 0 0 20px rgba(255, 255, 255, 0.5);
+    overflow: hidden;
+}
+
+.core-hub::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 50%;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.8) 0%, transparent 100%);
+    z-index: 2;
+    pointer-events: none;
+}
+
+.dark-mode .core-hub {
+    background: linear-gradient(135deg, #b1a7be 50%, #9bc1d0 50%);
+    border: 4px solid var(--gold-2);
+    box-shadow: 0 0 50px rgba(169,138,103, 0.3);
+}
+
+.dark-mode .core-hub::before {
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.2) 0%, transparent 100%);
+}
+
+.hub-gradient-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, transparent 100%);
+    z-index: 1;
+    pointer-events: none;
+}
+
+.core-hub img {
+    width: 70%;
+    height: 70%;
+    object-fit: contain;
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+}
+
+/* Concentric Rings immediately around hub */
+.orbit-ring {
+    position: absolute;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.dark-mode .orbit-ring {
+    border-color: rgba(169,138,103, 0.15);
+}
+
+.ring-1 {
+    width: 170px;
+    height: 170px;
+}
+
+.ring-2 {
+    width: 190px;
+    height: 190px;
+    border-style: dashed;
+    opacity: 0.5;
+}
+
+.ring-3 {
+    width: 220px;
+    height: 220px;
+}
+
+.ring-4 {
+    width: 440px;
+    height: 440px;
+    border-style: dashed;
+    opacity: 0.2;
+    animation: slow-rotate 40s linear infinite;
+}
+
+@keyframes slow-rotate {
+    from {
+        transform: translate(-50%, -50%) rotate(0deg);
+    }
+
+    to {
+        transform: translate(-50%, -50%) rotate(360deg);
+    }
+}
+
+/* 4. Orbital Nodes (Refined Cards) */
+.project-node-wrapper {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    z-index: 60;
+    animation: floating-node 6s ease-in-out infinite;
+}
+
+@keyframes floating-node {
+
+    0%,
+    100% {
+        transform: translate(-50%, -50%);
+    }
+
+    50% {
+        transform: translate(-50%, -58%);
+    }
+}
+
+/* Stagger floating for more organic feel */
+.project-node-wrapper:nth-child(2n) {
+    animation-duration: 7s;
+    animation-delay: -1s;
+}
+
+.project-node-wrapper:nth-child(3n) {
+    animation-duration: 8s;
+    animation-delay: -2s;
+}
+
+.project-card {
+    width: 105px;
+    height: 105px;
+    border-radius: 30px;
+    background: rgba(255, 255, 255, 0.8) !important;
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    position: relative;
+    cursor: pointer;
+    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    /* Deeper, more refined shadow for light mode visibility */
+    box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.08),
+        0 4px 10px rgba(0, 0, 0, 0.03);
+    overflow: hidden;
+    display: block;
+}
+
+/* Glass Highlight Effect */
+.project-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 40%;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.6) 0%, transparent 100%);
+    z-index: 2;
+    pointer-events: none;
+}
+
+.dark-mode .project-card {
+    border: 1.5px solid rgba(255, 255, 255, 0.15);
+    background: linear-gradient(135deg, rgba(162, 148, 175, 0.3) 0%, rgba(139, 180, 196, 0.3) 100%) !important;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+}
+
+.dark-mode .project-card::before {
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.15) 0%, transparent 100%);
+}
+
+.is-own .project-card {
+    border: 2px solid var(--lavender-2);
+    /* Thematic border for light mode */
+}
+
+.dark-mode .is-own .project-card {
+    border-color: var(--gold-2);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(169,138,103, 0.2);
+}
+
+.project-card:hover {
+    transform: scale(1.1) translateY(-8px);
+    filter: brightness(1.1);
+}
+
+.project-card img,
+.project-card .emoji {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.3));
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.project-card .emoji {
+    font-size: 2.8rem;
+    line-height: 1;
+}
+
+/* Status Indicator Dot */
+.status-dot {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid rgba(0, 0, 0, 0.4);
+    z-index: 5;
+    transition: transform 0.3s ease;
+}
+
+.project-card:hover .status-dot {
+    transform: scale(1.2);
+}
+
+.status-dot.gold {
+    background: var(--gold-2);
+    box-shadow: 0 0 12px rgba(169,138,103, 0.6);
+}
+
+.status-dot.lavender {
+    background: var(--lavender-2);
+    box-shadow: 0 0 12px rgba(170, 152, 169, 0.6);
+}
+
+.project-name {
+    font-family: var(--font-inter);
+    font-size: 0.95rem;
+    /* Slightly larger */
+    font-weight: 900;
+    /* Extra bold */
+    color: var(--text-color);
+    text-shadow: none;
+    /* No white shadow in light mode */
+    white-space: nowrap;
+    letter-spacing: 0.5px;
+    z-index: 70;
+}
+
+.dark-mode .project-name {
+    color: #FFFFFF !important;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 1), 0 0 15px rgba(0, 0, 0, 0.5);
+}
+
+/* 5. Legend Section */
+.ecosystem-legend {
+    display: flex;
+    gap: 3rem;
+    margin-top: 60px;
+    padding: 1.2rem 2.8rem;
+    background: rgba(0, 0, 0, 0.04);
+    border-radius: 100px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    backdrop-filter: blur(10px);
+}
+
+.dark-mode .ecosystem-legend {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    letter-spacing: 1.2px;
+}
+
+.legend-item .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.dot.gold {
+    background: var(--gold-2);
+}
+
+.dot.lavender {
+    background: var(--lavender-2);
+}
+
+/* 6. Responsive Fallback */
+@media (max-width: 768px) {
+    .orbit-stage {
+        aspect-ratio: auto;
+        height: auto;
+        padding: 60px 0;
+    }
+
+    .nodes-layer,
+    .svg-lines,
+    .orbit-rings-container {
+        display: none;
+    }
+
+    .mobile-scroll-container {
+        display: flex;
+        overflow-x: auto;
+        gap: 20px;
+        padding: 20px;
+        width: 100%;
+        scrollbar-width: none;
+    }
+
+    .pill-toggle {
+        margin-bottom: 30px;
+    }
+}

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>YouTube Banner Transformer - Branding Edition</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: #101210;
+      color: #E6DFCD;
+      font-family: 'Jost', 'Segoe UI', sans-serif;
+      text-align: center;
+      padding: 50px;
+    }
+    h1 { color: #8A9A5B; font-weight: 400; letter-spacing: 2px;}
+    .drop-zone {
+      width: 80%;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 40px 20px;
+      border: 2px dashed #C9A84C;
+      border-radius: 12px;
+      background: rgba(20, 30, 20, 0.5);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .drop-zone.hover {
+      background: rgba(201, 168, 76, 0.2);
+      border-color: #E6DFCD;
+    }
+    .instruction { font-size: 1.1rem; color: #E6DFCD; margin-bottom: 10px; }
+    .note { font-size: 0.85rem; color: #aaa; }
+    .controls {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+    }
+    .theme-btn {
+      background: transparent;
+      border: 1px solid #C9A84C;
+      color: #C9A84C;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.3s;
+    }
+    .theme-btn.active {
+      background: #C9A84C;
+      color: #101210;
+    }
+    .preview-container {
+      margin-top: 40px;
+      display: none;
+    }
+    canvas {
+      max-width: 100%;
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+      border: 1px solid #C9A84C;
+    }
+    .download-btn {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 12px 24px;
+      background: #8A9A5B;
+      color: #fff;
+      text-decoration: none;
+      font-weight: bold;
+      border-radius: 6px;
+      letter-spacing: 1px;
+      transition: background 0.3s;
+    }
+    .download-btn:hover { background: #E6DFCD; color:#101210;}
+  </style>
+</head>
+<body>
+  <h1>YOUTUBE BANNER & BRANDING INJECTOR</h1>
+  <p>AI struggles to write text accurately. This tool perfectly resizes the image to 2560x1440 AND stamps "Soulful Intelligence Studio" onto the artwork in crisp, cinematic typography!</p>
+
+  <div class="controls">
+    <button class="theme-btn active" id="btnLightText" onclick="setTheme('light')">Light/Gold Text (For Dark Banners)</button>
+    <button class="theme-btn" id="btnDarkText" onclick="setTheme('dark')">Dark/Ink Text (For Light Banners)</button>
+  </div>
+
+  <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+    <div class="instruction">Drop the generated image file here (or click to browse)</div>
+    <div class="note">Make sure to select the correct text color theme above first!</div>
+  </div>
+  <input type="file" id="fileInput" style="display: none" accept="image/*">
+
+  <div class="preview-container" id="previewContainer">
+    <h3 style="color: #C9A84C; margin-bottom: 20px;">PERFECT BRANDED YOUTUBE BANNER READY!</h3>
+    <canvas id="canvas" width="2560" height="1440"></canvas>
+    <br>
+    <a href="#" id="downloadLink" class="download-btn" download="Soulful_Intelligence_YouTube_Banner.png">Download YouTube-Ready Branded Image</a>
+  </div>
+
+  <script>
+    // Make sure fonts are loaded before drawing!
+    document.fonts.ready.then(() => {
+        console.log("Fonts loaded");
+    });
+
+    let currentTheme = 'light'; // dark or light
+    let lastImageSource = null;
+
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const previewContainer = document.getElementById('previewContainer');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const downloadLink = document.getElementById('downloadLink');
+
+    function setTheme(theme) {
+      currentTheme = theme;
+      document.getElementById('btnLightText').classList.toggle('active', theme === 'light');
+      document.getElementById('btnDarkText').classList.toggle('active', theme === 'dark');
+      
+      // re-render if we already inserted image
+      if (lastImageSource) {
+         renderCanvas(lastImageSource);
+      }
+    }
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('hover');
+    });
+
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('hover'));
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('hover');
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        processFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files.length > 0) {
+        processFile(e.target.files[0]);
+      }
+    });
+
+    function processFile(file) {
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const img = new Image();
+        img.onload = function() {
+          lastImageSource = img;
+          renderCanvas(img);
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderCanvas(img) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      // 1. Draw Blurred Widescreen Background Base
+      ctx.filter = currentTheme === 'light' ? 'blur(40px) brightness(0.6)' : 'blur(40px) brightness(1.1)';
+      const scale = Math.max(canvas.width / img.width, canvas.height / img.height);
+      const bgW = img.width * scale;
+      const bgH = img.height * scale;
+      const bgX = (canvas.width - bgW) / 2;
+      const bgY = (canvas.height - bgH) / 2;
+      ctx.drawImage(img, bgX, bgY, bgW, bgH);
+      
+      // 2. Draw Sharp Centered Image
+      ctx.filter = 'none';
+      const fgH = Math.min(canvas.height, img.height * 1.5); 
+      const fgW = (img.width / img.height) * fgH;
+      const fgX = (canvas.width - fgW) / 2;
+      const fgY = (canvas.height - fgH) / 2;
+      ctx.drawImage(img, fgX, fgY, fgW, fgH);
+
+      // 3. Draw Deep Branding Overlay
+      // Very slight gradient dark/light overlay behind text to guarantee readability
+      const gradient = ctx.createLinearGradient(0, canvas.height/2 - 150, 0, canvas.height/2 + 150);
+      if (currentTheme === 'light') {
+         gradient.addColorStop(0, 'rgba(0,0,0,0)');
+         gradient.addColorStop(0.5, 'rgba(0,0,0,0.4)');
+         gradient.addColorStop(1, 'rgba(0,0,0,0)');
+      } else {
+         gradient.addColorStop(0, 'rgba(255,255,255,0)');
+         gradient.addColorStop(0.5, 'rgba(255,255,255,0.6)');
+         gradient.addColorStop(1, 'rgba(255,255,255,0)');
+      }
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, canvas.height/2 - 150, canvas.width, 300);
+
+      // Main Text
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      
+      // "Soulful Intelligence"
+      ctx.font = '500 130px "Cinzel", serif';
+      ctx.fillStyle = currentTheme === 'light' ? '#C9A84C' : '#141E14'; 
+      ctx.shadowColor = currentTheme === 'light' ? 'rgba(0,0,0,0.8)' : 'rgba(201,168,76,0.3)';
+      ctx.shadowBlur = 8;
+      ctx.fillText('SOULFUL INTELLIGENCE', canvas.width / 2, canvas.height / 2 - 20);
+
+      // "STUDIO"
+      ctx.shadowBlur = 0; // standard clean sub-text
+      ctx.font = '300 48px "Jost", sans-serif';
+      ctx.fillStyle = currentTheme === 'light' ? '#E6DFCD' : '#101210';
+      ctx.letterSpacing = "15px"; // Note: Chrome supports ctx.letterSpacing!
+      ctx.fillText('S T U D I O', canvas.width / 2, canvas.height / 2 + 80);
+
+      // Reveal
+      previewContainer.style.display = 'block';
+      downloadLink.href = canvas.toDataURL('image/png', 1.0);
+    }
+  </script>
+</body>
+</html>
