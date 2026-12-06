@@ -59,6 +59,7 @@ const StatsDashboard = lazy(() => import('./features/stats/StatsDashboard'));
 const SituationalPractices = lazy(() => import('./features/practices/SituationalPractices').then(m => ({ default: m.SituationalPractices })));
 const SacredSoundsLibrary = lazy(() => import('./features/catalog/Libraries').then(m => ({ default: m.SacredSoundsLibrary })));
 const MantraLibrary = lazy(() => import('./features/catalog/Libraries').then(m => ({ default: m.MantraLibrary })));
+const WisdomBySim = lazy(() => import('./features/wisdom/WisdomBySim').then(m => ({ default: m.WisdomBySim })));
 const GuidedBySim = lazy(() => import('./features/guided/GuidedBySim').then(m => ({ default: m.GuidedBySim })));
 const VideosHub = lazy(() => import('./features/videos/VideosHub').then(m => ({ default: m.VideosHub })));
 const EngagementReport = lazy(() => import('./features/admin/EngagementReport'));
@@ -555,7 +556,7 @@ const PremiumPaywall = ({ user, checkOut, isProcessing, onSuccess }: any) => {
 const COMMUNITY_OPEN = false;
 
 const FREE_TABS = [
-  'start', 'home', 'profile', 'paywall', 'music', 'mantras', 'guided', 'breathe', 'wisdom_untethered',
+  'start', 'home', 'profile', 'paywall', 'music', 'mantras', 'guided', 'wisdom_sim', 'breathe', 'wisdom_untethered',
   'intelligence', 'learn', 'chapters', 'situations', 'meditation',
   'members', 'calendar', 'today', 'mybest',
   // The Meditation Course page itself is reachable by everyone so unpaid visitors
@@ -793,7 +794,7 @@ export default function UntetheredApp() {
   useEffect(() => {
     if (loading) return;
     const tab = new URLSearchParams(window.location.search).get('tab');
-    if (tab === 'music' || tab === 'mantras' || tab === 'guided') {
+    if (tab === 'music' || tab === 'mantras' || tab === 'guided' || tab === 'wisdom_sim') {
       setActiveTab(tab);
       const url = new URL(window.location.href);
       url.searchParams.delete('tab');
@@ -1772,7 +1773,7 @@ export default function UntetheredApp() {
           <div className="pt-1 pb-0.5">
             <div className="w-full flex items-center gap-3 px-4 py-[0.5vh]">
               <Headphones size={14} strokeWidth={1.5}
-                className={cn("flex-shrink-0", ['music', 'mantras', 'guided'].includes(activeTab) ? "text-[var(--accent-primary)]" : "text-[var(--text-muted)]")} />
+                className={cn("flex-shrink-0", ['music', 'mantras', 'guided', 'wisdom_sim'].includes(activeTab) ? "text-[var(--accent-primary)]" : "text-[var(--text-muted)]")} />
               <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--text-muted)] flex-1 text-left">Listen</span>
             </div>
             <div className="space-y-0.5 ml-2 pl-5 border-l border-[var(--border-subtle)]/40 mt-0.5">
@@ -1780,6 +1781,7 @@ export default function UntetheredApp() {
                 { id: 'music', icon: Headphones, label: 'Meditation Music' },
                 { id: 'mantras', icon: Sparkles, label: 'Mantras' },
                 { id: 'guided', icon: Headphones, label: 'Guided Meditation by Sim' },
+                { id: 'wisdom_sim', icon: BookOpen, label: 'Wisdom by Sim' },
               ].map(item => {
                 const isActive = activeTab === item.id;
                 const Icon = item.icon;
@@ -2763,6 +2765,14 @@ export default function UntetheredApp() {
               <motion.div key="guided" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -15 }}>
                 <Suspense fallback={<TabFallback />}>
                   <GuidedBySim />
+                </Suspense>
+              </motion.div>
+            )}
+
+            {activeTab === 'wisdom_sim' && (
+              <motion.div key="wisdom_sim" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -15 }}>
+                <Suspense fallback={<TabFallback />}>
+                  <WisdomBySim />
                 </Suspense>
               </motion.div>
             )}

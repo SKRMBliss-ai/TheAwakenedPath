@@ -985,6 +985,96 @@ exports.getLatestVideos = onRequest({ secrets: [youtubeApiKey], cors: true }, as
     }
 });
 
+/**
+ * Latest videos of one YouTube playlist, for Listen -> "Wisdom by Sim".
+ * GET ?playlistId=PL... (the id lives in src/config/studios.ts).
+ *
+ * If the playlist cannot be read (id missing, truncated, private) it falls back
+ * to the Soulful Mind Studio channel's uploads so the page is never empty; the
+ * response says which one it served in `source`. Cached 3h in ONE Firestore doc
+ * (cache/wisdom_videos) and by the CDN for 1h, so page views cost no quota.
+ * A failed refresh serves the last good cache.
+ */
+exports.getWisdomVideos = onRequest({ secrets: [youtubeApiKey], cors: true }, async (req, res) => {
+    const CACHE_TTL_MS = 3 * 60 * 60 * 1000;
+    const rawId = String(req.query.playlistId || '').trim();
+    const playlistId = /^[A-Za-z0-9_-]{10,64}$/.test(rawId) ? rawId : '';
+    const cacheRef = db.collection('cache').doc('wisdom_videos');
+    const sendOk = (payload) => {
+        res.set('Cache-Control', 'public, max-age=3600, s-maxage=3600');
+        return res.json(payload);
+    };
+
+    let cached = null;
+    try {
+        const snap = await cacheRef.get();
+        if (snap.exists) cached = snap.data();
+    } catch (e) {
+        console.warn('[getWisdomVideos] cache read failed:', e.message);
+    }
+    const hasVideos = !!(cached && Array.isArray(cached.videos) && cached.videos.length);
+    const age = cached && cached.fetchedAt && cached.fetchedAt.toMillis ? Date.now() - cached.fetchedAt.toMillis() : Infinity;
+    if (hasVideos && age < CACHE_TTL_MS && (cached.requestedId || '') === playlistId) {
+        return sendOk({ videos: cached.videos, source: cached.source, cached: true });
+    }
+
+    try {
+        const key = youtubeApiKey.value();
+        if (!key) throw new Error('YOUTUBE_API_KEY not configured');
+        const ua = { 'User-Agent': 'MindGym/1.0' };
+
+        const listPlaylist = async (id) => {
+            const url = `https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&playlistId=${encodeURIComponent(id)}&maxResults=50&key=${encodeURIComponent(key)}`;
+            const data = await httpsGetJsonWithHeaders(url, ua);
+            return ((data && data.items) || []).map((it) => it && it.contentDetails && it.contentDetails.videoId).filter(Boolean);
+        };
+
+        let ids = [];
+        let source = 'playlist';
+        if (playlistId) {
+            try { ids = await listPlaylist(playlistId); } catch (e) {
+                console.warn('[getWisdomVideos] playlist unreadable, using channel uploads:', String(e.message).slice(0, 200));
+            }
+        }
+        if (!ids.length) {
+            source = 'channel';
+            const uploads = await resolveUploadsPlaylistId(key, '@soulfulmindstudiio', null);
+            if (!uploads) throw new Error('Could not resolve uploads playlist');
+            ids = await listPlaylist(uploads);
+        }
+        if (!ids.length) throw new Error('No playlist items returned');
+
+        const videosUrl = `https://www.googleapis.com/youtube/v3/videos?part=status,snippet,contentDetails&id=${encodeURIComponent(ids.slice(0, 50).join(','))}&key=${encodeURIComponent(key)}`;
+        const vd = await httpsGetJsonWithHeaders(videosUrl, ua);
+        const videos = ((vd && vd.items) || [])
+            .filter((v) => v.status && v.status.privacyStatus === 'public'
+                && ((v.snippet && v.snippet.liveBroadcastContent) || 'none') === 'none')
+            .map((v) => {
+                const s = v.snippet || {};
+                const t = s.thumbnails || {};
+                const durationSec = parseYouTubeDurationToSeconds(v.contentDetails && v.contentDetails.duration);
+                return {
+                    id: v.id,
+                    title: s.title || '',
+                    publishedAt: s.publishedAt || null,
+                    durationSec,
+                    thumb: (t.high && t.high.url) || (t.medium && t.medium.url) || (t.default && t.default.url) || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`,
+                };
+            })
+            // The channel fallback skips Shorts; a playlist is shown as the owner curated it.
+            .filter((v) => source === 'playlist' || !(v.title.toLowerCase().includes('#shorts') || (v.durationSec > 0 && v.durationSec <= 75)))
+            .sort((a, b) => new Date(b.publishedAt || 0).getTime() - new Date(a.publishedAt || 0).getTime());
+        if (!videos.length) throw new Error('No eligible videos after filtering');
+
+        await cacheRef.set({ videos, source, requestedId: playlistId, fetchedAt: admin.firestore.FieldValue.serverTimestamp() });
+        return sendOk({ videos, source, cached: false });
+    } catch (err) {
+        console.error('[getWisdomVideos] failed:', err.message);
+        if (hasVideos) return res.json({ videos: cached.videos, source: cached.source, cached: true, stale: true });
+        return res.status(200).json({ videos: [], error: 'unavailable' });
+    }
+});
+
 async function getDailyYoutubeVideo(youtubeKey, firestoreDb) {
     if (!youtubeKey) return getTodaysVideo();
 

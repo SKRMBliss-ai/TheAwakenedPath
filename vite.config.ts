@@ -269,6 +269,10 @@ export default defineConfig({
           if (path.startsWith('/api/razorpay-subscription')) return '/createRazorpaySubscription';
           if (path.startsWith('/api/razorpay-order')) return '/createRazorpayOrder';
           if (path.startsWith('/api/razorpay-verify')) return '/verifyRazorpayPayment';
+          if (path.startsWith('/api/wisdom-videos')) {
+            const qIndex = path.indexOf('?');
+            return '/getWisdomVideos' + (qIndex >= 0 ? path.slice(qIndex) : '');
+          }
           if (path.startsWith('/api/playlist-videos')) {
             // Preserve the query string (?playlistId=...) — dropping it made the
             // function 400 with "playlistId is required" in local dev.
