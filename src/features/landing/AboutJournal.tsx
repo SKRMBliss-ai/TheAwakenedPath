@@ -1,14 +1,13 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { usePageSeo } from '../../lib/seo';
-import { applyMode, readStoredMode, writeStoredMode, type SiteMode } from '../../lib/siteTheme';
+import { useSiteTheme } from '../../lib/siteTheme';
+import { SiteHeader, SiteFooter } from '../../components/site/SiteChrome';
+import { siteNav } from '../../components/site/siteNav';
 import {
     ArrowRight,
-    Sparkles,
     BookOpen,
     Loader2,
-    Sun,
-    Moon,
     Download
 } from 'lucide-react';
 import presenceGuideImg from '../../assets/presence_guide_cover.png';
@@ -53,19 +52,6 @@ async function trackActivity(action: string, details = '', emailOverride?: strin
 
 // Gold border utility for premium look
 const GOLD_BORDER = "border border-[#A98A67]/30 dark:border-[#A98A67]/40";
-
-// ─── Theme Hook ──────────────────────────────────────────────────────────────
-const useLandingTheme = () => {
-    // One preference for the whole site (see lib/siteTheme.ts).
-    const [theme, setTheme] = useState<SiteMode>(() => readStoredMode());
-    useEffect(() => { applyMode(theme); }, [theme]);
-    const toggle = () => setTheme((prev) => {
-        const next: SiteMode = prev === 'dark' ? 'light' : 'dark';
-        writeStoredMode(next);
-        return next;
-    });
-    return { theme, toggle };
-};
 
 // ─── Section: 30-Day Journal Download ─────────────────────────────────────────
 const JournalDownload = () => {
@@ -247,26 +233,9 @@ const JournalDownload = () => {
 
 
 
-// ─── Footer ───────────────────────────────────────────────────────────────────
-const Footer = () => (
-    <footer className={`px-6 py-8 border-t ${GOLD_BORDER}`}>
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-black/65 dark:text-white/65">
-            <div className="flex items-center gap-2">
-                <Sparkles className="w-3.5 h-3.5 text-[#A98A67]" />
-                <span className="tracking-wide">Mind Gym</span>
-            </div>
-            {/* inline-flex + min-h reaches the 24px minimum tap target
-                (WCAG 2.2 §2.5.8); these rendered ~16px tall. */}
-            <div className="flex items-center gap-5">
-                <a href="/mindgym" className="inline-flex items-center min-h-[44px] hover:text-black dark:hover:text-white transition-colors">Open the app</a>
-                <a href="mailto:connect@skrmblissai.in" className="inline-flex items-center min-h-[44px] hover:text-black dark:hover:text-white/70 transition-colors">Contact</a>
-            </div>
-        </div>
-    </footer>
-);
-
 export default function AboutJournal() {
-    const { theme, toggle } = useLandingTheme();
+    const { palette, toggle } = useSiteTheme();
+    const theme = palette.isDark ? 'dark' : 'light';
 
     usePageSeo({
         title: 'Mind Gym: a one-minute daily practice for a calmer mind',
@@ -304,30 +273,12 @@ export default function AboutJournal() {
                 fontFamily: 'Outfit, system-ui, -apple-system, sans-serif',
             }}
         >
-            <header className="fixed top-0 left-0 right-0 z-[110] px-6 py-4 flex items-center justify-between bg-black/10 dark:bg-black/20 backdrop-blur-md border-b border-white/5">
-                {/* The only child is a decorative icon, so without an explicit
-                    label a screen reader announces this as just "link". */}
-                <a href="/aboutmindgym" aria-label="About Mind Gym" className="flex items-center gap-3 text-black/90 dark:text-white/95 hover:text-black dark:hover:text-white transition-all group">
-                    <div className={`w-9 h-9 rounded-full bg-[#A98A67]/15 ${GOLD_BORDER} flex items-center justify-center group-hover:scale-110 transition-transform`}>
-                        <Sparkles className="w-4 h-4 text-[#A98A67]" />
-                    </div>
-                </a>
-                <div className="flex items-center gap-8">
-                    <button 
-                        onClick={toggle}
-                        className={`min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-white/5 dark:bg-white/10 ${GOLD_BORDER} text-black/80 dark:text-white/80 hover:text-[#A98A67] transition-all hover:scale-110`}
-                        aria-label="Toggle theme"
-                    >
-                        {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
-                    </button>
-                    <a
-                        href="/mindgym"
-                        className="inline-flex items-center min-h-[44px] px-2 text-sm text-black/80 dark:text-white/85 hover:text-[#8C7B8A] transition-colors font-bold tracking-wide uppercase"
-                    >
-                        Sign in
-                    </a>
-                </div>
-            </header>
+            <SiteHeader
+                palette={palette}
+                onToggleTheme={toggle}
+                links={siteNav()}
+                cta={{ label: 'Open the app', href: '/mindgym' }}
+            />
 
 
             <main>
@@ -342,7 +293,7 @@ export default function AboutJournal() {
                 <ClosingCta />
                 <JournalDownload />
             </main>
-            <Footer />
+            <SiteFooter palette={palette} />
         </div>
     );
 }

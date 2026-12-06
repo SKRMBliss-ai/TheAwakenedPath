@@ -120,7 +120,7 @@ export function PathScreen({ className }: { className?: string }) {
 // ─── Hero ───────────────────────────────────────────────────────────────────
 export function AboutHero() {
     return (
-        <section className={`relative overflow-hidden border-b ${GOLD} pt-28 pb-16 md:pt-32 md:pb-20 px-6`}>
+        <section className={`relative overflow-hidden border-b ${GOLD} pt-12 pb-16 md:pt-16 md:pb-20 px-6`}>
             <div className="max-w-6xl mx-auto grid md:grid-cols-[1.1fr_0.9fr] gap-12 items-center">
                 <div>
                     <p className={EYEBROW}>Mind Gym · for adults</p>
