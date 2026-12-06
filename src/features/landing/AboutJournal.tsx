@@ -1,3 +1,4 @@
+import FlagshipCourse from '../courses/FlagshipCourse';
 import { useState, useEffect, useRef } from 'react';
 import { motion, useMotionTemplate, useScroll, useTransform } from 'framer-motion';
 import { PresenceBreath } from '../../components/ui/PresenceBreath';
@@ -814,6 +815,8 @@ const JournalDownload = () => {
     };
 
     return (
+        <div id="flagship"><FlagshipCourse /></div>
+
         <section id="download" className={`px-6 py-12 md:py-16 border-b ${GOLD_BORDER} bg-[#8C7B8A]/[0.03] dark:bg-[#8C7B8A]/[0.05]`}>
             <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center gap-8 md:gap-12">
                 <div className="flex-1 text-center md:text-left">
