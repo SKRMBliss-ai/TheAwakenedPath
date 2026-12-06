@@ -43,6 +43,11 @@
         "type": 302
       },
       {
+        "source": "/tiny-kids-transformations/register{,/**}",
+        "destination": "/tiny-kids-transformations",
+        "type": 301
+      },
+      {
         "source": "/kidschallenge{,/**}",
         "destination": "/tiny-kids-transformations",
         "type": 301

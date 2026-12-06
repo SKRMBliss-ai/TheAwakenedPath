@@ -27,7 +27,6 @@ const ROUTES = [
   '/mindgym',
   '/feelingsandemotioncourse',
   '/tiny-kids-transformations',
-  '/tiny-kids-transformations/register',
   '/pricing',
   '/mantras',
   '/mantras/lifetime-pass',

@@ -6,7 +6,6 @@ import EmotionalHealthCheck from './features/landing/EmotionalHealthCheck'
 import EmotionFeelingsCourse from './features/landing/EmotionFeelingsCourse'
 import KidsMindGymSales from './features/landing/KidsMindGymSales'
 import KidsChallengeFlyer from './features/landing/KidsChallengeFlyer'
-import KidsChallengeRegister from './features/landing/KidsChallengeRegister';
 import Policies from './features/landing/Policies'
 import AboutUs from './features/landing/AboutUs'
 import SoulfulHome from './features/landing/SoulfulHome'
@@ -147,7 +146,12 @@ const isFeelingsCourseRoute = (() => {
 const isKidsChallengeRegisterRoute = (() => {
   if (typeof window === 'undefined') return false;
   const p = window.location.pathname.replace(/\/+$/, '').toLowerCase();
-  return p === '/tiny-kids-transformations/register' || p === '/tiny-kids-transformations/register/index.html';
+  // Retired: the old donation-based 3-day challenge sign-up. Kids Mind Gym is
+  // now a membership, so the old address goes to its page (hosting also
+  // redirects it with a 301 in firebase.json).
+  const retired = p === '/tiny-kids-transformations/register' || p === '/tiny-kids-transformations/register/index.html';
+  if (retired) window.location.replace('/tiny-kids-transformations');
+  return retired;
 })();
 
 // The printable flyer (KidsChallengeFlyer.tsx) still exists and still works —
@@ -369,12 +373,7 @@ if (isLibraryPreviewRoute) {
     </ErrorBoundary>,
   );
 } else if (isKidsChallengeRegisterRoute) {
-  root.render(
-    <ErrorBoundary featureName="KidsChallengeRegister">
-      <KidsChallengeRegister />
-      <SiteWidgets />
-    </ErrorBoundary>,
-  );
+  // Redirecting (see isKidsChallengeRegisterRoute); render nothing meanwhile.
 } else if (isKidsChallengeFlyerRoute) {
   root.render(
     <ErrorBoundary featureName="KidsChallengeFlyer">
