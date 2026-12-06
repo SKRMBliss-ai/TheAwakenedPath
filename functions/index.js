@@ -4978,6 +4978,40 @@ async function musicAccessFor(uid, token) {
     };
 }
 
+// Track lengths in seconds (from SACRED_TRACKS durations), used only to cut previews.
+const SACRED_TRACK_SECONDS = {
+    "track_1": 900, "track_2": 28, "gratitude-flow": 239, "gratitude-flow-harmonic": 283, "cellular-healing": 249,
+    "om-vacuum": 479, "become-the-watcher": 505, "worry-small-1": 600, "worry-small-2": 720,
+    "the-watcher-identity": 600, "tired-of-searching-guru": 765, "you-are-space": 920
+};
+
+/**
+ * A free preview for anyone, signed in or not: only the first ~30 seconds of the
+ * file's bytes leave the server, so the full track is never exposed.
+ */
+exports.getMusicPreview = onCall({ region: 'us-central1', memory: '512MiB' }, async (request) => {
+    const id = String((request.data || {}).trackId || '');
+    const secs = SACRED_TRACK_SECONDS[id];
+    if (!SACRED_TRACK_FILES[id] || !secs) throw new HttpsError('not-found', 'Unknown track.');
+    const cleanPath = SACRED_TRACK_FILES[id];
+    const buckets = [admin.storage().bucket(), admin.storage().bucket('awakened-path-2026.appspot.com'), admin.storage().bucket('awakened-path-2026.firebasestorage.app')];
+    let file = null;
+    for (const b of buckets) {
+        const f = b.file(cleanPath);
+        const [exists] = await f.exists();
+        if (exists) { file = f; break; }
+    }
+    if (!file) throw new HttpsError('not-found', 'This track is not available right now.');
+    const [meta] = await file.getMetadata();
+    const size = Number(meta.size);
+    const end = Math.min(size - 1, Math.ceil(size * Math.min(1, 31 / secs)));
+    const chunks = [];
+    await new Promise((resolve, reject) => {
+        file.createReadStream({ start: 0, end }).on('data', (c) => chunks.push(c)).on('end', resolve).on('error', reject);
+    });
+    return { audio: Buffer.concat(chunks).toString('base64'), mime: 'audio/mpeg' };
+});
+
 /** What the signed-in user can do with the meditation music: { pass, owned: [trackId] }. */
 exports.getMusicAccess = onCall({ region: 'us-central1' }, async (request) => {
     if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in to see your music.');

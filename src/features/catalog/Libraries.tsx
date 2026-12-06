@@ -59,10 +59,10 @@ export function SacredSoundsLibrary({ previewAsGuest = false }: { previewAsGuest
     subtitle: `${t.mood} · ${t.description.split('. ')[0]}`,
     cover: t.coverImage ? (mode === 'dark' ? t.coverImage.dark : t.coverImage.light) : fallback,
     duration: t.duration,
-    // Played straight from Storage, like the mantras. The old signed-URL route
-    // (getSecureTrackUrl) fails server-side for every track, and these files
-    // are publicly readable anyway, so it added no protection.
+    // The full files are private in Storage. The server hands out a short-lived
+    // signed link only for free tracks, pass or membership holders and owners.
     path: t.audioPath,
+    resolve: () => VoiceService.getSecureUrl(t.id, t.audioPath),
   })), [mode, fallback]);
 
   const playlists: Playlist[] = useMemo(() => {

@@ -74,6 +74,7 @@ export default function MusicLibrary({ palette, tracks, passPath, passPrice }: {
   // Latest values for callbacks the audio engine fires later.
   const live = useRef({ queue, loop, access, tracks });
   useEffect(() => { live.current = { queue, loop, access, tracks }; });
+  const previews = useRef(new Map<string, string>());
   const playRef = useRef<(tr: SacredTrack, q: string[] | null) => Promise<void>>(async () => { });
 
   const current = tracks.find((x) => playerId(x.id) === trackId) ?? null;
@@ -104,7 +105,17 @@ export default function MusicLibrary({ palette, tracks, passPath, passPrice }: {
           isFull = !!url;
         } catch { setNotice('Your full track could not be opened, so here is the preview. Please try again in a moment.'); }
       }
-      if (!url) url = VoiceService.getStorageUrl(tr.audioPath);
+      if (!url) {
+        // Previews are cut on the server (the first ~30 seconds), because the full file is private.
+        url = previews.current.get(tr.id) ?? '';
+        if (!url) {
+          const res = await httpsCallable(functions, 'getMusicPreview')({ trackId: tr.id });
+          const d = res.data as { audio: string; mime: string };
+          const bytes = Uint8Array.from(atob(d.audio), (c) => c.charCodeAt(0));
+          url = URL.createObjectURL(new Blob([bytes], { type: d.mime }));
+          previews.current.set(tr.id, url);
+        }
+      }
       // Loop one track on repeat, or keep a playlist going; previews never loop.
       const repeat = isFull && !q && L.loop ? Infinity : 1;
       await VoiceService.playAudioURL(url, {

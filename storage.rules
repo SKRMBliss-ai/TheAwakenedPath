@@ -18,9 +18,11 @@ service firebase.storage {
       allow read: if false;
     }
 
-    // 3. DEBUG: Allow public read of EVERYTHING
+    // 3. Everything else stays publicly readable, EXCEPT the full-length
+    // meditation music. The rules above do not protect it on their own,
+    // because any matching `allow` wins, so the exclusion has to be here.
     match /{allPaths=**} {
-      allow read: if true;
+      allow read: if !(allPaths.matches('Soundscapes/[^/]+') || allPaths.matches('mp3/Music/[^/]+'));
     }
 
     // 4. Safeguard: Deny write access to non-admins
