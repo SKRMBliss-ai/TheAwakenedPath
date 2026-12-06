@@ -1257,6 +1257,12 @@ export default function UntetheredApp() {
           {/* Minimal top bar for guest portal */}
           <header className="flex items-center justify-between px-6 py-4 max-w-6xl mx-auto border-b border-[var(--border-subtle)]">
             <MindGymLogo />
+            <a
+              href="/"
+              className="ml-auto mr-4 inline-flex min-h-[44px] items-center text-xs font-semibold text-[var(--text-muted)] underline underline-offset-4 hover:text-[var(--text-primary)]"
+            >
+              Main site
+            </a>
             <button
               type="button"
               onClick={() => setShowSignIn(true)}

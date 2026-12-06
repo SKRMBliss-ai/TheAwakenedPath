@@ -44,6 +44,13 @@ export default function MindGymForAll({ onEnter }: { onEnter: (route: GymRoute) 
         >
           My Best Every Day
         </span>
+        <a
+          href="/"
+          className="ml-auto inline-flex min-h-[44px] items-center text-xs font-semibold underline underline-offset-4"
+          style={{ color: 'var(--gym-ink-soft)' }}
+        >
+          Main site
+        </a>
       </header>
 
       {/* On phone and iPad portrait this is one column: hero, then the two gyms.

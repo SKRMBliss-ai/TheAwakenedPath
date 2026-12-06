@@ -231,6 +231,8 @@ export function SiteHeader({ palette, onToggleTheme, links, cta, onLogoClick, sh
   showThemeToggle?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  // A studio sub-brand (Mantras, Meditation) always offers a plain way back to the main site.
+  if (brand && !links.some((l) => l.href === '/')) links = [{ label: 'Home', href: '/' }, ...links];
   const shell = palette.isDark ? 'rgba(21,18,15,0.92)' : 'rgba(244,241,234,0.94)';
 
   return (
@@ -270,7 +272,7 @@ export function SiteHeader({ palette, onToggleTheme, links, cta, onLogoClick, sh
                     padding: '6px 10px',
                     display: 'inline-flex',
                     alignItems: 'center',
-                    minHeight: 32,
+                    minHeight: 44,
                   }}
                 >
                   {l.label}
@@ -413,6 +415,7 @@ export function studioCols(): { title: string; items: NavLink[] }[] {
     {
       title: 'Soulful Mind Studio',
       items: [
+        { label: 'Home', href: '/' },
         { label: 'Mind Gym app', href: '/aboutmindgym' },
         { label: 'The Meditation Course', href: '/meditation-course' },
         { label: 'Kids Mind Gym', href: '/tiny-kids-transformations' },

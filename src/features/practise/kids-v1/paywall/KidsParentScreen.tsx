@@ -46,6 +46,7 @@ export function KidsParentScreen({ lapsed = false, upgradeOnly = false, onClose,
           <button type="button" className="kp-link" onClick={onClose ?? onExitGym}>
             ← {onClose ? 'Back' : 'Back to Mind Gym'}
           </button>
+          <a className="kp-link" href="/" style={{ marginLeft: 'auto', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>Main site</a>
           <span className="kp-eyebrow">For grown-ups</span>
         </header>
 

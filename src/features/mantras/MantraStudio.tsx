@@ -734,6 +734,7 @@ const MEDITATION_BRAND = {
 const OFFERINGS_MENU: NavLink = {
   label: 'Our offerings',
   subItems: [
+    { label: 'Home: Soulful Mind Studio', sub: 'The main site', href: '/' },
     { label: 'Mind Gym app', sub: 'Practice, journal, courses, mantras and music', href: '/aboutmindgym' },
     { label: 'Feelings & Emotions course', sub: 'A guided course by Sim Katyal', href: '/feelingsandemotioncourse' },
     { label: 'Kids Mind Gym', sub: 'Feelings, stories and games, ages 3 to 12', href: '/tiny-kids-transformations' },

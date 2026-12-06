@@ -603,6 +603,7 @@ export function AdultGym({
         >
           <ChevronLeft size={18} aria-hidden /> Mind Gym
         </button>
+        <a href="/" className="inline-flex min-h-[44px] items-center px-2 text-[13px] font-semibold underline underline-offset-4" style={{ color: 'var(--p-muted)' }}>Main site</a>
         <div className="flex-1 text-right text-sm font-semibold" style={{ color: 'var(--p-ink)' }}>Adult Gym</div>
       </div>
       )}
