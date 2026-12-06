@@ -9,7 +9,7 @@ posts about one thing and is one click from that studio's offer:
 
 | Studio | YouTube | Blog is about | Where readers go next |
 |---|---|---|---|
-| Soulful Mind Studio | @SoulfulMindStudio | feelings and emotions, overthinking, presence, kids' emotional skills | `/aboutmindgym`, `/feelingsandemotioncourse`, `/tiny-kids-transformations` |
+| Soulful Mind Studio | @soulfulmindstudiio | feelings and emotions, overthinking, presence, kids' emotional skills | `/aboutmindgym`, `/feelingsandemotioncourse`, `/tiny-kids-transformations` |
 | Soulful Mantra Studio | @SoulfulMantraStudio | mantra meanings, festivals and puja order, daily chanting practice | `/mantras`, `/mantras/<slug>`, `/mantras/lifetime-pass` |
 | Soulful Meditation Studio | @SoulfulMeditationStudio | meditation music for sleep, calm and deep practice; how to sit | `/meditation-music`, `/meditation-music/lifetime-pass`, `/meditation-course` |
 
@@ -48,7 +48,7 @@ witness consciousness, Power of Now) are Mind Studio content. Keep their URLs
 
 ## Where posts come from (no invented content)
 
-- **Mind:** Sim's course episodes and Mind Gym demos on @SoulfulMindStudio. Each
+- **Mind:** Sim's course episodes and Mind Gym demos on @soulfulmindstudiio. Each
   video becomes a written post with the video embedded.
 - **Mantras:** `src/features/mantras/mantraData.ts` already holds Sanskrit,
   meaning and festival tags. Posts should be about *practice*: festival guides

@@ -34,11 +34,17 @@ function Visual({ s, palette }: { s: Studio; palette: Palette }) {
     );
   }
   return (
-    <div className="st-visual" style={{ display: 'flex', height: '100%', minHeight: 320, overflow: 'hidden',
-      background: 'radial-gradient(ellipse at 50% 100%, rgba(233,201,138,0.22), transparent 70%), #1C1425' }}>
-      {s.images.map((im) => (
+    <div className="st-visual" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', minHeight: 320, overflow: 'hidden',
+      background: s.images.every((im) => im.contain) && !palette.isDark
+        ? 'transparent'
+        : 'radial-gradient(ellipse at 50% 100%, rgba(233,201,138,0.22), transparent 70%), #1C1425' }}>
+      {s.images.map((im) => im.contain ? (
+        // A round medallion: clip it to its own circle so no dark square shows behind it.
         <img key={im.src} src={im.src} alt={im.alt} loading="lazy" decoding="async"
-          style={{ flex: 1, minWidth: 0, height: '100%', objectFit: im.contain ? 'contain' : 'cover', objectPosition: 'center top', padding: im.contain ? 28 : 0 }} />
+          style={{ width: 'min(100% - 56px, 420px)', aspectRatio: '1 / 1', borderRadius: '50%', objectFit: 'cover', margin: 28, boxShadow: '0 10px 30px rgba(0,0,0,.18)' }} />
+      ) : (
+        <img key={im.src} src={im.src} alt={im.alt} loading="lazy" decoding="async"
+          style={{ flex: 1, minWidth: 0, height: '100%', objectFit: 'cover', objectPosition: 'center top' }} />
       ))}
     </div>
   );
