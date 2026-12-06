@@ -4920,71 +4920,109 @@ exports.notifyAdminOnPresence = onDocumentCreated({
     }
 });
 
+// ─── Meditation music (Sacred Sounds) files and who may fetch them ──────────
+// Keep ids and paths in step with SACRED_TRACKS in src/features/music/musicData.ts.
+// The server decides the file from the track id, so a client can never ask for
+// an arbitrary path in the bucket.
+const SACRED_TRACK_FILES = {
+    "track_1": "Soundscapes/budhaTranquilRemix1.mp3",
+    "track_2": "Soundscapes/WatchersPause.mp3",
+    "gratitude-flow": "Soundscapes/OceanofHooponopono.mp3",
+    "gratitude-flow-harmonic": "Soundscapes/OceanofHooponoponoWithMusic.mp3",
+    "cellular-healing": "Soundscapes/budhaflutewithtabla1.mp3",
+    "om-vacuum": "Soundscapes/OmVacuum.mp3",
+    "become-the-watcher": "Soundscapes/BecomeWatcherWithOM.mp3",
+    "worry-small-1": "Soundscapes/MakeEveryWorryLookSmall.mp3",
+    "worry-small-2": "Soundscapes/MakeEveryWorryLookSmall1.mp3",
+    "the-watcher-identity": "Soundscapes/Thereisavoiceandthereisyou.mp3",
+    "tired-of-searching-guru": "Soundscapes/TiredOfSearching.mp3",
+    "you-are-space": "Soundscapes/TiredOfSearchingLIVE.mp3"
+};
+// The first three tracks play in full for any signed-in user (FREE_TRACKS in SoundLibrary.tsx).
+const SACRED_FREE_TRACKS = new Set(["track_1", "track_2", "gratitude-flow"]);
+// Products that unlock every track for listening. Single-track buyers can also download.
+const MUSIC_PASS_IDS = ["meditation_music_pass", "sacred_sounds_pass", "sound_bundle", "all_access"];
+
+async function musicAccessFor(uid, token) {
+    const snap = await db.collection("users").doc(uid).get();
+    const d = snap.exists ? snap.data() : {};
+    const bought = new Set([...(d.purchasedCourses || []), ...(d.ownedTracks || [])]);
+    const untilMs = d.membershipUntil && typeof d.membershipUntil.toMillis === "function" ? d.membershipUntil.toMillis() : 0;
+    const member = untilMs > Date.now() || d.subscriptionStatus === "ACTIVE";
+    const admin_ = !!(token && token.admin === true);
+    return {
+        pass: admin_ || member || MUSIC_PASS_IDS.some((id) => bought.has(id)),
+        owned: Object.keys(SACRED_TRACK_FILES).filter((id) => bought.has(id) || admin_),
+    };
+}
+
+/** What the signed-in user can do with the meditation music: { pass, owned: [trackId] }. */
+exports.getMusicAccess = onCall({ region: 'us-central1' }, async (request) => {
+    if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in to see your music.');
+    return musicAccessFor(request.auth.uid, request.auth.token);
+});
+
 /**
- * Generates a temporary signed URL for a sacred track.
+ * Generates a temporary signed URL for a meditation music track.
+ * Plays in full for: the first three tracks, anyone with a music pass or active
+ * membership, and anyone who bought that track. Downloads (an attachment URL)
+ * only for people who bought that track. The file comes from SACRED_TRACK_FILES,
+ * never from the client.
  */
 exports.getSecureTrackUrl = onCall({
     region: 'us-central1'
 }, async (request) => {
-    console.log("[getSecureTrackUrl] Request data:", {
-        userId: request.auth?.uid,
-        trackId: request.data?.trackId,
-        path: request.data?.path
-    });
-
     if (!request.auth) {
         throw new HttpsError('unauthenticated', 'You must be signed in to access sacred sounds.');
     }
 
-    const { trackId, path } = request.data;
-    if (!trackId || !path) {
-        throw new HttpsError('invalid-argument', 'Missing trackId or path.');
+    const { trackId, path, download, filename } = request.data || {};
+    const norm = (p) => String(p || '').replace(/^\/+/, '');
+    const id = SACRED_TRACK_FILES[trackId]
+        ? trackId
+        : Object.keys(SACRED_TRACK_FILES).find((k) => SACRED_TRACK_FILES[k] === norm(path));
+    if (!id) {
+        throw new HttpsError('not-found', 'Unknown track.');
     }
 
+    const access = await musicAccessFor(request.auth.uid, request.auth.token);
+    const isOwner = access.owned.includes(id);
+    const allowed = download ? isOwner : (isOwner || access.pass || SACRED_FREE_TRACKS.has(id));
+    if (!allowed) {
+        throw new HttpsError('permission-denied', download
+            ? 'Buy this track to download it.'
+            : 'Get the Meditation Music Pass or buy this track to play it in full.');
+    }
+
+    const cleanPath = SACRED_TRACK_FILES[id];
     try {
-        const defaultBucket = admin.storage().bucket();
-        const appspotBucket = admin.storage().bucket('awakened-path-2026.appspot.com');
-        const soundscapeBucket = admin.storage().bucket('awakened-path-2026.firebasestorage.app');
-        
-        const cleanPath = path.startsWith('/') ? path.substring(1) : path;
-        
-        let file = defaultBucket.file(cleanPath);
-        let [exists] = await file.exists();
-
-        if (!exists) {
-            file = appspotBucket.file(cleanPath);
-            [exists] = await file.exists();
+        const buckets = [
+            admin.storage().bucket(),
+            admin.storage().bucket('awakened-path-2026.appspot.com'),
+            admin.storage().bucket('awakened-path-2026.firebasestorage.app'),
+        ];
+        let file = null;
+        for (const b of buckets) {
+            const f = b.file(cleanPath);
+            const [exists] = await f.exists();
+            if (exists) { file = f; break; }
+        }
+        if (!file) {
+            throw new HttpsError('not-found', 'This track is not available right now.');
         }
 
-        if (!exists) {
-            file = soundscapeBucket.file(cleanPath);
-            [exists] = await file.exists();
-        }
-        
-        if (!exists) {
-            throw new HttpsError('not-found', `Sacred asset not found in any vault: ${cleanPath}`);
-        }
-
-        const targetFile = file;
-
-        console.log("[getSecureTrackUrl] Generating signed URL for:", targetFile.name);
-        const [url] = await targetFile.getSignedUrl({
+        const safeName = String(filename || id).replace(/[^\w .()'-]/g, '').trim().slice(0, 80) || id;
+        const [url] = await file.getSignedUrl({
             version: 'v4',
             action: 'read',
-            expires: Date.now() + 15 * 60 * 1000,
+            expires: Date.now() + (download ? 10 : 90) * 60 * 1000,
+            ...(download ? { responseDisposition: `attachment; filename="${safeName}.mp3"` } : {}),
         });
-
-        console.log("[getSecureTrackUrl] Success generating URL");
         return { url };
     } catch (error) {
-        console.error('[getSecureTrackUrl] Critical Error:', error);
-        // Returning detailed error to the frontend for debugging
-        return {
-            error: error.message,
-            stack: error.stack,
-            path: path,
-            trackId: trackId
-        };
+        if (error instanceof HttpsError) throw error;
+        console.error('[getSecureTrackUrl] Error:', error);
+        throw new HttpsError('internal', 'Could not prepare this track. Please try again.');
     }
 });
 
