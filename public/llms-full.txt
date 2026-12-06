@@ -10,7 +10,7 @@ Soulful Intelligence Studio (web domain: https://www.skrmblissai.in) is a digita
 2. **Feelings & Emotion Course (`/feelingsandemotioncourse`)**: A 7-episode guided video course teaching emotional regulation, breaking overthinking, and transforming emotional reactivity into presence.
 3. **MindGym (`/mindgym`)**: A web & progressive web application (PWA) designed for daily 5-minute presence rituals, witness journaling, body-awareness tracking, and breathwork.
 4. **Emotional Health Check (`/knowyouremotionalhealth`)**: A 2-minute diagnostic self-assessment that evaluates emotional awareness, reactivity levels, and stress patterns.
-5. **About MindGym & Witness Journaling (`/aboutmindgym`)**: An in-depth guide on the mechanics of witness journaling and releasing emotional energy.
+5. **About Mind Gym (`/aboutmindgym`)**: The sales page for the app: how a day works (open, one short practice, feel the change, come back tomorrow), the real features, what is free versus membership, the courses and playlists included, and who it is for. Mind Gym is self-help, not therapy.
 6. **YouTube channels**: `@soulfulmindstudiio` (courses, Mind Gym app and Kids Mind Gym videos), `@SoulfulMantraStudio` (Indian mantras), `@SoulfulMeditationStudio` (meditation music and guided meditations).
 
 ---
