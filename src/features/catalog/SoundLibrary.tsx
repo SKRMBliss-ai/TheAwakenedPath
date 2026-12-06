@@ -12,6 +12,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Play, Pause, SkipBack, SkipForward, Repeat, Repeat1, Lock, ListMusic, Loader2, X, Check, Download, Search } from 'lucide-react';
+import { httpsCallable } from 'firebase/functions';
+import { functions } from '../../firebase';
 import { cn } from '../../lib/utils';
 import { setLibraryOpen } from '../../lib/libraryOpen';
 import { VoiceService, useVoiceStatus } from '../../services/voiceService';
@@ -76,7 +78,17 @@ export function SoundLibrary({ kind, title, kicker, description, cover, tracks, 
   const [saving, setSaving] = useState<string | null>(null);
   const saveFile = async (t: LibraryTrack) => {
     setSaving(t.id);
-    try { await downloadAudio(t.path, t.title); } catch { alert('The download could not start. Please check your connection and try again.'); }
+    try {
+      if (kind === 'sacred_sounds') {
+        // Meditation music downloads come from a signed link the server only issues to people who bought the track.
+        const res = await httpsCallable(functions, 'getSecureTrackUrl')({ trackId: t.id, download: true, filename: t.title });
+        const url = (res.data as { url?: string }).url;
+        if (!url) throw new Error('no url');
+        const a = document.createElement('a');
+        a.href = url; a.rel = 'noopener';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      } else await downloadAudio(t.path, t.title);
+    } catch { alert('The download could not start. Please check your connection and try again.'); }
     finally { setSaving(null); }
   };
   const goPricing = () => { trackEvent('LIBRARY_LOCKED_CLICK', kind); window.location.assign(pricingHref(UPGRADE[kind].single)); };
@@ -454,7 +466,7 @@ export function SoundLibrary({ kind, title, kicker, description, cover, tracks, 
           {rows.map((t) => {
             const active = isMine && trackId === t.id;
             const locked = isLocked(t.id);
-            const mine = isMantras && boughtSingly(t.id);
+            const mine = boughtSingly(t.id);
             return (
               <li key={t.id} className="relative min-w-0">
                 <button onClick={() => onRow(t)} className={cn('group w-full flex items-center gap-3.5 p-2.5 pr-3 rounded-2xl border text-left transition-all',

@@ -16,6 +16,11 @@ export interface SacredTrack {
   };
 }
 
+/** One-time price of a single track. Mirrors COURSE_PRICES / COURSE_PRICES_INR in functions/index.js,
+ *  which is what is actually charged. */
+export const trackPrice = (t: SacredTrack, currency: 'INR' | 'USD'): number =>
+  currency === 'INR' ? (t.id === 'become-the-watcher' ? 1199 : 899) : t.priceUSD;
+
 export const SACRED_TRACKS: SacredTrack[] = [
   {
     id: 'track_1',

@@ -25,6 +25,7 @@ import {
 import LightScene from '../meditation/LightScene';
 import MoodMoments, { type Mood } from '../meditation/MoodMoments';
 import { SACRED_TRACKS } from '../music/musicData';
+import MusicLibrary from '../music/MusicLibrary';
 import { formatKidsPrice } from '../landing/kidsPricing';
 import { downloadAudio } from './mantraDownload';
 import { MantraWalkthroughModal } from './components/MantraWalkthroughModal';
@@ -1516,7 +1517,8 @@ const MUSIC_PASS_PATH = '/meditation-music/lifetime-pass';
 const musicPrice = () => formatKidsPrice(MUSIC_PASS_PRICE[MANTRA_CURRENCY], MANTRA_CURRENCY);
 
 const MUSIC_FAQ: { q: string; a: string }[] = [
-  { q: 'What do I get?', a: 'Every meditation music track in the Mind Gym, with loop, playlists by mood and a sleep timer. It is listening only, with no downloads.' },
+  { q: 'What do I get?', a: 'Every meditation music track here and in the Mind Gym, with play all, loop, playlists by mood and a sleep timer. The pass is for listening, so it does not include downloads.' },
+  { q: 'Can I buy one track and download it?', a: 'Yes. Sign in, buy a single track for a one-time price and download it as an mp3. It stays in your account and appears in the Mind Gym app too.' },
   { q: 'Is it a subscription?', a: 'No. You pay once and keep it. There is nothing to renew or cancel.' },
   { q: 'Does it include the mantras?', a: 'No. Meditation Music and the Mantra Pass are separate, so you pay only for what you will use. Adult Mind Gym membership includes both.' },
   { q: 'Can I listen before I buy?', a: 'Yes. Every track plays as a short free preview, so you can hear it first.' },
@@ -1705,9 +1707,25 @@ function MusicHub() {
   const url = 'https://www.skrmblissai.in/meditation-music';
   usePageSeo({
     title: 'Soulful Meditation Studio: Meditation Music for Calm, Sleep & Deep Practice',
-    description: 'Meditation music for calm, sleep and deep practice. Listen to a preview of every track, then get the whole library with the Meditation Music Pass.',
+    description: 'Meditation music for calm, sleep and deep practice. Preview every track free, listen to all of it with the Meditation Music Pass, or buy a track and download it.',
     url,
     image: 'https://www.skrmblissai.in/og/meditation-music.jpg',
+    jsonLd: [
+      {
+        '@context': 'https://schema.org', '@type': 'MusicPlaylist', name: 'Soulful Meditation Studio: Meditation Music', url,
+        description: 'Meditation music for calm, sleep and deep practice.',
+        numTracks: SACRED_TRACKS.length,
+        track: SACRED_TRACKS.map((tr) => ({
+          '@type': 'MusicRecording', name: tr.title, description: tr.description, byArtist: { '@type': 'MusicGroup', name: 'Soulful Meditation Studio' },
+          duration: `PT${tr.duration.split(':')[0]}M${tr.duration.split(':')[1]}S`,
+          offers: { '@type': 'Offer', priceCurrency: 'USD', price: tr.priceUSD.toFixed(2), availability: 'https://schema.org/InStock', url },
+        })),
+      },
+      {
+        '@context': 'https://schema.org', '@type': 'FAQPage',
+        mainEntity: MUSIC_FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+      },
+    ],
   });
   useEffect(() => { t('PAGE_VISIT_MUSIC_HUB'); }, []);
   // The hero video plays once on its own, then the words fade in over its last frame.
@@ -1724,7 +1742,6 @@ function MusicHub() {
 
   const [mood, setMood] = useState<Mood | null>(null);
   const shown = mood ? SACRED_TRACKS.filter((tr) => tr.mood === mood) : SACRED_TRACKS;
-  const fallback = '/marketing/mantras/bowl-lotus.webp';
   const box: React.CSSProperties = { background: palette.CARD, border: `1px solid ${palette.BORDER}`, borderRadius: 24 };
 
   return (
@@ -1775,7 +1792,7 @@ function MusicHub() {
       <section id="library" style={{ ...sec, paddingTop: 'clamp(24px, 4vw, 48px)' }}>
         <div style={wrap}>
           <SectionTitle palette={palette} kicker="The library" title={mood ? `${mood} music` : 'All the music'}
-            sub={mood ? undefined : 'Every track plays as a short free preview.'} />
+            sub={mood ? undefined : 'Every track plays as a free 30-second preview. Hear it all with the pass, or buy a track to keep.'} />
           {!mood && (
             <p style={{ textAlign: 'center', margin: '-8px 0 18px' }}>
               <a href={studio('meditation').subscribe} target="_blank" rel="noopener noreferrer" onClick={() => t('MUSIC_HUB_YOUTUBE')}
@@ -1790,19 +1807,7 @@ function MusicHub() {
             </p>
           )}
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
-            {shown.map((tr) => (
-              <div key={tr.id} className="sms-card" style={{ ...box, padding: 14, display: 'flex', flexDirection: 'column' }}>
-                <img src={(palette.isDark ? tr.coverImage?.dark : tr.coverImage?.light) || fallback} alt="" loading="lazy" width={480} height={360}
-                  style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 16, display: 'block', marginBottom: 12 }} />
-                <span style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '0 4px 4px', fontSize: 12, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: palette.BROWN }}>
-                  {tr.mood}<span aria-hidden="true">·</span>{tr.duration}
-                </span>
-                <h3 style={{ margin: '0 4px 6px', fontFamily: SERIF, fontSize: 24, fontWeight: 500, lineHeight: 1.2 }}>{tr.title}</h3>
-                <p style={{ margin: '0 4px 4px', fontSize: 14.5, lineHeight: 1.6, color: palette.INK2 }}>{tr.description}</p>
-              </div>
-            ))}
-          </div>
+          <MusicLibrary palette={palette} tracks={shown} passPath={MUSIC_PASS_PATH} passPrice={musicPrice()} />
         </div>
       </section>
 
