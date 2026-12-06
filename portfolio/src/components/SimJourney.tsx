@@ -301,7 +301,7 @@ const SimJourney: React.FC<Props> = ({ onBack, isDarkMode }) => {
                     <Reveal className="sim-offer-card">
                         <h3 className="sim-offer-title">Feelings &amp; Emotions course</h3>
                         <p className="sim-offer-body">Just this one course, yours to keep. Also included in Adult Mind Gym.</p>
-                        <p className="sim-offer-price">&#8377;415 once</p>
+                        <p className="sim-offer-price">&#8377;1,499 once</p>
                         <a className="sim-offer-link" href="https://www.skrmblissai.in/pricing?select=emotion_feelings_course">See the course</a>
                     </Reveal>
                     <Reveal className="sim-offer-card">

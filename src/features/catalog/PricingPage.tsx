@@ -140,6 +140,9 @@ function upsells(id: string): string[] {
   if (!product(id).unlocks.includes('emotion_course')) {
     candidates.push('emotion_feelings_course');
   }
+  if (!product(id).unlocks.includes('meditation_course')) {
+    candidates.push('meditation_course');
+  }
   return candidates.filter((pid) => pid !== id && product(pid).name !== product(id).name);
 }
 
@@ -182,7 +185,8 @@ function Checkout({ palette, id, user, onClose, queued, onAdd, onRemove, fromCou
   const addable = upsells(id).filter((x) =>
     !queued.includes(x) &&
     !queued.some((q) => product(q).name === product(x).name) &&
-    !(x === 'emotion_feelings_course' && allUnlocks.has('mind_gym'))
+    !((x === 'emotion_feelings_course' || x === 'meditation_course') && allUnlocks.has('mind_gym')) &&
+    !(x === 'meditation_course' && allUnlocks.has('meditation_course'))
   );
 
   useEffect(() => {
@@ -289,11 +293,14 @@ function Checkout({ palette, id, user, onClose, queued, onAdd, onRemove, fromCou
         <div style={{ margin: '14px 0 0', padding: '14px 16px', borderRadius: 18, border: `1.5px solid ${palette.PURPLE_STRONG}`,
           background: palette.isDark ? 'rgba(191,176,189,0.10)' : 'rgba(105,94,104,0.06)' }}>
           <span style={{ display: 'block', fontSize: 11, fontWeight: 800, letterSpacing: '0.16em', textTransform: 'uppercase', color: palette.isDark ? '#E5A93C' : '#B46C1E', marginBottom: 4 }}>
-            {fromCourse ? '✦ You are unlocking' : '✦ Included with this plan'}
+            {fromCourse || !p.unlocks.includes('mind_gym') ? '✦ You are unlocking' : '✦ Included with this plan'}
           </span>
           <strong style={{ display: 'block', fontFamily: SERIF, fontSize: 21, fontWeight: 600, lineHeight: 1.2 }}>{FLAGSHIP.name}</strong>
           <span style={{ display: 'block', fontSize: 14, lineHeight: 1.55, color: palette.INK2, marginTop: 4 }}>
-            {FLAGSHIP.line} {fromCourse ? 'It opens the moment your payment is confirmed, together with the rest of Mind Gym.' : ''}
+            {FLAGSHIP.line}{' '}
+            {p.unlocks.includes('mind_gym')
+              ? (fromCourse ? 'It opens the moment your payment is confirmed, together with the rest of Mind Gym.' : '')
+              : 'A one-time purchase that is yours to keep. It unlocks this course only, not the Mind Gym app.'}
           </span>
           <a href={FLAGSHIP.href} style={{ display: 'inline-block', marginTop: 8, fontSize: 14, fontWeight: 700, color: palette.PURPLE_STRONG }}>See what is in the course →</a>
         </div>

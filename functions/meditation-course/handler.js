@@ -45,6 +45,7 @@ function createMeditationCourseHandler({ db, HttpsError, isAdminRequest, nowFn =
     const courses = Array.isArray(u.purchasedCourses) ? u.purchasedCourses : [];
     const entitled =
       courses.includes('all_access') ||
+      courses.includes('meditation_course') ||
       u.subscriptionStatus === 'ACTIVE' ||
       millis(u.membershipUntil) > nowFn();
     return { entitled, admin: false };

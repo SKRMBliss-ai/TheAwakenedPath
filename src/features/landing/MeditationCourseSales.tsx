@@ -9,9 +9,9 @@ import { FLAGSHIP, priceOf, product } from '../catalog/catalog';
 // ─────────────────────────────────────────────────────────────────────────────
 // The Meditation Course: public sales page, /meditation-course
 //
-// The course is the flagship of Adult Mind Gym and has no price of its own, so
-// this page sells Adult Mind Gym *through* the course. Prices come from the
-// catalogue, never typed here.
+// The course is the flagship course: bought once on its own (course only, not the
+// Mind Gym app), or included while an Adult Mind Gym membership is active. Prices
+// come from the catalogue, never typed here.
 //
 // Truthfulness (see .agents/AGENTS.md §4): no testimonials, no results claims,
 // no user counts. The roadmap's framing about energy and telekinesis is not
@@ -35,7 +35,7 @@ const BOOTCAMP = ['Day 1: space, posture and deep relaxation', 'Day 2: the brain
 const PHASE2_TOPICS = ['Bio-energy palm sensitivity', 'Focus-directed micro-rotation with paper rotors under sealed glass', 'Advanced kinetic projection'];
 
 const FAQ = [
-  { q: 'Do I buy the course separately?', a: 'No. The Meditation Course is included with Adult Mind Gym and has no separate price. Choose a monthly or yearly Adult Mind Gym plan and the course opens with the rest of the app.' },
+  { q: 'Do I buy the course separately?', a: `Yes, it is sold on its own: ${priceOf('meditation_course')}, paid once and yours to keep. Buying the course unlocks the course only, not the rest of the Mind Gym app. If you are an Adult Mind Gym member (${priceOf('membership_monthly')} a month or ${priceOf('membership_yearly')} a year), the course is open to you for as long as your membership is active.` },
   { q: 'Can I see what is inside before I pay?', a: 'Yes. Sign in to Mind Gym for free and open The Meditation Course from the Courses menu to see its structure and phases. The exercises, videos and your progress tracker are for members.' },
   { q: 'How long does it take?', a: 'It is a 6-month to 1-year programme. Short, regular sessions beat long, rare ones, and each exercise opens only after you have earned it.' },
   { q: 'Are the teaching videos ready?', a: 'We are recording a video to explain each exercise and a guided practice for each. They are added as they are ready. Every exercise already has its full written instructions and the practice tracker, so you can begin straight away.' },
@@ -50,7 +50,7 @@ export default function MeditationCourseSales() {
 
   usePageSeo({
     title: 'The Meditation Course: Train Your Mind Like a Muscle | Mind Gym',
-    description: 'A step-by-step mind-training programme inside Mind Gym: build focus from calm breathing to ten minutes of mental silence, with the Reset Rule, earned unlocks and streak tracking. Included with Adult Mind Gym.',
+    description: 'A step-by-step mind-training programme inside Mind Gym: build focus from calm breathing to ten minutes of mental silence, with the Reset Rule, earned unlocks and streak tracking. Buy it once, or get it with Adult Mind Gym.',
     url: 'https://www.skrmblissai.in/meditation-course',
     jsonLd: {
       '@context': 'https://schema.org',
@@ -58,6 +58,7 @@ export default function MeditationCourseSales() {
       name: 'The Meditation Course',
       description: 'A step-by-step concentration and meditation programme inside the Mind Gym app, in two phases: Core Concentration, then Applied Energy and Subtle Kinetic Training taught as observation and experiment.',
       provider: { '@type': 'Organization', name: 'Soulful Intelligence Studio', sameAs: 'https://www.skrmblissai.in' },
+      offers: { '@type': 'Offer', price: String(product('meditation_course').price.INR), priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: 'https://www.skrmblissai.in/meditation-course' },
     },
   });
 
@@ -97,18 +98,18 @@ export default function MeditationCourseSales() {
       <main style={{ position: 'relative', zIndex: 2 }}>
         {/* 1 · Hero */}
         <section style={{ ...shell, paddingTop: 'clamp(40px, 6vw, 80px)', paddingBottom: 'clamp(32px, 5vw, 56px)', textAlign: 'center' }}>
-          <p style={eyebrow}>Flagship course · Included with Adult Mind Gym</p>
+          <p style={eyebrow}>Flagship course · Buy once, keep forever</p>
           <h1 style={{ ...h2, fontSize: 'clamp(40px, 6.4vw, 76px)', margin: '16px auto 0', maxWidth: 820 }}>{FLAGSHIP.name}</h1>
           <p style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 'clamp(22px, 3vw, 32px)', color: accent, margin: '10px 0 0' }}>{FLAGSHIP.tagline}</p>
           <p style={{ ...body, fontSize: 18, maxWidth: 640, margin: '24px auto 0' }}>
             We hit the gym to train our bodies. How often do we train the most powerful tool we own, our mind? This is a step-by-step regimen to ease the monkey mind and build single-pointed concentration.
           </p>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center', marginTop: 32 }}>
-            <a className="mcs-btn mcs-cta" href={FLAGSHIP.unlockHref} style={btn}>Unlock with Adult Mind Gym →</a>
+            <a className="mcs-btn mcs-cta" href={FLAGSHIP.unlockHref} style={btn}>Buy the course · {priceOf('meditation_course')} once →</a>
             <a className="mcs-btn" href={FLAGSHIP.openHref} style={btnGhost}>Preview it in the app</a>
           </div>
           <p style={{ ...body, fontSize: 14, marginTop: 16 }}>
-            Adult Mind Gym from {priceOf('membership_monthly')}/month or {priceOf('membership_yearly')}/year. No separate price for the course.
+            One-time payment, course only. Or get it with Adult Mind Gym from {priceOf('membership_monthly')}/month or {priceOf('membership_yearly')}/year, for as long as you are a member.
           </p>
         </section>
 
@@ -187,7 +188,7 @@ export default function MeditationCourseSales() {
         <section style={{ background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(74,50,96,0.04)', padding: `${sectionPad} 0` }}>
           <div style={{ ...shell, textAlign: 'center' }}>
             <p style={eyebrow}>One membership</p>
-            <h2 style={{ ...h2, maxWidth: 680, margin: '14px auto 0' }}>The course comes with all of Mind Gym.</h2>
+            <h2 style={{ ...h2, maxWidth: 680, margin: '14px auto 0' }}>Or get it with all of Mind Gym.</h2>
             <p style={{ ...body, maxWidth: 560, margin: '16px auto 0' }}>{product('membership_monthly').pitch}</p>
             <ul style={{ ...body, listStyle: 'none', padding: 0, margin: '24px auto 0', maxWidth: 460, textAlign: 'left', display: 'grid', gap: 10 }}>
               {['The Meditation Course', 'Daily practice, journal and Breathe', 'Every other course, including Feelings & Emotions', 'All mantras and all meditation music'].map((x) => (
@@ -195,7 +196,7 @@ export default function MeditationCourseSales() {
               ))}
             </ul>
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center', marginTop: 30 }}>
-              <a className="mcs-btn mcs-cta" href={FLAGSHIP.unlockHref} style={btn}>Choose a plan →</a>
+              <a className="mcs-btn mcs-cta" href={FLAGSHIP.memberHref} style={btn}>Choose a plan →</a>
               <a className="mcs-btn" href="/aboutmindgym" style={btnGhost}>About Adult Mind Gym</a>
             </div>
           </div>
@@ -230,7 +231,7 @@ export default function MeditationCourseSales() {
         <section style={{ ...shell, textAlign: 'center', paddingBottom: sectionPad }}>
           <h2 style={{ ...h2, maxWidth: 640, margin: '0 auto' }}>Your mind is a muscle. Put it in the gym.</h2>
           <div style={{ marginTop: 28 }}>
-            <a className="mcs-btn mcs-cta" href={FLAGSHIP.unlockHref} style={btn}>Unlock the course →</a>
+            <a className="mcs-btn mcs-cta" href={FLAGSHIP.unlockHref} style={btn}>Buy the course · {priceOf('meditation_course')} →</a>
           </div>
         </section>
       </main>

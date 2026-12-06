@@ -196,8 +196,11 @@ const ttsClient = new textToSpeech.TextToSpeechClient();
 
 // Pricing Configuration (Keep in sync with frontend)
 const COURSE_PRICES = {
-    "emotion_feelings_course": 4.99,
-    "wisdom_untethered": 9,
+    // Courses are one-time purchases, sold separately, from INR 1,499 up. A course
+    // purchase unlocks ONLY that course (purchasedCourses), never the Mind Gym app.
+    "emotion_feelings_course": 19,
+    "meditation_course": 25,
+    "wisdom_untethered": 17,
     "all_access": 199.99,
     "track_1": 14.99,
     "observer-echo": 14.99,
@@ -233,7 +236,7 @@ const COURSE_PRICES = {
 // `purchasedCourses`. List the courses explicitly rather than excluding them
 // one by one, so a new course added above cannot silently leak into the
 // track library (which is how emotion_feelings_course ended up there).
-const COURSE_IDS = new Set(['emotion_feelings_course', 'wisdom_untethered', 'all_access', 'kids_zoom_monthly', 'kids_zoom_yearly', 'mantra_lifetime_pass', 'meditation_music_pass', 'sacred_sounds_pass', 'sound_bundle']);
+const COURSE_IDS = new Set(['emotion_feelings_course', 'meditation_course', 'wisdom_untethered', 'all_access', 'kids_zoom_monthly', 'kids_zoom_yearly', 'mantra_lifetime_pass', 'meditation_music_pass', 'sacred_sounds_pass', 'sound_bundle']);
 const isMusicPass = (id) => id === 'meditation_music_pass';
 const isMantraPass = (id) => id === 'mantra_lifetime_pass' || id === 'meditation_music_pass' || id === 'sacred_sounds_pass' || id === 'sound_bundle';
 // Where pass buyers open the ad-free loop player, playlists and PDFs.
@@ -244,8 +247,9 @@ const isFamilyPack = (id) => id === 'family_monthly' || id === 'family_yearly';
 const isSoundscapeTrack = (id) => !!COURSE_PRICES[id] && !COURSE_IDS.has(id);
 
 const COURSE_PRICES_INR = {
-    "emotion_feelings_course": 415,
-    "wisdom_untethered": 799,
+    "emotion_feelings_course": 1499,
+    "meditation_course": 1999,
+    "wisdom_untethered": 1299,
     "all_access": 14999,
     "track_1": 899,
     "observer-echo": 899,
@@ -286,12 +290,12 @@ MANTRA_SONG_SLUGS.forEach((slug) => {
 const COURSE_PRICES_BY_CURRENCY = {
     INR: COURSE_PRICES_INR,
     USD: COURSE_PRICES,
-    EUR: { "emotion_feelings_course": 4.99 },
-    GBP: { "emotion_feelings_course": 3.99 },
-    CAD: { "emotion_feelings_course": 6.99 },
-    AUD: { "emotion_feelings_course": 7.99 },
-    AED: { "emotion_feelings_course": 18 },
-    SGD: { "emotion_feelings_course": 6.99 },
+    EUR: { "emotion_feelings_course": 19, "meditation_course": 25 },
+    GBP: { "emotion_feelings_course": 15, "meditation_course": 20 },
+    CAD: { "emotion_feelings_course": 26, "meditation_course": 34 },
+    AUD: { "emotion_feelings_course": 29, "meditation_course": 38 },
+    AED: { "emotion_feelings_course": 69, "meditation_course": 92 },
+    SGD: { "emotion_feelings_course": 25, "meditation_course": 33 },
 };
 
 // Resolve the charge currency + amount for a course. Falls back to USD when the
@@ -311,10 +315,16 @@ function resolveCoursePrice(courseId, requestedCurrency) {
 // Mind Gym premium without a recurring Razorpay subscription, so any amount
 // works and renewal is just "buy again").
 const PWYW_PRODUCTS = {
+    // Courses: fixed price, one-time (min == suggested), unlock only that course.
     emotion_feelings_course: {
         grantType: "course",
-        suggested: { USD: 4.99, INR: 415, EUR: 4.99, GBP: 3.99, CAD: 6.99, AUD: 7.99, AED: 18, SGD: 6.99 },
-        min: { USD: 2, INR: 99, EUR: 2, GBP: 2, CAD: 3, AUD: 3, AED: 8, SGD: 3 },
+        suggested: { USD: 19, INR: 1499, EUR: 19, GBP: 15, CAD: 26, AUD: 29, AED: 69, SGD: 25 },
+        min: { USD: 19, INR: 1499, EUR: 19, GBP: 15, CAD: 26, AUD: 29, AED: 69, SGD: 25 },
+    },
+    meditation_course: {
+        grantType: "course",
+        suggested: { USD: 25, INR: 1999, EUR: 25, GBP: 20, CAD: 34, AUD: 38, AED: 92, SGD: 33 },
+        min: { USD: 25, INR: 1999, EUR: 25, GBP: 20, CAD: 34, AUD: 38, AED: 92, SGD: 33 },
     },
     membership_monthly: {
         grantType: "membership",
@@ -796,7 +806,7 @@ exports.getLatestVideos = onRequest({ secrets: [youtubeApiKey], cors: true }, as
     const isMeditationChannel = req.query.channel === 'meditation';
     const isPlainChannel = isMantraChannel || isMeditationChannel;
     const channelHandle = isMantraChannel ? '@SoulfulMantraStudio'
-        : isMeditationChannel ? '@SoulfulMeditationStudio' : '@SoulfulMindStudio';
+        : isMeditationChannel ? '@SoulfulMeditationStudio' : '@soulfulmindstudiio';
     const streamPlaylists = isPlainChannel ? {} : STREAM_PLAYLISTS;
     const streamVideoIds = isPlainChannel ? {} : STREAM_VIDEO_IDS;
     const cacheRef = db.collection('cache').doc(isMantraChannel ? 'latest_youtube_videos_mantra'

@@ -478,7 +478,7 @@ const FAQS = [
   },
   {
     q: 'What does it cost?',
-    a: `The course on its own is ${priceOf('emotion_feelings_course')}, paid once and yours to keep. It is also included in Adult Mind Gym (${priceOf('membership_monthly')} a month or ${priceOf('membership_yearly')} a year), together with the flagship Meditation Course, daily practice, mantras and meditation music.`,
+    a: `The course on its own is ${priceOf('emotion_feelings_course')}, paid once and yours to keep. It unlocks this course only, not the Mind Gym app. It is also open to Adult Mind Gym members (${priceOf('membership_monthly')} a month or ${priceOf('membership_yearly')} a year), together with the flagship Meditation Course (also sold separately), daily practice, mantras and meditation music, for as long as the membership is active.`,
   },
 ];
 
@@ -711,7 +711,7 @@ export default function EmotionFeelingsCourse() {
           provider: {
             '@type': 'Organization',
             name: 'Soulful Intelligence Studio',
-            sameAs: ['https://www.skrmblissai.in', 'https://www.youtube.com/@SoulfulMindStudio'],
+            sameAs: ['https://www.skrmblissai.in', 'https://www.youtube.com/@soulfulmindstudiio'],
           },
           instructor: {
             '@type': 'Person',
@@ -2613,10 +2613,9 @@ export default function EmotionFeelingsCourse() {
                   'Free guided meditations to practice what is taught',
                   'Personal WhatsApp support available',
                   'Access to Inner Circle community support',
-                  'Body-map & emotion practice library in Mind Gym app with unlimited music & meditations',
-                  'Watch on any device, forever'
+                                  'Watch on any device, forever'
                 ] : [
-                  '✨ Access every course while you subscribe, including the flagship Meditation Course and all future releases',
+                  '✨ Access every course for as long as you subscribe, including the flagship Meditation Course and all future releases',
                   '🧠 Full MindGym App — journal, breathwork, audio meditations & somatic practices',
                   '🏆 Personal growth analytics, streak tracking & daily check-ins',
                   '⚡ New content added every month — you always get it first',

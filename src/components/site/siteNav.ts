@@ -13,9 +13,9 @@ export function siteNav({ home = false }: { home?: boolean } = {}): NavLink[] {
     {
       label: 'For me',
       subItems: [
-        { label: 'The Meditation Course', sub: 'Flagship course, included in Adult Mind Gym', href: '/meditation-course', badge: 'NEW' },
-        { label: 'Adult Mind Gym', sub: 'The Meditation Course, practice, journal, every course, mantras and music', href: '/aboutmindgym' },
-        { label: 'Feelings & Emotions course', sub: 'Included in Adult Mind Gym', href: '/feelingsandemotioncourse' },
+        { label: 'The Meditation Course', sub: 'Flagship course, buy once or with Adult Mind Gym', href: '/meditation-course', badge: 'NEW' },
+        { label: 'Adult Mind Gym', sub: 'Practice, journal, mantras, music and every course while you are a member', href: '/aboutmindgym' },
+        { label: 'Feelings & Emotions course', sub: 'Buy once, or with Adult Mind Gym', href: '/feelingsandemotioncourse' },
         { label: 'Open the app', sub: 'Free to start', href: '/mindgym' },
       ],
     },

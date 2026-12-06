@@ -51,11 +51,10 @@ const INCLUDED = {
     'Free guided meditations to practice what is taught',
     'Personal WhatsApp support available',
     'Access to Inner Circle community support',
-    'Body-map & emotion practice library in Mind Gym app with unlimited music & meditations',
     'Watch on any device, forever',
   ],
   allAccess: [
-    'The flagship Meditation Course, plus every course: Power of Now, Wisdom Untethered, Feelings & Emotions & more',
+    'Every course while you are a member, including the flagship Meditation Course: Power of Now, Wisdom Untethered, Feelings & Emotions & more',
     'Journal, Breathwork, Audio, Meditations & Practices',
     'Personal Growth Analytics & Daily Tracker',
     'Every new course we release — lifetime free',

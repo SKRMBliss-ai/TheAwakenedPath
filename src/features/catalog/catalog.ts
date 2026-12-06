@@ -36,9 +36,13 @@ export interface Product {
   retired?: boolean;
 }
 
-// The Meditation Course is the flagship of Adult Mind Gym. It has no price of its
-// own: it opens with whatever opens `mind_gym` (membership, family, all-access),
-// which is exactly what the server checks in functions/meditation-course.
+// The Meditation Course is the flagship course. It is sold on its own, once, and
+// unlocks only itself (purchasedCourses 'meditation_course'). It also opens with
+// whatever opens `mind_gym` (membership, family, all-access) for as long as that
+// is active, which is exactly what the server checks in functions/meditation-course.
+// RULE: every course is a one-time purchase of INR 1,499 or more and never grants
+// membership. Courses never include the Mind Gym app; the app includes courses
+// only while a membership is active.
 const ADULT_ALL: Entitlement[] = ['mind_gym', 'meditation_course', 'emotion_course', 'mantras', 'sacred_sounds', 'extra_tools'];
 
 /** The flagship course, as sales pages describe it. One place, so the story is the same everywhere. */
@@ -52,7 +56,9 @@ export const FLAGSHIP = {
   /** Where members open it. */
   openHref: '/mindgym',
   /** Pricing link that explains what the visitor is unlocking. */
-  unlockHref: '/pricing?select=membership_monthly&from=meditation-course',
+  unlockHref: '/pricing?select=meditation_course&from=meditation-course',
+  /** Same course, included while an Adult Mind Gym membership is active. */
+  memberHref: '/pricing?select=membership_monthly&from=meditation-course',
 } as const;
 
 export const PRODUCTS: Product[] = [
@@ -60,12 +66,12 @@ export const PRODUCTS: Product[] = [
   {
     id: 'membership_monthly', name: 'Adult Mind Gym', unlocks: ADULT_ALL,
     price: { INR: 499, USD: 6.99 }, billing: 'month',
-    pitch: 'Everything for adults: the flagship Meditation Course, daily practice, journal, every course, mantras and meditation music.',
+    pitch: 'Everything for adults: daily practice, journal, mantras, meditation music, and every course including the flagship Meditation Course, for as long as you are a member.',
   },
   {
     id: 'membership_yearly', name: 'Adult Mind Gym', unlocks: ADULT_ALL,
     price: { INR: 4999, USD: 49.99 }, billing: 'year',
-    pitch: 'Everything for adults, including the flagship Meditation Course, for a full year.',
+    pitch: 'Everything for adults, including every course and the flagship Meditation Course, while your year lasts. Courses bought separately are yours forever.',
   },
   // ── For my child ─────────────────────────────────────────────────────────
   {
@@ -102,8 +108,13 @@ export const PRODUCTS: Product[] = [
   // ── Bought by id only (not a main choice) ────────────────────────────────
   {
     id: 'emotion_feelings_course', name: 'Feelings & Emotions course', unlocks: ['emotion_course'],
-    price: { INR: 415, USD: 4.99 }, billing: 'once',
-    pitch: 'Just this one course, yours to keep. Also included in Adult Mind Gym.',
+    price: { INR: 1499, USD: 19 }, billing: 'once',
+    pitch: 'Just this one course, paid once and yours to keep. It does not include the Mind Gym app. Also included while you are an Adult Mind Gym member.',
+  },
+  {
+    id: 'meditation_course', name: 'The Meditation Course', unlocks: ['meditation_course'],
+    price: { INR: 1999, USD: 25 }, billing: 'once',
+    pitch: 'Our flagship course, paid once and yours to keep. It does not include the Mind Gym app. Also included while you are an Adult Mind Gym member.',
   },
   {
     id: 'all_access', name: 'All Access', unlocks: ['kids_mind_gym', ...ADULT_ALL],
@@ -134,6 +145,7 @@ export function refundOf(id: string): string {
   if (['mantra_lifetime_pass', 'meditation_music_pass', 'sacred_sounds_pass', 'sound_bundle'].includes(id)) return 'Full refund within 7 days.';
   if (id === 'kids_zoom_yearly' || id === 'family_yearly') return '100% money back in the first 30 days.';
   if (id === 'kids_zoom_monthly' || id === 'family_monthly' || id === 'emotion_feelings_course') return '100% money back, any time.';
+  if (id === 'meditation_course') return 'Full refund within 15 days.';
   return 'Full refund within 15 days.';
 }
 
@@ -171,7 +183,7 @@ export const DOORS: Door[] = [
     plans: ['membership_monthly', 'membership_yearly'],
     learnHref: '/aboutmindgym',
     start: { label: 'Start free', href: '/mindgym' },
-    extra: { label: 'Only want the Feelings & Emotions course?', id: 'emotion_feelings_course' },
+    extra: { label: 'Only want one course, to keep forever? The Meditation Course', id: 'meditation_course' },
   },
   {
     id: 'child', studio: 'mind', who: 'For my child', title: 'Kids Mind Gym',

@@ -615,7 +615,7 @@ const FlagshipCourse = () => (
                 </h2>
                 <p className="mt-2 font-serif italic text-xl text-[#A98A67]">{FLAGSHIP.tagline}</p>
                 <p className="mt-4 text-base leading-relaxed text-black/70 dark:text-white/70 max-w-xl">
-                    {FLAGSHIP.line} Earn each exercise with the Reset Rule, watch your streak grow, and train your focus the way you would train a muscle. It comes with Adult Mind Gym at no extra cost.
+                    {FLAGSHIP.line} Earn each exercise with the Reset Rule, watch your streak grow, and train your focus the way you would train a muscle. Buy it once and keep it, or get it included with Adult Mind Gym for as long as you are a member.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
                     <a href={FLAGSHIP.href} className="inline-flex items-center justify-center min-h-[48px] px-6 rounded-full bg-[#4A3260] dark:bg-[#C4913A] text-white dark:text-[#1a1410] font-semibold text-sm">

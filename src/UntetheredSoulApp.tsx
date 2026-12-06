@@ -310,8 +310,7 @@ const PremiumPaywall = ({ user, checkOut, isProcessing, onSuccess }: any) => {
   // for the standalone course and for monthly/yearly Mind Gym membership.
   // Keep in sync with functions/index.js PWYW_PRODUCTS (the server re-clamps
   // regardless, but these should match what the slider promises the buyer).
-  const COURSE_MIN: Record<string, number> = { INR: 99, USD: 2, EUR: 2, GBP: 2, CAD: 3, AUD: 3, AED: 8, SGD: 3 };
-  const COURSE_SUGGESTED: Record<string, number> = { INR: 415, USD: 4.99, EUR: 4.99, GBP: 3.99, CAD: 6.99, AUD: 7.99, AED: 18, SGD: 6.99 };
+  const COURSE_SUGGESTED: Record<string, number> = { INR: 1499, USD: 19, EUR: 19, GBP: 15, CAD: 26, AUD: 29, AED: 69, SGD: 25 };
   const MEMBERSHIP_MIN: Record<string, { monthly: number; yearly: number }> = {
     INR: { monthly: 99, yearly: 999 }, USD: { monthly: 2, yearly: 12 }, EUR: { monthly: 2, yearly: 12 },
     GBP: { monthly: 2, yearly: 10 }, CAD: { monthly: 3, yearly: 16 }, AUD: { monthly: 3, yearly: 18 },
@@ -322,7 +321,7 @@ const PremiumPaywall = ({ user, checkOut, isProcessing, onSuccess }: any) => {
     GBP: { monthly: 3, yearly: 25 }, CAD: { monthly: 4, yearly: 40 }, AUD: { monthly: 4, yearly: 45 },
     AED: { monthly: 12, yearly: 110 }, SGD: { monthly: 4, yearly: 40 },
   };
-  const [courseAmt, setCourseAmt] = useState(() => COURSE_SUGGESTED[currency] ?? COURSE_SUGGESTED.USD);
+  const courseAmt = COURSE_SUGGESTED[currency] ?? COURSE_SUGGESTED.USD;
   const [monthlyAmt, setMonthlyAmt] = useState(() => MEMBERSHIP_SUGGESTED[currency]?.monthly ?? MEMBERSHIP_SUGGESTED.USD.monthly);
   const [yearlyAmt, setYearlyAmt] = useState(() => MEMBERSHIP_SUGGESTED[currency]?.yearly ?? MEMBERSHIP_SUGGESTED.USD.yearly);
 
@@ -428,7 +427,7 @@ const PremiumPaywall = ({ user, checkOut, isProcessing, onSuccess }: any) => {
         <div className="text-center space-y-3">
           <h3 className="text-2xl font-sans font-medium text-[var(--text-primary)]">Name Your Own Price</h3>
           <p className="text-sm text-[var(--text-secondary)] font-sans font-medium max-w-md mx-auto">
-            {promo.emoji} {promo.label} — give what feels right this {promo.monthName}. No fixed tiers, no pressure.
+            {promo.emoji} {promo.label} — memberships are give-what-feels-right this {promo.monthName}; courses are a fixed one-time price.
           </p>
         </div>
 
@@ -440,18 +439,13 @@ const PremiumPaywall = ({ user, checkOut, isProcessing, onSuccess }: any) => {
             <div className="text-left mb-2">
               <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[var(--text-muted)] mb-2">Just One Course</p>
               <h4 className="text-[20px] font-bold text-[var(--text-primary)]">Feelings &amp; Emotions</h4>
-              <p className="text-[11px] text-[var(--text-secondary)] font-sans font-medium mb-4">One-time · lifetime access</p>
+              <p className="text-[11px] text-[var(--text-secondary)] font-sans font-medium mb-4">One-time · lifetime access · this course only</p>
             </div>
             <div className="flex-1 flex flex-col justify-center py-2">
-              <PriceSlider
-                currency={currency}
-                min={COURSE_MIN[currency] ?? COURSE_MIN.USD}
-                suggested={COURSE_SUGGESTED[currency] ?? COURSE_SUGGESTED.USD}
-                value={courseAmt}
-                onChange={setCourseAmt}
-                accent="#7A5F44"
-                dark={mode === 'dark'}
-              />
+              <p className="text-[34px] font-sans font-medium text-[var(--text-primary)]">
+                {new Intl.NumberFormat('en', { style: 'currency', currency, maximumFractionDigits: 0 }).format(COURSE_SUGGESTED[currency] ?? COURSE_SUGGESTED.USD)}
+              </p>
+              <p className="text-[11px] text-[var(--text-secondary)] font-sans font-medium">Fixed price · course only, not the Mind Gym app</p>
             </div>
             <AnchorButton
               variant="ghost"
@@ -1144,6 +1138,7 @@ export default function UntetheredApp() {
   // membership, subscription, all-access) or admin. Everyone else sees the locked
   // outline with an upgrade prompt.
   const ownsMeditationCourse = !!(
+    profile?.purchasedCourses?.includes('meditation_course') ||
     profile?.purchasedCourses?.includes('all_access') ||
     isPremiumUser ||
     isAdmin
@@ -2166,7 +2161,7 @@ export default function UntetheredApp() {
             </div>
 
             <a
-              href="https://www.youtube.com/@SoulfulMindStudio?sub_confirmation=1"
+              href="https://www.youtube.com/@soulfulmindstudiio?sub_confirmation=1"
               target="_blank"
               rel="noopener noreferrer"
               className="w-full flex items-center gap-3 px-4 py-2 rounded-xl transition-all hover:bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[#FF0000] group"
