@@ -871,7 +871,7 @@ function MantraHub() {
           </div>
           <a href={MANTRA_SUBSCRIBE_URL} target="_blank" rel="noopener noreferrer" onClick={() => t('MANTRA_HERO_YOUTUBE')}
             style={{ display: 'inline-flex', alignItems: 'center', gap: 7, marginTop: 18, minHeight: 32, fontSize: 13.5, fontWeight: 600, color: palette.INK2 }}>
-            <Youtube size={17} aria-hidden="true" /> Listen free on our YouTube channel
+            <Youtube size={17} aria-hidden="true" /> Listen free on @SoulfulMantraStudio
           </a>
         </div>
         </div>
@@ -1775,6 +1775,14 @@ function MusicHub() {
         <div style={wrap}>
           <SectionTitle palette={palette} kicker="The library" title={mood ? `${mood} music` : 'All the music'}
             sub={mood ? undefined : 'Every track plays as a short free preview.'} />
+          {!mood && (
+            <p style={{ textAlign: 'center', margin: '-8px 0 18px' }}>
+              <a href={studio('meditation').subscribe} target="_blank" rel="noopener noreferrer" onClick={() => t('MUSIC_HUB_YOUTUBE')}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 7, minHeight: 32, fontSize: 13.5, fontWeight: 600, color: palette.INK2 }}>
+                <Youtube size={17} aria-hidden="true" /> Watch and listen on {studio('meditation').handle}
+              </a>
+            </p>
+          )}
           {mood && (
             <p style={{ textAlign: 'center', margin: '-8px 0 18px' }}>
               <button type="button" onClick={() => setMood(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: palette.PURPLE_STRONG, fontFamily: SANS, fontSize: 14.5, fontWeight: 700, textDecoration: 'underline', padding: 8 }}>Show all the music</button>

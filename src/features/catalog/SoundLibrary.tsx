@@ -17,6 +17,7 @@ import { setLibraryOpen } from '../../lib/libraryOpen';
 import { VoiceService, useVoiceStatus } from '../../services/voiceService';
 import { useAuth } from '../auth/AuthContext';
 import { track as trackEvent } from '../../lib/analytics';
+import { studio } from '../../config/studios';
 import { pricingHref, UPGRADE, owns, priceOf, product, wasOf } from './catalog';
 import { useSadhana, isAarti, sankalpProgress, repsOn, dateKey } from '../mantras/sadhana/sadhanaStore';
 import { downloadAudio } from '../mantras/mantraDownload';
@@ -312,6 +313,11 @@ export function SoundLibrary({ kind, title, kicker, description, cover, tracks, 
               <span className="inline-flex items-center h-7 sm:h-8 px-2.5 sm:px-3 rounded-full bg-[var(--bg-color)]/60 border border-[var(--border-subtle)] text-[11px] sm:text-xs font-bold text-[var(--text-secondary)]">
                 {tracks.length} {isMantras ? 'mantras' : 'tracks'}
               </span>
+              <a href={studio(isMantras ? 'mantra' : 'meditation').url} target="_blank" rel="noopener noreferrer"
+                aria-label={`${studio(isMantras ? 'mantra' : 'meditation').name} on YouTube`}
+                className="inline-flex items-center h-7 sm:h-8 px-2.5 sm:px-3 rounded-full bg-[var(--bg-color)]/60 border border-[var(--border-subtle)] text-[11px] sm:text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+                {studio(isMantras ? 'mantra' : 'meditation').handle} on YouTube
+              </a>
               {unlocked ? (
                 <span className="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-[var(--bg-color)]/60 border border-[var(--border-subtle)] text-xs font-bold text-[var(--accent-primary)]">
                   <Check size={13} /> {isMantras ? 'Loop, playlists and practice tools' : 'Loop and playlists'}

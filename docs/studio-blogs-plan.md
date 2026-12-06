@@ -11,7 +11,7 @@ posts about one thing and is one click from that studio's offer:
 |---|---|---|---|
 | Soulful Mind Studio | @SoulfulMindStudio | feelings and emotions, overthinking, presence, kids' emotional skills | `/aboutmindgym`, `/feelingsandemotioncourse`, `/tiny-kids-transformations` |
 | Soulful Mantra Studio | @SoulfulMantraStudio | mantra meanings, festivals and puja order, daily chanting practice | `/mantras`, `/mantras/<slug>`, `/mantras/lifetime-pass` |
-| Soulful Meditation Studio | channel id `UC4fWM05gXkqMz4-QCLuCcjA` (handle still @SoulfulIntelligenceStudio) | meditation music for sleep, calm and deep practice; how to sit | `/meditation-music`, `/meditation-music/lifetime-pass`, `/meditation-course` |
+| Soulful Meditation Studio | @SoulfulMeditationStudio | meditation music for sleep, calm and deep practice; how to sit | `/meditation-music`, `/meditation-music/lifetime-pass`, `/meditation-course` |
 
 ## Addresses
 
@@ -83,5 +83,3 @@ witness consciousness, Power of Now) are Mind Studio content. Keep their URLs
 - Who signs each blog: Sim for Mind and Meditation, Shruti or the studio for
   Mantras?
 - Cadence you can sustain: monthly is the suggested floor.
-- Rename the Meditation channel's YouTube handle to @SoulfulMeditationStudio?
-  The site now links by channel id, so it works either way.
