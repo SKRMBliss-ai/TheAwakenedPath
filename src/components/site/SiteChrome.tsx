@@ -414,7 +414,7 @@ export function studioCols(): { title: string; items: NavLink[] }[] {
       title: 'Soulful Mind Studio',
       items: [
         { label: 'Mind Gym app', href: '/aboutmindgym' },
-        { label: 'The Meditation Course', href: '/aboutmindgym#flagship' },
+        { label: 'The Meditation Course', href: '/meditation-course' },
         { label: 'Kids Mind Gym', href: '/tiny-kids-transformations' },
         { label: 'Feelings & Emotions course', href: '/feelingsandemotioncourse' },
         { label: 'Plans & Pricing', href: '/pricing' },
