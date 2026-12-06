@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { usePageSeo } from '../../lib/seo';
+import { applyMode, readStoredMode, writeStoredMode, type SiteMode } from '../../lib/siteTheme';
 import {
     ArrowRight,
     Sparkles,
@@ -55,26 +56,14 @@ const GOLD_BORDER = "border border-[#A98A67]/30 dark:border-[#A98A67]/40";
 
 // ─── Theme Hook ──────────────────────────────────────────────────────────────
 const useLandingTheme = () => {
-    const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-        if (typeof window !== 'undefined') {
-            const saved = localStorage.getItem('AP_LANDING_THEME');
-            if (saved === 'light' || saved === 'dark') return saved;
-            // Default to dark
-            return 'dark';
-        }
-        return 'dark';
+    // One preference for the whole site (see lib/siteTheme.ts).
+    const [theme, setTheme] = useState<SiteMode>(() => readStoredMode());
+    useEffect(() => { applyMode(theme); }, [theme]);
+    const toggle = () => setTheme((prev) => {
+        const next: SiteMode = prev === 'dark' ? 'light' : 'dark';
+        writeStoredMode(next);
+        return next;
     });
-
-    useEffect(() => {
-        localStorage.setItem('AP_LANDING_THEME', theme);
-        if (theme === 'dark') {
-            document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.remove('dark');
-        }
-    }, [theme]);
-
-    const toggle = () => setTheme(prev => prev === 'dark' ? 'light' : 'dark');
     return { theme, toggle };
 };
 
