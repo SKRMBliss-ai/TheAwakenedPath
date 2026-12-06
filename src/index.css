@@ -1247,3 +1247,21 @@ body.zen-chanting-open button[aria-label="Collapse sidebar"] {
 @keyframes mg-nudge{0%,100%{box-shadow:4px 0 20px rgba(0,0,0,.15),0 0 0 0 rgba(194,91,63,.55)}50%{box-shadow:4px 0 20px rgba(0,0,0,.15),0 0 0 10px rgba(194,91,63,0)}}
 .mg-nudge{animation:mg-nudge 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.mg-nudge{animation:none}}
+
+/* Plain numbers. The serif's digits and rupee sign are old-style and thin, so
+   digits, the rupee sign and the usual price punctuation are drawn in Outfit
+   wherever the serif is used. Later @font-face rules win for the characters in
+   their unicode-range, so headings keep the serif for every letter. */
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300;font-display:swap;unicode-range:U+0030-0039;src:url(https://fonts.gstatic.com/s/outfit/v15/QGYyz_MVcBeNP4NjuGObqx1XmO1I4W61C4E.ttf) format('truetype')}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:400;font-display:swap;unicode-range:U+0030-0039;src:url(https://fonts.gstatic.com/s/outfit/v15/QGYyz_MVcBeNP4NjuGObqx1XmO1I4TC1C4E.ttf) format('truetype')}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:500;font-display:swap;unicode-range:U+0030-0039;src:url(https://fonts.gstatic.com/s/outfit/v15/QGYyz_MVcBeNP4NjuGObqx1XmO1I4QK1C4E.ttf) format('truetype')}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:600;font-display:swap;unicode-range:U+0030-0039;src:url(https://fonts.gstatic.com/s/outfit/v15/QGYyz_MVcBeNP4NjuGObqx1XmO1I4e6yC4E.ttf) format('truetype')}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:300;font-display:swap;unicode-range:U+0030-0039;src:url(https://fonts.gstatic.com/s/outfit/v15/QGYyz_MVcBeNP4NjuGObqx1XmO1I4W61C4E.ttf) format('truetype')}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:400;font-display:swap;unicode-range:U+0030-0039;src:url(https://fonts.gstatic.com/s/outfit/v15/QGYyz_MVcBeNP4NjuGObqx1XmO1I4TC1C4E.ttf) format('truetype')}
+html{font-variant-numeric:lining-nums}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300;unicode-range:U+20B9;src:local('Segoe UI'),local('Roboto'),local('Helvetica Neue'),local('Arial'),local('Noto Sans')}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:400;unicode-range:U+20B9;src:local('Segoe UI'),local('Roboto'),local('Helvetica Neue'),local('Arial'),local('Noto Sans')}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:500;unicode-range:U+20B9;src:local('Segoe UI'),local('Roboto'),local('Helvetica Neue'),local('Arial'),local('Noto Sans')}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:600;unicode-range:U+20B9;src:local('Segoe UI'),local('Roboto'),local('Helvetica Neue'),local('Arial'),local('Noto Sans')}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:300;unicode-range:U+20B9;src:local('Segoe UI'),local('Roboto'),local('Helvetica Neue'),local('Arial'),local('Noto Sans')}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:400;unicode-range:U+20B9;src:local('Segoe UI'),local('Roboto'),local('Helvetica Neue'),local('Arial'),local('Noto Sans')}
