@@ -861,12 +861,9 @@ function MantraHub() {
           <h1 style={{ fontFamily: SERIF, fontSize: 'clamp(28px, 5.5vw, 64px)', fontWeight: 400, lineHeight: 1.12, letterSpacing: '-0.02em', margin: '0 0 16px', wordBreak: 'break-word' }}>
             Know what you chant. <span style={{ color: palette.BROWN, display: 'inline-block' }}>Chant it every day.</span>
           </h1>
-          <p style={{ fontSize: 17.5, lineHeight: 1.7, color: palette.INK2, margin: '0 auto 12px', maxWidth: 620 }}>
+          <p style={{ fontSize: 17.5, lineHeight: 1.7, color: palette.INK2, margin: '0 auto 24px', maxWidth: 620 }}>
             Soft, unhurried mantra recordings with the Sanskrit text, how to say it and what it means, in plain words.
-            Free to read and listen. A library that grows every week.
-          </p>
-          <p style={{ fontSize: 13.5, fontWeight: 700, color: palette.BROWN, margin: '0 0 24px' }}>
-            New chants every week
+            Free to read and listen. A library that keeps growing.
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'center' }}>
             <Btn palette={palette} href="#library" label="Browse the library" event="MANTRA_HERO_BROWSE" />
@@ -1238,7 +1235,7 @@ function MantraPassSales() {
         <div className="sms-ticker">
           {[0, 1].map((k) => (
             <span key={k} style={{ display: 'inline-flex' }}>
-              {['One payment, yours to keep', 'Mala counter and sankalp tracker', 'Puja sequences for Diwali, Chhath and more', 'A new mantra every week',
+              {['One payment, yours to keep', 'Mala counter and sankalp tracker', 'Puja sequences for Diwali, Chhath and more', 'New mantras included',
                 `${MANTRA_PASS_REFUND_DAYS}-day full refund`].map((x) => (
                 <span key={x} style={{ padding: '9px 0', fontSize: 12.5, fontWeight: 800, letterSpacing: '0.04em', whiteSpace: 'nowrap' }}>
                   {x}<span style={{ margin: '0 22px', opacity: 0.55 }}>✦</span>
