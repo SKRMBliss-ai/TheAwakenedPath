@@ -430,3 +430,11 @@ button.mc-out__row:hover { background: var(--mc-panel-2); }
 .mc-res__check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 0.92rem; color: var(--mc-muted); cursor: pointer; }
 .mc-res__check input { width: 20px; height: 20px; }
 .mc-res__hist { width: 100%; max-width: 520px; text-align: left; }
+
+/* ── Live counting ────────────────────────────────────────────────────── */
+.mc-live { width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 20px; }
+.mc-live__bar { width: 100%; max-width: 440px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.mc-live__num { font: 300 clamp(6rem, 34vw, 11rem)/1 var(--mc-serif); font-variant-numeric: tabular-nums; min-height: 1.1em; color: var(--mc-text); }
+.mc-live__tempo { display: flex; gap: 8px; }
+.mc-live__tempo .mc-chip { min-height: 44px; padding: 0 16px; cursor: pointer; font: inherit; font-size: 0.88rem; }
+.mc-live__tempo .mc-chip[data-on='1'] { border-color: var(--mc-lav); color: var(--mc-text); }

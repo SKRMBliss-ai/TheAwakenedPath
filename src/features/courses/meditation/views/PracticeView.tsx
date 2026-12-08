@@ -3,6 +3,7 @@ import { ArrowRight, Check, RotateCcw, X } from 'lucide-react';
 import { fmtClock, itemById, itemLabel, progressNow, roundLength, roundNoun } from '../helpers';
 import { useResults } from '../results';
 import { ResultHistory, ResultLog } from './ResultLog';
+import { LiveCount } from './LiveCount';
 import type { ActionName, ActionResult, HistoryEvent, ItemDetail, Snapshot } from '../types';
 
 interface Props {
@@ -54,6 +55,7 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
   const [detail, setDetail] = useState<ItemDetail | null>(null);
   const { results, save, signedIn } = useResults();
   const [saved, setSaved] = useState<string | null>(null);
+  const [live, setLive] = useState(false);
   const offsetRef = useRef(clockOffset);
   useEffect(() => { offsetRef.current = clockOffset; }, [clockOffset]);
 
@@ -123,6 +125,20 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
     if (res) { setEvent(res.event); setStage('result'); setNote(''); }
   };
 
+  const unlocked = snap.items.filter((i) => i.kind === 'exercise' && !i.comingSoon && (i.status === 'open' || i.status === 'done'));
+  const leaveLive = (last: HistoryEvent | null) => {
+    setLive(false); setErr(null); setEvent(last);
+    setStage(last?.type === 'round' ? 'result' : last?.type === 'reset' ? 'reset' : 'ready');
+  };
+
+  if (live && isCount) {
+    return (
+      <div className="mc-appear mc-practice">
+        <LiveCount snap={snap} it={it} clockOffset={clockOffset} run={run} onExit={leaveLive} />
+      </div>
+    );
+  }
+
   const progress = Math.min(1, Math.max(0, isCount ? elapsed / total : 1 - left / total));
   const R = 150; const C = 2 * Math.PI * R;
   const label = isCount ? 'Time counting' : `Session length ${roundLength(total)}`;
@@ -165,6 +181,14 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
 
       {stage === 'ready' && (
         <>
+          {unlocked.length > 1 && (
+            <div className="mc-note" style={{ maxWidth: 520 }}>
+              <label htmlFor="mc-pick">Practising</label>
+              <select id="mc-pick" className="mc-res__input" style={{ width: '100%' }} value={itemId} onChange={(e) => go.practice(e.target.value)}>
+                {unlocked.map((i) => <option key={i.id} value={i.id}>{itemLabel(i)}: {i.title}</option>)}
+              </select>
+            </div>
+          )}
           {detail?.preparation && detail.preparation.length > 0 && (
             <div className="mc-panel" style={{ width: '100%', maxWidth: 520, textAlign: 'left', padding: 18 }}>
               <span className="mc-kicker">Before you start</span>
@@ -179,7 +203,8 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
                 : 'Observe with an open mind. If your attention leaves, end the session without counting it, and begin again when ready.'}
           </p>
           <div className="mc-practice__actions">
-            <button className="mc-btn mc-btn--block" onClick={begin} disabled={busy}>{isCount ? 'Begin the count' : `Begin ${Math.round(total / 60)}-minute session`}</button>
+            {isCount && <button className="mc-btn mc-btn--block" onClick={() => { setSaved(null); setLive(true); }} disabled={busy}>Live session: the app counts with me</button>}
+            <button className={isCount ? 'mc-btn mc-btn--ghost mc-btn--block' : 'mc-btn mc-btn--block'} onClick={begin} disabled={busy}>{isCount ? 'Begin the count' : `Begin ${Math.round(total / 60)}-minute session`}</button>
           </div>
           <ResultHistory item={it} results={results} />
           {detail?.steps && (
