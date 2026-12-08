@@ -422,3 +422,11 @@ button.mc-out__row:hover { background: var(--mc-panel-2); }
 .mc-sheet__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 @media (min-width: 700px) { .mc-sheet { margin: auto; border-radius: 24px; } }
 .mc-sheet .mc-out__head .mc-kicker { display: none; }
+
+/* ── Daily result log ─────────────────────────────────────────────────── */
+.mc-res { width: 100%; max-width: 520px; text-align: left; display: grid; gap: 14px; }
+.mc-res__inline { display: flex; gap: 10px; align-items: center; margin-top: 6px; }
+.mc-res__input { flex: 1; min-width: 0; min-height: 44px; border-radius: 14px; border: 1px solid var(--mc-line-strong); background: var(--mc-inset); color: var(--mc-text); padding: 0 14px; font: 1rem var(--mc-sans); }
+.mc-res__check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 0.92rem; color: var(--mc-muted); cursor: pointer; }
+.mc-res__check input { width: 20px; height: 20px; }
+.mc-res__hist { width: 100%; max-width: 520px; text-align: left; }

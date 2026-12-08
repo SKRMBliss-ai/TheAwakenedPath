@@ -1,6 +1,8 @@
 import { ArrowRight, Check } from 'lucide-react';
 import { Ring } from '../components/Ring';
 import { continueTarget, itemById, itemLabel, phaseOf, progressNow, relativeDay, requirementText } from '../helpers';
+import { useResults } from '../results';
+import { ResultHistory } from './ResultLog';
 import type { HistoryEvent, Snapshot } from '../types';
 
 function describe(ev: HistoryEvent, snap: Snapshot): string {
@@ -19,6 +21,7 @@ function describe(ev: HistoryEvent, snap: Snapshot): string {
 /** A calm dashboard: where you are, what is next, and recent training. */
 export function ProgressView({ snap, onOpen }: { snap: Snapshot; onOpen: (id: string) => void }) {
   const sum = snap.summary;
+  const { results } = useResults();
   if (!sum) return null;
   const target = continueTarget(snap);
   const phase = target ? phaseOf(snap, target.phase) : undefined;
@@ -87,6 +90,18 @@ export function ProgressView({ snap, onOpen }: { snap: Snapshot; onOpen: (id: st
           </div>
         ) : <p className="mc-p" style={{ marginTop: 10 }}>Nothing completed yet. Your first step is waiting.</p>}
       </section>
+
+      {snap.items.some((i) => i.kind === 'exercise' && results.some((r) => r.itemId === i.id)) && (
+        <section className="mc-section" aria-labelledby="pg-res" style={{ marginTop: 40 }}>
+          <h2 className="mc-h3" id="pg-res">Your daily results</h2>
+          {snap.items.filter((i) => i.kind === 'exercise' && results.some((r) => r.itemId === i.id)).map((i) => (
+            <div key={i.id} style={{ marginTop: 18 }}>
+              <p className="mc-kicker">{itemLabel(i)}: {i.title}</p>
+              <ResultHistory item={i} results={results} />
+            </div>
+          ))}
+        </section>
+      )}
 
       <section className="mc-section" aria-labelledby="pg-hist" style={{ marginTop: 40 }}>
         <h2 className="mc-h3" id="pg-hist">Recent training</h2>

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, RotateCcw, X } from 'lucide-react';
 import { fmtClock, itemById, itemLabel, progressNow, roundLength, roundNoun } from '../helpers';
+import { useResults } from '../results';
+import { ResultHistory, ResultLog } from './ResultLog';
 import type { ActionName, ActionResult, HistoryEvent, ItemDetail, Snapshot } from '../types';
 
 interface Props {
@@ -50,6 +52,8 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
   const [note, setNote] = useState('');
   const [event, setEvent] = useState<HistoryEvent | null>(null);
   const [detail, setDetail] = useState<ItemDetail | null>(null);
+  const { results, save, signedIn } = useResults();
+  const [saved, setSaved] = useState<string | null>(null);
   const offsetRef = useRef(clockOffset);
   useEffect(() => { offsetRef.current = clockOffset; }, [clockOffset]);
 
@@ -100,6 +104,7 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
   const nextItem = event?.unlockedId ? itemById(snap, event.unlockedId) : undefined;
 
   const begin = async () => {
+    setSaved(null);
     const res = await call('startRound');
     if (res?.snapshot.active) {
       setStartedAt(res.snapshot.active.startedAt);
@@ -176,6 +181,7 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
           <div className="mc-practice__actions">
             <button className="mc-btn mc-btn--block" onClick={begin} disabled={busy}>{isCount ? 'Begin the count' : `Begin ${Math.round(total / 60)}-minute session`}</button>
           </div>
+          <ResultHistory item={it} results={results} />
           {detail?.steps && (
             <details className="mc-acc" style={{ width: '100%', maxWidth: 520, textAlign: 'left' }}>
               <summary>Read the steps first</summary>
@@ -240,6 +246,7 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
             )}
           </div>
           <div className="mc-practice__actions">
+            <ResultLog item={it} results={results} save={save} signedIn={signedIn} onSaved={setSaved} />
             <button className="mc-btn mc-btn--block" onClick={() => { setStage('ready'); setErr(null); }}>Begin again</button>
             <button className="mc-btn mc-btn--ghost mc-btn--block" onClick={() => go.exercise(itemId)}>Finish for today</button>
           </div>
@@ -255,7 +262,9 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
               <p className="mc-p">
                 {strict ? `${need} ${unit} in a row, earned honestly.` : `${need} sessions completed.`}
                 {nextItem ? ` ${itemLabel(nextItem)} is now open: ${nextItem.title}.` : ' This is the last step currently in the course.'}
+                {saved ? ` Today's result is saved: ${saved}.` : ''}
               </p>
+              <div style={{ marginTop: 18, display: 'grid', justifyItems: 'center' }}><ResultLog item={it} results={results} save={save} signedIn={signedIn} onSaved={setSaved} /></div>
               <div className="mc-practice__actions" style={{ marginTop: 20, maxWidth: 'none' }}>
                 {nextItem && <button className="mc-btn mc-btn--block" onClick={() => go.exercise(nextItem.id)}>Continue to {itemLabel(nextItem)} <ArrowRight size={18} aria-hidden="true" /></button>}
                 <button className="mc-btn mc-btn--ghost mc-btn--block" onClick={go.roadmap}>See the roadmap</button>
@@ -266,7 +275,10 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
               <div className="mc-toast" role="status" style={{ maxWidth: 460 }}>
                 {strict ? (isCount ? 'Round counted.' : 'Session counted.') : 'Session recorded.'} <strong>{now} / {need}</strong> {unit}{strict ? ' in a row' : ''}.{' '}
                 {need - now > 0 ? `${need - now} more to go.` : ''}
+                {saved ? ` Today's result saved: ${saved}.` : ''}
               </div>
+              <ResultLog item={it} results={results} save={save} signedIn={signedIn} onSaved={setSaved} />
+              <ResultHistory item={it} results={results} />
               <div className="mc-practice__actions">
                 <button className="mc-btn mc-btn--block" onClick={() => { setStage('ready'); setErr(null); }}>{isCount ? 'Count again from 100' : 'Another session'}</button>
                 <button className="mc-btn mc-btn--ghost mc-btn--block" onClick={() => go.exercise(itemId)}>Done for today</button>
