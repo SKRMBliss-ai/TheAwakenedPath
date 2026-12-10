@@ -37,9 +37,18 @@ function toVideoId(url) {
 
 const millis = (t) => (t && typeof t.toMillis === 'function' ? t.toMillis() : t ? new Date(t).getTime() : 0);
 
+// Accounts that see the course exactly as a paying member does, even if they are
+// admins elsewhere, so the step-by-step unlocking can be tested. Remove an address
+// to give it back the admin view.
+const PAID_TEST_EMAILS = ['simkatyal1@gmail.com'];
+
 function createMeditationCourseHandler({ db, HttpsError, isAdminRequest, nowFn = () => Date.now() }) {
   /** Same fields the client's isPremiumUser reads, plus verified admins. */
   function entitlement(request, userData) {
+    const token = (request.auth && request.auth.token) || {};
+    if (token.email_verified === true && PAID_TEST_EMAILS.includes(String(token.email || '').toLowerCase())) {
+      return { entitled: true, admin: false };
+    }
     if (isAdminRequest(request)) return { entitled: true, admin: true };
     const u = userData || {};
     const courses = Array.isArray(u.purchasedCourses) ? u.purchasedCourses : [];
