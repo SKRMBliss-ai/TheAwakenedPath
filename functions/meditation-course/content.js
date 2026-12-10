@@ -25,7 +25,7 @@
 
 const sec = (title, ...paragraphs) => ({ title, paragraphs: paragraphs.filter((p) => typeof p === 'string'), bullets: paragraphs.find(Array.isArray) || [] });
 
-const video = (title) => [{ id: 'video', title, url: null, durationHint: null }];
+const video = (title, url = null) => [{ id: 'video', title, url, durationHint: null }];
 const episodeVideos = (episode, name) => [
   { id: 'explain', title: `${episode}: ${name}`, url: null, durationHint: null },
   { id: 'practice', title: `${name}: guided practice`, url: null, durationHint: null },
@@ -218,7 +218,7 @@ const items = [
       sec('10. Bathing in total relaxation', 'Take time to bathe in this extremely pleasant feeling of deep, full-body relaxation. Feel how blissful it is to have removed all of that stored tension, stress, and negative energy from your entire body. Stay in this state of deep physical and mental relaxation for as long as you wish. When you are ready, offer your sincere thanks to the Universe for your experience, slowly open your eyes, take a few moments to adjust, and prepare to begin your daily focus exercise.', 'During your daily workout you will sweep the sphere from feet to head until your body feels completely weightless.'),
     ],
     completion: 'Read the practice, then tap “I know the body scan”.',
-    videos: video('The Progressive Sphere of Radiant White Light (guided)'),
+    videos: video('The Progressive Sphere of Radiant White Light (guided)', 'https://youtu.be/oj75UIaNKq4'),
   },
 
   // ── 7-DAY BOOTCAMP ────────────────────────────────────────────────────────
