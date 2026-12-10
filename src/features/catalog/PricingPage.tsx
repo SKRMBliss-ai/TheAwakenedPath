@@ -154,7 +154,7 @@ function Checkout({ palette, id, user, onClose, queued, onAdd, onRemove, fromCou
   fromCourse?: boolean;
 }) {
   const p = product(id);
-  const { checkOut, isProcessing } = useRazorpay();
+  const { checkOut, subscribe, isProcessing } = useRazorpay();
   const { renderCheckout, isAvailable: paypalAvailable } = usePaypal();
   const [name, setName] = useState(user?.displayName || '');
   const [email, setEmail] = useState(user?.email || '');
@@ -183,7 +183,9 @@ function Checkout({ palette, id, user, onClose, queued, onAdd, onRemove, fromCou
   const uid = user && !user.isAnonymous ? user.uid : 'guest_pending';
   const paid = () => { t('PRICING_PAID', courseIdBundle); setDone(true); };
   const allUnlocks = new Set(allItems.flatMap((item) => product(item)?.unlocks || []));
+  const recurring = p.billing !== 'once';
   const addable = upsells(id).filter((x) =>
+    !recurring && product(x).billing === 'once' &&
     !queued.includes(x) &&
     !queued.some((q) => product(q).name === product(x).name) &&
     !((x === 'emotion_feelings_course' || x === 'meditation_course') && allUnlocks.has('mind_gym')) &&
@@ -191,7 +193,7 @@ function Checkout({ palette, id, user, onClose, queued, onAdd, onRemove, fromCou
   );
 
   useEffect(() => {
-    if (!ready || done) return;
+    if (!ready || done || recurring) return;
     const timer = setTimeout(() => {
       renderCheckout('pricing-paypal', uid, email.trim(), courseIdBundle, CURRENCY, paid, phone.trim(), totalAmount);
     }, 500);
@@ -391,7 +393,7 @@ function Checkout({ palette, id, user, onClose, queued, onAdd, onRemove, fromCou
             <label><span style={label}>WhatsApp / phone number</span><input style={input} type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="Mobile / WhatsApp number" /></label>
           </div>
           <button type="button" disabled={!ready || isProcessing}
-            onClick={() => { t('PRICING_PAY_CLICK', courseIdBundle); checkOut(uid, email.trim(), name.trim(), courseIdBundle, CURRENCY, paid, phone.trim(), totalAmount); }}
+            onClick={() => { t('PRICING_PAY_CLICK', courseIdBundle); if (recurring) { subscribe(uid, email.trim(), name.trim(), id, CURRENCY, paid, phone.trim()); return; } checkOut(uid, email.trim(), name.trim(), courseIdBundle, CURRENCY, paid, phone.trim(), totalAmount); }}
             style={{
               width: '100%',
               minHeight: 52,
@@ -414,15 +416,15 @@ function Checkout({ palette, id, user, onClose, queued, onAdd, onRemove, fromCou
               gap: 8,
               transition: 'all 0.25s ease',
             }}>
-            {isProcessing ? <><Loader2 size={17} className="animate-spin" /> Opening secure payment…</> : `Proceed to pay ${formattedTotal}`}
+            {isProcessing ? <><Loader2 size={17} className="animate-spin" /> Opening secure payment…</> : `Proceed to pay ${formattedTotal}${recurring ? (p.billing === 'month' ? ' / month' : ' / year') : ''}`}
           </button>
           <p style={{ textAlign: 'center', fontSize: 12.5, color: palette.INK2, margin: '10px 0 0' }}>
             {ready ? '🔒 Instant unlock via UPI, Google Pay, PhonePe, Cards & Net Banking' : 'Enter your name, email and phone number to continue.'}
           </p>
-          {ready && paypalAvailable !== false && CURRENCY !== 'INR' && <div id="pricing-paypal" style={{ marginTop: 12 }} />}
+          {ready && !recurring && paypalAvailable !== false && CURRENCY !== 'INR' && <div id="pricing-paypal" style={{ marginTop: 12 }} />}
           <p style={{ display: 'flex', gap: 8, alignItems: 'flex-start', margin: '14px 0 0', fontSize: 13, lineHeight: 1.55, color: palette.INK2 }}>
             <ShieldCheck size={17} color={palette.PURPLE_STRONG} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} />
-            <span>{allItems.length > 1 ? 'Satisfaction guaranteed. ' : refundOf(id) + ' '}{allItems.some(item => product(item).billing !== 'once') && 'One-time payment for this period; it does not renew by itself. '}See our <a href="/policies#refund" style={{ color: palette.PURPLE_STRONG }}>refund policy</a>.</span>
+            <span>{allItems.length > 1 ? 'Satisfaction guaranteed. ' : refundOf(id) + ' '}{recurring && `Renews automatically every ${p.billing === 'month' ? 'month' : 'year'} until you cancel. To cancel, email connect@skrmblissai.in. `}See our <a href="/policies#refund" style={{ color: palette.PURPLE_STRONG }}>refund policy</a>.</span>
           </p>
         </>
       )}

@@ -1842,15 +1842,61 @@ exports.verifyPaypalPayment = onRequest({ secrets: [paypalClientId, paypalSecret
 /**
  * Creates a Razorpay Subscription
  */
+// The auto-renewing memberships sold on /pricing. Prices must match
+// src/features/catalog/catalog.ts.
+const CATALOG_PLANS = {
+    membership_monthly: { name: 'Adult Mind Gym (monthly)', INR: 499, USD: 6.99, period: 'monthly', days: 30 },
+    membership_yearly: { name: 'Adult Mind Gym (yearly)', INR: 4999, USD: 49.99, period: 'yearly', days: 365 },
+    kids_zoom_monthly: { name: 'Kids Mind Gym (monthly)', INR: 1499, USD: 19, period: 'monthly', days: 30 },
+    kids_zoom_yearly: { name: 'Kids Mind Gym (yearly)', INR: 13491, USD: 171, period: 'yearly', days: 365 },
+    family_monthly: { name: 'Kids + Adult Mind Gym (monthly)', INR: 1999, USD: 25, period: 'monthly', days: 30 },
+    family_yearly: { name: 'Kids + Adult Mind Gym (yearly)', INR: 19990, USD: 250, period: 'yearly', days: 365 },
+};
+
+/** Someone who bought as a guest and has since signed in is renewed on their account. */
+async function subscriberUid(notes) {
+    if (notes.userId && notes.userId !== 'guest_pending') return notes.userId;
+    const email = String(notes.guestEmail || '').toLowerCase().trim();
+    if (!email) return 'guest_pending';
+    try {
+        return (await admin.auth().getUserByEmail(email)).uid;
+    } catch (_) {
+        return 'guest_pending';
+    }
+}
+
+/** Opens (or renews) access for one successful charge of a catalog subscription. Safe to call twice per payment. */
+async function grantSubscriptionCharge(subscription, payment) {
+    const notes = subscription.notes || {};
+    const plan = CATALOG_PLANS[notes.planId];
+    await grantPurchase({
+        userId: await subscriberUid(notes),
+        courseId: notes.planId,
+        grantType: 'membership',
+        membershipDays: plan.days,
+        guestEmail: notes.guestEmail,
+        guestPhone: notes.guestPhone,
+        provider: 'razorpay_subscription',
+        orderId: subscription.id,
+        paymentId: payment.id,
+        amount: typeof payment.amount === 'number' ? payment.amount / 100 : null,
+        currency: payment.currency || null,
+    });
+}
+
 exports.createRazorpaySubscription = onRequest({ secrets: [razorpayKeyId, razorpayKeySecret], cors: true }, async (req, res) => {
-    const { userId, planId = "premium_monthly", currency = "USD" } = req.body;
+    const { userId, planId = "premium_monthly", currency = "USD", guestEmail = "", guestPhone = "" } = req.body;
 
     if (!userId) {
         return res.status(400).send("Missing userId");
     }
 
     const plansMap = currency === "INR" ? SUBSCRIPTION_PLANS_INR : SUBSCRIPTION_PLANS;
-    const planConfig = plansMap[planId];
+    const catalog = CATALOG_PLANS[planId];
+    const planConfig = catalog && (currency === "INR" || currency === "USD")
+        ? { name: catalog.name, description: `${catalog.name}, renews automatically`, amount: catalog[currency],
+            period: catalog.period, interval: 1, total_count: catalog.period === 'yearly' ? 10 : 120 }
+        : plansMap[planId];
     if (!planConfig) {
         return res.status(400).send("Invalid planId or currency");
     }
@@ -1861,11 +1907,12 @@ exports.createRazorpaySubscription = onRequest({ secrets: [razorpayKeyId, razorp
             key_secret: razorpayKeySecret.value(),
         });
 
-        const backendPlanId = `${planId}_${currency}`;
+        // The amount is part of the id, so a price change creates a new plan.
+        const backendPlanId = catalog ? `catalog_${planId}_${currency}_${planConfig.amount}` : `${planId}_${currency}`;
 
         // 1. Get or Create Plan
         let rzpPlanId;
-        const plans = await razorpay.plans.all();
+        const plans = await razorpay.plans.all({ count: 100 });
         const existingPlan = plans.items.find(p => p.notes?.internal_id === backendPlanId);
 
         if (existingPlan) {
@@ -1894,7 +1941,8 @@ exports.createRazorpaySubscription = onRequest({ secrets: [razorpayKeyId, razorp
             total_count: planConfig.total_count,
             notes: {
                 userId: userId,
-                planId: planId
+                planId: planId,
+                ...(catalog ? { catalog: '1', guestEmail: String(guestEmail).slice(0, 200), guestPhone: String(guestPhone).slice(0, 40) } : {}),
             }
         });
 
@@ -1941,6 +1989,17 @@ exports.verifyRazorpaySubscription = onRequest({ secrets: [razorpayKeyId, razorp
         const rzpSub = await razorpay.subscriptions.fetch(razorpay_subscription_id);
         if (!rzpSub || !rzpSub.notes || rzpSub.notes.userId !== userId) {
             return res.status(400).send("Subscription / user mismatch.");
+        }
+
+        if (rzpSub.notes.catalog && CATALOG_PLANS[rzpSub.notes.planId]) {
+            const payment = await razorpay.payments.fetch(razorpay_payment_id);
+            await grantSubscriptionCharge(rzpSub, payment);
+            if (userId !== 'guest_pending') {
+                await db.collection("users").doc(userId).set({
+                    subscriptions: { [rzpSub.notes.planId]: razorpay_subscription_id },
+                }, { merge: true });
+            }
+            return res.json({ success: true, message: "Subscription activated" });
         }
 
         // 2. Grant Access in Firestore
@@ -2076,7 +2135,9 @@ exports.razorpayWebhook = onRequest({ secrets: [razorpayKeyId, razorpayKeySecret
         const payment = payload.payment.entity;
         const userId = subscription.notes?.userId;
 
-        if (userId) {
+        if (subscription.notes?.catalog && CATALOG_PLANS[subscription.notes.planId]) {
+            await grantSubscriptionCharge(subscription, payment);
+        } else if (userId) {
             const userRef = db.collection("users").doc(userId);
             await userRef.set({
                 subscriptionStatus: "ACTIVE",
@@ -2098,7 +2159,17 @@ exports.razorpayWebhook = onRequest({ secrets: [razorpayKeyId, razorpayKeySecret
         const subscription = payload.subscription.entity;
         const userId = subscription.notes?.userId;
 
-        if (userId) {
+        const planId = subscription.notes?.planId;
+        if (subscription.notes?.catalog) {
+            // Day-based memberships simply run out. Kids plans are stored as a
+            // purchased item, so take that back when the subscription ends.
+            const uid = await subscriberUid(subscription.notes);
+            if (uid !== 'guest_pending' && String(planId).startsWith('kids_zoom')) {
+                await db.collection("users").doc(uid).set({
+                    purchasedCourses: admin.firestore.FieldValue.arrayRemove(planId),
+                }, { merge: true });
+            }
+        } else if (userId) {
             const userRef = db.collection("users").doc(userId);
             await userRef.set({
                 subscriptionStatus: "INACTIVE",
