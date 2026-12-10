@@ -1346,6 +1346,23 @@ exports.createRazorpayOrder = onRequest({ secrets: [razorpayKeyId, razorpayKeySe
 // are arrayUnion/merge, so they are naturally idempotent too — except a
 // membership extension, which stacks by design; callers must not invoke this
 // twice for one membership payment.
+async function sendSaleNotice({ buyer, phone, items, amount, currency, paymentId, provider }) {
+    const esc = (v) => String(v ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    const bought = items.map((i) => (PWYW_PRODUCTS[i] && PWYW_PRODUCTS[i].planName) || i).join(', ');
+    await getTransporter().sendMail({
+        from: '"SKRM Bliss AI" <skrmblissai@gmail.com>',
+        to: 'skrmblissai@gmail.com',
+        subject: `New purchase: ${bought}`,
+        html: `<div style="font-family:sans-serif;padding:20px;">
+            <h2 style="color:#4A3260;">New purchase</h2>
+            <p><strong>Bought:</strong> ${esc(bought)}</p>
+            <p><strong>Buyer:</strong> ${esc(buyer) || 'N/A'}</p>
+            <p><strong>Phone:</strong> ${esc(phone) || 'N/A'}</p>
+            <p><strong>Paid:</strong> ${esc(currency)} ${esc(amount)} via ${esc(provider)} (${esc(paymentId)})</p>
+        </div>`,
+    });
+}
+
 async function grantPurchase({
     userId, courseId, grantType = 'course', membershipDays = null,
     guestEmail = '', guestPhone = '',
@@ -1509,6 +1526,17 @@ async function grantPurchase({
                     console.error("Failed to send access email:", emailErr);
                 }
             }
+        }
+    }
+
+    // Tell the studio about every sale. Kids Zoom, family and sound passes
+    // already send their own notice, so only the rest are covered here.
+    const unannounced = items.filter((i) => !isKidsZoomPass(i) && !isFamilyPack(i) && !isMantraPass(i));
+    if (!alreadyProcessed && unannounced.length) {
+        try {
+            await sendSaleNotice({ buyer: userEmail, phone: String(guestPhone || '').trim(), items, amount, currency, paymentId, provider });
+        } catch (emailErr) {
+            console.error("Failed to send sale notice:", emailErr);
         }
     }
 

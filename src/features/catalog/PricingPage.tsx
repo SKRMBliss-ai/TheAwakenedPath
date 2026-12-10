@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 // ─────────────────────────────────────────────────────────────────────────────
 // /pricing — the ONE place anything is bought, across both studios.
 //
@@ -306,9 +307,13 @@ function Checkout({ palette, id, user, onClose, queued, onAdd, onRemove, fromCou
         </div>
       )}
 
-      {done ? (
-        <div role="status" style={{ marginTop: 16, padding: 18, borderRadius: 18, background: palette.BAND, color: palette.ON_BAND, lineHeight: 1.6 }}>
-          <strong style={{ display: 'block', fontFamily: SERIF, fontSize: 24, fontWeight: 500 }}>Thank you. Your payment is confirmed.</strong>
+      {done ? createPortal(
+        // Full screen, so the confirmation can't be missed below the payment table.
+        <div role="dialog" aria-modal="true" aria-label="Payment successful" style={{ position: 'fixed', inset: 0, zIndex: 100000, overflowY: 'auto', display: 'flex', background: palette.BAND, color: palette.ON_BAND, padding: 24 }}>
+        <div role="status" style={{ margin: 'auto', maxWidth: 560, textAlign: 'center', lineHeight: 1.6 }}>
+          <div aria-hidden="true" style={{ width: 96, height: 96, margin: '0 auto 20px', borderRadius: '50%', border: '3px solid currentColor', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 52 }}>✓</div>
+          <strong style={{ display: 'block', fontFamily: SERIF, fontSize: 'clamp(30px, 7vw, 44px)', lineHeight: 1.2, fontWeight: 500 }}>Thank you. Your payment is successful.</strong>
+          <p style={{ margin: '12px 0 0', fontSize: 15 }}>A confirmation email is on its way to {email}.</p>
           <p style={{ margin: '8px 0 12px', fontSize: 15 }}>
             {allItems.length > 1
               ? `All ${allItems.length} plans (${allItems.map(x => product(x).name).join(', ')}) are unlocked together.`
@@ -323,6 +328,8 @@ function Checkout({ palette, id, user, onClose, queued, onAdd, onRemove, fromCou
             {uid === 'guest_pending' ? 'Sign in to access →' : 'Open Mind Gym →'}
           </a>
         </div>
+        </div>,
+        document.body,
       ) : (
         <>
           {uid === 'guest_pending' && (
