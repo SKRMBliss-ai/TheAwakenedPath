@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase/app";
-import { initializeAppCheck, ReCaptchaV3Provider } from "firebase/app-check";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, connectFirestoreEmulator } from "firebase/firestore";
 import { getAuth, connectAuthEmulator } from "firebase/auth";
 import { getFunctions, connectFunctionsEmulator } from "firebase/functions";
@@ -24,7 +24,7 @@ const app = initializeApp(firebaseConfig);
  * exists. Without VITE_APPCHECK_SITE_KEY nothing initialises and every call
  * behaves exactly as it does today.
  *
- * To turn on: register a reCAPTCHA v3 site key under Firebase console → App
+ * To turn on: register a reCAPTCHA Enterprise (Fraud Defense) key under Firebase console → App
  * Check, set VITE_APPCHECK_SITE_KEY, deploy, confirm verified requests appear
  * in the App Check metrics, and only then flip CHAT_ENFORCE_APP_CHECK in
  * functions/index.js. Enforcing before tokens are live rejects real visitors.
@@ -32,7 +32,7 @@ const app = initializeApp(firebaseConfig);
 const appCheckSiteKey = import.meta.env.VITE_APPCHECK_SITE_KEY;
 if (appCheckSiteKey) {
   initializeAppCheck(app, {
-    provider: new ReCaptchaV3Provider(appCheckSiteKey),
+    provider: new ReCaptchaEnterpriseProvider(appCheckSiteKey),
     // Lets a returning visitor reuse an attestation instead of re-running
     // reCAPTCHA on every message.
     isTokenAutoRefreshEnabled: true,
