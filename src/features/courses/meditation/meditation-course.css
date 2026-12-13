@@ -559,3 +559,19 @@ body.light-mode .mc-root .mc-btn.mc-btn--reset { color: var(--mc-text); backgrou
   background: radial-gradient(40% 30% at 20% 15%, rgba(196, 145, 58, 0.16), transparent 70%), radial-gradient(35% 30% at 85% 55%, rgba(143, 214, 184, 0.1), transparent 70%), radial-gradient(45% 30% at 40% 95%, rgba(220, 201, 168, 0.09), transparent 70%);
   animation: mc-drift 40s ease-in-out infinite alternate; }
 @keyframes mc-drift { from { transform: translate3d(-3%, -2%, 0); } to { transform: translate3d(3%, 3%, 0); } }
+
+/* Pictures instead of paragraphs on the lesson screens. */
+.mc-glance { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.mc-glance li { display: grid; justify-items: center; gap: 6px; padding: 16px 8px; border-radius: 18px; text-align: center; background: var(--mc-panel); border: 1px solid var(--mc-line); }
+.mc-glance svg { color: var(--mc-lav); }
+.mc-glance b { font-size: 1rem; }
+.mc-glance span { font-size: 0.8rem; color: var(--mc-muted); }
+.mc-tiles { display: grid; gap: 10px; margin-top: 14px; }
+.mc-tile { border: 1px solid var(--mc-line); border-radius: 16px; background: var(--mc-panel); }
+.mc-tile summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 10px 14px; font-weight: 600; }
+.mc-tile summary::-webkit-details-marker { display: none; }
+.mc-tile summary::after { content: "+"; margin-left: auto; font-size: 1.3rem; color: var(--mc-lav); }
+.mc-tile[open] summary::after { content: "–"; }
+.mc-tile__icon { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--mc-lav); background: var(--mc-inset); border: 1px solid var(--mc-line-strong); }
+.mc-tile__title small { display: block; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mc-faint); }
+.mc-tile__body { padding: 0 16px 16px 72px; line-height: 1.6; color: var(--mc-muted); }

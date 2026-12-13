@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Check, Lock } from 'lucide-react';
 import { VideoSlot } from '../components/VideoSlot';
 import { Sections } from '../components/Sections';
 import { Guide } from '../components/Guide';
+import { Fold, Glance, Steps, iconFor } from '../components/Visual';
 import { itemById, itemLabel, nextOf, phaseOf, previousOf, progressNow, requirementText, roundNoun } from '../helpers';
 import type { ActionName, ActionResult, ItemDetail, Snapshot } from '../types';
 
@@ -52,7 +53,7 @@ export function ExerciseView({ snap, itemId, loadItem, run, go }: Props) {
   const activeVideo = detail?.videos.find((v) => v.id === slot) ?? detail?.videos[0];
 
   const primary = soon ? (
-    <button className="mc-btn mc-btn--block mc-btn--ghost" onClick={go.overview}>Back to home</button>
+    <button className="mc-btn mc-btn--block mc-btn--ghost" onClick={go.overview}>All levels</button>
   ) : isExercise ? (
     <button className="mc-btn mc-btn--block" onClick={() => go.practice(itemId)}>
       {done ? 'Practise again' : now > 0 ? 'Continue practice' : 'Start practice'} <ArrowRight size={18} aria-hidden="true" />
@@ -60,7 +61,7 @@ export function ExerciseView({ snap, itemId, loadItem, run, go }: Props) {
   ) : done ? (
     next && next.status !== 'locked' && next.status !== 'soon' ? (
       <button className="mc-btn mc-btn--block" onClick={() => go.item(next.id)}>Next: {itemLabel(next)} <ArrowRight size={18} aria-hidden="true" /></button>
-    ) : <button className="mc-btn mc-btn--block mc-btn--ghost" onClick={go.overview}>Back to home</button>
+    ) : <button className="mc-btn mc-btn--block mc-btn--ghost" onClick={go.overview}>All levels</button>
   ) : (
     <button className="mc-btn mc-btn--block" onClick={complete} disabled={busy}>Mark as done <Check size={18} aria-hidden="true" /></button>
   );
@@ -68,13 +69,7 @@ export function ExerciseView({ snap, itemId, loadItem, run, go }: Props) {
   return (
     <div className="mc-appear">
       <div className="mc-top">
-        <nav aria-label="Breadcrumb">
-          <ol className="mc-crumbs">
-            <li><button onClick={go.overview}>Home</button></li>
-            <li><span aria-current="page">{itemLabel(summary)}</span></li>
-          </ol>
-        </nav>
-        <button className="mc-btn mc-btn--ghost mc-btn--sm" onClick={go.overview}><ArrowLeft size={16} aria-hidden="true" /> Home</button>
+        <button className="mc-btn mc-btn--ghost mc-btn--sm" onClick={go.overview}><ArrowLeft size={16} aria-hidden="true" /> All levels</button>
       </div>
 
       <div className="mc-ex">
@@ -108,6 +103,7 @@ export function ExerciseView({ snap, itemId, loadItem, run, go }: Props) {
               <section aria-labelledby="ex-learn">
                 <h2 className="mc-kicker" id="ex-learn">{isExercise ? 'The goal' : 'In this step'}</h2>
                 <p className="mc-lead" style={{ marginTop: 12 }}>{detail.objective}</p>
+                {isExercise && !soon && need > 0 && <Glance minutes={Math.round((summary.sessionSeconds || 600) / 60)} need={need} />}
                 {detail.framingNote && <p className="mc-toast" style={{ marginTop: 16 }}>{detail.framingNote}</p>}
                 {soon && (
                   <div className="mc-toast" role="status" style={{ marginTop: 16 }}>
@@ -154,7 +150,7 @@ export function ExerciseView({ snap, itemId, loadItem, run, go }: Props) {
               {isExercise && !soon && detail.preparation && detail.preparation.length > 0 && (
                 <section className="mc-section" aria-labelledby="ex-prep" style={{ marginTop: 40 }}>
                   <h2 className="mc-kicker" id="ex-prep">Before you start the timer</h2>
-                  <ol className="mc-steps">{detail.preparation.map((s, i) => <li key={i}><span>{s}</span></li>)}</ol>
+                  <Steps items={detail.preparation} />
                 </section>
               )}
 
@@ -162,7 +158,7 @@ export function ExerciseView({ snap, itemId, loadItem, run, go }: Props) {
               {isExercise && !soon && detail.steps && detail.steps.length > 0 && (
                 <section className="mc-section" aria-labelledby="ex-how" style={{ marginTop: 40 }}>
                   <h2 className="mc-kicker" id="ex-how">How to practise</h2>
-                  <ol className="mc-steps">{detail.steps.map((s, i) => <li key={i}><span>{s}</span></li>)}</ol>
+                  <Steps items={detail.steps} />
                 </section>
               )}
 
@@ -170,12 +166,10 @@ export function ExerciseView({ snap, itemId, loadItem, run, go }: Props) {
               {isExercise && !soon && (
                 <section className="mc-section" aria-labelledby="ex-rules" style={{ marginTop: 40 }}>
                   <h2 className="mc-kicker" id="ex-rules">The rules of this exercise</h2>
-                  <div className="mc-panel" style={{ marginTop: 14 }}>
-                    <dl className="mc-facts">
-                      <div className="mc-fact"><dt>The Reset Rule</dt><dd>{detail.resetRule}</dd></div>
-                      <div className="mc-fact"><dt>The unlock benchmark</dt><dd>{detail.unlockBenchmark}</dd></div>
-                      {detail.unlocks && <div className="mc-fact"><dt>What opens next</dt><dd>{detail.unlocks}</dd></div>}
-                    </dl>
+                  <div className="mc-tiles">
+                    {detail.resetRule && <Fold icon={iconFor('reset')} title="Lost focus? Start again" text={detail.resetRule} />}
+                    {detail.unlockBenchmark && <Fold icon={iconFor('unlock')} title="How to unlock the next level" text={detail.unlockBenchmark} />}
+                    {detail.unlocks && <Fold icon={iconFor('aware')} title="What opens next" text={detail.unlocks} />}
                   </div>
                   <details className="mc-acc" style={{ marginTop: 12 }}>
                     <summary>{snap.course.reset.heading}</summary>
@@ -237,7 +231,6 @@ export function ExerciseView({ snap, itemId, loadItem, run, go }: Props) {
             {next && (next.status === 'locked'
               ? <span className="mc-small" style={{ display: 'flex', gap: 8, alignItems: 'center', minHeight: 44 }}><Lock size={14} aria-hidden="true" /> Next: {itemLabel(next)} is locked</span>
               : <button className="mc-link" onClick={() => go.item(next.id)}>Next: {itemLabel(next)} <ArrowRight size={15} aria-hidden="true" /></button>)}
-            <button className="mc-link" onClick={go.overview}>Return to home</button>
           </div>
         </aside>
       </div>
