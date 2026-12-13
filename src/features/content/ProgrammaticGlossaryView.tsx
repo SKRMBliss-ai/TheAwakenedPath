@@ -1,6 +1,7 @@
 import { BookOpen, ArrowRight, ChevronRight, CheckCircle2 } from 'lucide-react';
 import { usePageSeo } from '../../lib/seo';
 import { SiteHeader, SiteFooter } from '../../components/site/SiteChrome';
+import { siteNav } from '../../components/site/siteNav';
 import SiteBackdrop from '../../components/site/SiteBackdrop';
 import { useSiteTheme } from '../../lib/siteTheme';
 import { GLOSSARY_REGISTRY, ARTICLES_REGISTRY, type GlossaryTerm } from './data/contentEngineData';
@@ -64,13 +65,7 @@ export default function ProgrammaticGlossaryView({ termSlug }: Props) {
       <SiteHeader
         palette={palette}
         onToggleTheme={toggleTheme}
-        links={[
-          { label: 'Home', href: '/' },
-          { label: 'Knowledge Hub', href: '/knowledge' },
-          { label: 'Mantra Studio', href: '/mantras' },
-          { label: 'MindGym App', href: '/mindgym' },
-          { label: 'Feelings Course', href: '/feelingsandemotioncourse' },
-        ]}
+        links={siteNav()}
       />
 
       <main style={{ maxWidth: 900, margin: '0 auto', padding: 'clamp(40px, 6vw, 80px) 24px' }}>

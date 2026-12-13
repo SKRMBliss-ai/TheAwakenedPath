@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Sparkles, Compass, ArrowRight, Play, Search } from 'lucide-react';
 import { usePageSeo } from '../../lib/seo';
 import { SiteHeader, SiteFooter } from '../../components/site/SiteChrome';
+import { siteNav } from '../../components/site/siteNav';
 import SiteBackdrop from '../../components/site/SiteBackdrop';
 import { useSiteTheme } from '../../lib/siteTheme';
 import { ARTICLES_REGISTRY, GLOSSARY_REGISTRY, VIDEO_REGISTRY, TOPIC_HUBS } from './data/contentEngineData';
@@ -56,13 +57,7 @@ export default function MasterKnowledgeHub() {
       <SiteHeader
         palette={palette}
         onToggleTheme={toggleTheme}
-        links={[
-          { label: 'Home', href: '/' },
-          { label: 'MindGym App', href: '/mindgym' },
-          { label: 'Mantra Studio', href: '/mantras' },
-          { label: 'Feelings Course', href: '/feelingsandemotioncourse' },
-          { label: 'Quiz', href: '/knowyouremotionalhealth' },
-        ]}
+        links={siteNav()}
       />
 
       <main style={{ maxWidth: 1160, margin: '0 auto', padding: 'clamp(48px, 6vw, 88px) 24px' }}>

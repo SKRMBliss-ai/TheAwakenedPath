@@ -12,6 +12,7 @@ import { Heart, Calendar, Clock, MapPin, Sparkles } from 'lucide-react';
 import { usePageSeo } from '../../lib/seo';
 import { useSiteTheme, type Palette } from '../../lib/siteTheme';
 import { SiteHeader, SiteFooter } from '../../components/site/SiteChrome';
+import { siteNav } from '../../components/site/siteNav';
 import KidsBackdrop from '../../components/site/KidsBackdrop';
 import FeaturedCourse from './components/FeaturedCourse';
 import {
@@ -240,13 +241,7 @@ export default function KidsChallenge() {
       <SiteHeader
         palette={palette}
         onToggleTheme={toggleTheme}
-        links={[
-          { label: 'Home', href: '/' },
-          { label: 'The 3 days', href: '#days' },
-          { label: 'Who it is for', href: '#who', secondary: true },
-          { label: 'Questions', href: '#faq', secondary: true },
-          { label: 'Pricing', href: '/pricing', secondary: true },
-        ]}
+        links={siteNav()}
         cta={{ label: "Reserve my child's place →", href: KIDS_REGISTER_PATH, onClick: () => trackKids('KIDS_HEADER_CTA') }}
       />
 

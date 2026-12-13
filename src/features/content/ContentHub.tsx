@@ -1,6 +1,7 @@
 import { Sparkles, ArrowRight } from 'lucide-react';
 import { usePageSeo } from '../../lib/seo';
 import { SiteHeader, SiteFooter } from '../../components/site/SiteChrome';
+import { siteNav } from '../../components/site/siteNav';
 import SiteBackdrop from '../../components/site/SiteBackdrop';
 import KidsChallengeCrossSell from '../landing/components/KidsChallengeCrossSell';
 import { useSiteTheme } from '../../lib/siteTheme';
@@ -53,13 +54,7 @@ export default function ContentHub() {
       <SiteHeader
         palette={palette}
         onToggleTheme={toggleTheme}
-        links={[
-          { label: 'Home', href: '/' },
-          { label: 'MindGym App', href: '/mindgym' },
-          { label: 'Mantra Studio', href: '/mantras' },
-          { label: 'Feelings Course', href: '/feelingsandemotioncourse' },
-          { label: 'Quiz', href: '/knowyouremotionalhealth' },
-        ]}
+        links={siteNav()}
       />
 
       <main style={{ maxWidth: 1100, margin: '0 auto', padding: 'clamp(48px, 6vw, 88px) 24px' }}>

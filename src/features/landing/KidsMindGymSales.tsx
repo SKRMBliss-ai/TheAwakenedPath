@@ -17,6 +17,7 @@ import { usePageSeo } from '../../lib/seo';
 import { showToast } from '../../lib/toast';
 import { useSiteTheme, type Palette } from '../../lib/siteTheme';
 import { SiteHeader, SiteFooter } from '../../components/site/SiteChrome';
+import { siteNav } from '../../components/site/siteNav';
 import KidsBackdrop from '../../components/site/KidsBackdrop';
 import { useRazorpay } from '../../hooks/useRazorpay';
 import { usePaypal } from '../../hooks/usePaypal';
@@ -560,13 +561,7 @@ export default function KidsMindGymSales() {
       <SiteHeader
         palette={palette}
         onToggleTheme={toggleTheme}
-        links={[
-          { label: 'Home', href: '/' },
-          { label: 'Mantra Studio', href: '/mantras', secondary: true },
-          { label: 'What kids get', href: '#inside' },
-          { label: 'Membership', href: '#zoom', secondary: true },
-          { label: 'Questions', href: '#faq', secondary: true },
-        ]}
+        links={siteNav()}
         cta={{ label: 'Join the Kids Mind Gym →', href: '#zoom', onClick: () => trackKids('KIDS_HEADER_CTA') }}
       />
 

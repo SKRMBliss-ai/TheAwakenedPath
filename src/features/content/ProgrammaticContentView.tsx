@@ -1,6 +1,7 @@
 import { Sparkles, Clock, ArrowRight, ChevronRight, HelpCircle, Compass } from 'lucide-react';
 import { usePageSeo } from '../../lib/seo';
 import { SiteHeader, SiteFooter } from '../../components/site/SiteChrome';
+import { siteNav } from '../../components/site/siteNav';
 import SiteBackdrop from '../../components/site/SiteBackdrop';
 import { useSiteTheme } from '../../lib/siteTheme';
 import { ARTICLES_REGISTRY, type ContentArticle } from './data/contentEngineData';
@@ -91,13 +92,7 @@ export default function ProgrammaticContentView({ slug }: Props) {
       <SiteHeader
         palette={palette}
         onToggleTheme={toggleTheme}
-        links={[
-          { label: 'Home', href: '/' },
-          { label: 'All Guides', href: '/guides' },
-          { label: 'Mantra Studio', href: '/mantras' },
-          { label: 'MindGym App', href: '/mindgym' },
-          { label: 'Feelings Course', href: '/feelingsandemotioncourse' },
-        ]}
+        links={siteNav()}
       />
 
       <main style={{ maxWidth: 960, margin: '0 auto', padding: 'clamp(40px, 6vw, 80px) 24px' }}>

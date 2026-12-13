@@ -388,7 +388,7 @@ export function SiteHeader({ palette, onToggleTheme, links, cta, onLogoClick, sh
           .si-hide-sm { display: none !important; }
           .si-nav-row { gap: 12px; }
         }
-        @media (max-width: 900px) {
+        @media (max-width: 1080px) {
           .si-nav-row .si-nav { display: none !important; }
           .si-burger { display: inline-flex !important; }
         }
@@ -413,35 +413,35 @@ export function studioCols(): { title: string; items: NavLink[] }[] {
   const yt = (k: 'mind' | 'mantra' | 'meditation') => STUDIOS.find((s) => s.key === k)!.subscribe;
   return [
     {
-      title: 'Soulful Mind Studio',
+      title: 'Courses & Mind Gym',
       items: [
-        { label: 'Home', href: '/' },
         { label: 'Meditation Course', href: '/meditation-course' },
         { label: 'Feelings & Emotions course', href: '/feelingsandemotioncourse' },
         { label: 'Kids Mind Gym', href: '/tiny-kids-transformations' },
-        { label: 'Plans & Pricing', href: '/pricing' },
-        { label: 'About membership', href: '/aboutmindgym' },
-        { label: 'YouTube channel', href: yt('mind') },
+        { label: 'Open the app', href: '/mindgym' },
+        { label: 'Videos on YouTube', href: yt('mind') },
       ],
     },
     {
-      title: 'Soulful Mantra Studio',
+      title: 'Mantras & Music',
       items: [
         { label: 'Mantras', href: '/mantras' },
-        { label: 'Mantra Pass', href: '/mantras/lifetime-pass' },
-        { label: 'YouTube channel', href: yt('mantra') },
-      ],
-    },
-    {
-      title: 'Soulful Meditation Studio',
-      items: [
         { label: 'Meditation Music', href: '/meditation-music' },
-        { label: 'Meditation Music Pass', href: '/meditation-music/lifetime-pass' },
-        { label: 'YouTube channel', href: yt('meditation') },
+        { label: 'Mantra YouTube', href: yt('mantra') },
+        { label: 'Music YouTube', href: yt('meditation') },
       ],
     },
     {
-      title: 'Contact & Legal',
+      title: 'Pricing',
+      items: [
+        { label: 'Membership plans', href: '/pricing' },
+        { label: 'About membership', href: '/aboutmindgym' },
+        { label: 'Mantra Pass', href: '/mantras/lifetime-pass' },
+        { label: 'Meditation Music Pass', href: '/meditation-music/lifetime-pass' },
+      ],
+    },
+    {
+      title: 'Help',
       items: [
         { label: 'About us', href: '/about-us' },
         { label: 'connect@skrmblissai.in', href: 'mailto:connect@skrmblissai.in' },
@@ -486,7 +486,7 @@ export function SiteFooter({ palette, brand, description, cols, youtubeUrl, what
               <SiteLogo palette={palette} size={brand ? 56 : 44} brand={brand} />
             </a>
             <p className="si-foot-desc" style={{ fontSize: 13.5, lineHeight: 1.7, margin: '0 0 16px', color: palette.INK2 }}>
-              {description ?? 'A sanctuary for a quieter mind, sacred sound, and braver ideas — Vedic mantras, daily mindfulness, courses, and digital tools made with care.'}
+              {description ?? 'Courses, a daily mind practice, mantras and calm music, made with care.'}
             </p>
             <div style={{ display: 'flex', gap: 10 }}>
               {socials.map((s) => (
@@ -574,10 +574,10 @@ export function SiteFooter({ palette, brand, description, cols, youtubeUrl, what
            middle. They are columns; lay them out as columns. */
         .si-foot-cols {
           display: grid;
-          grid-template-columns: repeat(3, minmax(150px, 1fr));
-          gap: 32px;
+          grid-template-columns: repeat(4, minmax(130px, 1fr));
+          gap: 24px;
           flex: 1;
-          max-width: 660px;
+          max-width: 740px;
         }
         /* iPad fell through to the original flex-wrap layout (the 2-column
            grid only kicked in below 640px), so each link column had no

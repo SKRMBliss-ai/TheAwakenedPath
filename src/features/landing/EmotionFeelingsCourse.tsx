@@ -15,6 +15,7 @@ import { usePageSeo } from '../../lib/seo';
 import { priceOf, product, refundOf } from '../catalog/catalog';
 import { useSiteTheme } from '../../lib/siteTheme';
 import { SiteHeader, SiteFooter } from '../../components/site/SiteChrome';
+import { siteNav } from '../../components/site/siteNav';
 import SacredGeometry from './components/SacredGeometry';
 import CursorGlow from './components/CursorGlow';
 import KidsChallengeCrossSell from './components/KidsChallengeCrossSell';
@@ -1048,16 +1049,7 @@ export default function EmotionFeelingsCourse() {
         <SiteHeader
           palette={palette}
           onToggleTheme={toggleTheme}
-          links={[
-            { label: 'Home', href: '/' },
-            { label: 'Mantra Studio', href: '/mantras', secondary: true },
-            { label: 'Overview', href: '#overview' },
-            { label: 'Course Journey', href: '#journey' },
-            { label: 'What’s Included', href: '#whats-included' },
-            { label: 'About the Guide', href: '#about-the-guide' },
-            { label: 'Why it works', href: '#stories' },
-            { label: 'FAQ', href: '#faq' },
-          ]}
+          links={siteNav()}
           cta={{
             label: 'Join the Course',
             href: '#pricing',

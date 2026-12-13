@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { ShieldCheck, Lock, LogIn } from 'lucide-react';
 import { usePageSeo } from '../../lib/seo';
 import { SiteHeader, SiteFooter } from '../../components/site/SiteChrome';
+import { siteNav } from '../../components/site/siteNav';
 import SiteBackdrop from '../../components/site/SiteBackdrop';
 import { useSiteTheme } from '../../lib/siteTheme';
 import { useAuth } from '../auth/AuthContext';
@@ -57,7 +58,7 @@ export default function EditorialIntelligenceView() {
     return (
       <div style={{ background: bg, color: ink, fontFamily: SANS, minHeight: '100vh', position: 'relative' }}>
         <SiteBackdrop />
-        <SiteHeader palette={palette} onToggleTheme={toggleTheme} links={[{ label: 'Home', href: '/' }]} />
+        <SiteHeader palette={palette} onToggleTheme={toggleTheme} links={siteNav()} />
         <main style={{ maxWidth: 560, margin: '80px auto', padding: '0 24px', textAlign: 'center' }}>
           <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(196,145,58,0.15)', border: '1.5px solid #C4913A', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
             <Lock size={28} color="#C4913A" />
@@ -100,13 +101,7 @@ export default function EditorialIntelligenceView() {
       <SiteHeader
         palette={palette}
         onToggleTheme={toggleTheme}
-        links={[
-          { label: 'Home', href: '/' },
-          { label: 'Knowledge Hub', href: '/knowledge' },
-          { label: 'Mantra Studio', href: '/mantras' },
-          { label: 'MindGym App', href: '/mindgym' },
-          { label: 'Feelings Course', href: '/feelingsandemotioncourse' },
-        ]}
+        links={siteNav()}
       />
 
       <main style={{ maxWidth: 1160, margin: '0 auto', padding: 'clamp(40px, 6vw, 80px) 24px' }}>

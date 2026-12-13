@@ -12,7 +12,8 @@ import { BookOpen, Repeat, ListMusic, FileText, Bell, MessageCircle, ShieldCheck
 import { usePageSeo } from '../../lib/seo';
 import { track } from '../../lib/analytics';
 import { useSiteTheme, type Palette } from '../../lib/siteTheme';
-import { SiteHeader, SiteFooter, studioCols, SERIF, SANS, type NavLink } from '../../components/site/SiteChrome';
+import { SiteHeader, SiteFooter, studioCols, SERIF, SANS } from '../../components/site/SiteChrome';
+import { siteNav } from '../../components/site/siteNav';
 import { studio } from '../../config/studios';
 import { useRazorpay } from '../../hooks/useRazorpay';
 import { usePaypal } from '../../hooks/usePaypal';
@@ -731,32 +732,14 @@ const MEDITATION_BRAND = {
   href: '/meditation-music',
 };
 
-/** Every main offering, so each studio's pages link to all the others. */
-const OFFERINGS_MENU: NavLink = {
-  label: 'Our offerings',
-  subItems: [
-    { label: 'Home: Soulful Mind Studio', sub: 'The main site', href: '/' },
-    { label: 'Mind Gym app', sub: 'Practice, journal, courses, mantras and music', href: '/aboutmindgym' },
-    { label: 'Feelings & Emotions course', sub: 'A guided course by Sim Katyal', href: '/feelingsandemotioncourse' },
-    { label: 'Kids Mind Gym', sub: 'Feelings, stories and games, ages 3 to 12', href: '/tiny-kids-transformations' },
-    { label: 'Mantras', sub: 'Sacred Indian mantras, with meaning', href: '/mantras' },
-    { label: 'Meditation Music', sub: 'Calm, sleep and deep practice', href: '/meditation-music' },
-  ],
-};
-
-function Header({ palette, toggle, home, studio = 'mantra' }: { palette: Palette; toggle: () => void; home: boolean; studio?: 'mantra' | 'meditation' }) {
-  const base = home ? '' : PAGE;
+function Header({ palette, toggle, studio = 'mantra' }: { palette: Palette; toggle: () => void; studio?: 'mantra' | 'meditation' }) {
   if (studio === 'meditation') {
     return (
       <SiteHeader
         palette={palette}
         onToggleTheme={toggle}
         brand={MEDITATION_BRAND}
-        links={[
-          { label: 'Music', href: '/meditation-music#library' },
-          { label: 'Questions', href: '/meditation-music/lifetime-pass#faq', secondary: true },
-          OFFERINGS_MENU,
-        ]}
+        links={siteNav()}
         cta={{ label: 'Meditation Music Pass →', href: MUSIC_PASS_PATH, onClick: () => t('MUSIC_HEADER_CTA') }}
       />
     );
@@ -766,12 +749,7 @@ function Header({ palette, toggle, home, studio = 'mantra' }: { palette: Palette
       palette={palette}
       onToggleTheme={toggle}
       brand={MANTRA_BRAND}
-      links={[
-        { label: 'Mantra Library', href: `${base}#library` },
-        { label: 'How to begin', href: `${base}#begin`, secondary: true },
-        { label: 'Questions', href: `${base}#faq`, secondary: true },
-        OFFERINGS_MENU,
-      ]}
+      links={siteNav()}
       cta={{ label: 'Mantra Pass →', href: PASS_PATH, onClick: () => t('MANTRA_HEADER_CTA') }}
     />
   );
@@ -837,7 +815,7 @@ function MantraHub() {
   return (
     <div className="min-h-screen w-full antialiased" style={{ fontFamily: SANS, background: palette.BG, color: palette.INK, overflowX: 'hidden' }}>
       <PageStyles palette={palette} />
-      <Header palette={palette} toggle={toggle} home />
+      <Header palette={palette} toggle={toggle} />
 
       {/* Hero */}
       {/* Full-width brand film on top. Silent; muted + playsInline so phones autoplay it. */}
@@ -1075,7 +1053,7 @@ function MantraDetail({ m }: { m: Mantra }) {
   return (
     <div className="min-h-screen w-full antialiased" style={{ fontFamily: SANS, background: palette.BG, color: palette.INK, overflowX: 'hidden' }}>
       <PageStyles palette={palette} />
-      <Header palette={palette} toggle={toggle} home={false} />
+      <Header palette={palette} toggle={toggle} />
 
       <main style={{ ...sec, paddingTop: 'clamp(28px, 4vw, 44px)' }}>
         <div style={wrap}>
@@ -1224,7 +1202,7 @@ function MantraPassSales() {
   return (
     <div className="min-h-screen w-full antialiased" style={{ fontFamily: SANS, background: palette.BG, color: palette.INK, overflowX: 'hidden', paddingBottom: 84 }}>
       <PageStyles palette={palette} />
-      <Header palette={palette} toggle={toggle} home={false} />
+      <Header palette={palette} toggle={toggle} />
 
       <nav aria-label="Back" style={{ ...wrap, padding: '10px 20px 0' }}>
         <a href={PAGE} onClick={() => t('MANTRA_PASS_BACK')} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 44, color: palette.PURPLE_STRONG, fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>
@@ -1493,7 +1471,7 @@ function MantraPassOrder() {
   return (
     <div className="min-h-screen w-full antialiased" style={{ fontFamily: SANS, background: palette.BG, color: palette.INK, overflowX: 'hidden' }}>
       <PageStyles palette={palette} />
-      <Header palette={palette} toggle={toggle} home={false} />
+      <Header palette={palette} toggle={toggle} />
       <main style={{ ...sec, paddingTop: 'clamp(24px, 4vw, 44px)' }}>
         <nav aria-label="Breadcrumb" style={{ maxWidth: 1000, margin: '0 auto 16px', fontSize: 13, color: palette.INK2 }}>
           <a href={PASS_PATH} style={{ color: palette.PURPLE_STRONG, fontWeight: 600, display: 'inline-block', padding: '6px 0' }}>← Back to the Mantra Pass</a>
@@ -1555,7 +1533,7 @@ function MusicPassSales() {
   return (
     <div className="min-h-screen w-full antialiased" style={{ fontFamily: SANS, background: palette.BG, color: palette.INK, overflowX: 'hidden', paddingBottom: 84 }}>
       <PageStyles palette={palette} />
-      <Header palette={palette} toggle={toggle} home={false} studio="meditation" />
+      <Header palette={palette} toggle={toggle} studio="meditation" />
 
       <nav aria-label="Back" style={{ ...wrap, padding: '10px 20px 0' }}>
         <a href="/meditation-music" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 44, color: palette.PURPLE_STRONG, fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>
@@ -1747,7 +1725,7 @@ function MusicHub() {
   return (
     <div className="min-h-screen w-full antialiased" style={{ fontFamily: SANS, background: palette.BG, color: palette.INK, overflowX: 'hidden' }}>
       <PageStyles palette={palette} />
-      <Header palette={palette} toggle={toggle} home={false} studio="meditation" />
+      <Header palette={palette} toggle={toggle} studio="meditation" />
 
       <header style={{ position: 'relative', overflow: 'hidden', background: '#14202A', color: '#FFFFFF', padding: 'clamp(36px, 6vw, 80px) clamp(16px, 5vw, 96px)' }}>
         <video ref={heroVideo} autoPlay muted playsInline preload="auto" poster="/SoulfulStudios/Meditation/banner.webp" aria-hidden="true"
