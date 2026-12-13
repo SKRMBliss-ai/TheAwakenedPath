@@ -194,7 +194,7 @@ export default function MeditationCourseSales() {
             <div className="mcs-fg" style={{ position: 'relative', zIndex: 1 }}>
               <div className="mcs-media">
                 <img className="mcs-poster" src={`${IMG}/ritual-objects.webp`} width={1600} height={640} alt="" aria-hidden="true" />
-                <video src={`${IMG}/hero.mp4`} poster={`${IMG}/ritual-objects.webp`} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" tabIndex={-1} />
+                <video src={`${IMG}/calm-loop.mp4`} poster={`${IMG}/ritual-objects.webp`} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" tabIndex={-1} />
                 <img className="mcs-obj" src={`${IMG}/bowl.webp`} width={520} height={429} alt="A singing bowl" style={{ width: '30%', left: '5%', bottom: '5%' }} loading="eager" />
                 <img className="mcs-obj" src={`${IMG}/candle-on.webp`} width={800} height={667} alt="A lit candle" style={{ width: '24%', right: '6%', bottom: '4%' }} loading="eager" />
               </div>

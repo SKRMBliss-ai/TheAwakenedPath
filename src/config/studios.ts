@@ -85,7 +85,7 @@ export const STUDIOS: Studio[] = [
     subscribe: `${yt('@SoulfulMusicStudiio')}?sub_confirmation=1`,
     channelLine: 'Meditation music for calm, sleep and deep practice.',
     accent: '#3F7F86',
-    logo: '/SoulfulStudios/Meditation/emblem.webp',
+    logo: '/SoulfulStudios/Meditation/music-emblem.webp',
     images: [{ src: '/SoulfulStudios/Meditation/bowl.webp', alt: 'A glowing singing bowl with a lotus', contain: true }],
     offerings: [
       { label: 'Meditation music', line: 'Tracks for calm, sleep and deep practice. Also a playlist inside the Mind Gym web app.', learn: '/meditation-music', open: { label: 'Open web app', href: '/mindgym' } },

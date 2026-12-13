@@ -727,8 +727,8 @@ function MantraFooter({ palette }: { palette: Palette }) {
 const MEDITATION_BRAND = {
   name: 'Soulful Music Studio',
   tagline: 'Where stillness awakens awareness',
-  logoLight: '/SoulfulStudios/Meditation/emblem.webp',
-  logoDark: '/SoulfulStudios/Meditation/emblem.webp',
+  logoLight: '/SoulfulStudios/Meditation/music-emblem.webp',
+  logoDark: '/SoulfulStudios/Meditation/music-emblem.webp',
   href: '/meditation-music',
 };
 
@@ -1547,7 +1547,7 @@ function MusicPassSales() {
             boxShadow: palette.isDark ? '0 30px 70px rgba(0,0,0,.55)' : '0 30px 70px rgba(122,95,68,.28)' }}>
             <div style={{ borderRadius: 18, overflow: 'hidden' }}>
               <div style={{ background: '#F7F1E6', padding: 'clamp(18px, 4vw, 40px)', display: 'grid', placeItems: 'center' }}>
-                <img src="/SoulfulStudios/Meditation/emblem.webp" alt="Soulful Music Studio emblem" width={480} height={480}
+                <img src="/SoulfulStudios/Meditation/music-emblem.webp" alt="Soulful Music Studio emblem" width={480} height={480}
                   style={{ width: 'min(100%, 380px)', height: 'auto', aspectRatio: '1 / 1', display: 'block' }} />
               </div>
             </div>
@@ -1728,15 +1728,15 @@ function MusicHub() {
       <Header palette={palette} toggle={toggle} studio="meditation" />
 
       <header style={{ position: 'relative', overflow: 'hidden', background: '#14202A', color: '#FFFFFF', padding: 'clamp(36px, 6vw, 80px) clamp(16px, 5vw, 96px)' }}>
-        <video ref={heroVideo} autoPlay muted playsInline preload="auto" poster="/SoulfulStudios/Meditation/banner.webp" aria-hidden="true"
+        <video ref={heroVideo} autoPlay muted playsInline preload="auto" poster="/SoulfulStudios/Meditation/music-poster.webp" aria-hidden="true"
           onEnded={() => setHeroDone(true)} onError={() => setHeroDone(true)}
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: heroDone ? 0.6 : 1, filter: heroDone ? 'blur(7px)' : 'none', transform: heroDone ? 'scale(1.06)' : 'none', transition: 'opacity 1s ease, filter 1s ease, transform 1s ease' }}>
-          <source src="/SoulfulStudios/Meditation/hero.mp4" type="video/mp4" />
+          <source src="/SoulfulStudios/Meditation/music-hero.mp4" type="video/mp4" />
         </video>
         <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(10,20,28,.35), rgba(10,20,28,.7))', opacity: heroDone ? 1 : 0, transition: 'opacity 1s ease' }} />
         <div style={{ ...wrap, position: 'relative', maxWidth: 900, textAlign: 'center', opacity: heroDone ? 1 : 0, transform: heroDone ? 'none' : 'translateY(10px)',
           transition: 'opacity 1s ease, transform 1s ease', pointerEvents: heroDone ? 'auto' : 'none' }} aria-hidden={!heroDone}>
-          <img src="/SoulfulStudios/Meditation/emblem.webp" alt="Soulful Music Studio" width={132} height={132}
+          <img src="/SoulfulStudios/Meditation/music-emblem.webp" alt="Soulful Music Studio" width={132} height={132}
             style={{ width: 132, height: 132, display: 'block', margin: '0 auto 18px', borderRadius: '50%', boxShadow: '0 10px 30px rgba(0,0,0,.45)' }} />
           <span style={{ display: 'block', fontSize: 12, fontWeight: 800, letterSpacing: '0.22em', textTransform: 'uppercase', color: '#E9C98A', marginBottom: 10 }}>@SoulfulMusicStudiio</span>
           <h1 style={{ fontFamily: SERIF, fontSize: 'clamp(38px, 6vw, 70px)', fontWeight: 400, lineHeight: 1.08, letterSpacing: '-0.02em', margin: '0 0 12px', color: '#FFFFFF' }}>
