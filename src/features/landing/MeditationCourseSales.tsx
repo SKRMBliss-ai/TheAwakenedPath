@@ -140,28 +140,27 @@ export default function MeditationCourseSales() {
         .mcs-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
         .mcs-details summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
         .mcs-btn:focus-visible, .mcs-details summary:focus-visible { outline: 2px solid ${accent}; outline-offset: 3px; }
-        .mcs-hero { display: grid; gap: clamp(28px, 5vw, 56px); grid-template-columns: 1.05fr 0.95fr; align-items: center; position: relative; }
-        .mcs-glow { position: absolute; inset: -10% -6%; z-index: 0; pointer-events: none; transition: filter .5s ease; filter: blur(0);
-          background: radial-gradient(ellipse at 78% 40%, ${isDark ? 'rgba(196,145,58,0.22)' : 'rgba(196,145,58,0.26)'}, transparent 60%), radial-gradient(ellipse at 10% 80%, ${isDark ? 'rgba(120,80,170,0.25)' : 'rgba(74,50,96,0.12)'}, transparent 55%); }
-        .mcs-hero:has(.mcs-fg:hover) .mcs-glow { filter: blur(14px); }
-        .mcs-media { position: relative; border-radius: 28px; overflow: hidden; border: 1px solid ${borderC}; aspect-ratio: 5 / 4; background: #1b1424; box-shadow: 0 24px 60px rgba(30,15,50,${isDark ? '0.55' : '0.22'}); }
-        .mcs-media video, .mcs-media img.mcs-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-        .mcs-media .mcs-obj { position: absolute; pointer-events: none; filter: drop-shadow(0 8px 14px rgba(0,0,0,.4)); }
-        .mcs-facts { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+        .mcs-hero { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: min(86vh, 760px); text-align: center; background: ${isDark ? '#141019' : '#EFE5D4'}; }
+        .mcs-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(3px) saturate(1.05); transform: scale(1.06); }
+        .mcs-veil { position: absolute; inset: 0; background: radial-gradient(ellipse 68% 62% at 50% 44%, ${isDark ? 'rgba(13,10,18,0.86), rgba(13,10,18,0.55) 70%, rgba(13,10,18,0.35)' : 'rgba(250,245,235,0.92), rgba(250,245,235,0.66) 68%, rgba(250,245,235,0.18)'} 100%), linear-gradient(to bottom, transparent 74%, ${pageBg} 100%); }
+        .mcs-obj { position: absolute; z-index: 1; pointer-events: none; filter: drop-shadow(0 14px 20px rgba(60,35,10,.35)); }
+        .mcs-title { font-family: ${SERIF}; font-weight: 600; font-size: clamp(42px, 6.2vw, 80px); line-height: 1.04; letter-spacing: -0.015em; color: ${ink}; margin: 18px 0 0; text-shadow: 0 2px 22px ${isDark ? 'rgba(0,0,0,0.6)' : 'rgba(255,250,240,0.9)'}; }
+        .mcs-title em { display: block; font-style: italic; font-weight: 600; color: transparent; background: linear-gradient(100deg, ${isDark ? '#F3D08A, #C4913A 55%, #F3D08A' : '#4A3260, #8A5A1E 55%, #4A3260'}); -webkit-background-clip: text; background-clip: text; text-shadow: none; padding: 0 0.12em 0.1em; }
+        .mcs-rule { width: 88px; height: 2px; margin: 18px auto 0; background: linear-gradient(90deg, transparent, ${GOLD}, transparent); }
+        .mcs-hero .mcs-actions { justify-content: center; }
+        .mcs-facts { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
         .mcs-facts li { border: 1px solid ${borderC}; background: ${cardBg}; border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 600; }
         @media (max-width: 860px) { .mcs-facts { justify-content: center; } }
         .mcs-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: none; align-items: center; justify-content: space-between; gap: 12px;
           padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: ${isDark ? 'rgba(13,10,18,0.92)' : 'rgba(249,245,239,0.94)'}; backdrop-filter: blur(10px); border-top: 1px solid ${borderC}; transform: translateY(110%); transition: transform .3s ease; }
         .mcs-bar.on { transform: none; }
         @media (max-width: 860px) {
-          .mcs-hero { grid-template-columns: 1fr; text-align: center; }
-          .mcs-hero .mcs-actions { justify-content: center; }
-          .mcs-glow { filter: blur(6px); }
-          .mcs-hero:has(.mcs-fg:hover) .mcs-glow { filter: blur(6px); }
+          .mcs-hero { min-height: 0; }
+          .mcs-obj { opacity: .9; }
           .mcs-bar { display: flex; padding-right: 84px; }
           .mcs-pad { padding-bottom: 76px; }
         }
-        @media (prefers-reduced-motion: reduce) { .mcs-media video { display: none; } .mcs-btn, .mcs-glow, .mcs-bar { transition: none; } }
+        @media (prefers-reduced-motion: reduce) { video.mcs-bg { display: none; } .mcs-btn, .mcs-bar { transition: none; } }
       `}</style>
 
       <style>{VISUALS_CSS}</style>
@@ -171,34 +170,29 @@ export default function MeditationCourseSales() {
       </div>
 
       <main className="mcs-pad" style={{ position: 'relative', zIndex: 2 }}>
-        {/* 1 · Hero */}
-        <section style={{ ...shell, paddingTop: 'clamp(32px, 5vw, 64px)', paddingBottom: 'clamp(40px, 6vw, 72px)' }}>
-          <div className="mcs-hero">
-            <div className="mcs-glow" aria-hidden="true" />
-            <div className="mcs-fg" style={{ position: 'relative', zIndex: 1 }}>
-              <p style={eyebrow}>The Meditation Course · by Sim Katyal</p>
-              <h1 style={{ ...h2, fontSize: 'clamp(40px, 6vw, 70px)', margin: '14px 0 0', lineHeight: 1.05 }}>Your mind is a muscle. Train it.</h1>
-              <p style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 'clamp(21px, 2.6vw, 28px)', color: accent, margin: '12px 0 0' }}>We train our bodies. When did you last train your focus?</p>
-              <p style={{ ...body, fontSize: 18, maxWidth: 560, margin: '18px auto 0 0' }}>
-                A step-by-step course you practise in the app. 10 to 15 minutes a day, from counting backwards to ten minutes of mental silence.
-              </p>
-              <ul className="mcs-facts">
-                {['10 to 15 min a day', '7-day starter week', '10 levels to unlock'].map((f) => <li key={f}>{f}</li>)}
-              </ul>
-              <div className="mcs-actions" style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 28 }}>
-                <a className="mcs-btn mcs-cta" href={BUY.href} style={btn}>{BUY.label} →</a>
-                <a className="mcs-btn" href="#try" style={btnGhost}>Try 30 seconds free</a>
-              </div>
-              <p style={{ ...body, fontSize: 14.5, marginTop: 16 }}>{BUY.priceLine()}<br />{BUY.memberLine()}</p>
+        {/* 1 · Hero: the calm loop, softly blurred, with the headline on it */}
+        <section className="mcs-hero">
+          <img className="mcs-bg" src={`${IMG}/ritual-objects.webp`} width={1600} height={640} alt="" aria-hidden="true" />
+          <video className="mcs-bg" src={`${IMG}/calm-loop.mp4`} poster={`${IMG}/ritual-objects.webp`} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" tabIndex={-1} />
+          <div className="mcs-veil" aria-hidden="true" />
+          <img className="mcs-obj" src={`${IMG}/bowl.webp`} width={520} height={429} alt="" aria-hidden="true" style={{ width: 'clamp(90px, 17vw, 260px)', height: 'auto', left: '3%', bottom: '4%' }} loading="eager" />
+          <img className="mcs-obj" src={`${IMG}/candle-on.webp`} width={800} height={667} alt="" aria-hidden="true" style={{ width: 'clamp(84px, 14vw, 220px)', height: 'auto', right: '3%', bottom: '3%' }} loading="eager" />
+          <div style={{ position: 'relative', zIndex: 2, maxWidth: 960, padding: 'clamp(40px, 6vw, 76px) 22px clamp(96px, 12vw, 120px)' }}>
+            <p style={eyebrow}>The Meditation Course · by Sim Katyal</p>
+            <h1 className="mcs-title">Your mind is a muscle. <em>Train it.</em></h1>
+            <div className="mcs-rule" aria-hidden="true" />
+            <p style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 'clamp(22px, 3vw, 32px)', color: accent, margin: '16px 0 0' }}>We train our bodies. When did you last train your focus?</p>
+            <p style={{ ...body, fontSize: 18, maxWidth: 560, margin: '16px auto 0', color: ink }}>
+              A step-by-step course you practise in the app. 10 to 15 minutes a day, from counting backwards to ten minutes of mental silence.
+            </p>
+            <ul className="mcs-facts">
+              {['10 to 15 min a day', '7-day starter week', '10 levels to unlock'].map((f) => <li key={f}>{f}</li>)}
+            </ul>
+            <div className="mcs-actions" style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 28 }}>
+              <a className="mcs-btn mcs-cta" href={BUY.href} style={btn}>{BUY.label} →</a>
+              <a className="mcs-btn" href="#try" style={{ ...btnGhost, background: cardBg }}>Try 30 seconds free</a>
             </div>
-            <div className="mcs-fg" style={{ position: 'relative', zIndex: 1 }}>
-              <div className="mcs-media">
-                <img className="mcs-poster" src={`${IMG}/ritual-objects.webp`} width={1600} height={640} alt="" aria-hidden="true" />
-                <video src={`${IMG}/calm-loop.mp4`} poster={`${IMG}/ritual-objects.webp`} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" tabIndex={-1} />
-                <img className="mcs-obj" src={`${IMG}/bowl.webp`} width={520} height={429} alt="A singing bowl" style={{ width: '30%', left: '5%', bottom: '5%' }} loading="eager" />
-                <img className="mcs-obj" src={`${IMG}/candle-on.webp`} width={800} height={667} alt="A lit candle" style={{ width: '24%', right: '6%', bottom: '4%' }} loading="eager" />
-              </div>
-            </div>
+            <p style={{ ...body, fontSize: 14.5, marginTop: 16, color: ink }}>{BUY.priceLine()}<br />{BUY.memberLine()}</p>
           </div>
         </section>
 
