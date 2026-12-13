@@ -747,11 +747,11 @@ const LandingPage = ({ onSelectShruti, onSelectSmriti, isDarkMode }: {
             <p className="header-mission" style={{ margin: '0 auto 0.75rem', maxWidth: 540 }}>
               Bridging technology and spirituality — empowering individuals through digital innovation and inner awakening.
             </p>
-            <a className="header-yt" href="https://www.youtube.com/@soulfulIntelligenceStudio" target="_blank" rel="noreferrer">
+            <a className="header-yt" href="https://www.youtube.com/@soulfulmindstudiio" target="_blank" rel="noreferrer">
               <svg viewBox="0 0 24 24">
                 <path d="M21.582,6.186c-0.23-0.86-0.908-1.538-1.768-1.768C18.254,4,12,4,12,4S5.746,4,4.186,4.418 C3.326,4.648,2.648,5.326,2.418,6.186C2,7.746,2,12,2,12s0,4.254,0.418,5.814c0.23,0.86,0.908,1.538,1.768,1.768 C5.746,20,12,20,12,20s6.254,0,7.814-0.418c0.86-0.23,1.538-0.908,1.768-1.768C22,16.254,22,12,22,12S22,7.746,21.582,6.186z M9.999,15.5v-7l6.5,3.5L9.999,15.5z" />
               </svg>
-              @soulfulIntelligenceStudio
+              @soulfulmindstudiio
             </a>
           </header>
 
@@ -857,7 +857,7 @@ const LandingPage = ({ onSelectShruti, onSelectSmriti, isDarkMode }: {
           <span className="about-us-eyebrow">About Us</span>
           <h2 className="about-us-heading">Two souls, one studio</h2>
           <p className="about-us-body">
-            <strong>Soulful Intelligence Studio</strong> is built by two souls — two sides of the same coin.
+            <strong>Soulful Mind Studio</strong> is built by two souls — two sides of the same coin.
             One brings the systems and the craft; the other brings the presence and the stillness.
             Together, technology and inner awareness meet.
           </p>

@@ -669,7 +669,7 @@ const DAILY_SUBJECTS = [
     'Every time you catch yourself — that is the practice.',   // Sat
 ];
 
-// Daily YouTube rotation (Sun->Sat) from Soulful Intelligence Studio.
+// Daily YouTube rotation (Sun->Sat) from Soulful Mind Studio.
 const DAILY_VIDEO_ROTATION = [
     { id: "rLXnxzq_Dlk", title: "The Witness Practice", focus: "Return to the watcher behind thought." },
     { id: "cGfM9JwzY8s", title: "Relax and Release", focus: "Soften resistance and let the moment move through." },
@@ -759,7 +759,7 @@ async function fetchPlaylistVideoIds(youtubeKey, playlistId, headers) {
         .filter(Boolean);
 }
 
-async function resolveUploadsPlaylistId(youtubeKey, handle, fallbackQuery = 'Soulful Intelligence Studio') {
+async function resolveUploadsPlaylistId(youtubeKey, handle, fallbackQuery = 'Soulful Mind Studio') {
     const ua = { 'User-Agent': 'MindGym/1.0' };
     const channelsUrl = `https://www.googleapis.com/youtube/v3/channels?part=contentDetails&forHandle=${encodeURIComponent(handle)}&key=${encodeURIComponent(youtubeKey)}`;
     const channelsData = await httpsGetJsonWithHeaders(channelsUrl, ua);
@@ -800,7 +800,7 @@ exports.getLatestVideos = onRequest({ secrets: [youtubeApiKey], cors: true }, as
     // Mind Studio channel exactly as before. Each channel has its own cache doc,
     // and only the Mind channel uses the curated playlists and pinned course ids.
     // Three channels: ?channel=mantra (Soulful Mantras Studio), ?channel=meditation
-    // (Soulful Meditation Studio), anything else is Soulful Mind Studio. Each has its
+    // (Soulful Music Studio), anything else is Soulful Mind Studio. Each has its
     // own cache doc; only Mind uses the curated playlists and pinned course ids.
     const isMantraChannel = req.query.channel === 'mantra';
     const isMeditationChannel = req.query.channel === 'meditation';
@@ -1134,7 +1134,7 @@ async function getDailyYoutubeVideo(youtubeKey, firestoreDb) {
         // Fallback: resolve channel via search endpoint if forHandle fails/returns none.
         if (!uploadsPlaylistId) {
             console.log('[YouTube] Handle lookup returned no uploads playlist, trying search fallback.');
-            const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&maxResults=1&q=${encodeURIComponent('Soulful Intelligence Studio')}&key=${encodeURIComponent(youtubeKey)}`;
+            const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&maxResults=1&q=${encodeURIComponent('Soulful Music Studio')}&key=${encodeURIComponent(youtubeKey)}`;
             const searchData = await httpsGetJsonWithHeaders(searchUrl, {
                 'User-Agent': 'MindGym/1.0'
             });
@@ -2940,7 +2940,7 @@ exports.previewReminderEmail = onRequest({
                                 <!-- Thumbnail with play button overlay -->
                                 <div style="position:relative;line-height:0;border-radius:10px;overflow:hidden;">
                                     <a href="${videoUrl}" target="_blank" rel="noopener noreferrer" style="display:block;line-height:0;">
-                                        <img src="${videoThumb}" alt="Today's Soulful Intelligence Studio video" style="display:block;width:100%;max-width:100%;border-radius:10px;border:1px solid rgba(184,151,58,0.25);" />
+                                        <img src="${videoThumb}" alt="Today's Soulful Music Studio video" style="display:block;width:100%;max-width:100%;border-radius:10px;border:1px solid rgba(184,151,58,0.25);" />
                                     </a>
                                     <a href="${videoUrl}" target="_blank" rel="noopener noreferrer"
                                        style="position:absolute;top:50%;left:50%;margin-top:-40px;margin-left:-40px;
@@ -2954,7 +2954,7 @@ exports.previewReminderEmail = onRequest({
                                                      margin-top:25px;margin-left:6px;vertical-align:top;"></span>
                                     </a>
                                 </div>
-                                <p style="font-size:15px;line-height:1.7;color:#2E261C;margin:14px 0 0;">Watch on YouTube: <a href="${videoUrl}" style="color:#8B6A1A;text-decoration:none;font-weight:600;">Soulful Intelligence Studio ↗</a></p>
+                                <p style="font-size:15px;line-height:1.7;color:#2E261C;margin:14px 0 0;">Watch on YouTube: <a href="${videoUrl}" style="color:#8B6A1A;text-decoration:none;font-weight:600;">Soulful Music Studio ↗</a></p>
                             </div>
                         </td>
                     </tr>
@@ -3124,7 +3124,7 @@ const emailFooter = ({ dark = false } = {}) => `
       By <a href="https://www.skrmblissai.in/twinsouls" style="color:#B8973A;text-decoration:none;">Twin Souls</a> &nbsp;&middot;&nbsp;
       <a href="https://www.youtube.com/@SoulfulMusicStudiio?sub_confirmation=1" style="color:#B8973A;text-decoration:none;">
         <img src="https://img.icons8.com/material-rounded/24/B8973A/youtube-play.png" style="width:14px;height:14px;vertical-align:middle;margin-right:2px;" alt="YouTube" />
-        Soulful Intelligence Studio
+        Soulful Music Studio
       </a>
     </p>`;
 
@@ -3900,7 +3900,7 @@ function buildWeeklyEssayHtml(essay, userId, trackEmail, blastId) {
                            margin-top:25px;margin-left:6px;vertical-align:top;"></span>
             </a>
           </div>
-          <p style="font-size:15px;line-height:1.7;color:#2E261C;margin:14px 0 0;font-family:Georgia,serif;">Watch on YouTube: <a href="${click(essay.sourceUrl)}" style="color:#8B6A1A;text-decoration:none;font-weight:600;">Soulful Intelligence Studio &#8599;</a></p>
+          <p style="font-size:15px;line-height:1.7;color:#2E261C;margin:14px 0 0;font-family:Georgia,serif;">Watch on YouTube: <a href="${click(essay.sourceUrl)}" style="color:#8B6A1A;text-decoration:none;font-weight:600;">Soulful Mind Studio &#8599;</a></p>
         </div>
       </td></tr>
 
@@ -4406,7 +4406,7 @@ async function runReminderLogic(apiKey, youtubeKey, force = false) {
                                 <!-- Thumbnail with play button overlay -->
                                 <div style="position:relative;line-height:0;border-radius:10px;overflow:hidden;">
                                     <a href="https://us-central1-awakened-path-2026.cloudfunctions.net/emailClickTracker?blastId=DAILY_REMINDER&email={{USER_EMAIL_TRACK}}&url=${encodeURIComponent(videoUrl)}" target="_blank" rel="noopener noreferrer" style="display:block;line-height:0;">
-                                        <img src="${videoThumb}" alt="Today's Soulful Intelligence Studio video" style="display:block;width:100%;max-width:100%;border-radius:10px;border:1px solid rgba(184,151,58,0.25);" />
+                                        <img src="${videoThumb}" alt="Today's Soulful Music Studio video" style="display:block;width:100%;max-width:100%;border-radius:10px;border:1px solid rgba(184,151,58,0.25);" />
                                     </a>
                                     <a href="https://us-central1-awakened-path-2026.cloudfunctions.net/emailClickTracker?blastId=DAILY_REMINDER&email={{USER_EMAIL_TRACK}}&url=${encodeURIComponent(videoUrl)}"
                                        target="_blank" rel="noopener noreferrer"
@@ -4421,7 +4421,7 @@ async function runReminderLogic(apiKey, youtubeKey, force = false) {
                                                      margin-top:25px;margin-left:6px;vertical-align:top;"></span>
                                     </a>
                                 </div>
-                                <p style="font-size:15px;line-height:1.7;color:#2E261C;margin:14px 0 0;">Watch on YouTube: <a href="https://us-central1-awakened-path-2026.cloudfunctions.net/emailClickTracker?blastId=DAILY_REMINDER&email={{USER_EMAIL_TRACK}}&url=${encodeURIComponent(videoUrl)}" style="color:#8B6A1A;text-decoration:none;font-weight:600;">Soulful Intelligence Studio ↗</a></p>
+                                <p style="font-size:15px;line-height:1.7;color:#2E261C;margin:14px 0 0;">Watch on YouTube: <a href="https://us-central1-awakened-path-2026.cloudfunctions.net/emailClickTracker?blastId=DAILY_REMINDER&email={{USER_EMAIL_TRACK}}&url=${encodeURIComponent(videoUrl)}" style="color:#8B6A1A;text-decoration:none;font-weight:600;">Soulful Music Studio ↗</a></p>
                             </div>
                         </td>
                     </tr>

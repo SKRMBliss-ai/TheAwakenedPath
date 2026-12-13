@@ -102,7 +102,7 @@ export const SignInScreen = () => {
                 <div className="w-20 h-20 mb-4 rounded-full shadow-xl flex items-center justify-center overflow-hidden">
                     <img
                         src={SI_LOGO_SRC}
-                        alt="Soulful Intelligence Studio"
+                        alt="Soulful Mind Studio"
                         className="w-full h-full object-contain rounded-full"
                     />
                 </div>

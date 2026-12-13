@@ -30,7 +30,7 @@ export default function ContentHub() {
 
   usePageSeo({
     title: 'Mindfulness & Presence Knowledge Hub | SKRM Bliss AI',
-    description: 'Explore authoritative guides, masterclasses, and definitions on meditation, presence, witness consciousness, and emotional regulation by Soulful Intelligence Studio.',
+    description: 'Explore authoritative guides, masterclasses, and definitions on meditation, presence, witness consciousness, and emotional regulation by Soulful Mind Studio.',
     url: 'https://www.skrmblissai.in/guides',
     image: 'https://www.skrmblissai.in/og/guides.png',
     jsonLd: {
@@ -40,7 +40,7 @@ export default function ContentHub() {
       url: 'https://www.skrmblissai.in/guides',
       publisher: {
         '@type': 'Organization',
-        name: 'Soulful Intelligence Studio',
+        name: 'Soulful Mind Studio',
         url: 'https://www.skrmblissai.in',
       },
     },

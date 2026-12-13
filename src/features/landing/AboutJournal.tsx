@@ -251,7 +251,7 @@ export default function AboutJournal() {
                 applicationCategory: 'HealthApplication',
                 operatingSystem: 'Web, any modern browser',
                 description: 'A daily self-help practice for a calmer mind: a one-minute practice with no sign-up, feeling scores from 1 to 10, an AI guide that remembers recent sessions, a visible path and a gentle streak. Not therapy or medical care.',
-                publisher: { '@type': 'Organization', name: 'Soulful Intelligence Studio', url: 'https://www.skrmblissai.in' },
+                publisher: { '@type': 'Organization', name: 'Soulful Mind Studio', url: 'https://www.skrmblissai.in' },
             },
             {
                 '@context': 'https://schema.org',

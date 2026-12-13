@@ -182,7 +182,7 @@ export default function KidsChallenge() {
         teaches: ['Emotional awareness for children', 'Self-regulation', 'Kindness and thoughtful choices'],
         provider: {
           '@type': 'Organization',
-          name: 'Soulful Intelligence Studio',
+          name: 'Soulful Mind Studio',
           url: 'https://www.skrmblissai.in',
         },
         hasCourseInstance: {

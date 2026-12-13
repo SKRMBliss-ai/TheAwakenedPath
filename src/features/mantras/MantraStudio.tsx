@@ -694,7 +694,7 @@ function PageStyles({ palette }: { palette: Palette }) {
 }
 
 
-/** Footer for the meditation music pages: Soulful Meditation Studio's brand, the shared studio columns. */
+/** Footer for the meditation music pages: Soulful Music Studio's brand, the shared studio columns. */
 function MusicFooter({ palette }: { palette: Palette }) {
   return (
     <SiteFooter
@@ -725,7 +725,7 @@ function MantraFooter({ palette }: { palette: Palette }) {
 }
 
 const MEDITATION_BRAND = {
-  name: 'Soulful Meditation Studio',
+  name: 'Soulful Music Studio',
   tagline: 'Where stillness awakens awareness',
   logoLight: '/SoulfulStudios/Meditation/emblem.webp',
   logoDark: '/SoulfulStudios/Meditation/emblem.webp',
@@ -1508,7 +1508,7 @@ function MusicPassSales() {
   const { palette, toggle } = useSiteTheme();
   const url = 'https://www.skrmblissai.in/meditation-music/lifetime-pass';
   usePageSeo({
-    title: 'Meditation Music Pass: Calm, Sleep & Deep Practice | Soulful Meditation Studio',
+    title: 'Meditation Music Pass: Calm, Sleep & Deep Practice | Soulful Music Studio',
     description: 'One payment for all our meditation music, with loop, playlists by mood and a sleep timer. No subscription.',
     url,
     image: 'https://www.skrmblissai.in/og/meditation-music.jpg',
@@ -1547,13 +1547,13 @@ function MusicPassSales() {
             boxShadow: palette.isDark ? '0 30px 70px rgba(0,0,0,.55)' : '0 30px 70px rgba(122,95,68,.28)' }}>
             <div style={{ borderRadius: 18, overflow: 'hidden' }}>
               <div style={{ background: '#F7F1E6', padding: 'clamp(18px, 4vw, 40px)', display: 'grid', placeItems: 'center' }}>
-                <img src="/SoulfulStudios/Meditation/emblem.webp" alt="Soulful Meditation Studio emblem" width={480} height={480}
+                <img src="/SoulfulStudios/Meditation/emblem.webp" alt="Soulful Music Studio emblem" width={480} height={480}
                   style={{ width: 'min(100%, 380px)', height: 'auto', aspectRatio: '1 / 1', display: 'block' }} />
               </div>
             </div>
             <figcaption style={{ textAlign: 'center', paddingTop: 14, color: '#241E24' }}>
               <span style={{ display: 'block', fontFamily: SERIF, fontSize: 'clamp(20px, 2.4vw, 26px)', fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase' }}>Meditation Music</span>
-              <span style={{ display: 'block', fontSize: 11.5, fontWeight: 800, letterSpacing: '0.2em', textTransform: 'uppercase', opacity: 0.75, marginTop: 2 }}>Soulful Meditation Studio</span>
+              <span style={{ display: 'block', fontSize: 11.5, fontWeight: 800, letterSpacing: '0.2em', textTransform: 'uppercase', opacity: 0.75, marginTop: 2 }}>Soulful Music Studio</span>
             </figcaption>
           </figure>
           <div>
@@ -1684,17 +1684,17 @@ function MusicHub() {
   const { palette, toggle } = useSiteTheme();
   const url = 'https://www.skrmblissai.in/meditation-music';
   usePageSeo({
-    title: 'Soulful Meditation Studio: Meditation Music for Calm, Sleep & Deep Practice',
+    title: 'Soulful Music Studio: Meditation Music for Calm, Sleep & Deep Practice',
     description: 'Meditation music for calm, sleep and deep practice. Preview every track free, listen to all of it with the Meditation Music Pass, or buy a track and download it.',
     url,
     image: 'https://www.skrmblissai.in/og/meditation-music.jpg',
     jsonLd: [
       {
-        '@context': 'https://schema.org', '@type': 'MusicPlaylist', name: 'Soulful Meditation Studio: Meditation Music', url,
+        '@context': 'https://schema.org', '@type': 'MusicPlaylist', name: 'Soulful Music Studio: Meditation Music', url,
         description: 'Meditation music for calm, sleep and deep practice.',
         numTracks: SACRED_TRACKS.length,
         track: SACRED_TRACKS.map((tr) => ({
-          '@type': 'MusicRecording', name: tr.title, description: tr.description, byArtist: { '@type': 'MusicGroup', name: 'Soulful Meditation Studio' },
+          '@type': 'MusicRecording', name: tr.title, description: tr.description, byArtist: { '@type': 'MusicGroup', name: 'Soulful Music Studio' },
           duration: `PT${tr.duration.split(':')[0]}M${tr.duration.split(':')[1]}S`,
           offers: { '@type': 'Offer', priceCurrency: 'USD', price: tr.priceUSD.toFixed(2), availability: 'https://schema.org/InStock', url },
         })),
@@ -1736,11 +1736,11 @@ function MusicHub() {
         <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(10,20,28,.35), rgba(10,20,28,.7))', opacity: heroDone ? 1 : 0, transition: 'opacity 1s ease' }} />
         <div style={{ ...wrap, position: 'relative', maxWidth: 900, textAlign: 'center', opacity: heroDone ? 1 : 0, transform: heroDone ? 'none' : 'translateY(10px)',
           transition: 'opacity 1s ease, transform 1s ease', pointerEvents: heroDone ? 'auto' : 'none' }} aria-hidden={!heroDone}>
-          <img src="/SoulfulStudios/Meditation/emblem.webp" alt="Soulful Meditation Studio" width={132} height={132}
+          <img src="/SoulfulStudios/Meditation/emblem.webp" alt="Soulful Music Studio" width={132} height={132}
             style={{ width: 132, height: 132, display: 'block', margin: '0 auto 18px', borderRadius: '50%', boxShadow: '0 10px 30px rgba(0,0,0,.45)' }} />
           <span style={{ display: 'block', fontSize: 12, fontWeight: 800, letterSpacing: '0.22em', textTransform: 'uppercase', color: '#E9C98A', marginBottom: 10 }}>@SoulfulMusicStudiio</span>
           <h1 style={{ fontFamily: SERIF, fontSize: 'clamp(38px, 6vw, 70px)', fontWeight: 400, lineHeight: 1.08, letterSpacing: '-0.02em', margin: '0 0 12px', color: '#FFFFFF' }}>
-            Soulful Meditation Studio
+            Soulful Music Studio
           </h1>
           <p style={{ fontFamily: SERIF, fontSize: 'clamp(22px, 3vw, 32px)', fontStyle: 'italic', lineHeight: 1.2, margin: '0 0 16px', color: '#E9C98A' }}>
             Meditation music for calm, sleep and deep practice

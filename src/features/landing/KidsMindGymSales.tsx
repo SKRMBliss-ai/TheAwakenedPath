@@ -500,7 +500,7 @@ export default function KidsMindGymSales() {
       {
         '@context': 'https://schema.org', '@type': 'WebPage', name: 'Kids Mind Gym', url: URL_,
         description: 'Practice and games for children ages 3 to 12 to build emotional skills, with live Zoom class included in membership.',
-        publisher: { '@type': 'Organization', name: 'Soulful Intelligence Studio', url: 'https://www.skrmblissai.in' },
+        publisher: { '@type': 'Organization', name: 'Soulful Mind Studio', url: 'https://www.skrmblissai.in' },
       },
       {
         '@context': 'https://schema.org', '@type': 'FAQPage',

@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// SI monogram — Soulful Intelligence Studio.
+// SI monogram — Soulful Mind Studio.
 // Vector (crisp at every size) and theme-aware: lavender/purple in light mode,
 // gold in dark mode, matching the rest of the palette. Replaces the old
 // raster SKRMBLISS.ai badge.
@@ -18,7 +18,7 @@ export default function SILogo({ size, className }: Props) {
     return (
         <img
             src={logoSrc}
-            alt="Soulful Intelligence Studio"
+            alt="Soulful Mind Studio"
             {...(size ? { width: size, height: size } : {})}
             className={className}
             style={{

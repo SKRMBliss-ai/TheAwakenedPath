@@ -967,7 +967,7 @@ export default function App({ onBack, onEnterSmriti, isDarkMode, onToggleTheme }
                       <div style={{ marginTop: '3rem', position: 'relative', zIndex: 1 }}>
                         <span className="journal-date" style={{ color: 'var(--text-color)', fontWeight: 600 }}>By Twin Souls</span>
                         <p className="journal-p" style={{ marginTop: '0.75rem' }}>
-                          <span className="highlight">Soulful Intelligence Studio</span> is built by two souls — two sides of the same coin. Where I bring the systems and the craft, my partner brings the presence and the stillness. Together, technology and inner awareness meet.
+                          <span className="highlight">Soulful Mind Studio</span> is built by two souls — two sides of the same coin. Where I bring the systems and the craft, my partner brings the presence and the stillness. Together, technology and inner awareness meet.
                         </p>
                         <div className="corporate-experience-grid" style={{ marginTop: '1.5rem' }}>
                           <motion.div className="corporate-card" style={{ padding: '1.2rem', alignItems: 'flex-start' }} whileHover={{ y: -6 }}>

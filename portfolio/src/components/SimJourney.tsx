@@ -5,7 +5,7 @@ import './SimJourney.css';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Sim's world — migrated in-app from the standalone public/smriti.html so both
-// halves of Soulful Intelligence Studio live under the same umbrella / router.
+// halves of Soulful Mind Studio live under the same umbrella / router.
 // Narrative content here is written fresh and condensed rather than ported
 // verbatim from the original page; structure, real facts and reading list are
 // preserved, but the prose itself is paraphrased and considerably shorter.

@@ -34,7 +34,7 @@ export default function ProgrammaticVideoView({ videoId }: Props) {
   }, [video]);
 
   usePageSeo({
-    title: `${video.title} | Soulful Intelligence Studio`,
+    title: `${video.title} | Soulful Mind Studio`,
     description: video.description,
     url: `https://www.skrmblissai.in/videos/${video.id}`,
     jsonLd: {

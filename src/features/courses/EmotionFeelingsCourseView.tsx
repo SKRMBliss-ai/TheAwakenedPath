@@ -392,7 +392,7 @@ export function EmotionFeelingsCourseView({ owns = false, adminPreview = false, 
       description: 'A 7-episode guided video journey for emotional intelligence and mindfulness.',
       provider: {
         '@type': 'Organization',
-        name: 'Soulful Intelligence Studio',
+        name: 'Soulful Mind Studio',
         sameAs: 'https://www.skrmblissai.in',
       },
     },

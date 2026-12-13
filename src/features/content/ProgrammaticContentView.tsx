@@ -60,7 +60,7 @@ export default function ProgrammaticContentView({ slug }: Props) {
           },
           publisher: {
             '@type': 'Organization',
-            name: 'Soulful Intelligence Studio',
+            name: 'Soulful Mind Studio',
             url: 'https://www.skrmblissai.in',
           },
           datePublished: article.publishDate,

@@ -106,7 +106,7 @@ export default function SoulfulHome() {
         {
           '@type': 'Organization',
           '@id': 'https://www.skrmblissai.in/#organization',
-          name: 'Soulful Intelligence Studio',
+          name: 'Soulful Mind Studio',
           alternateName: ['SKRM Bliss AI', 'Soulful Intelligence'],
           url: 'https://www.skrmblissai.in',
           logo: SI_LOGO,
@@ -122,7 +122,7 @@ export default function SoulfulHome() {
           '@type': 'WebSite',
           '@id': 'https://www.skrmblissai.in/#website',
           url: 'https://www.skrmblissai.in',
-          name: 'SKRM Bliss AI | Soulful Intelligence Studio',
+          name: 'SKRM Bliss AI | Soulful Mind Studio',
           publisher: {
             '@id': 'https://www.skrmblissai.in/#organization',
           },
@@ -606,7 +606,7 @@ export default function SoulfulHome() {
       </>)}
 
       {/* ════════════════════════════════════════════════════════════════════
-          OUR PRODUCTS — apps & websites built by Soulful Intelligence Studios
+          OUR PRODUCTS — apps & websites built by Soulful Mind Studio
          ════════════════════════════════════════════════════════════════════ */}
       {audience === 'products' && (
         <main style={{ position: 'relative', zIndex: 2 }}>

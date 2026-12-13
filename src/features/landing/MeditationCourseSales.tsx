@@ -96,7 +96,7 @@ export default function MeditationCourseSales() {
       description: 'A step-by-step concentration and meditation programme inside the Mind Gym app: a 7-day bootcamp, Phase 1 Core Concentration (ten exercises), then Phase 2 Applied Energy and Subtle Kinetic Training, taught as observation and experiment.',
       url: 'https://www.skrmblissai.in/meditation-course',
       image: `https://www.skrmblissai.in${IMG}/banner.webp`,
-      provider: { '@type': 'Organization', name: 'Soulful Intelligence Studio', sameAs: 'https://www.skrmblissai.in' },
+      provider: { '@type': 'Organization', name: 'Soulful Mind Studio', sameAs: 'https://www.skrmblissai.in' },
       offers: {
         '@type': 'Offer',
         name: 'The Meditation Course (one-time purchase)',
@@ -294,7 +294,7 @@ export default function MeditationCourseSales() {
               ))}
             </div>
             <div style={{ ...card, marginTop: 20, display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'center' }}>
-              <img src={`${IMG}/emblem.webp`} width={640} height={640} loading="lazy" decoding="async" alt="Meditation Studio emblem" style={{ width: 96, height: 96, flex: 'none' }} />
+              <img src={`${IMG}/emblem.webp`} width={640} height={640} loading="lazy" decoding="async" alt="Soulful Music Studio emblem" style={{ width: 96, height: 96, flex: 'none' }} />
               <div style={{ flex: '1 1 260px' }}>
                 <h3 style={{ fontFamily: SERIF, fontSize: 26, fontWeight: 500, margin: 0, color: ink }}>Or get it with all of Adult Mind Gym</h3>
                 <p style={{ ...body, fontSize: 15, marginTop: 6 }}>{plan.pitch}</p>
@@ -318,7 +318,7 @@ export default function MeditationCourseSales() {
               <p style={eyebrow}>Your teacher</p>
               <h2 style={h2}>Sim Katyal</h2>
               <p style={{ ...body, marginTop: 14 }}>
-                Sim teaches presence, healing and transformation at Soulful Intelligence Studio. For a decade she has studied and practised every teaching against her own experience before teaching it to anyone else, and she built this course as a disciplined, structured path for the mind.
+                Sim teaches presence, healing and transformation at Soulful Mind Studio. For a decade she has studied and practised every teaching against her own experience before teaching it to anyone else, and she built this course as a disciplined, structured path for the mind.
               </p>
               <p style={{ marginTop: 16 }}><a className="mcs-btn" href="/aboutus" style={{ ...btnGhost, minHeight: 44, padding: '0 22px', fontSize: 15 }}>Read Sim&rsquo;s story</a></p>
             </div>

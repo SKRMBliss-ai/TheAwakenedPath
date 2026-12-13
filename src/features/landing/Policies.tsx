@@ -27,9 +27,9 @@ const LAST_UPDATED = 'July 5, 2026';
 
 export default function Policies() {
   usePageSeo({
-    title: 'Privacy, Terms & Refund Policy — Soulful Intelligence Studio',
+    title: 'Privacy, Terms & Refund Policy — Soulful Mind Studio',
     description:
-      'Privacy policy, terms of service and refund policy for Soulful Intelligence Studio — Mind Gym, guided courses and digital services.',
+      'Privacy policy, terms of service and refund policy for Soulful Mind Studio — Mind Gym, guided courses and digital services.',
     url: 'https://www.skrmblissai.in/policies',
   });
 
@@ -114,7 +114,7 @@ export default function Policies() {
             Privacy, Terms &amp; Refund Policy
           </h1>
           <p style={{ fontSize: 14, color: inkSub, margin: 0 }}>
-            Soulful Intelligence Studio &amp; Mind Gym &nbsp;·&nbsp; Effective {LAST_UPDATED}
+            Soulful Mind Studio &amp; Mind Gym &nbsp;·&nbsp; Effective {LAST_UPDATED}
           </p>
 
           {/* Jump Navigation Pills */}
@@ -417,7 +417,7 @@ export default function Policies() {
 
           <h3 style={{ fontSize: 16, fontWeight: 700, marginTop: 20, marginBottom: 8, color: ink }}>Fair Use &amp; Intellectual Property</h3>
           <p style={{ fontSize: 15, lineHeight: 1.7, color: inkSub, margin: '0 0 16px' }}>
-            All course videos, guided audio tracks, PDFs, and written materials are the intellectual property of Shruti Khungar, Sim Katyal, and Soulful Intelligence Studio. Redistribution, public sharing, or reselling is strictly prohibited.
+            All course videos, guided audio tracks, PDFs, and written materials are the intellectual property of Shruti Khungar, Sim Katyal, and Soulful Mind Studio. Redistribution, public sharing, or reselling is strictly prohibited.
           </p>
 
           <h3 style={{ fontSize: 16, fontWeight: 700, marginTop: 20, marginBottom: 8, color: ink }}>Not Medical or Therapeutic Advice</h3>

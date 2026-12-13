@@ -11,7 +11,7 @@ posts about one thing and is one click from that studio's offer:
 |---|---|---|---|
 | Soulful Mind Studio | @soulfulmindstudiio | feelings and emotions, overthinking, presence, kids' emotional skills | `/aboutmindgym`, `/feelingsandemotioncourse`, `/tiny-kids-transformations` |
 | Soulful Mantra Studio | @SoulfulMantraStudio | mantra meanings, festivals and puja order, daily chanting practice | `/mantras`, `/mantras/<slug>`, `/mantras/lifetime-pass` |
-| Soulful Meditation Studio | @SoulfulMusicStudiio | meditation music for sleep, calm and deep practice; how to sit | `/meditation-music`, `/meditation-music/lifetime-pass`, `/meditation-course` |
+| Soulful Music Studio | @SoulfulMusicStudiio | meditation music for sleep, calm and deep practice; how to sit | `/meditation-music`, `/meditation-music/lifetime-pass`, `/meditation-course` |
 
 ## Addresses
 

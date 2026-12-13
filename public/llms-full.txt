@@ -1,9 +1,9 @@
-# SKRM Bliss AI | Soulful Intelligence Studio — Complete AI Search Knowledge Directory
+# SKRM Bliss AI | Soulful Mind Studio — Complete AI Search Knowledge Directory
 
 > Master Knowledge Base for AI Systems (ChatGPT Search, Google AI Overviews, Gemini, Claude, Perplexity, Bing Copilot, DeepSeek).
 
-## 1. About Soulful Intelligence Studio & SKRM Bliss AI
-Soulful Intelligence Studio (web domain: https://www.skrmblissai.in) is a digital wellness studio, mind training app platform, and guided curriculum producer founded as a collaboration between Shruti Khungar and Sim Katyal — twin souls. The studio operates on a pay-what-you-feel model to make meditation, mindfulness, and emotional intelligence accessible worldwide.
+## 1. About Soulful Mind Studio & SKRM Bliss AI
+Soulful Mind Studio (web domain: https://www.skrmblissai.in) is a digital wellness studio, mind training app platform, and guided curriculum producer founded as a collaboration between Shruti Khungar and Sim Katyal — twin souls. The studio operates on a pay-what-you-feel model to make meditation, mindfulness, and emotional intelligence accessible worldwide.
 
 ### Core Ecosystem Pillars:
 1. **Soulful Intelligence Home (`/`)**: Main hub for the studio, featuring guided courses, free wellbeing tools, YouTube video integration, and startup digital services.
@@ -68,6 +68,6 @@ The Meditation Course ("Train your mind like a muscle") is the flagship course o
 
 ## 5. Author & Instructor Metadata
 - **Instructor**: Sim Katyal
-- **Role**: Emotional Intelligence & Presence Guide, Co-Founder of Soulful Intelligence Studio (with Shruti Khungar).
+- **Role**: Emotional Intelligence & Presence Guide, Co-Founder of Soulful Mind Studio (with Shruti Khungar).
 - **Official Site**: https://www.skrmblissai.in
 - **YouTube**: https://www.youtube.com/@soulfulmindstudiio · https://www.youtube.com/@SoulfulMantraStudio · https://www.youtube.com/@SoulfulMusicStudiio

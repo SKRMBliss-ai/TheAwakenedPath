@@ -698,7 +698,7 @@ export default function EmotionFeelingsCourse() {
   // Master SEO + AEO + GEO Schema setup
   usePageSeo({
     title: 'Understanding Feelings & Emotions Course — 7-Episode Guided Journey | SKRM Bliss AI',
-    description: 'Break old emotional patterns, dissolve overthinking, and live with clarity, freedom, and ease. A 7-episode guided course by Sim Katyal & Soulful Intelligence Studio.',
+    description: 'Break old emotional patterns, dissolve overthinking, and live with clarity, freedom, and ease. A 7-episode guided course by Sim Katyal & Soulful Mind Studio.',
     url: 'https://www.skrmblissai.in/feelingsandemotioncourse',
     image: 'https://www.skrmblissai.in/og/course.png',
     jsonLd: {
@@ -711,7 +711,7 @@ export default function EmotionFeelingsCourse() {
           description: 'A 7-episode guided journey from emotional reactivity to inner freedom, emotional regulation, and presence.',
           provider: {
             '@type': 'Organization',
-            name: 'Soulful Intelligence Studio',
+            name: 'Soulful Mind Studio',
             sameAs: ['https://www.skrmblissai.in', 'https://www.youtube.com/@soulfulmindstudiio'],
           },
           instructor: {
@@ -1154,7 +1154,7 @@ export default function EmotionFeelingsCourse() {
                 marginBottom: 24,
               }}
             >
-              <Sparkles size={13} /> Soulful Intelligence Studio · 7-Week Guided Journey
+              <Sparkles size={13} /> Soulful Mind Studio · 7-Week Guided Journey
             </div>
 
             <h1
@@ -2291,7 +2291,7 @@ export default function EmotionFeelingsCourse() {
               "From struggle to stillness — a life lived from the inside out."
             </p>
             <p style={{ fontFamily: SANS, fontSize: 14.5, lineHeight: 1.7, color: inkSub, margin: '0 0 24px' }}>
-              Sim is a Presence &amp; Awareness Guide and co-founder of Soulful Intelligence Studio. Having spent years walking the path of inner transformation, she created this course to share simple, grounded somatic practices that help you quiet overthinking, release emotional blockages, and live in deep presence.
+              Sim is a Presence &amp; Awareness Guide and co-founder of Soulful Mind Studio. Having spent years walking the path of inner transformation, she created this course to share simple, grounded somatic practices that help you quiet overthinking, release emotional blockages, and live in deep presence.
             </p>
             <a
               href="/twinsouls"

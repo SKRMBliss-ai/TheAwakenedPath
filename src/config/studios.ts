@@ -79,7 +79,7 @@ export const STUDIOS: Studio[] = [
   },
   {
     key: 'meditation',
-    name: 'Soulful Meditation Studio',
+    name: 'Soulful Music Studio',
     handle: '@SoulfulMusicStudiio',
     url: yt('@SoulfulMusicStudiio'),
     subscribe: `${yt('@SoulfulMusicStudiio')}?sub_confirmation=1`,

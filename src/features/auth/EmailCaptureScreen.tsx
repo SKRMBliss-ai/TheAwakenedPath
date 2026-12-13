@@ -193,7 +193,7 @@ export const EmailCaptureScreen = ({ onShowSignIn, onBackToPortal }: EmailCaptur
           >
             {/* Studio mark — this is the first screen a visitor sees, so it carries
             the same badge as the website, the sales pages and the portfolio. */}
-            <a href="/" title="Soulful Intelligence Studio" className="mb-4 block w-14 h-14">
+            <a href="/" title="Soulful Mind Studio" className="mb-4 block w-14 h-14">
               <SILogoMark />
             </a>
             <h1

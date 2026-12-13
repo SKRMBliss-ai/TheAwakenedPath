@@ -240,7 +240,7 @@ export function FeaturesSection() {
 // ─── Courses and playlists ──────────────────────────────────────────────────
 type Lib = { title: string; body: string; img?: { src: string; w: number; h: number; alt: string }; href: string; cta: string };
 const LIBRARY: Lib[] = [
-    { title: FLAGSHIP.name, body: FLAGSHIP.line, href: FLAGSHIP.href, cta: 'See the course', img: { src: '/SoulfulStudios/Meditation/banner@800.webp', w: 800, h: 320, alt: 'Soulful Meditation Studio: candle, lotus and stacked stones on still water in warm light.' } },
+    { title: FLAGSHIP.name, body: FLAGSHIP.line, href: FLAGSHIP.href, cta: 'See the course', img: { src: '/SoulfulStudios/Meditation/banner@800.webp', w: 800, h: 320, alt: 'Soulful Music Studio: candle, lotus and stacked stones on still water in warm light.' } },
     { title: 'Meditation music', body: 'Playlists for calm, sleep and deep practice, with a sleep timer.', href: '/pricing?select=meditation_music_pass', cta: 'See the music pass', img: { src: '/SoulfulStudios/Meditation/ritual-objects.webp', w: 900, h: 600, alt: 'Singing bowl, lotus, candles, tingsha bells and wind chimes in golden light.' } },
     { title: 'Mantras', body: 'Sacred Indian mantras with a mala counter, sankalp tracker and puja sequences.', href: '/pricing?select=mantra_lifetime_pass', cta: 'See the mantra pass', img: { src: '/marketing/mantras/altar-9-mantras@640.webp', w: 640, h: 360, alt: 'A cream and gold board with nine illustrated mantra cards under a lotus.' } },
     { title: 'Feelings & Emotions course', body: 'A guided video course on meeting strong feelings and breaking the overthinking loop.', href: '/feelingsandemotioncourse', cta: 'See the course' },

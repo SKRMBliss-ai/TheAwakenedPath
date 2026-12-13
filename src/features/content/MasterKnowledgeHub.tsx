@@ -43,7 +43,7 @@ export default function MasterKnowledgeHub() {
       url: 'https://www.skrmblissai.in/knowledge',
       publisher: {
         '@type': 'Organization',
-        name: 'Soulful Intelligence Studio',
+        name: 'Soulful Mind Studio',
         url: 'https://www.skrmblissai.in',
       },
     },

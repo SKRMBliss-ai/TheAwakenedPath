@@ -50,7 +50,7 @@ export function LeaveMindGymModal({ isOpen, onCancel, onConfirm }: LeaveMindGymM
               <div className="w-10 h-px bg-[var(--accent-primary)] mx-auto opacity-30" />
 
               <p className="text-[13.5px] text-[var(--text-secondary)] font-sans leading-relaxed">
-                This takes you out of Mind Gym to <b>Soulful Intelligence Studio</b>'s
+                This takes you out of Mind Gym to <b>Soulful Mind Studio</b>'s
                 own website. Your practice and progress here stay exactly as they are.
               </p>
 
