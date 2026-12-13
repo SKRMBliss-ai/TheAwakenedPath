@@ -183,7 +183,7 @@ export default function AboutUs() {
           palette={palette}
           onToggleTheme={toggleTheme}
           links={[...siteNav(), { label: 'Their worlds', href: TWINSOULS_URL, secondary: true }]}
-          cta={{ label: 'Enter Mind Gym →', href: '/mindgym' }}
+          cta={{ label: 'Open the app', href: '/mindgym' }}
         />
       </div>
 

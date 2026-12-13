@@ -1,34 +1,38 @@
 import type { NavLink } from './SiteChrome';
 
 /**
- * THE site menu. It mirrors the three doors in catalog.ts (DOORS), so a visitor
- * sees the same three choices in the menu, on the home page and on /pricing:
- *   For me (Adult Mind Gym) · For my child (Kids Mind Gym) · Mantras & Music · Pricing
- * Courses live inside Adult Mind Gym, not as a separate item.
+ * THE site menu, kept short so a beginner reads it at a glance:
+ *   Courses · For my child · Mantras & Music · Pricing
+ * Every course is under Courses. The Mind Gym app is not a product in the menu:
+ * it comes with membership, and people open it with the header button.
  * Pass `home: true` on the home page so in-page links scroll.
  */
 export function siteNav({ home = false }: { home?: boolean } = {}): NavLink[] {
   const base = home ? '' : '/';
   return [
     {
-      label: 'For me',
+      label: 'Courses',
       subItems: [
-        { label: 'The Meditation Course', sub: 'Flagship course, buy once or with Adult Mind Gym', href: '/meditation-course', badge: 'NEW' },
-        { label: 'Adult Mind Gym', sub: 'Practice, journal, mantras, music and every course while you are a member', href: '/aboutmindgym' },
-        { label: 'Feelings & Emotions course', sub: 'Buy once, or with Adult Mind Gym', href: '/feelingsandemotioncourse' },
-        { label: 'Open the app', sub: 'Free to start', href: '/mindgym' },
+        { label: 'Meditation Course', sub: 'Learn to focus, step by step', href: '/meditation-course' },
+        { label: 'Feelings & Emotions', sub: 'Understand what you feel', href: '/feelingsandemotioncourse' },
       ],
     },
     { label: 'For my child', href: '/tiny-kids-transformations' },
     {
       label: 'Mantras & Music',
-      href: '/mantras',
       subItems: [
-        { label: 'Mantra Pass', sub: 'Lifetime ad-free chanting, 108 mala counter, puja sequences', href: '/mantras/lifetime-pass' },
-        { label: 'Meditation Music Pass', sub: 'All meditation music for calm, sleep and deep practice', href: '/meditation-music/lifetime-pass', badge: 'NEW' },
+        { label: 'Mantras', sub: 'Listen and chant', href: '/mantras' },
+        { label: 'Meditation Music', sub: 'For calm and sleep', href: '/meditation-music' },
       ],
     },
-    { label: 'Pricing', href: '/pricing' },
+    {
+      label: 'Pricing',
+      subItems: [
+        { label: 'Membership', sub: 'Every course and the Mind Gym app', href: '/pricing' },
+        { label: 'Mantra Pass', sub: 'All mantras without ads, for life', href: '/mantras/lifetime-pass' },
+        { label: 'Meditation Music Pass', sub: 'All meditation music', href: '/meditation-music/lifetime-pass' },
+      ],
+    },
     {
       label: 'More',
       secondary: true,

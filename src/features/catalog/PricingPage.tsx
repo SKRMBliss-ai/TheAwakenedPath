@@ -483,7 +483,7 @@ export default function PricingPage() {
     <div className="min-h-screen w-full antialiased" style={{ fontFamily: SANS, background: palette.BG, color: palette.INK, overflowX: 'hidden' }}>
       <SiteHeader palette={palette} onToggleTheme={toggle}
         links={siteNav()}
-        cta={null} />
+        cta={{ label: 'Open the app', href: '/mindgym' }} />
 
       <nav aria-label="Back" style={{ ...wrap, padding: '10px clamp(16px, 4vw, 40px) 0' }}>
         <a href="/" onClick={(e) => { if (document.referrer.startsWith(window.location.origin) && window.history.length > 1) { e.preventDefault(); window.history.back(); } }}

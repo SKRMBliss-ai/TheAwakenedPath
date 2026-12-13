@@ -188,7 +188,7 @@ export default function MeditationCourseSales() {
       `}</style>
 
       <div style={{ position: 'relative', zIndex: 50 }}>
-        <SiteHeader palette={palette} onToggleTheme={toggleTheme} links={siteNav()} cta={{ label: 'Enter Mind Gym →', href: '/mindgym' }} />
+        <SiteHeader palette={palette} onToggleTheme={toggleTheme} links={siteNav()} cta={{ label: 'Open the app', href: '/mindgym' }} />
       </div>
 
       <main className="mcs-pad" style={{ position: 'relative', zIndex: 2 }}>

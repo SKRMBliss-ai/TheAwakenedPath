@@ -236,7 +236,7 @@ export default function SoulfulHome() {
             : siteNav({ home: true })}
           cta={audience === 'brands'
             ? { label: 'Start a project →', href: WHATSAPP, onClick: () => track('HOME_BRANDS_WHATSAPP') }
-            : { label: 'Sign in', href: '/mindgym', onClick: () => track('HOME_SIGN_IN') }}
+            : { label: 'Open the app', href: '/mindgym', onClick: () => track('HOME_SIGN_IN') }}
         />
       </div>
 
