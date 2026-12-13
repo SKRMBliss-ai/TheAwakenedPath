@@ -9,7 +9,7 @@ interface Props {
   itemId: string;
   loadItem: (id: string) => Promise<ItemDetail>;
   run: (a: ActionName, p?: { itemId?: string; slotId?: string; note?: string }) => Promise<ActionResult>;
-  go: { overview: () => void; roadmap: () => void; item: (id: string) => void; practice: (id: string) => void };
+  go: { overview: () => void; item: (id: string) => void; practice: (id: string) => void };
 }
 
 /**
@@ -50,7 +50,7 @@ export function ExerciseView({ snap, itemId, loadItem, run, go }: Props) {
   const activeVideo = detail?.videos.find((v) => v.id === slot) ?? detail?.videos[0];
 
   const primary = soon ? (
-    <button className="mc-btn mc-btn--block mc-btn--ghost" onClick={go.roadmap}>Back to the roadmap</button>
+    <button className="mc-btn mc-btn--block mc-btn--ghost" onClick={go.overview}>Back to home</button>
   ) : isExercise ? (
     <button className="mc-btn mc-btn--block" onClick={() => go.practice(itemId)}>
       {done ? 'Practise again' : now > 0 ? 'Continue practice' : 'Start practice'} <ArrowRight size={18} aria-hidden="true" />
@@ -58,7 +58,7 @@ export function ExerciseView({ snap, itemId, loadItem, run, go }: Props) {
   ) : done ? (
     next && next.status !== 'locked' && next.status !== 'soon' ? (
       <button className="mc-btn mc-btn--block" onClick={() => go.item(next.id)}>Next: {itemLabel(next)} <ArrowRight size={18} aria-hidden="true" /></button>
-    ) : <button className="mc-btn mc-btn--block mc-btn--ghost" onClick={go.roadmap}>Back to the roadmap</button>
+    ) : <button className="mc-btn mc-btn--block mc-btn--ghost" onClick={go.overview}>Back to home</button>
   ) : (
     <button className="mc-btn mc-btn--block" onClick={complete} disabled={busy}>Mark as done <Check size={18} aria-hidden="true" /></button>
   );
@@ -68,12 +68,11 @@ export function ExerciseView({ snap, itemId, loadItem, run, go }: Props) {
       <div className="mc-top">
         <nav aria-label="Breadcrumb">
           <ol className="mc-crumbs">
-            <li><button onClick={go.overview}>The Meditation Course</button></li>
-            <li><button onClick={go.roadmap}>Roadmap</button></li>
+            <li><button onClick={go.overview}>Home</button></li>
             <li><span aria-current="page">{itemLabel(summary)}</span></li>
           </ol>
         </nav>
-        <button className="mc-btn mc-btn--ghost mc-btn--sm" onClick={go.roadmap}><ArrowLeft size={16} aria-hidden="true" /> Back to roadmap</button>
+        <button className="mc-btn mc-btn--ghost mc-btn--sm" onClick={go.overview}><ArrowLeft size={16} aria-hidden="true" /> Home</button>
       </div>
 
       <div className="mc-ex">
@@ -237,7 +236,7 @@ export function ExerciseView({ snap, itemId, loadItem, run, go }: Props) {
             {next && (next.status === 'locked'
               ? <span className="mc-small" style={{ display: 'flex', gap: 8, alignItems: 'center', minHeight: 44 }}><Lock size={14} aria-hidden="true" /> Next: {itemLabel(next)} is locked</span>
               : <button className="mc-link" onClick={() => go.item(next.id)}>Next: {itemLabel(next)} <ArrowRight size={15} aria-hidden="true" /></button>)}
-            <button className="mc-link" onClick={go.roadmap}>Return to the roadmap</button>
+            <button className="mc-link" onClick={go.overview}>Return to home</button>
           </div>
         </aside>
       </div>

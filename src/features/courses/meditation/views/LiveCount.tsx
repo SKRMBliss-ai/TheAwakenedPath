@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, RotateCcw, Square, Volume2, VolumeX } from 'lucide-react';
 import { progressNow } from '../helpers';
+import { cue } from '../cues';
 import type { ActionName, ActionResult, HistoryEvent, ItemSummary, Snapshot } from '../types';
 
 // Live guided counting for Exercises 1 to 3: the app counts down at a steady pace
@@ -101,6 +102,7 @@ export function LiveCount({ snap, it, clockOffset, run, onExit }: {
     const res = await call('completeRound');
     if (!res) return;
     lastEvent.current = res.event;
+    cue('good');
     if (res.event?.completedItem) { onExit(res.event); return; }
     setMsg(`Round ${round} counted: ${res.event?.progress ?? progressNow(it)} of ${res.event?.required ?? it.roundsRequired} in a row.`);
     setPhase('between');
@@ -109,6 +111,7 @@ export function LiveCount({ snap, it, clockOffset, run, onExit }: {
     const res = await call('reset');
     if (!res) return;
     lastEvent.current = res.event;
+    cue('reset');
     setMsg(`That thought was noticed, and that is the skill. Round ${round + 1} is starting.`);
     speak(`Round ${round + 1} is starting.`, voiceRef.current);
     setPhase('between');
@@ -147,7 +150,7 @@ export function LiveCount({ snap, it, clockOffset, run, onExit }: {
             {phase === 'waiting' && (
               <button className="mc-btn mc-btn--block" onClick={clean} disabled={busy || tooSoon}><Check size={18} aria-hidden="true" /> I reached 0 with no slip</button>
             )}
-            <button className="mc-btn mc-btn--ghost mc-btn--block" onClick={thought} disabled={busy}><RotateCcw size={18} aria-hidden="true" /> A thought came — restart</button>
+            <button className="mc-btn mc-btn--block mc-btn--reset" onClick={thought} disabled={busy}><RotateCcw size={26} aria-hidden="true" /> Reset</button>
           </>
         )}
         {phase === 'between' && <button className="mc-btn mc-btn--block" onClick={() => setWait(0)} disabled={busy}>Start round {round + 1} now</button>}

@@ -7,12 +7,11 @@ import type { Snapshot } from '../types';
 interface Props {
   snap: Snapshot;
   onBegin: () => void;
-  onOpenRoadmap: () => void;
   busy: boolean;
 }
 
 /** Course landing — the same page for members (Begin/Continue) and for the locked preview (Unlock). */
-export function Landing({ snap, onBegin, onOpenRoadmap, busy }: Props) {
+export function Landing({ snap, onBegin, busy }: Props) {
   const { course } = snap;
   const full = snap.access === 'full';
   const exercises = snap.items.filter((i) => i.kind === 'exercise');
@@ -63,7 +62,6 @@ export function Landing({ snap, onBegin, onOpenRoadmap, busy }: Props) {
                 <button className="mc-btn" onClick={onBegin} disabled={busy}>
                   {started ? 'Continue training' : 'Begin the course'} <ArrowRight size={18} aria-hidden="true" />
                 </button>
-                <button className="mc-btn mc-btn--ghost" onClick={onOpenRoadmap}>See the roadmap</button>
               </div>
             </>
           ) : (
@@ -146,7 +144,6 @@ export function Landing({ snap, onBegin, onOpenRoadmap, busy }: Props) {
           <span className="mc-mini__gap" aria-hidden="true" />
           {p2.map((i) => <span key={i.id} className="mc-mini__dot" data-s={full ? i.status : 'locked'} aria-hidden="true">{i.number}</span>)}
         </div>
-        {full && <div style={{ marginTop: 18 }}><button className="mc-btn mc-btn--ghost mc-btn--sm" onClick={onOpenRoadmap}>Open the full roadmap <ArrowRight size={16} aria-hidden="true" /></button></div>}
       </section>
 
       {/* Expectations */}

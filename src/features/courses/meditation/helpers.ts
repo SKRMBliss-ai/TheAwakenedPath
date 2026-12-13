@@ -3,10 +3,10 @@ import type { ItemSummary, Phase, Snapshot } from './types';
 // Lands on checkout with a note that the visitor is unlocking this course.
 export const UPGRADE_HREF = '/pricing?select=membership_monthly&from=meditation-course';
 
-/** "Exercise 3", "Module 12", "Day 4" or "Practice". */
+/** "Level 3", "Module 12", "Day 4" or "Practice". */
 export function itemLabel(it: Pick<ItemSummary, 'kind' | 'number' | 'phase' | 'label'>): string {
   if (it.kind !== 'exercise' || it.number == null) return it.label || (it.kind === 'practice' ? 'Practice' : 'Lesson');
-  return it.phase === 'phase2' ? `Module ${it.number}` : `Exercise ${it.number}`;
+  return it.phase === 'phase2' ? `Module ${it.number}` : `Level ${it.number}`;
 }
 
 export function requirementText(it: Pick<ItemSummary, 'requirement' | 'roundsRequired' | 'roundUnit' | 'sessionSeconds'>): string {

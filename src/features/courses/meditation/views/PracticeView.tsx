@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, RotateCcw, X } from 'lucide-react';
+import { ArrowRight, Check, RotateCcw, Wind, X } from 'lucide-react';
 import { fmtClock, itemById, itemLabel, progressNow, roundLength, roundNoun } from '../helpers';
 import { useResults } from '../results';
-import { ResultHistory, ResultLog } from './ResultLog';
+import { ResultLog } from './ResultLog';
 import { LiveCount } from './LiveCount';
+import { Relax } from './Relax';
+import { cue, unlockAudio } from '../cues';
 import type { ActionName, ActionResult, HistoryEvent, ItemDetail, Snapshot } from '../types';
 
 interface Props {
@@ -12,32 +14,16 @@ interface Props {
   itemId: string;
   loadItem: (id: string) => Promise<ItemDetail>;
   run: (a: ActionName, p?: { itemId?: string; slotId?: string; note?: string }) => Promise<ActionResult>;
-  go: { exercise: (id: string) => void; roadmap: () => void; practice: (id: string) => void };
+  go: { home: () => void };
 }
 
-type Stage = 'ready' | 'running' | 'finished' | 'reset' | 'result';
-
-/** A soft, short bell so eyes-closed practice has a clear end. */
-function bell() {
-  try {
-    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const ctx = new Ctx();
-    const o = ctx.createOscillator(); const g = ctx.createGain();
-    o.type = 'sine'; o.frequency.value = 528;
-    g.gain.setValueAtTime(0.0001, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.05);
-    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 2.6);
-    o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 2.7);
-    setTimeout(() => void ctx.close(), 3000);
-  } catch { /* sound is optional */ }
-  try { navigator.vibrate?.([180, 90, 180]); } catch { /* optional */ }
-}
+type Stage = 'prepare' | 'relax' | 'running' | 'finished' | 'reset' | 'result';
 
 export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: Props) {
   const it = itemById(snap, itemId);
   const resumed = snap.active && snap.active.itemId === itemId ? snap.active.startedAt : null;
   const [stage, setStage] = useState<Stage>(() => {
-    if (resumed == null) return 'ready';
+    if (resumed == null) return 'prepare';
     const elapsed = (Date.now() + clockOffset - resumed) / 1000;
     // A session ends by the clock; a count (Exercises 1-3) ends when the person reaches the end.
     return it?.roundKind !== 'count' && it?.roundSeconds && elapsed >= it.roundSeconds ? 'finished' : 'running';
@@ -56,6 +42,7 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
   const { results, save, signedIn } = useResults();
   const [saved, setSaved] = useState<string | null>(null);
   const [live, setLive] = useState(false);
+  const [aloud, setAloud] = useState(true);
   const offsetRef = useRef(clockOffset);
   useEffect(() => { offsetRef.current = clockOffset; }, [clockOffset]);
 
@@ -72,7 +59,7 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
       if (it?.roundKind === 'count') return; // ends when the person reaches the end of the count
       const remaining = total - el;
       setLeft(remaining);
-      if (remaining <= 0) { setStage('finished'); bell(); }
+      if (remaining <= 0) { setStage('finished'); cue('end'); }
     };
     tick();
     const t = setInterval(tick, 250);
@@ -118,17 +105,23 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
   };
   const doReset = async () => {
     const res = await call('reset');
-    if (res) { setEvent(res.event); setStage('reset'); setNote(''); }
+    if (res) { cue('reset'); setEvent(res.event); setStage('reset'); setNote(''); }
   };
   const doComplete = async () => {
     const res = await call('completeRound', { note });
-    if (res) { setEvent(res.event); setStage('result'); setNote(''); }
+    if (res) { cue('good'); setEvent(res.event); setStage('result'); setNote(''); }
   };
 
-  const unlocked = snap.items.filter((i) => i.kind === 'exercise' && !i.comingSoon && (i.status === 'open' || i.status === 'done'));
+  /** Straight into the practice, with the app counting aloud on countdown levels if chosen. */
+  const start = () => {
+    unlockAudio(); setErr(null); setSaved(null);
+    if (isCount && aloud) { setLive(true); return; }
+    setStage('prepare');
+    void begin();
+  };
   const leaveLive = (last: HistoryEvent | null) => {
     setLive(false); setErr(null); setEvent(last);
-    setStage(last?.type === 'round' ? 'result' : last?.type === 'reset' ? 'reset' : 'ready');
+    setStage(last?.type === 'round' ? 'result' : last?.type === 'reset' ? 'reset' : 'prepare');
   };
 
   if (live && isCount) {
@@ -141,6 +134,7 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
 
   const progress = Math.min(1, Math.max(0, isCount ? elapsed / total : 1 - left / total));
   const R = 150; const C = 2 * Math.PI * R;
+  const extra = detail?.preparation && detail.preparation.length > 3 ? detail.preparation[0] : null;
   const label = isCount ? 'Time counting' : `Session length ${roundLength(total)}`;
   const ready2flawless = !isCount || elapsed >= total;
 
@@ -151,7 +145,7 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
           <span className="mc-kicker">{itemLabel(it)}</span>
           <p className="mc-h3" style={{ marginTop: 2 }}>{it.title}</p>
         </div>
-        <button className="mc-btn mc-btn--ghost mc-btn--sm" onClick={() => go.exercise(itemId)} aria-label="Close practice and return to the exercise"><X size={16} aria-hidden="true" /> Close</button>
+        <button className="mc-btn mc-btn--ghost mc-btn--sm" onClick={go.home} aria-label="Close practice and return home"><X size={16} aria-hidden="true" /> Close</button>
       </div>
 
       {/* Progress toward the unlock — always visible */}
@@ -162,59 +156,49 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
         <p className="mc-small" aria-live="polite">{it.status === 'done' ? `Completed · practising for fun (${now} / ${need})` : `${now} / ${need} ${unit}${it.requirement === 'streak' ? ' in a row' : ''}`}</p>
       </div>
 
-      {(stage === 'ready' || stage === 'running' || stage === 'finished') && (
+      {(stage === 'running' || stage === 'finished') && (
         <div className="mc-timer" role="timer" aria-label={label}>
           <svg viewBox="0 0 340 340" aria-hidden="true">
             <circle cx="170" cy="170" r={R} fill="none" stroke="rgba(176,166,255,0.14)" strokeWidth="6" />
             <circle cx="170" cy="170" r={R} fill="none" stroke="#b9acff" strokeWidth="6" strokeLinecap="round"
-              strokeDasharray={C} strokeDashoffset={C * (1 - (stage === 'ready' ? 0 : progress))} style={{ transition: 'stroke-dashoffset 0.3s linear' }} />
+              strokeDasharray={C} strokeDashoffset={C * (1 - progress)} style={{ transition: 'stroke-dashoffset 0.3s linear' }} />
           </svg>
           {stage === 'running' && <div className="mc-timer__breath" aria-hidden="true" />}
           <div style={{ position: 'relative' }}>
-            <div className="mc-timer__time">{fmtClock(isCount ? (stage === 'ready' ? 0 : elapsed) : (stage === 'ready' ? total : Math.max(0, left)))}</div>
-            <span className="mc-timer__sub">{isCount ? (stage === 'ready' ? 'Count from 100' : 'Counting') : stage === 'ready' ? roundLength(total) + ' session' : stage === 'running' ? 'Stay with it' : 'Time'}</span>
+            <div className="mc-timer__time">{fmtClock(isCount ? elapsed : Math.max(0, left))}</div>
+            <span className="mc-timer__sub">{isCount ? 'Counting' : stage === 'running' ? 'Stay with it' : 'Time'}</span>
           </div>
         </div>
       )}
 
       {err && <div className="mc-error" role="alert" style={{ width: '100%', maxWidth: 440 }}>{err}</div>}
 
-      {stage === 'ready' && (
+      {stage === 'prepare' && (
         <>
-          {unlocked.length > 1 && (
-            <div className="mc-note" style={{ maxWidth: 520 }}>
-              <label htmlFor="mc-pick">Practising</label>
-              <select id="mc-pick" className="mc-res__input" style={{ width: '100%' }} value={itemId} onChange={(e) => go.practice(e.target.value)}>
-                {unlocked.map((i) => <option key={i.id} value={i.id}>{itemLabel(i)}: {i.title}</option>)}
-              </select>
-            </div>
+          <h2 className="mc-h2">Get ready</h2>
+          <ul className="mc-check">
+            {extra && <li><Check size={18} aria-hidden="true" /> {extra}</li>}
+            <li><Check size={18} aria-hidden="true" /> A quiet, private spot. Incense if it helps you settle.</li>
+            <li><Check size={18} aria-hidden="true" /> A firm chair. Sit upright, without leaning back.</li>
+            <li><Check size={18} aria-hidden="true" /> Hands face down on your knees. Eyes closed.</li>
+          </ul>
+          {isCount && (
+            <label className="mc-res__check"><input type="checkbox" checked={aloud} onChange={(e) => setAloud(e.target.checked)} /> Count aloud with me</label>
           )}
-          {detail?.preparation && detail.preparation.length > 0 && (
-            <div className="mc-panel" style={{ width: '100%', maxWidth: 520, textAlign: 'left', padding: 18 }}>
-              <span className="mc-kicker">Before you start</span>
-              <ol className="mc-steps" style={{ marginTop: 12, gap: 12 }}>{detail.preparation.map((s, i) => <li key={i} style={{ fontSize: '0.98rem' }}><span>{s}</span></li>)}</ol>
-            </div>
-          )}
-          <p className="mc-practice__msg">
-            {isCount
-              ? 'Count backwards in your mind. If a stray thought intrudes, or you skip a number, tap Reset and start again. No judgement: noticing is the training.'
-              : strict
-                ? 'Hold the practice for the whole session. If a stray thought pulls you away, tap Reset. No judgement: noticing is the training.'
-                : 'Observe with an open mind. If your attention leaves, end the session without counting it, and begin again when ready.'}
-          </p>
           <div className="mc-practice__actions">
-            {isCount && <button className="mc-btn mc-btn--block" onClick={() => { setSaved(null); setLive(true); }} disabled={busy}>Live session: the app counts with me</button>}
-            <button className={isCount ? 'mc-btn mc-btn--ghost mc-btn--block' : 'mc-btn mc-btn--block'} onClick={begin} disabled={busy}>{isCount ? 'Begin the count' : `Begin ${Math.round(total / 60)}-minute session`}</button>
+            <button className="mc-btn mc-btn--block mc-btn--xl" onClick={() => { unlockAudio(); setErr(null); setStage('relax'); }} disabled={busy}><Wind size={20} aria-hidden="true" /> Breathe and relax</button>
+            <button className="mc-btn mc-btn--ghost mc-btn--block" onClick={start} disabled={busy}>Skip, start now</button>
           </div>
-          <ResultHistory item={it} results={results} />
           {detail?.steps && (
-            <details className="mc-acc" style={{ width: '100%', maxWidth: 520, textAlign: 'left' }}>
-              <summary>Read the steps first</summary>
+            <details className="mc-acc" style={{ width: '100%', maxWidth: 440, textAlign: 'left' }}>
+              <summary>What do I do in this level?</summary>
               <div className="mc-acc__body"><ol className="mc-steps" style={{ marginTop: 0 }}>{detail.steps.map((s, i) => <li key={i}><span>{s}</span></li>)}</ol></div>
             </details>
           )}
         </>
       )}
+
+      {stage === 'relax' && <Relax onDone={start} />}
 
       {stage === 'running' && (
         <>
@@ -232,8 +216,8 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
                 <Check size={18} aria-hidden="true" /> {ready2flawless ? 'I reached the end — flawless round' : `Available after ${total}s`}
               </button>
             )}
-            <button className="mc-btn mc-btn--ghost mc-btn--block" onClick={doReset} disabled={busy}>
-              <RotateCcw size={18} aria-hidden="true" /> {strict ? 'A thought arrived — Reset' : 'My attention left — end session'}
+            <button className="mc-btn mc-btn--block mc-btn--reset" onClick={doReset} disabled={busy}>
+              <RotateCcw size={26} aria-hidden="true" /> {strict ? 'Reset' : 'End session'}
             </button>
           </div>
         </>
@@ -271,10 +255,10 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
             )}
           </div>
           <div className="mc-practice__actions">
-            <ResultLog item={it} results={results} save={save} signedIn={signedIn} onSaved={setSaved} />
-            <button className="mc-btn mc-btn--block" onClick={() => { setStage('ready'); setErr(null); }}>Begin again</button>
-            <button className="mc-btn mc-btn--ghost mc-btn--block" onClick={() => go.exercise(itemId)}>Finish for today</button>
+            <button className="mc-btn mc-btn--block mc-btn--xl" onClick={start} disabled={busy}>Begin again</button>
+            <button className="mc-btn mc-btn--ghost mc-btn--block" onClick={go.home}>Finish for today</button>
           </div>
+          <ResultLog item={it} results={results} save={save} signedIn={signedIn} onSaved={setSaved} />
         </>
       )}
 
@@ -291,8 +275,8 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
               </p>
               <div style={{ marginTop: 18, display: 'grid', justifyItems: 'center' }}><ResultLog item={it} results={results} save={save} signedIn={signedIn} onSaved={setSaved} /></div>
               <div className="mc-practice__actions" style={{ marginTop: 20, maxWidth: 'none' }}>
-                {nextItem && <button className="mc-btn mc-btn--block" onClick={() => go.exercise(nextItem.id)}>Continue to {itemLabel(nextItem)} <ArrowRight size={18} aria-hidden="true" /></button>}
-                <button className="mc-btn mc-btn--ghost mc-btn--block" onClick={go.roadmap}>See the roadmap</button>
+                {nextItem && <button className="mc-btn mc-btn--block" onClick={() => go.home()}>Go to {itemLabel(nextItem)} <ArrowRight size={18} aria-hidden="true" /></button>}
+                <button className="mc-btn mc-btn--ghost mc-btn--block" onClick={go.home}>See your path</button>
               </div>
             </div>
           ) : (
@@ -303,10 +287,10 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
                 {saved ? ` Today's result saved: ${saved}.` : ''}
               </div>
               <ResultLog item={it} results={results} save={save} signedIn={signedIn} onSaved={setSaved} />
-              <ResultHistory item={it} results={results} />
+              <p className="mc-small">Close with one quiet breath of gratitude.</p>
               <div className="mc-practice__actions">
-                <button className="mc-btn mc-btn--block" onClick={() => { setStage('ready'); setErr(null); }}>{isCount ? 'Count again from 100' : 'Another session'}</button>
-                <button className="mc-btn mc-btn--ghost mc-btn--block" onClick={() => go.exercise(itemId)}>Done for today</button>
+                <button className="mc-btn mc-btn--block" onClick={start} disabled={busy}>{isCount ? 'Count again from 100' : 'Another session'}</button>
+                <button className="mc-btn mc-btn--ghost mc-btn--block" onClick={go.home}>Done for today</button>
               </div>
             </>
           )}
