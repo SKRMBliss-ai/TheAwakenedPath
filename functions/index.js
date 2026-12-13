@@ -3067,7 +3067,7 @@ const signatureBlock = ({ dark = false } = {}) => {
               "Take what you need. Give what you can. Everything here is offered pay-what-you-feel."
             </p>
             <p style="margin:0;font-size:11px;font-weight:600;color:${subTextColor};text-transform:uppercase;letter-spacing:1px;font-family:sans-serif;">
-              &mdash; The Soulful Intelligence promise
+              &mdash; The Soulful Mind Studio promise
             </p>
           </div>
           <!--[if gte mso 9]>
@@ -3293,7 +3293,7 @@ async function sendKidsZoomBookingEmails({ toEmail, phone, courseId, amount, cur
     });
     if (!toEmail) return;
     await transporter.sendMail({
-        from: '"Soulful Intelligence" <connect@skrmblissai.in>',
+        from: '"Soulful Mind Studio" <connect@skrmblissai.in>',
         to: toEmail,
         subject: "Welcome to the Kids Mind Gym",
         html: `<div style="font-family:Georgia,serif;max-width:560px;margin:0 auto;padding:24px;color:#3A342C;line-height:1.6;">
@@ -3305,7 +3305,7 @@ async function sendKidsZoomBookingEmails({ toEmail, phone, courseId, amount, cur
             ${family ? '<p>Your Family package also includes the adult Mind Gym app: open <a href="https://www.skrmblissai.in/mindgym?claim=1">skrmblissai.in/mindgym</a> and sign in with this email address.</p>' : ''}
             <p>${guarantee} For a refund, reply to this email or message us on WhatsApp at +91 82175 81238.</p>
             <p>${billing}</p>
-            <p>With warmth,<br/>Sim Katyal &amp; the Soulful Intelligence team</p>
+            <p>With warmth,<br/>Sim Katyal &amp; the Soulful Mind Studio team</p>
         </div>`,
     });
 }

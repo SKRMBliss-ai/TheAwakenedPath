@@ -21,7 +21,7 @@ import AiKnowledgeBlock from './components/AiKnowledgeBlock';
 import FinalCta from './components/FinalCta';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Soulful Intelligence — Brand Home (skrmblissai.in root)
+// Soulful Mind Studio — Brand Home (skrmblissai.in root)
 // Warm, immersive, editorial. Sacred geometry drifts behind the entire page.
 // The "For me / For my business" audience toggle still works; the wellbeing
 // world is completely redesigned while the brands world is preserved.
@@ -30,7 +30,7 @@ import FinalCta from './components/FinalCta';
 const SERIF = "'Cormorant Garamond', Georgia, serif";
 const SANS  = "'Outfit', system-ui, -apple-system, sans-serif";
 const SI_LOGO = SI_LOGO_SRC;
-const WHATSAPP = 'https://wa.me/918217581238?text=' + encodeURIComponent("Hi Soulful Intelligence — I'd like to talk about a project.");
+const WHATSAPP = 'https://wa.me/918217581238?text=' + encodeURIComponent("Hi Soulful Mind Studio — I'd like to talk about a project.");
 const YOUTUBE  = 'https://www.youtube.com/@soulfulmindstudiio?sub_confirmation=1';
 
 const track = (action: string) => {
@@ -116,7 +116,7 @@ export default function SoulfulHome() {
           '@type': 'Organization',
           '@id': 'https://www.skrmblissai.in/#organization',
           name: 'Soulful Mind Studio',
-          alternateName: ['SKRM Bliss AI', 'Soulful Intelligence'],
+          alternateName: ['SKRM Bliss AI'],
           url: 'https://www.skrmblissai.in',
           logo: SI_LOGO,
           sameAs: [YOUTUBE, 'https://www.youtube.com/@SoulfulMantraStudio', 'https://www.youtube.com/@SoulfulMusicStudiio', 'https://www.skrmblissai.in/feelingsandemotioncourse', 'https://www.skrmblissai.in/mindgym'],

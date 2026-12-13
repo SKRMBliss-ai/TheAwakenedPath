@@ -94,7 +94,7 @@ const FAQ = [
   { q: 'Is this therapy?', a: 'No. It is practice and play for emotional skills such as naming feelings, pausing and making kind choices. It is not therapy, diagnosis or medical care, and it does not replace a professional if your child needs one.' },
   { q: 'What ages is it for?', a: 'It is designed for children ages 3 to 12. Children of 3 to 5 take part with a grown-up alongside; older children can explore more on their own.' },
   { q: 'Does my child need me with them?', a: 'We suggest a grown-up joins for the first sessions, then stays nearby. The grown-up section explains how to support at home.' },
-  { q: 'What does membership include?', a: 'The full Kids Mind Gym app, plus a live Zoom class for your child run by the Soulful Intelligence team. The Zoom class is included in the membership; there is nothing extra to pay.' },
+  { q: 'What does membership include?', a: 'The full Kids Mind Gym app, plus a live Zoom class for your child run by the Soulful Mind Studio team. The Zoom class is included in the membership; there is nothing extra to pay.' },
   { q: 'Can I cancel?', a: (KIDS_MEMBERSHIP_RECURRING
     ? 'Yes, any time. Membership renews automatically each month or year until you cancel; email or WhatsApp us and we stop it.'
     : 'Yes. Membership is a one-time payment for a month or a year and never renews on its own, so there is nothing to cancel later.') + ' Our 100% money-back guarantee applies, no questions asked: any time on the monthly plan, and within the first 30 days on the yearly plan. Refunds go to your original payment method, typically within 5–7 business days.' },

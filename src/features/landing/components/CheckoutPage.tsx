@@ -483,12 +483,12 @@ export default function CheckoutPage({
             </span>
           </div>
 
-          {/* More from Soulful Intelligence — Power of Now & Wisdom
+          {/* More from Soulful Mind Studio — Power of Now & Wisdom
               Untethered are free inside Mind Gym, not separate purchases,
               so they link into the app rather than another checkout. */}
           <div style={{ ...card, padding: 20 }}>
             <p style={{ fontFamily: SANS, fontSize: 10.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: accent, margin: '0 0 12px' }}>
-              More from Soulful Intelligence
+              More from Soulful Mind Studio
             </p>
             <div style={{ display: 'grid', gap: 8 }}>
               {[

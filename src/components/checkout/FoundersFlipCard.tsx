@@ -12,7 +12,7 @@ const FOUNDERS = [
   {
     key: 'shruti',
     name: 'Shruti Khungar',
-    role: 'Co-founder · Soulful Intelligence',
+    role: 'Co-founder · Soulful Mind Studio',
     photo: '/marketing/shruti.webp',
     quote: 'You are not behind. You are exactly where the work begins.',
   },
