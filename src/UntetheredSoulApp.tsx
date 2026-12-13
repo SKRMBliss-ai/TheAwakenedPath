@@ -1271,16 +1271,7 @@ export default function UntetheredApp() {
               Sign in
             </button>
           </header>
-          {/* Value before sign-up: one question, one short practice. */}
-          <Suspense fallback={<TabFallback />}>
-            <DailyPractice
-              quick
-              onSignUp={() => {
-                try { localStorage.setItem('user-path-chosen', 'adult'); } catch { /* storage unavailable */ }
-                setShowPortalForGuest(false);
-              }}
-            />
-          </Suspense>
+          {/* First say what is here and who it is for. */}
           <StartHerePortal
             onSelectAdult={() => {
               try { localStorage.setItem('user-path-chosen', 'adult'); } catch {}
@@ -1299,6 +1290,17 @@ export default function UntetheredApp() {
               window.location.href = '/mantras#music';
             }}
           />
+          <h2 className="mt-2 px-4 text-center font-serif text-2xl sm:text-3xl text-[var(--text-primary)]">Not sure yet? Try one now</h2>
+          {/* Then let them try it: one question, one short practice. */}
+          <Suspense fallback={<TabFallback />}>
+            <DailyPractice
+              quick
+              onSignUp={() => {
+                try { localStorage.setItem('user-path-chosen', 'adult'); } catch { /* storage unavailable */ }
+                setShowPortalForGuest(false);
+              }}
+            />
+          </Suspense>
         </div>
       );
     }

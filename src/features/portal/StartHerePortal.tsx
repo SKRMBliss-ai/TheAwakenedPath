@@ -1,5 +1,4 @@
-import { motion } from 'framer-motion';
-import { ArrowRight, Sparkles, Heart } from 'lucide-react';
+import { ArrowRight, BookOpen, GraduationCap, Headphones, Sun, Smile, Star, Video, Music, type LucideIcon } from 'lucide-react';
 
 interface StartHerePortalProps {
   onSelectAdult: (target?: 'dashboard' | 'workout') => void;
@@ -9,177 +8,94 @@ interface StartHerePortalProps {
   userName?: string;
 }
 
-export function StartHerePortal({
-  onSelectAdult,
-  onSelectKids,
-  onSelectMantras,
-  userName,
-}: StartHerePortalProps) {
+/** What is inside, in the same words the app's own menu uses. */
+const ADULT: [LucideIcon, string, string][] = [
+  [Sun, 'Today', 'A 5-minute practice'],
+  [GraduationCap, 'Courses', 'Meditation, feelings and more'],
+  [Headphones, 'Sounds', 'Mantras and calm music'],
+  [BookOpen, 'Journal', 'Write what you feel'],
+];
+const KIDS: [LucideIcon, string, string][] = [
+  [Smile, 'Feelings', 'Games about feelings'],
+  [Star, 'Habits', 'Good habits, every day'],
+  [Video, 'Sunday class', 'Live with Sim Katyal'],
+];
+
+function Door({ tag, title, line, image, alt, imagePos, items, button, note, onClick }: {
+  tag: string; title: string; line: string; image: string; alt: string; imagePos: string;
+  items: [LucideIcon, string, string][]; button: string; note: string; onClick: () => void;
+}) {
   return (
-    <div className="relative min-h-full w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 select-none">
-      {/* ── Welcome Header ── */}
-      <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="text-center max-w-2xl mx-auto mb-8 sm:mb-14"
-      >
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-500 text-[11px] font-bold uppercase tracking-[0.2em] mb-3">
-          <Sparkles size={13} />
-          <span>Welcome to Soulful Studio</span>
+    <article className="flex flex-col overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-lg">
+      <div className="flex items-center gap-4 p-5 pb-4">
+        <img src={image} alt={alt} loading="lazy" className={`h-24 w-24 sm:h-28 sm:w-28 flex-shrink-0 rounded-full bg-[#F7F1E6] object-cover ${imagePos}`} />
+        <div className="min-w-0">
+          <p className="text-xs font-bold uppercase tracking-wider text-[var(--accent-primary)]">{tag}</p>
+          <h2 className="font-serif text-2xl sm:text-3xl font-semibold leading-tight text-[var(--text-primary)]">{title}</h2>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">{line}</p>
         </div>
-        <h1 className="font-serif text-[26px] xs:text-3xl sm:text-5xl lg:text-6xl text-[var(--text-primary)] leading-[1.15] mb-3 break-words">
-          {userName ? `Welcome, ${userName}` : 'What would you like to do?'}
+      </div>
+      <div className="px-5">
+        <p className="mb-2 text-sm font-semibold text-[var(--text-primary)]">What’s inside</p>
+        <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0">
+          {items.map(([Icon, name, desc]) => (
+            <li key={name} className="flex flex-col items-center gap-2 text-center sm:flex-row sm:text-left sm:gap-3 rounded-2xl border border-[var(--border-subtle)] p-3">
+              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary)]/15 text-[var(--accent-primary)]"><Icon size={20} aria-hidden="true" /></span>
+              <span className="min-w-0">
+                <span className="block text-sm font-bold text-[var(--text-primary)]">{name}</span>
+                <span className="block text-[13px] leading-snug text-[var(--text-secondary)]">{desc}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="mt-auto p-5">
+        <button type="button" onClick={onClick} className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-6 text-base font-bold text-[var(--bg-color)] hover:opacity-90 active:scale-[0.98] cursor-pointer">
+          {button} <ArrowRight size={18} aria-hidden="true" />
+        </button>
+        <p className="mt-2 text-center text-[13px] text-[var(--text-secondary)]">{note}</p>
+      </div>
+    </article>
+  );
+}
+
+export function StartHerePortal({ onSelectAdult, onSelectKids, onSelectMantras, userName }: StartHerePortalProps) {
+  return (
+    <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+      <div className="mx-auto mb-7 max-w-2xl text-center">
+        <h1 style={{ fontSize: 'clamp(28px, 4vw, 40px)' }} className="font-serif leading-tight text-[var(--text-primary)]">
+          {userName ? `Welcome, ${userName}` : 'Short daily practice for a calmer mind'}
         </h1>
-        <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed max-w-xl mx-auto">
-          Pick one to start. You can change it any time.
-        </p>
-      </motion.div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-        {/* ── CARD 1: Adult Mind Gym ── */}
-        <motion.article
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="flex flex-col rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden shadow-xl hover:border-amber-500/40 hover:shadow-2xl transition-all duration-300 group"
-        >
-          {/* Visual Header */}
-          <div className="relative h-72 sm:h-80 lg:h-[350px] w-full overflow-hidden bg-[#F7F1E6]">
-            <img
-              src="/marketing/adult-character-hero.webp"
-              alt="Adult Mind Gym guide in serene presence"
-              loading="lazy"
-              className="w-full h-full object-cover object-[center_25%] group-hover:scale-105 transition-transform duration-700"
-            />
-            <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[var(--bg-surface)] via-[var(--bg-surface)]/40 to-transparent pointer-events-none" />
-            <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-white text-[11px] font-bold uppercase tracking-wider">
-              <Heart size={12} className="text-rose-400" />
-              <span>For adults</span>
-            </span>
-          </div>
-
-          {/* Card Body */}
-          <div className="flex-1 flex flex-col p-5 sm:p-6 pt-3">
-            <h2 className="font-serif text-2xl sm:text-3xl text-[var(--text-primary)] font-semibold mb-2">
-              Adult Mind Gym
-            </h2>
-            <p className="text-sm text-[var(--text-secondary)] mb-6 leading-relaxed">
-              A short practice each day, a journal, breathing exercises and courses.
-            </p>
-
-            {/* Action */}
-            <div className="mt-auto">
-              <button
-                type="button"
-                onClick={() => onSelectAdult('dashboard')}
-                className="w-full flex items-center justify-center gap-2 min-h-[48px] h-12 px-6 rounded-full bg-[var(--accent-primary)] text-[var(--bg-color)] font-extrabold text-sm uppercase tracking-wide hover:opacity-95 shadow-md active:scale-95 transition-all"
-              >
-                <span>Start for adults</span>
-                <ArrowRight size={16} />
-              </button>
-            </div>
-          </div>
-        </motion.article>
-
-        {/* ── CARD 2: Kids Mind Gym ── */}
-        <motion.article
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="flex flex-col rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden shadow-xl hover:border-amber-500/40 hover:shadow-2xl transition-all duration-300 group"
-        >
-          {/* Visual Header */}
-          <div className="relative h-72 sm:h-80 lg:h-[350px] w-full overflow-hidden bg-[#F7F1E6]">
-            <img
-              src="/marketing/kids/smily-boy-chirpy-header.webp"
-              alt="Smiling boy with Chirpy companion"
-              loading="lazy"
-              className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
-            />
-            <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[var(--bg-surface)] via-[var(--bg-surface)]/40 to-transparent pointer-events-none" />
-            <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-white text-[11px] font-bold uppercase tracking-wider">
-              <Sparkles size={12} className="text-yellow-300" />
-              <span>Ages 3–12 · Habits</span>
-            </span>
-          </div>
-
-          {/* Card Body */}
-          <div className="flex-1 flex flex-col p-5 sm:p-6 pt-3">
-            <h2 className="font-serif text-2xl sm:text-3xl text-[var(--text-primary)] font-semibold mb-2">
-              Kids Mind Gym
-            </h2>
-            <p className="text-sm text-[var(--text-secondary)] mb-6 leading-relaxed">
-              Games about feelings, good daily habits and live Sunday classes with Sim Katyal.
-            </p>
-
-            {/* Action */}
-            <div className="mt-auto">
-              <button
-                type="button"
-                onClick={onSelectKids}
-                className="w-full flex items-center justify-center gap-2 min-h-[48px] h-12 px-6 rounded-full bg-[var(--accent-primary)] text-[var(--bg-color)] font-extrabold text-sm uppercase tracking-wide hover:opacity-95 shadow-md active:scale-95 transition-all"
-              >
-                <span>See Kids Mind Gym</span>
-                <ArrowRight size={16} />
-              </button>
-            </div>
-          </div>
-        </motion.article>
-
-        {/* ── CARD 3: Mantras and Meditation Music Soundscape ── */}
-        <motion.article
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-          className="flex flex-col rounded-3xl border border-amber-500/35 bg-gradient-to-b from-amber-500/[0.04] to-[var(--bg-surface)] overflow-hidden shadow-xl hover:border-amber-400 hover:shadow-2xl transition-all duration-300 group"
-        >
-          {/* Visual Header */}
-          <div className="relative h-72 sm:h-80 lg:h-[350px] w-full overflow-hidden bg-[#F7F1E6]">
-            <img
-              src="/marketing/mantras/ganesha-hero-matched.webp"
-              alt="Lord Ganesha in meditation on lotus"
-              loading="lazy"
-              className="w-full h-full object-cover object-[center_20%] group-hover:scale-105 transition-transform duration-700"
-            />
-            <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[var(--bg-surface)] via-[var(--bg-surface)]/40 to-transparent pointer-events-none" />
-            <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-amber-400/30 text-amber-300 text-[11px] font-bold uppercase tracking-wider">
-              <span>ॐ Mantra chanting</span>
-            </span>
-          </div>
-
-          {/* Card Body */}
-          <div className="flex-1 flex flex-col p-5 sm:p-6 pt-3">
-            <h2 className="font-serif text-2xl sm:text-3xl text-[var(--text-primary)] font-semibold mb-2">
-              Mantras &amp; Meditation
-            </h2>
-            <p className="text-sm text-[var(--text-secondary)] mb-6 leading-relaxed">
-              Chant mantras without ads, with a 108 bead counter, evening aartis and calm music.
-            </p>
-
-            {/* Action */}
-            <div className="mt-auto">
-              <button
-                type="button"
-                onClick={onSelectMantras}
-                className="w-full flex items-center justify-center gap-2 min-h-[48px] h-12 px-6 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 text-[#1C1409] font-extrabold text-sm uppercase tracking-wide hover:opacity-95 shadow-md active:scale-95 transition-all"
-              >
-                <span>Open mantras</span>
-                <ArrowRight size={16} />
-              </button>
-            </div>
-          </div>
-        </motion.article>
-
+        <p className="mt-2 text-base text-[var(--text-secondary)]">Who is it for?</p>
       </div>
 
-      {/* ── Bottom note ── */}
-      <p className="text-center text-xs text-[var(--text-muted)] mt-10">
-        You can change this any time from the menu.
-      </p>
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <Door
+          tag="For me" title="Adult Mind Gym" line="Practise a few minutes a day."
+          image="/marketing/adult-character-hero.webp" alt="" imagePos="object-[center_25%]"
+          items={ADULT} button="Start for me"
+          note="The daily practice is free. Membership adds every course."
+          onClick={() => onSelectAdult('dashboard')}
+        />
+        <Door
+          tag="For my child · ages 3–12" title="Kids Mind Gym" line="Play, learn feelings, build habits."
+          image="/marketing/kids/smily-boy-chirpy-header.webp" alt="" imagePos="object-center"
+          items={KIDS} button="See the kids programme"
+          note="A membership for your child."
+          onClick={onSelectKids}
+        />
+      </div>
+
+      <button type="button" onClick={onSelectMantras} className="mt-5 flex min-h-[64px] w-full items-center gap-4 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-left hover:border-[var(--accent-primary)] cursor-pointer">
+        <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-amber-600"><Music size={20} aria-hidden="true" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-base font-bold text-[var(--text-primary)]">Only want mantras or music?</span>
+          <span className="block text-sm text-[var(--text-secondary)]">Listen and chant here</span>
+        </span>
+        <ArrowRight size={18} className="flex-shrink-0 text-[var(--text-secondary)]" aria-hidden="true" />
+      </button>
     </div>
   );
 }
 
 export default StartHerePortal;
-
