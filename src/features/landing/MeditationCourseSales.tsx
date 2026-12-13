@@ -5,6 +5,7 @@ import { SiteHeader, SiteFooter } from '../../components/site/SiteChrome';
 import { siteNav } from '../../components/site/siteNav';
 import SiteBackdrop from '../../components/site/SiteBackdrop';
 import { usePageView } from '../../lib/analytics';
+import { BootcampWeek, DayStrip, FocusPicture, Ladder, TryRound, VISUALS_CSS } from './MeditationCourseVisuals';
 import { CURRENCY, FLAGSHIP, priceOf, product, refundOf } from '../catalog/catalog';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -36,35 +37,12 @@ const BUY = {
   priceShort: () => `${priceOf('meditation_course')} once`,
 };
 
-const TRAINS = [
-  { title: 'Focus', text: 'Hold your attention on one thing, from counting backwards to a single word, and notice the moment it drifts.' },
-  { title: 'Calm', text: 'Slow, structured breathing and relaxed posture settle the body so the mind can follow.' },
-  { title: 'Awareness', text: 'Every stray thought is something you notice and reset, without judgement. Noticing is the training.' },
-];
-
 const FOR_YOU = [
   'You know your attention is scattered and want a structure, not just a track to listen to.',
   'You have tried meditation apps and want something you can measure round by round.',
   'You like clear rules, steady progress and doing a little each day.',
 ];
 const NOT_FOR = 'It is not a quick fix or a therapy. It is an educational concentration programme, 10 to 15 minutes a day, over months.';
-
-const PATH = [
-  { tag: 'Week 1', title: 'The 7-Day Bootcamp', text: 'A gentle start: space, posture, breathing and your first rounds.', items: ['Day 1: space, posture and deep relaxation', 'Day 2: the brainwave shift and 5-5-5-5 breathing', 'Day 3: taming the monkey mind and the Reset Rule', 'Day 4: building mental stamina', 'Day 5: off-chair mind training in daily life', 'Day 6: pushing your streak', 'Day 7: graduation check-in'] },
-  { tag: 'Phase 1 · Exercises 1 to 3', title: 'Mental arithmetic and state control', text: 'Counting by 1s, 2s and 3s under strict reset rules.', items: [] },
-  { tag: 'Exercise 4', title: 'Single-word focus', text: 'Total thought lockdown on one word.', items: [] },
-  { tag: 'Exercises 5 to 8', title: 'Visual and sensory focus', text: 'Examine an object in your mind: still, by touch, turning in 3D, then whole environments.', items: [] },
-  { tag: 'Exercise 9', title: 'Pure auditory isolation', text: 'Stay with the sound of a ticking clock and nothing else.', items: [] },
-  { tag: 'Exercise 10', title: 'Ten minutes of mental silence', text: 'Complete, unbroken stillness: the goal of Phase 1. Most dedicated practitioners take 3 to 6 months to reach it.', items: [] },
-  { tag: 'Phase 2 · Modules 11 onward', title: 'Applied Energy & Subtle Kinetic Training', text: 'Opens once you graduate Phase 1 and is taught as personal observation and experiment. Six modules are planned and their lessons are still being written.', items: ['Bio-energy palm sensitivity', 'Focus-directed micro-rotation with paper rotors under sealed glass', 'Advanced kinetic projection'] },
-];
-
-const DAY = [
-  { title: 'Settle', text: 'A straight-backed chair, a quiet corner, a few slow breaths.' },
-  { title: 'Breathe', text: 'Shift gears with the 5-5-5-5 breathing pattern from the Bootcamp.' },
-  { title: 'Practise a round', text: 'Open practice mode, start the timer and hold your focus. The moment a stray thought intrudes, tap Reset.' },
-  { title: 'Log it', text: 'Flawless rounds and your streak are recorded, and count toward the next unlock.' },
-];
 
 const RULES = [
   { title: 'The Reset Rule', text: 'The instant a stray thought intrudes during a round, you tap Reset. No judgement: noticing is the training.' },
@@ -151,10 +129,10 @@ export default function MeditationCourseSales() {
     boxShadow: isDark ? '0 8px 28px rgba(196,145,58,0.28)' : '0 8px 28px rgba(74,50,96,0.28)',
   };
   const btnGhost: React.CSSProperties = { ...btn, background: 'transparent', color: ink, border: `1.5px solid ${borderC}`, boxShadow: 'none' };
-  const tint = isDark ? '#E5A93C' : '#9A5A14';
 
   return (
-    <div style={{ background: pageBg, color: ink, fontFamily: SANS, minHeight: '100vh', position: 'relative', overflowX: 'hidden' }}>
+    <div style={{ background: pageBg, color: ink, fontFamily: SANS, minHeight: '100vh', position: 'relative', overflowX: 'hidden',
+      ...({ '--ink': ink, '--sub': inkSub, '--card': cardBg, '--solid': isDark ? '#17121f' : '#FFFFFF', '--line': borderC, '--accent': accent, '--on-accent': isDark ? '#1a1410' : '#fff' } as React.CSSProperties) }}>
       <SiteBackdrop />
       <style>{`
         .mcs-cta:hover { filter: brightness(1.08); transform: translateY(-1px); }
@@ -169,10 +147,9 @@ export default function MeditationCourseSales() {
         .mcs-media { position: relative; border-radius: 28px; overflow: hidden; border: 1px solid ${borderC}; aspect-ratio: 5 / 4; background: #1b1424; box-shadow: 0 24px 60px rgba(30,15,50,${isDark ? '0.55' : '0.22'}); }
         .mcs-media video, .mcs-media img.mcs-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
         .mcs-media .mcs-obj { position: absolute; pointer-events: none; filter: drop-shadow(0 8px 14px rgba(0,0,0,.4)); }
-        .mcs-step { display: grid; grid-template-columns: 44px 1fr; gap: 16px; position: relative; }
-        .mcs-step::before { content: ''; position: absolute; left: 21px; top: 44px; bottom: -16px; width: 2px; background: ${borderC}; }
-        .mcs-step:last-child::before { display: none; }
-        .mcs-num { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-family: ${SANS}; background: ${isDark ? GOLD : PLUM}; color: ${isDark ? '#1a1410' : '#fff'}; }
+        .mcs-facts { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+        .mcs-facts li { border: 1px solid ${borderC}; background: ${cardBg}; border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 600; }
+        @media (max-width: 860px) { .mcs-facts { justify-content: center; } }
         .mcs-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: none; align-items: center; justify-content: space-between; gap: 12px;
           padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: ${isDark ? 'rgba(13,10,18,0.92)' : 'rgba(249,245,239,0.94)'}; backdrop-filter: blur(10px); border-top: 1px solid ${borderC}; transform: translateY(110%); transition: transform .3s ease; }
         .mcs-bar.on { transform: none; }
@@ -187,6 +164,8 @@ export default function MeditationCourseSales() {
         @media (prefers-reduced-motion: reduce) { .mcs-media video { display: none; } .mcs-btn, .mcs-glow, .mcs-bar { transition: none; } }
       `}</style>
 
+      <style>{VISUALS_CSS}</style>
+
       <div style={{ position: 'relative', zIndex: 50 }}>
         <SiteHeader palette={palette} onToggleTheme={toggleTheme} links={siteNav()} cta={{ label: 'Open the app', href: '/mindgym' }} />
       </div>
@@ -197,15 +176,18 @@ export default function MeditationCourseSales() {
           <div className="mcs-hero">
             <div className="mcs-glow" aria-hidden="true" />
             <div className="mcs-fg" style={{ position: 'relative', zIndex: 1 }}>
-              <p style={eyebrow}>Flagship course by Sim Katyal</p>
-              <h1 style={{ ...h2, fontSize: 'clamp(40px, 6vw, 70px)', margin: '14px 0 0', lineHeight: 1.05 }}>{FLAGSHIP.name}</h1>
-              <p style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 'clamp(22px, 2.8vw, 30px)', color: accent, margin: '10px 0 0' }}>{FLAGSHIP.tagline}</p>
-              <p style={{ ...body, fontSize: 18, maxWidth: 560, margin: '20px auto 0 0' }}>
-                A step-by-step programme that trains focus, calm and awareness, from your first slow breaths to ten minutes of complete mental silence. For anyone who wants a real practice to follow, not just something to listen to.
+              <p style={eyebrow}>The Meditation Course · by Sim Katyal</p>
+              <h1 style={{ ...h2, fontSize: 'clamp(40px, 6vw, 70px)', margin: '14px 0 0', lineHeight: 1.05 }}>Your mind is a muscle. Train it.</h1>
+              <p style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 'clamp(21px, 2.6vw, 28px)', color: accent, margin: '12px 0 0' }}>We train our bodies. When did you last train your focus?</p>
+              <p style={{ ...body, fontSize: 18, maxWidth: 560, margin: '18px auto 0 0' }}>
+                A step-by-step course you practise in the app. 10 to 15 minutes a day, from counting backwards to ten minutes of mental silence.
               </p>
+              <ul className="mcs-facts">
+                {['10 to 15 min a day', '7-day starter week', '10 levels to unlock'].map((f) => <li key={f}>{f}</li>)}
+              </ul>
               <div className="mcs-actions" style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 28 }}>
                 <a className="mcs-btn mcs-cta" href={BUY.href} style={btn}>{BUY.label} →</a>
-                <a className="mcs-btn" href="#path" style={btnGhost}>See the path</a>
+                <a className="mcs-btn" href="#try" style={btnGhost}>Try 30 seconds free</a>
               </div>
               <p style={{ ...body, fontSize: 14.5, marginTop: 16 }}>{BUY.priceLine()}<br />{BUY.memberLine()}</p>
             </div>
@@ -220,24 +202,55 @@ export default function MeditationCourseSales() {
           </div>
         </section>
 
-        {/* 2 · What it trains */}
-        <section style={{ background: band, padding: `${sectionPad} 0` }}>
-          <div style={shell}>
-            <p style={eyebrow}>What you train</p>
-            <h2 style={h2}>Three skills, built round by round.</h2>
-            <div className="mcs-grid" style={{ marginTop: 28 }}>
-              {TRAINS.map((s) => (
-                <div key={s.title} style={card}>
-                  <h3 style={{ fontFamily: SERIF, fontSize: 30, fontWeight: 500, margin: 0, color: accent }}>{s.title}</h3>
-                  <p style={{ ...body, fontSize: 15.5, marginTop: 8 }}>{s.text}</p>
-                </div>
-              ))}
-            </div>
+        {/* 2 · Why */}
+        <section style={{ background: band, padding: `${sectionPad} 0`, scrollMarginTop: 72 }}>
+          <div style={{ ...shell, textAlign: 'center' }}>
+            <p style={eyebrow}>Why train your mind</p>
+            <h2 style={h2}>Scattered now. Steady with practice.</h2>
+            <FocusPicture />
             <p style={{ ...body, fontSize: 14.5, marginTop: 18 }}>Results vary from person to person. The course gives you the structure; the practice is yours.</p>
           </div>
         </section>
 
-        {/* 3 · Who it is for */}
+        {/* 3 · Try it */}
+        <section id="try" style={{ padding: `${sectionPad} 0`, scrollMarginTop: 72 }}>
+          <div style={{ ...shell, textAlign: 'center' }}>
+            <p style={eyebrow}>Try it now</p>
+            <h2 style={h2}>Can you stay with one thing for 30 seconds?</h2>
+            <TryRound />
+          </div>
+        </section>
+
+        {/* 4 · A day */}
+        <section style={{ background: band, padding: `${sectionPad} 0`, scrollMarginTop: 72 }}>
+          <div style={{ ...shell, textAlign: 'center' }}>
+            <p style={eyebrow}>Every day</p>
+            <h2 style={h2}>Four simple steps, about 15 minutes.</h2>
+            <DayStrip />
+          </div>
+        </section>
+
+        {/* 5 · First week */}
+        <section style={{ padding: `${sectionPad} 0`, scrollMarginTop: 72 }}>
+          <div style={{ ...shell, textAlign: 'center' }}>
+            <p style={eyebrow}>Your first week</p>
+            <h2 style={h2}>The 7-day bootcamp.</h2>
+            <BootcampWeek />
+          </div>
+        </section>
+
+        {/* 6 · Levels */}
+        <section id="path" style={{ background: band, padding: `${sectionPad} 0`, scrollMarginTop: 72 }}>
+          <div style={{ ...shell, textAlign: 'center' }}>
+            <p style={eyebrow}>After week one</p>
+            <h2 style={h2}>Ten levels. Each one opens when you earn it.</h2>
+            <div style={{ textAlign: 'left' }}><Ladder /></div>
+            <p style={{ ...body, marginTop: 18 }}>Most dedicated practitioners take 3 to 6 months for these ten.</p>
+            <p style={{ ...body, fontSize: 14.5, marginTop: 8 }}>After level 10, Phase 2 is taught as personal observation and experiment. Its lessons are still being written.</p>
+          </div>
+        </section>
+
+        {/* 7 · Who it is for */}
         <section style={{ ...shell, padding: `${sectionPad} clamp(20px, 5vw, 48px)` }}>
           <div className="mcs-grid" style={{ alignItems: 'center', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 36 }}>
             <div>
@@ -253,56 +266,6 @@ export default function MeditationCourseSales() {
             <img src={`${IMG}/ritual-objects.webp`} width={900} height={600} loading="lazy" decoding="async"
               alt="Meditation objects arranged together: a singing bowl, tingsha bells, a flute and candles"
               style={{ width: '100%', height: 'auto', borderRadius: 24, border: `1px solid ${borderC}` }} />
-          </div>
-        </section>
-
-        {/* 4 · The path */}
-        <section id="path" style={{ background: band, padding: `${sectionPad} 0`, scrollMarginTop: 72 }}>
-          <div style={{ ...shell, maxWidth: 820 }}>
-            <p style={eyebrow}>The path</p>
-            <h2 style={h2}>A bootcamp, then two phases.</h2>
-            <p style={{ ...body, marginTop: 14 }}>
-              You cannot hold an advanced practice if you cannot hold your attention on one thing for thirty seconds. So the course is sequential, and the app keeps you honest.
-            </p>
-            <div style={{ marginTop: 32, display: 'grid', gap: 16 }}>
-              {PATH.map((s, i) => (
-                <div key={s.title} className="mcs-step">
-                  <div className="mcs-num" aria-hidden="true">{i + 1}</div>
-                  <div style={{ ...card, padding: '18px 22px' }}>
-                    <p style={{ ...eyebrow, color: tint }}>{s.tag}</p>
-                    <h3 style={{ fontFamily: SERIF, fontSize: 26, fontWeight: 500, margin: '6px 0 6px', color: ink }}>{s.title}</h3>
-                    <p style={{ ...body, fontSize: 15.5 }}>{s.text}</p>
-                    {s.items.length > 0 && (
-                      <ul style={{ ...body, fontSize: 15, margin: '12px 0 0', paddingLeft: 20, display: 'grid', gap: 4 }}>
-                        {s.items.map((t) => <li key={t}>{t}</li>)}
-                      </ul>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 5 · A day of practice */}
-        <section style={{ ...shell, padding: `${sectionPad} clamp(20px, 5vw, 48px)` }}>
-          <div className="mcs-grid" style={{ alignItems: 'center', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 36 }}>
-            <div style={{ textAlign: 'center' }}>
-              <img src={`${IMG}/lantern-on.webp`} width={560} height={875} loading="lazy" decoding="async" alt="A glowing lantern"
-                style={{ width: 'min(260px, 60%)', height: 'auto', filter: 'drop-shadow(0 12px 28px rgba(196,145,58,0.35))' }} />
-            </div>
-            <div>
-              <p style={eyebrow}>A day of practice</p>
-              <h2 style={h2}>Ten to fifteen minutes.</h2>
-              <ol style={{ ...body, listStyle: 'none', padding: 0, margin: '20px 0 0', display: 'grid', gap: 14 }}>
-                {DAY.map((d, i) => (
-                  <li key={d.title} style={{ display: 'flex', gap: 14 }}>
-                    <span className="mcs-num" style={{ width: 36, height: 36, flex: 'none', fontSize: 15 }} aria-hidden="true">{i + 1}</span>
-                    <span><strong style={{ color: ink }}>{d.title}.</strong> {d.text}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
           </div>
         </section>
 
