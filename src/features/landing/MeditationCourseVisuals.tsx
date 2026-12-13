@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  Armchair, Wind, Timer, NotebookPen, Sofa, RotateCcw, Flame, Footprints, Trophy,
+  Armchair, Wind, Timer, NotebookPen, Sofa, RotateCcw, Flame, Footprints, Trophy, Lock,
   Hash, Type, Apple, Sparkles, Move3d, Trees, Clock, Moon, type LucideIcon,
 } from 'lucide-react';
 
@@ -120,24 +120,25 @@ export function BootcampWeek() {
   );
 }
 
-// Each level: icon, name, what you do, and what finishes it (from the course content).
+// Each level: icon, name, the skill it trains, and a teaser. The method stays
+// inside the course, and nothing here promises a result.
 const LEVELS: [LucideIcon, string, string, string][] = [
-  [Hash, 'Count back by 1s', 'Count backwards in your head from 100 down to 0.', '10 clean rounds in a row'],
-  [Hash, 'Count back by 2s', 'Count down in twos: 100, 98, 96, all the way to 0.', '10 clean rounds in a row'],
-  [Hash, 'Count back by 3s', 'Count down in threes: 100, 97, 94, all the way to 1.', '10 clean rounds in a row'],
-  [Type, 'Hold one word', 'Keep one word in your mind for the whole session, with no other thoughts.', '10 clean 10-minute sessions'],
-  [Apple, 'Study an object', 'Look closely at an object, then picture its shape, colour and texture with your eyes closed.', '10 clean sessions'],
-  [Sparkles, 'Use all your senses', 'Imagine its weight, texture, smell and temperature too.', '10 clean sessions'],
-  [Move3d, 'Turn it in your mind', 'Rotate, move and change the object while keeping it clear.', '10 clean sessions'],
-  [Trees, 'Picture a whole place', 'Build a full scene in your mind, step into it and hold every detail.', '10 clean sessions'],
-  [Clock, 'Hear a ticking clock', 'Recreate a ticking sound in your head, with no pictures.', '10 clean sessions'],
-  [Moon, 'Ten minutes of silence', 'No words, numbers, pictures or sounds. Just quiet awareness for 10 minutes.', '10 clean 10-minute sessions'],
+  [Hash, 'Count back by 1s', 'Practise noticing the moment your mind slips away.', 'It sounds easy. Your first try may surprise you.'],
+  [Hash, 'Count back by 2s', 'Practise staying alert when the task stops being automatic.', 'One small change, and autopilot no longer works.'],
+  [Hash, 'Count back by 3s', 'Practise holding your place while your mind wants to drift.', 'The last counting level, and the one that tests you.'],
+  [Type, 'Hold one word', 'Practise resting on one thing without chasing the next thought.', 'No numbers to hold on to any more.'],
+  [Apple, 'Study an object', 'Practise paying close attention to what you usually glance at.', 'You will see an everyday thing differently.'],
+  [Sparkles, 'Use all your senses', 'Practise a richer, fuller kind of attention.', 'Seeing it in your mind is only the start.'],
+  [Move3d, 'Turn it in your mind', 'Practise keeping a clear picture while it changes.', 'Now the picture starts to move.'],
+  [Trees, 'Picture a whole place', 'Practise holding many details at once, calmly.', 'From one object to a whole world.'],
+  [Clock, 'Hear a ticking clock', 'Practise listening inwardly with nothing to look at.', 'A quieter skill than it sounds.'],
+  [Moon, 'Ten minutes of silence', 'Practise simply being aware, with nothing to hold.', 'The level everything before it prepares you for.'],
 ];
 
 export function Ladder() {
   return (
     <ol className="mcv-ladder">
-      {LEVELS.map(([Icon, title, what, finish], i) => (
+      {LEVELS.map(([Icon, title, skill, teaser], i) => (
         <li key={title} className="mcv-card">
           <details>
             <summary>
@@ -145,8 +146,8 @@ export function Ladder() {
               <span className="mcv-level"><small>Level {i + 1}</small><b>{title}</b></span>
               <span className="mcv-plus" aria-hidden="true" />
             </summary>
-            <p>{what}</p>
-            <p><Trophy size={15} aria-hidden="true" /> To finish: {finish}</p>
+            <p><b>{skill}</b></p>
+            <p><Lock size={14} aria-hidden="true" /> {teaser}</p>
           </details>
         </li>
       ))}
@@ -188,6 +189,7 @@ export const VISUALS_CSS = `
   .mcv-plus::after { content: "+"; font-size: 24px; color: var(--accent); }
   .mcv-ladder details[open] .mcv-plus::after { content: "–"; }
   .mcv-ladder details p { margin: 0; padding: 0 18px 12px 86px; font-size: 15px; line-height: 1.55; }
+  .mcv-ladder details p b { color: var(--ink); font-weight: 600; }
   .mcv-ladder details p svg { display: inline-block; margin-right: 4px; vertical-align: -2px; color: var(--accent); }
   .mcv-level { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .mcv-level b { color: var(--ink); font-size: 16px; }
