@@ -391,12 +391,31 @@ function quickStart(topic){if(fallbackGuide(topic,'').crisis){crisisScreen();ret
  run=newRun({mode:'quick',topic,guide:fallbackGuide(topic,''),steps:['before',harsh?'rewrite':worried?'breathe':'shred','after']});chime();go()}
 function crisisScreen(){const s=h('<section class="screen"></section>');s.appendChild(h('<p>'+CRISIS_WORDS+'</p>'));s.appendChild(h(HELP));
  const b=h('<button class="cta">Breathe with me for a minute</button>');b.onclick=()=>{run=newRun({only:'breathe',steps:['breathe']});go()};s.appendChild(b);run=null;app.innerHTML='';app.appendChild(s)}
+/* A sunrise over still water: something to rest the eyes on before typing. */
+const SCENE='<svg viewBox="0 0 360 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
+ +'<defs><linearGradient id="md-dawn" x1="0" y1="0" x2="0" y2="1"><stop class="d1" offset="0"/><stop class="d2" offset="1"/></linearGradient></defs>'
+ +'<rect width="360" height="190" fill="url(#md-dawn)"/>'
+ +'<circle class="ripple" cx="180" cy="116" r="38"/><circle class="ripple r2" cx="180" cy="116" r="38"/><circle class="ripple r3" cx="180" cy="116" r="38"/>'
+ +'<circle class="sun" cx="180" cy="116" r="32"/>'
+ +'<path class="h1" d="M0 130 Q60 74 118 118 T232 112 T360 100 V190 H0Z"/>'
+ +'<path class="h2" d="M0 146 Q78 112 156 142 T360 132 V190 H0Z"/>'
+ +'<path class="water" d="M0 158 H360 V190 H0Z"/>'
+ +'<path class="shine" d="M150 165 h60 M162 173 h36 M172 181 h16"/></svg>';
+const line=d=>'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const MOODS=[
+ ['Work stress','I feel stressed about work','work',line('<rect x="3" y="8" width="18" height="12" rx="3"/><path d="M9 8V6a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/>')],
+ ['Worry','I am worried about what comes next','worry',line('<path d="M7 17h10a4 4 0 000-8 6 6 0 00-11.400-1A4.500 4.500 0 007 17z"/><path d="M9 20.500l-.5 1M13 20.500l-.5 1"/>')],
+ ['Self-doubt','I feel I am not good enough','doubt',line('<path d="M12 21v-9M12 12C12 8 9 6 5 6c0 4 3 6 7 6zM12 14c0-3 3-5 7-5 0 3-3 5-7 5z"/>')],
+ ['A relationship','Something with someone close keeps replaying','bond',line('<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>')]];
 function quickHome(){run=null;const s=h('<section class="screen"></section>');
- s.appendChild(h('<div><p class="eyebrow">One minute · no sign-up</p><h2>What’s on your mind?</h2><p class="lede">Put it in a line. You’ll get one short practice for it, straight away.</p></div>'));
+ s.appendChild(h('<div class="scene">'+SCENE+'<div class="words"><p class="eyebrow">One minute · no sign-up</p><h2>What’s on your mind?</h2></div></div>'));
+ s.appendChild(h('<p class="ask">Tap what’s closest. Your practice starts straight away.</p>'));
+ const moods=h('<div class="moods" role="group" aria-label="Tap a topic"></div>');MOODS.forEach(c=>{const b=h('<button class="mood '+c[2]+'" type="button">'+c[3]+'<span>'+c[0]+'</span></button>');b.onclick=()=>quickStart(c[1]);moods.appendChild(b)});
  const ta=h('<textarea class="box" aria-label="What is on your mind" placeholder="e.g. I keep worrying about tomorrow’s meeting."></textarea>');
  const cta=h('<button class="cta" disabled>'+ICON.play+' Help me now</button>');ta.oninput=()=>{cta.disabled=ta.value.trim().length<3};cta.onclick=()=>quickStart(ta.value.trim());
- const chips=h('<div class="chips" aria-label="Or tap a topic"></div>');[['Work stress','I feel stressed about work'],['Worry','I am worried about what comes next'],['Self-doubt','I feel I am not good enough'],['A relationship','Something with someone close keeps replaying']].forEach(c=>{const b=h('<button class="chip" type="button"></button>');b.textContent=c[0];b.onclick=()=>quickStart(c[1]);chips.appendChild(b)});
- s.append(ta,micFor(ta),chips,cta,h('<p class="note">No account needed. What you type is not sent to us or saved.</p>'),helpButton());app.innerHTML='';app.appendChild(s)}
+ const own=h('<div class="own-words"><p class="or"><span>or say it your way</span></p></div>');own.append(ta,micFor(ta),cta,h('<p class="note">No account needed. What you type is not sent to us or saved.</p>'));
+ const how=h('<ol class="how" aria-label="How it works"><li><i>'+ICON.mic+'</i><span>Share it</span></li><li><i>'+ICON.breath+'</i><span>One-minute practice</span></li><li><i>'+ICON.leaf+'</i><span>Notice the shift</span></li></ol>');
+ s.append(moods,own,how,helpButton());app.innerHTML='';app.appendChild(s)}
 function quickDone(){const s=h('<section class="screen"></section>');
  s.appendChild(h('<div><p class="eyebrow">Practice complete</p><h2>That was one minute for your mind</h2></div>'));s.appendChild(changeEl(run.before,run.after));
  if(opts.onSignUp){s.appendChild(h('<p class="muted">With a free account, a session is chosen for you each day.</p>'));const j=h('<button class="cta">Create a free account</button>');j.onclick=opts.onSignUp;s.appendChild(j)}

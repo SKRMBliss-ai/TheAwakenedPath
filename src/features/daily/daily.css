@@ -230,3 +230,45 @@ body.dark-mode .md-daily .toast{background:#F1EEF8;color:#25233A}
 .md-daily .chip{min-height:44px}
 .md-daily textarea.box::placeholder{color:#6B7290}
 body.dark-mode .md-daily textarea.box::placeholder{color:#9C97B8}
+
+/* ---------- Visitor taster: scene, mood tiles, three steps ---------- */
+.md-daily.md-quick{--d1:#D9D3EA;--d2:#FBE1D2;--sun:#F2A477;--hill1:#B7B1CF;--hill2:#8F89B0;--water:#6E6992}
+body.dark-mode .md-daily.md-quick{--d1:#17152B;--d2:#4A3150;--sun:#F2A58E;--hill1:#3A3660;--hill2:#2A2748;--water:#1E1C38}
+.md-daily .scene{position:relative;border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow)}
+.md-daily .scene svg{display:block;width:100%;height:230px}
+.md-daily .scene .d1{stop-color:var(--d1)}
+.md-daily .scene .d2{stop-color:var(--d2)}
+.md-daily .scene .sun{fill:var(--sun)}
+.md-daily .scene .h1{fill:var(--hill1)}
+.md-daily .scene .h2{fill:var(--hill2)}
+.md-daily .scene .water{fill:var(--water)}
+.md-daily .scene .shine{stroke:var(--sun);stroke-width:2.5;stroke-linecap:round;opacity:.75}
+.md-daily .scene .ripple{fill:none;stroke:var(--sun);stroke-width:1.5;opacity:0;transform-origin:180px 116px;animation:md-ripple 9s ease-out infinite}
+.md-daily .scene .r2{animation-delay:3s}
+.md-daily .scene .r3{animation-delay:6s}
+@keyframes md-ripple{0%{transform:scale(.8);opacity:.8}100%{transform:scale(2.6);opacity:0}}
+.md-daily .scene .words{position:absolute;left:0;right:0;top:0;padding:14px 16px;text-align:center}
+.md-daily .ask{text-align:center;color:var(--mist-2);font-size:15px}
+.md-daily .moods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.md-daily button.mood{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:100px;border-radius:22px;border:1px solid var(--line);font-weight:600;color:var(--mist);transition:transform .2s,box-shadow .2s}
+.md-daily button.mood:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.md-daily button.mood:active{transform:scale(.97)}
+.md-daily .mood svg{color:var(--tone)}
+.md-daily button.mood{background:linear-gradient(160deg,color-mix(in srgb,var(--tone) 18%,var(--panel)),var(--panel))}
+.md-daily .mood.work{--tone:#C25B3F}
+.md-daily .mood.worry{--tone:#5F73B8}
+.md-daily .mood.doubt{--tone:#2E8B6E}
+.md-daily .mood.bond{--tone:#9A5C9E}
+.md-daily .own-words{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.md-daily .own-words textarea.box{min-height:88px}
+.md-daily .own-words .note{text-align:center}
+.md-daily .own-words>div{align-items:center}
+.md-daily .own-words .mic{align-self:center}
+.md-daily .or{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mist-2)}
+.md-daily .or::before,.md-daily .or::after{content:"";flex:1;height:1px;background:var(--line)}
+.md-daily.md-quick .cta{background:linear-gradient(120deg,#C25B3F,#A8577A)}
+.md-daily .how{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
+.md-daily .how li{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;line-height:1.3;color:var(--mist-2)}
+.md-daily .how li+li::before{content:"";position:absolute;top:25px;left:calc(-50% + 30px);right:calc(50% + 30px);border-top:2px dotted var(--line)}
+.md-daily .how i{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);color:var(--gold-ink);box-shadow:var(--shadow)}
+.md-daily .how i svg{width:24px;height:24px}
