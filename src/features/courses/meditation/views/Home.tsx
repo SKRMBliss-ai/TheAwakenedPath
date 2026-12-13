@@ -1,3 +1,4 @@
+import { IntroVideo } from '../components/IntroVideo';
 import { ArrowRight, Check, Feather, Lock, RotateCcw } from 'lucide-react';
 import { useJournal } from '../journal';
 import { itemLabel, progressNow, relativeDay } from '../helpers';
@@ -43,6 +44,7 @@ export function Home({ snap, onPractise, onOpen, onJournal }: { snap: Snapshot; 
 
   return (
     <div className="mc-home mc-appear">
+      <IntroVideo />
       <p className="mc-greet">{greeting}. {doneToday ? 'You showed up today. Rest in that.' : 'A few quiet minutes are waiting for you.'}</p>
       <Guide id="home" text={cur
         ? `Welcome. This is your home. You are on level ${curNo} of ${levels.length}, ${cur.title}. Each petal of the flower is one clean round in a row, and you need ${need} to open the next level. When you are ready, tap Start today's practice.`

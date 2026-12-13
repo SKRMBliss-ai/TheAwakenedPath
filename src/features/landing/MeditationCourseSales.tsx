@@ -6,6 +6,7 @@ import { siteNav } from '../../components/site/siteNav';
 import SiteBackdrop from '../../components/site/SiteBackdrop';
 import { usePageView } from '../../lib/analytics';
 import { BootcampWeek, DayStrip, FocusPicture, Ladder, TryRound, VISUALS_CSS } from './MeditationCourseVisuals';
+import { INTRO_VIDEO_ID } from '../courses/meditation/components/IntroVideo';
 import { CURRENCY, FLAGSHIP, priceOf, product, refundOf } from '../catalog/catalog';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -82,6 +83,7 @@ export default function MeditationCourseSales() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  const [playIntro, setPlayIntro] = useState(false);
   const course = product('meditation_course');
   const plan = product('membership_monthly');
   usePageSeo({
@@ -193,6 +195,24 @@ export default function MeditationCourseSales() {
               <a className="mcs-btn" href="#try" style={{ ...btnGhost, background: cardBg }}>Try 30 seconds free</a>
             </div>
             <p style={{ ...body, fontSize: 14.5, marginTop: 16, color: ink }}>{BUY.priceLine()}<br />{BUY.memberLine()}</p>
+          </div>
+        </section>
+
+        {/* Introduction video: the player loads only when pressed */}
+        <section style={{ ...shell, paddingTop: sectionPad, paddingBottom: sectionPad, textAlign: 'center' }}>
+          <p style={eyebrow}>Watch first</p>
+          <h2 style={h2}>Meet the course.</h2>
+          <div style={{ position: 'relative', maxWidth: 780, margin: '24px auto 0', aspectRatio: '16 / 9', borderRadius: 24, overflow: 'hidden', border: `1px solid ${borderC}`, background: '#1b1424' }}>
+            {playIntro ? (
+              <iframe src={`https://www.youtube-nocookie.com/embed/${INTRO_VIDEO_ID}?autoplay=1&rel=0`} title="Meditation Course introduction"
+                allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowFullScreen
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }} />
+            ) : (
+              <button type="button" onClick={() => setPlayIntro(true)} aria-label="Play the course introduction" className="mcs-btn"
+                style={{ position: 'absolute', inset: 0, width: '100%', padding: 0, border: 0, cursor: 'pointer', background: `center / cover url(https://i.ytimg.com/vi/${INTRO_VIDEO_ID}/hqdefault.jpg)` }}>
+                <span aria-hidden="true" style={{ display: 'inline-grid', placeItems: 'center', width: 72, height: 72, borderRadius: '50%', background: GOLD, color: '#1a1410', fontSize: 26 }}>▶</span>
+              </button>
+            )}
           </div>
         </section>
 

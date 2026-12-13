@@ -1,3 +1,4 @@
+import { IntroVideo } from '../components/IntroVideo';
 import { ArrowRight, Lock } from 'lucide-react';
 import { Artwork } from '../components/Artwork';
 import { Ring } from '../components/Ring';
@@ -27,6 +28,8 @@ export function Landing({ snap, onBegin, busy }: Props) {
 
   return (
     <div className="mc-appear">
+      <IntroVideo />
+
       {/* Hero */}
       <header className="mc-hero">
         <div>
