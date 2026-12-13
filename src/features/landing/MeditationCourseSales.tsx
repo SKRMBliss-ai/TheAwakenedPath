@@ -88,14 +88,14 @@ export default function MeditationCourseSales() {
     title: 'The Meditation Course: Train Focus, Calm and Awareness | Mind Gym',
     description: `A step-by-step meditation course by Sim Katyal inside Mind Gym: a 7-day bootcamp, then ten exercises that build focus from calm breathing to ten minutes of mental silence. Buy it once for ${priceOf('meditation_course')}, or get it with Adult Mind Gym. ${refundOf('meditation_course')}`,
     url: 'https://www.skrmblissai.in/meditation-course',
-    image: `https://www.skrmblissai.in${IMG}/banner.webp`,
+    image: `https://www.skrmblissai.in${IMG}/ritual-objects.webp`,
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'Course',
       name: 'The Meditation Course',
       description: 'A step-by-step concentration and meditation programme inside the Mind Gym app: a 7-day bootcamp, Phase 1 Core Concentration (ten exercises), then Phase 2 Applied Energy and Subtle Kinetic Training, taught as observation and experiment.',
       url: 'https://www.skrmblissai.in/meditation-course',
-      image: `https://www.skrmblissai.in${IMG}/banner.webp`,
+      image: `https://www.skrmblissai.in${IMG}/ritual-objects.webp`,
       provider: { '@type': 'Organization', name: 'Soulful Mind Studio', sameAs: 'https://www.skrmblissai.in' },
       offers: {
         '@type': 'Offer',
@@ -193,8 +193,8 @@ export default function MeditationCourseSales() {
             </div>
             <div className="mcs-fg" style={{ position: 'relative', zIndex: 1 }}>
               <div className="mcs-media">
-                <img className="mcs-poster" src={`${IMG}/banner.webp`} width={1600} height={640} alt="" aria-hidden="true" />
-                <video src={`${IMG}/hero.mp4`} poster={`${IMG}/banner.webp`} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" tabIndex={-1} />
+                <img className="mcs-poster" src={`${IMG}/ritual-objects.webp`} width={1600} height={640} alt="" aria-hidden="true" />
+                <video src={`${IMG}/hero.mp4`} poster={`${IMG}/ritual-objects.webp`} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" tabIndex={-1} />
                 <img className="mcs-obj" src={`${IMG}/bowl.webp`} width={520} height={429} alt="A singing bowl" style={{ width: '30%', left: '5%', bottom: '5%' }} loading="eager" />
                 <img className="mcs-obj" src={`${IMG}/candle-on.webp`} width={800} height={667} alt="A lit candle" style={{ width: '24%', right: '6%', bottom: '4%' }} loading="eager" />
               </div>
@@ -294,7 +294,7 @@ export default function MeditationCourseSales() {
               ))}
             </div>
             <div style={{ ...card, marginTop: 20, display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'center' }}>
-              <img src={`${IMG}/emblem.webp`} width={640} height={640} loading="lazy" decoding="async" alt="Soulful Music Studio emblem" style={{ width: 96, height: 96, flex: 'none' }} />
+              <img src="/SoulfulStudios/Mind/soulful-mind-studio-logo.webp" width={640} height={640} loading="lazy" decoding="async" alt="Soulful Mind Studio logo" style={{ width: 96, height: 96, flex: 'none', borderRadius: '50%' }} />
               <div style={{ flex: '1 1 260px' }}>
                 <h3 style={{ fontFamily: SERIF, fontSize: 26, fontWeight: 500, margin: 0, color: ink }}>Or get it with all of Adult Mind Gym</h3>
                 <p style={{ ...body, fontSize: 15, marginTop: 6 }}>{plan.pitch}</p>
@@ -353,7 +353,7 @@ export default function MeditationCourseSales() {
         {/* 10 · Final call */}
         <section style={{ ...shell, paddingBottom: sectionPad }}>
           <div style={{ position: 'relative', overflow: 'hidden', borderRadius: 32, textAlign: 'center', padding: 'clamp(44px, 7vw, 80px) 24px', background: '#1b1424', color: '#F4EEE6' }}>
-            <img src={`${IMG}/banner.webp`} width={1600} height={640} loading="lazy" decoding="async" alt="" aria-hidden="true"
+            <img src={`${IMG}/ritual-objects.webp`} width={1600} height={640} loading="lazy" decoding="async" alt="" aria-hidden="true"
               style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.4 }} />
             <div style={{ position: 'relative' }}>
               <h2 style={{ ...h2, color: '#F4EEE6', maxWidth: 640, margin: '0 auto' }}>Your mind is a muscle. Put it in the gym.</h2>
