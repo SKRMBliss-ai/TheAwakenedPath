@@ -258,6 +258,7 @@ export default function MeditationCourseSales() {
           <div style={{ ...shell, textAlign: 'center' }}>
             <p style={eyebrow}>After week one</p>
             <h2 style={h2}>Ten levels. Each one opens when you earn it.</h2>
+            <p style={{ ...body, marginTop: 10 }}>Tap a level to see what is inside.</p>
             <div style={{ textAlign: 'left' }}><Ladder /></div>
             <p style={{ ...body, marginTop: 18 }}>Most dedicated practitioners take 3 to 6 months for these ten.</p>
             <p style={{ ...body, fontSize: 14.5, marginTop: 8 }}>After level 10, Phase 2 is taught as personal observation and experiment. Its lessons are still being written.</p>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  Armchair, Wind, Timer, NotebookPen, Sofa, RotateCcw, Flame, Footprints, Trophy, Lock,
+  Armchair, Wind, Timer, NotebookPen, Sofa, RotateCcw, Flame, Footprints, Trophy,
   Hash, Type, Apple, Sparkles, Move3d, Trees, Clock, Moon, type LucideIcon,
 } from 'lucide-react';
 
@@ -120,20 +120,34 @@ export function BootcampWeek() {
   );
 }
 
-const LEVELS: [LucideIcon, string][] = [
-  [Hash, 'Count back by 1s'], [Hash, 'Count back by 2s'], [Hash, 'Count back by 3s'], [Type, 'Hold one word'],
-  [Apple, 'Study an object'], [Sparkles, 'Use all your senses'], [Move3d, 'Turn it in your mind'], [Trees, 'Picture a whole place'],
-  [Clock, 'Hear a ticking clock'], [Moon, 'Ten minutes of silence'],
+// Each level: icon, name, what you do, and what finishes it (from the course content).
+const LEVELS: [LucideIcon, string, string, string][] = [
+  [Hash, 'Count back by 1s', 'Count backwards in your head from 100 down to 0.', '10 clean rounds in a row'],
+  [Hash, 'Count back by 2s', 'Count down in twos: 100, 98, 96, all the way to 0.', '10 clean rounds in a row'],
+  [Hash, 'Count back by 3s', 'Count down in threes: 100, 97, 94, all the way to 1.', '10 clean rounds in a row'],
+  [Type, 'Hold one word', 'Keep one word in your mind for the whole session, with no other thoughts.', '10 clean 10-minute sessions'],
+  [Apple, 'Study an object', 'Look closely at an object, then picture its shape, colour and texture with your eyes closed.', '10 clean sessions'],
+  [Sparkles, 'Use all your senses', 'Imagine its weight, texture, smell and temperature too.', '10 clean sessions'],
+  [Move3d, 'Turn it in your mind', 'Rotate, move and change the object while keeping it clear.', '10 clean sessions'],
+  [Trees, 'Picture a whole place', 'Build a full scene in your mind, step into it and hold every detail.', '10 clean sessions'],
+  [Clock, 'Hear a ticking clock', 'Recreate a ticking sound in your head, with no pictures.', '10 clean sessions'],
+  [Moon, 'Ten minutes of silence', 'No words, numbers, pictures or sounds. Just quiet awareness for 10 minutes.', '10 clean 10-minute sessions'],
 ];
 
 export function Ladder() {
   return (
     <ol className="mcv-ladder">
-      {LEVELS.map(([Icon, t], i) => (
-        <li key={t} className="mcv-card">
-          <span className="mcv-icon"><Icon size={24} aria-hidden="true" /></span>
-          <span className="mcv-level"><small>Level {i + 1}</small><b>{t}</b></span>
-          {i > 0 && <Lock size={15} aria-label="Unlocks after the level before" />}
+      {LEVELS.map(([Icon, title, what, finish], i) => (
+        <li key={title} className="mcv-card">
+          <details>
+            <summary>
+              <span className="mcv-icon"><Icon size={24} aria-hidden="true" /></span>
+              <span className="mcv-level"><small>Level {i + 1}</small><b>{title}</b></span>
+              <span className="mcv-plus" aria-hidden="true" />
+            </summary>
+            <p>{what}</p>
+            <p><Trophy size={15} aria-hidden="true" /> To finish: {finish}</p>
+          </details>
         </li>
       ))}
     </ol>
@@ -167,7 +181,14 @@ export const VISUALS_CSS = `
   .mcv-week small, .mcv-level small { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
   .mcv-icon { flex: none; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
   .mcv-ladder { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); grid-auto-flow: column; }
-  .mcv-ladder li { display: flex; align-items: center; gap: 14px; padding: 12px 16px; color: var(--sub); }
+  .mcv-ladder li { color: var(--sub); align-self: start; }
+  .mcv-ladder summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 12px 16px; }
+  .mcv-ladder summary::-webkit-details-marker { display: none; }
+  .mcv-ladder summary:focus-visible { outline: 2px solid var(--accent); border-radius: 24px; }
+  .mcv-plus::after { content: "+"; font-size: 24px; color: var(--accent); }
+  .mcv-ladder details[open] .mcv-plus::after { content: "–"; }
+  .mcv-ladder details p { margin: 0; padding: 0 18px 12px 86px; font-size: 15px; line-height: 1.55; }
+  .mcv-ladder details p svg { display: inline-block; margin-right: 4px; vertical-align: -2px; color: var(--accent); }
   .mcv-level { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .mcv-level b { color: var(--ink); font-size: 16px; }
   @media (max-width: 860px) {
