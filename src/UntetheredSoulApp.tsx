@@ -2379,7 +2379,7 @@ export default function UntetheredApp() {
                 className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 dark:bg-white/10 border border-black/10 dark:border-white/10 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-all hover:bg-[var(--accent-primary)]/10 group"
               >
                 <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-                <span className="text-[10px] font-black uppercase tracking-widest">Return</span>
+                <span className="text-[10px] font-black uppercase tracking-widest">Home</span>
               </motion.button>
             )}
             {/* Daily session: back to the sanctuaries, in the same line as the other controls. */}
@@ -2727,7 +2727,7 @@ export default function UntetheredApp() {
             {activeTab === 'meditation-course' && (
               <motion.div key="meditation-course" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -15 }}>
                 <Suspense fallback={<TabFallback />}>
-                  <MeditationCourse onReturn={() => setActiveTab('home')} />
+                  <MeditationCourse />
                 </Suspense>
               </motion.div>
             )}

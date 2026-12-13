@@ -8,13 +8,22 @@ const tz = () => {
   try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; }
 };
 
+// A blocked or slow sign-in check can leave a call waiting with no answer, so
+// reads give up after a while and the screen can offer "Try again".
+function inTime<T>(call: Promise<T>, ms = 20000): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject({ code: 'functions/deadline-exceeded' }), ms);
+    call.then(resolve, reject).finally(() => clearTimeout(timer));
+  });
+}
+
 export async function getCourse(): Promise<Snapshot> {
-  const res = await callable({ action: 'get', tz: tz() });
+  const res = await inTime(callable({ action: 'get', tz: tz() }));
   return res.data as Snapshot;
 }
 
 export async function getItem(itemId: string): Promise<ItemDetail> {
-  const res = await callable({ action: 'item', itemId });
+  const res = await inTime(callable({ action: 'item', itemId }));
   return (res.data as { item: ItemDetail }).item;
 }
 

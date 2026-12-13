@@ -57,7 +57,12 @@ export function MeditationCourse({ onReturn }: { onReturn?: () => void }) {
           </div>
         )}
 
-        {loading && !snap && <div className="mc-skeleton" role="status" aria-label="Loading the course" />}
+        {loading && !snap && (
+          <div role="status">
+            <p className="mc-p" style={{ marginBottom: 12, textAlign: 'center' }}>Opening your course…</p>
+            <div className="mc-skeleton" />
+          </div>
+        )}
 
         {error && !snap && (
           <div className="mc-error" role="alert">
