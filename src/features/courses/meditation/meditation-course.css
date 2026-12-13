@@ -511,3 +511,41 @@ body.light-mode .mc-root .mc-btn.mc-btn--reset { color: var(--mc-text); backgrou
 .mc-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .mc-points li { padding: 12px 16px; border-radius: 14px; background: var(--mc-inset); border-left: 3px solid var(--mc-lav); line-height: 1.6; }
 .mc-points strong { display: block; color: var(--mc-champ); font-size: 0.95rem; }
+
+/* ── Self-discovery journal ───────────────────────────────────────────── */
+.mc-jr { display: grid; gap: 16px; max-width: 640px; margin: 0 auto; }
+.mc-jr__back { justify-self: start; }
+.mc-jr__head { text-align: center; }
+.mc-jr__head .mc-p { margin-top: 8px; }
+.mc-jr__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mc-jr__tile { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 76px; padding: 14px 16px; text-align: left; border-radius: 20px; border: 1px solid var(--mc-line); background: var(--mc-panel); color: var(--mc-text); font: inherit; cursor: pointer; }
+.mc-jr__tile svg { flex: none; color: var(--mc-lav); }
+.mc-jr__tile span { display: grid; gap: 2px; flex: 1; line-height: 1.35; }
+.mc-jr__tile small { color: var(--mc-faint); font-size: 0.8rem; }
+.mc-jr__tile--main { background: linear-gradient(135deg, rgba(129, 117, 230, 0.28), rgba(143, 214, 184, 0.14)), var(--mc-panel); border-color: var(--mc-line-strong); min-height: 88px; }
+.mc-jr__tile[aria-pressed="true"], .mc-jr__tile:hover { border-color: var(--mc-lav); }
+.mc-jr__steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; list-style: none; margin: 0; padding: 0; }
+.mc-jr__steps li { height: 6px; border-radius: 6px; background: var(--mc-line); }
+.mc-jr__steps li[data-on="1"] { background: var(--mc-lav); }
+.mc-jr__mood { min-width: 0; margin: 0; padding: 10px; border-radius: 20px; border: 1px solid var(--mc-line); display: grid; gap: 6px; background: color-mix(in srgb, var(--tone) 14%, var(--mc-panel)); }
+.mc-jr__mood[data-tone="bright"] { --tone: #f0c36a; }
+.mc-jr__mood[data-tone="tense"] { --tone: #e58a7b; }
+.mc-jr__mood[data-tone="calm"] { --tone: #7ccfa8; }
+.mc-jr__mood[data-tone="low"] { --tone: #7f9fe0; }
+.mc-jr__mood legend { float: left; width: 100%; text-align: center; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mc-muted); padding: 0 0 4px; }
+.mc-jr__mood button { min-height: 44px; border-radius: 999px; border: 1px solid var(--mc-line); background: var(--mc-inset); color: var(--mc-text); font: 500 0.95rem var(--mc-sans); cursor: pointer; }
+.mc-jr__mood button[aria-pressed="true"] { background: var(--mc-lav); border-color: var(--mc-lav); color: var(--mc-on-accent); font-weight: 700; }
+.mc-jr__prompts { display: grid; gap: 8px; }
+.mc-jr__prompts button { min-height: 56px; padding: 12px 16px; text-align: left; border-radius: 16px; border: 1px solid var(--mc-line); background: transparent; color: var(--mc-text); font: 1rem/1.5 var(--mc-sans); cursor: pointer; }
+.mc-jr__prompts button[aria-pressed="true"] { border: 2px solid var(--mc-champ); background: var(--mc-panel-2); }
+.mc-jr__field { display: grid; gap: 8px; line-height: 1.5; }
+.mc-jr__field textarea { width: 100%; border-radius: 18px; border: 1px solid var(--mc-line-strong); background: var(--mc-inset); color: var(--mc-text); padding: 14px 16px; font: 1.05rem/1.6 var(--mc-sans); resize: vertical; }
+.mc-jr__field small { color: var(--mc-champ); }
+.mc-jr__tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.mc-jr__ask { color: var(--mc-muted); line-height: 1.8; padding-left: 20px; }
+.mc-jr__entry { border-top: 1px solid var(--mc-line); }
+.mc-jr__entry summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.mc-jr__entry p { white-space: pre-line; margin: 0 0 12px; color: var(--mc-muted); line-height: 1.6; }
+.mc-jr__done { display: grid; justify-items: center; gap: 16px; text-align: center; padding-top: 24px; }
+.mc-jr__bloom { width: 128px; height: 128px; border-radius: 50%; display: grid; place-items: center; color: var(--mc-ok); background: radial-gradient(circle, rgba(143, 214, 184, 0.35), rgba(129, 117, 230, 0.14) 60%, transparent 72%); animation: mc-breath 10s ease-in-out infinite; }
+.mc-fold-card .mc-points { margin: 10px 0; }

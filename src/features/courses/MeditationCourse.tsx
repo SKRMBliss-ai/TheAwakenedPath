@@ -4,10 +4,11 @@ import './meditation/meditation-course.css';
 import { useMeditationCourse } from './meditation/useMeditationCourse';
 import { Landing } from './meditation/views/Landing';
 import { Home } from './meditation/views/Home';
+import { JournalView } from './meditation/views/JournalView';
 import { ExerciseView } from './meditation/views/ExerciseView';
 import { PracticeView } from './meditation/views/PracticeView';
 
-type Route = { name: 'overview' } | { name: 'item'; id: string } | { name: 'practice'; id: string };
+type Route = { name: 'overview' } | { name: 'item'; id: string } | { name: 'practice'; id: string } | { name: 'journal' };
 
 /**
  * The Meditation Course. The server decides what this person may see: members
@@ -28,6 +29,7 @@ export function MeditationCourse({ onReturn }: { onReturn?: () => void }) {
 
   const go = useMemo(() => ({
     overview: () => setRoute({ name: 'overview' }),
+    journal: () => setRoute({ name: 'journal' }),
     item: (id: string) => setRoute({ name: 'item', id }),
     practice: (id: string) => setRoute({ name: 'practice', id }),
   }), []);
@@ -66,14 +68,15 @@ export function MeditationCourse({ onReturn }: { onReturn?: () => void }) {
 
         {/* A preview user can never be routed past the introduction. */}
         {snap && (!full || (route.name === 'overview' && !member)) && <Landing snap={snap} onBegin={begin} busy={busy} />}
-        {snap && member && route.name === 'overview' && <Home snap={snap} onPractise={go.practice} onOpen={go.item} />}
+        {snap && member && route.name === 'overview' && <Home snap={snap} onPractise={go.practice} onOpen={go.item} onJournal={go.journal} />}
+        {snap && member && route.name === 'journal' && <JournalView onHome={go.overview} />}
         {snap && full && route.name === 'item' && (
           <ExerciseView key={route.id} snap={snap} itemId={route.id} loadItem={loadItem} run={run} go={go} />
         )}
         {snap && full && route.name === 'practice' && (
           <PracticeView
             key={route.id} snap={snap} clockOffset={clockOffset} itemId={route.id} loadItem={loadItem} run={run}
-            go={{ home: go.overview }}
+            go={{ home: go.overview, journal: go.journal }}
           />
         )}
       </div>

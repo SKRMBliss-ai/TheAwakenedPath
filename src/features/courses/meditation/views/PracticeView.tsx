@@ -15,7 +15,7 @@ interface Props {
   itemId: string;
   loadItem: (id: string) => Promise<ItemDetail>;
   run: (a: ActionName, p?: { itemId?: string; slotId?: string; note?: string }) => Promise<ActionResult>;
-  go: { home: () => void };
+  go: { home: () => void; journal: () => void };
 }
 
 type Stage = 'prepare' | 'relax' | 'running' | 'finished' | 'reset' | 'result';
@@ -290,6 +290,7 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
               </div>
               <ResultLog item={it} results={results} save={save} signedIn={signedIn} onSaved={setSaved} />
               <p className="mc-small">Close with one quiet breath of gratitude.</p>
+              <button type="button" className="mc-link" onClick={go.journal}>Stay a moment: write in your journal</button>
               <div className="mc-practice__actions">
                 <button className="mc-btn mc-btn--block" onClick={start} disabled={busy}>{isCount ? 'Count again from 100' : 'Another session'}</button>
                 <button className="mc-btn mc-btn--ghost mc-btn--block" onClick={go.home}>Done for today</button>

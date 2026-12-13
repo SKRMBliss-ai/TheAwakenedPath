@@ -1,4 +1,5 @@
-import { ArrowRight, Check, Lock, RotateCcw } from 'lucide-react';
+import { ArrowRight, Check, Feather, Lock, RotateCcw } from 'lucide-react';
+import { useJournal } from '../journal';
 import { itemLabel, progressNow, relativeDay } from '../helpers';
 import { dayKey, useResults } from '../results';
 import { ResultHistory } from './ResultLog';
@@ -10,8 +11,10 @@ import type { ItemSummary, Snapshot } from '../types';
  * path of levels and the person's own record. Everything shown comes from the
  * server's snapshot and the person's saved daily results.
  */
-export function Home({ snap, onPractise, onOpen }: { snap: Snapshot; onPractise: (id: string) => void; onOpen: (id: string) => void }) {
+export function Home({ snap, onPractise, onOpen, onJournal }: { snap: Snapshot; onPractise: (id: string) => void; onOpen: (id: string) => void; onJournal: () => void }) {
   const { results } = useResults();
+  const { entries } = useJournal();
+  const wrote = entries.some((e) => e.day === dayKey());
   const levels = snap.items.filter((i) => i.kind === 'exercise' && i.phase === 'phase1');
   const later = snap.items.filter((i) => i.kind === 'exercise' && i.phase !== 'phase1');
   const guide = snap.items.filter((i) => i.kind !== 'exercise');
@@ -64,6 +67,12 @@ export function Home({ snap, onPractise, onOpen }: { snap: Snapshot; onPractise:
           </>
         ) : <p className="mc-p">Tap any level below to practise it again.</p>}
       </section>
+
+      <button type="button" className="mc-jr__tile mc-jr__tile--main" onClick={onJournal}>
+        <Feather size={26} aria-hidden="true" />
+        <span><strong>{wrote ? 'Journal: written today' : 'Reflect for 5 minutes'}</strong><small>{wrote ? 'Open your quiet page' : 'A gentle self-discovery journal'}</small></span>
+        {wrote ? <Check size={20} aria-hidden="true" /> : <ArrowRight size={20} aria-hidden="true" />}
+      </button>
 
       <section className="mc-card2" aria-labelledby="mc-week-h">
         <h2 className="mc-kicker" id="mc-week-h">Your days</h2>
