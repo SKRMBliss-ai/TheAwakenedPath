@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  Armchair, Wind, Timer, NotebookPen, Sofa, RotateCcw, Flame, Footprints, Trophy, Lock,
+  Armchair, Wind, Timer, NotebookPen, Sofa, RotateCcw, Flame, Footprints, Trophy,
   Hash, Type, Apple, Sparkles, Move3d, Trees, Clock, Moon, type LucideIcon,
 } from 'lucide-react';
 
@@ -147,7 +147,7 @@ export function Ladder() {
               <span className="mcv-plus" aria-hidden="true" />
             </summary>
             <p><b>{skill}</b></p>
-            <p><Lock size={14} aria-hidden="true" /> {teaser}</p>
+            <p>{teaser}</p>
           </details>
         </li>
       ))}
