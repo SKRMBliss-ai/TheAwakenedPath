@@ -371,9 +371,9 @@ const PremiumPaywall = ({ user, checkOut, isProcessing, onSuccess }: any) => {
             animate={{ opacity: 1, y: 0 }}
             className="space-y-4"
           >
-            <h2 className="text-4xl md:text-6xl font-sans font-medium text-[var(--text-primary)] tracking-tight">Expand Your Journey</h2>
+            <h2 className="text-4xl md:text-6xl font-sans font-medium text-[var(--text-primary)] tracking-tight">Choose your plan</h2>
             <p className="text-[15px] md:text-[17px] font-sans font-medium text-[var(--text-secondary)] leading-relaxed">
-              Step beyond the gateway to unlock full access to the Mind Gym universe.
+              Get full access to everything in Mind Gym.
             </p>
           </motion.div>
         </div>
@@ -415,12 +415,12 @@ const PremiumPaywall = ({ user, checkOut, isProcessing, onSuccess }: any) => {
           <div className="flex flex-col items-center gap-6 py-10 px-8 rounded-[40px] bg-[var(--accent-primary)]/10 border border-[var(--accent-primary)]/20 text-center shadow-[0_0_50px_rgba(140,123,138,0.05)]">
             <div className="flex items-center justify-center gap-4 text-[var(--accent-primary)]">
               <Sparkles size={20} className="filter drop-shadow-[0_0_8px_var(--glow-primary)]" />
-              <h5 className="text-[14px] font-bold uppercase tracking-[0.4em] text-[var(--accent-primary)] drop-shadow-sm">Our Sacred Promise</h5>
+              <h5 className="text-[14px] font-bold uppercase tracking-[0.4em] text-[var(--accent-primary)] drop-shadow-sm">Our promise</h5>
             </div>
             <p className="text-[15px] text-[var(--text-primary)] font-sans font-medium leading-relaxed text-center max-w-xl">
-              "If these teachings do not resonate with your spirit, we offer a <span className="text-[var(--accent-primary)] font-bold underline underline-offset-4 decoration-1">Full 100% Refund</span> within 15 days."
+              "If the courses are not right for you, we offer a <span className="text-[var(--accent-primary)] font-bold underline underline-offset-4 decoration-1">Full 100% Refund</span> within 15 days."
             </p>
-            <p className="text-[11px] text-[var(--text-muted)] uppercase tracking-widest font-bold opacity-60">Your journey is ours to protect</p>
+            <p className="text-[11px] text-[var(--text-muted)] uppercase tracking-widest font-bold opacity-60">Your refund is protected</p>
           </div>
         </div>
 
@@ -461,7 +461,7 @@ const PremiumPaywall = ({ user, checkOut, isProcessing, onSuccess }: any) => {
               disabled={isProcessing}
               className="w-full mt-4"
             >
-              {isProcessing ? 'Opening Portal...' : 'Enroll Now'}
+              {isProcessing ? 'Opening payment...' : 'Enroll Now'}
             </AnchorButton>
           </div>
 
@@ -496,7 +496,7 @@ const PremiumPaywall = ({ user, checkOut, isProcessing, onSuccess }: any) => {
               disabled={isProcessing}
               className="w-full mt-4"
             >
-              {isProcessing ? 'Opening Portal...' : 'Unlock Monthly'}
+              {isProcessing ? 'Opening payment...' : 'Unlock Monthly'}
             </AnchorButton>
           </div>
 
@@ -534,7 +534,7 @@ const PremiumPaywall = ({ user, checkOut, isProcessing, onSuccess }: any) => {
               disabled={isProcessing}
               className="w-full mt-4 shadow-[0_4px_20px_var(--glow-primary)]"
             >
-              {isProcessing ? 'Opening Portal...' : 'Unlock Yearly'}
+              {isProcessing ? 'Opening payment...' : 'Unlock Yearly'}
             </AnchorButton>
           </div>
         </div>
@@ -1236,7 +1236,7 @@ export default function UntetheredApp() {
       <div className="min-h-screen w-full bg-[var(--bg-primary)] flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="w-12 h-12 rounded-full border-2 border-[var(--brand-primary)] border-t-transparent animate-spin" />
-          <p className="text-[var(--brand-primary)] text-xs font-bold tracking-[0.3em] animate-pulse">AWAKENING...</p>
+          <p className="text-[var(--brand-primary)] text-xs font-bold tracking-[0.3em] animate-pulse">LOADING...</p>
         </div>
       </div>
     );
@@ -1255,20 +1255,20 @@ export default function UntetheredApp() {
       return (
         <div className="min-h-screen w-full bg-[var(--bg-primary)] overflow-y-auto">
           {/* Minimal top bar for guest portal */}
-          <header className="flex items-center justify-between px-6 py-4 max-w-6xl mx-auto border-b border-[var(--border-subtle)]">
+          <header className="flex items-center justify-between gap-2 px-3 sm:px-6 py-3 max-w-6xl mx-auto border-b border-[var(--border-subtle)]">
             <MindGymLogo />
             <a
               href="/"
-              className="ml-auto mr-4 inline-flex min-h-[44px] items-center text-xs font-semibold text-[var(--text-muted)] underline underline-offset-4 hover:text-[var(--text-primary)]"
+              className="ml-auto inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full border border-[var(--border-subtle)] px-3 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
             >
-              Main site
+              Website
             </a>
             <button
               type="button"
               onClick={() => setShowSignIn(true)}
-              className="text-xs font-bold uppercase tracking-wider text-[var(--accent-primary)] hover:underline cursor-pointer"
+              className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full bg-[var(--accent-primary)] px-3.5 text-sm font-semibold text-[var(--bg-color)] hover:opacity-90 cursor-pointer"
             >
-              Sign In
+              Sign in
             </button>
           </header>
           {/* Value before sign-up: one question, one short practice. */}
@@ -2387,7 +2387,7 @@ export default function UntetheredApp() {
                 onClick={() => setStartMode('portal')}
                 className="flex items-center gap-1.5 min-h-[44px] px-3 rounded-full text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] transition-all"
               >
-                <ArrowLeft className="w-4 h-4" /> All sanctuaries
+                <ArrowLeft className="w-4 h-4" /> All options
               </button>
             )}
           </div>
@@ -2421,7 +2421,7 @@ export default function UntetheredApp() {
                         onClick={() => { setAccountMenuOpen(false); setActiveTab('profile'); }}
                         className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--accent-primary)]/10"
                       >
-                        <User className="w-4 h-4 text-[var(--text-muted)]" /> Your journey
+                        <User className="w-4 h-4 text-[var(--text-muted)]" /> Your progress
                       </button>
                       <button
                         role="menuitem"
@@ -2542,7 +2542,7 @@ export default function UntetheredApp() {
                       onClick={() => setStartMode('portal')}
                       className="inline-flex items-center gap-2 mb-4 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all hover:border-[var(--accent-primary)]/40 shadow-xs cursor-pointer"
                     >
-                      <ArrowLeft size={14} /> Back to all 3 sanctuaries
+                      <ArrowLeft size={14} /> Back to all options
                     </button>
                     )}
                     {!showLibrary ? (
@@ -2571,7 +2571,7 @@ export default function UntetheredApp() {
                         hubLabel="Dashboard"
                         onExitGym={() => setStartMode('portal')}
                         explore={[
-                          { icon: Sun, title: 'Dashboard', sub: 'Today’s journey at a glance', onClick: () => onNavigate('home') },
+                          { icon: Sun, title: 'Dashboard', sub: 'Today at a glance', onClick: () => onNavigate('home') },
                           { icon: Flame, title: 'Practice', sub: 'Journal, breath and practice room', onClick: () => { setPracticeOpen(true); onNavigate('situations'); } },
                           { icon: GraduationCap, title: 'Courses', sub: 'Go deeper, step by step', onClick: () => { setLearnOpen(true); onNavigate('intelligence'); } },
                           { icon: Users, title: 'Community', sub: 'Coming soon', onClick: () => { /* Community is coming soon */ } },

@@ -29,10 +29,10 @@ export function StartHerePortal({
           <span>Welcome to Soulful Studio</span>
         </div>
         <h1 className="font-serif text-[26px] xs:text-3xl sm:text-5xl lg:text-6xl text-[var(--text-primary)] leading-[1.15] mb-3 break-words">
-          {userName ? `Welcome, ${userName}` : 'Choose Your Sanctuary'}
+          {userName ? `Welcome, ${userName}` : 'What would you like to do?'}
         </h1>
         <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed max-w-xl mx-auto">
-          Three complete spaces crafted for personal presence, child emotional growth, and sacred calm. Where would you like to begin today?
+          Pick one to start. You can change it any time.
         </p>
       </motion.div>
 
@@ -55,7 +55,7 @@ export function StartHerePortal({
             <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[var(--bg-surface)] via-[var(--bg-surface)]/40 to-transparent pointer-events-none" />
             <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-white text-[11px] font-bold uppercase tracking-wider">
               <Heart size={12} className="text-rose-400" />
-              <span>For You · Presence</span>
+              <span>For adults</span>
             </span>
           </div>
 
@@ -65,7 +65,7 @@ export function StartHerePortal({
               Adult Mind Gym
             </h2>
             <p className="text-sm text-[var(--text-secondary)] mb-6 leading-relaxed">
-              Daily situation mind workouts, reflection journal, conscious breathwork &amp; deep life courses.
+              A short practice each day, a journal, breathing exercises and courses.
             </p>
 
             {/* Action */}
@@ -75,7 +75,7 @@ export function StartHerePortal({
                 onClick={() => onSelectAdult('dashboard')}
                 className="w-full flex items-center justify-center gap-2 min-h-[48px] h-12 px-6 rounded-full bg-[var(--accent-primary)] text-[var(--bg-color)] font-extrabold text-sm uppercase tracking-wide hover:opacity-95 shadow-md active:scale-95 transition-all"
               >
-                <span>Enter Adult Mind Gym</span>
+                <span>Start for adults</span>
                 <ArrowRight size={16} />
               </button>
             </div>
@@ -110,7 +110,7 @@ export function StartHerePortal({
               Kids Mind Gym
             </h2>
             <p className="text-sm text-[var(--text-secondary)] mb-6 leading-relaxed">
-              Interactive feelings adventures, brave daily habits &amp; live Sunday classes with Sim Katyal.
+              Games about feelings, good daily habits and live Sunday classes with Sim Katyal.
             </p>
 
             {/* Action */}
@@ -120,7 +120,7 @@ export function StartHerePortal({
                 onClick={onSelectKids}
                 className="w-full flex items-center justify-center gap-2 min-h-[48px] h-12 px-6 rounded-full bg-[var(--accent-primary)] text-[var(--bg-color)] font-extrabold text-sm uppercase tracking-wide hover:opacity-95 shadow-md active:scale-95 transition-all"
               >
-                <span>Explore Kids Mind Gym</span>
+                <span>See Kids Mind Gym</span>
                 <ArrowRight size={16} />
               </button>
             </div>
@@ -144,7 +144,7 @@ export function StartHerePortal({
             />
             <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[var(--bg-surface)] via-[var(--bg-surface)]/40 to-transparent pointer-events-none" />
             <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-amber-400/30 text-amber-300 text-[11px] font-bold uppercase tracking-wider">
-              <span>ॐ Sacred Chanting</span>
+              <span>ॐ Mantra chanting</span>
             </span>
           </div>
 
@@ -154,7 +154,7 @@ export function StartHerePortal({
               Mantras &amp; Meditation
             </h2>
             <p className="text-sm text-[var(--text-secondary)] mb-6 leading-relaxed">
-              Ad-free sacred Vedic chanting with automated 108 mala counting, evening aartis &amp; calm soundscapes.
+              Chant mantras without ads, with a 108 bead counter, evening aartis and calm music.
             </p>
 
             {/* Action */}
@@ -164,7 +164,7 @@ export function StartHerePortal({
                 onClick={onSelectMantras}
                 className="w-full flex items-center justify-center gap-2 min-h-[48px] h-12 px-6 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 text-[#1C1409] font-extrabold text-sm uppercase tracking-wide hover:opacity-95 shadow-md active:scale-95 transition-all"
               >
-                <span>Open Mantras Library</span>
+                <span>Open mantras</span>
                 <ArrowRight size={16} />
               </button>
             </div>
@@ -175,7 +175,7 @@ export function StartHerePortal({
 
       {/* ── Bottom note ── */}
       <p className="text-center text-xs text-[var(--text-muted)] mt-10">
-        You can easily switch between any sanctuary anytime from the left navigation menu.
+        You can change this any time from the menu.
       </p>
     </div>
   );

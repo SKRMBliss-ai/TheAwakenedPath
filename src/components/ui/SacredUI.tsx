@@ -403,7 +403,7 @@ export const PracticeCard = ({ title, type, level, xp, icon: Icon, accent = toke
 
                 <div className="flex justify-between items-center pt-8 border-t border-[var(--text-primary)]/5 group-hover:border-[var(--text-primary)]/10 transition-all">
                     <span className="text-[9px] font-bold uppercase tracking-[0.6em] text-[var(--text-primary)]/70 group-hover:text-[var(--text-primary)]/70 transition-colors">
-                        Begin Journey
+                        Start
                     </span>
                     <div
                         className="w-2 h-2 rounded-full shadow-[0_0_15px_currentColor] group-hover:scale-125 transition-transform"

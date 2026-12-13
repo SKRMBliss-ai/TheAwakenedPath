@@ -180,7 +180,7 @@ export const EmailCaptureScreen = ({ onShowSignIn, onBackToPortal }: EmailCaptur
               onClick={onBackToPortal}
               className="mb-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
             >
-              ← Back to all 3 sanctuaries
+              ← Back to all options
             </button>
           )}
 

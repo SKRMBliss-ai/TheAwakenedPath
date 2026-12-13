@@ -146,14 +146,14 @@ export const PhonePromptModal: React.FC = () => {
                             ) : (
                                 <>
                                     <div className="space-y-2">
-                                        <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-[var(--accent-primary)]">Stay in Flow</p>
-                                        <h2 className="text-2xl font-serif text-[var(--text-primary)] leading-tight">Deepen Your Journey.</h2>
+                                        <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-[var(--accent-primary)]">Stay in touch</p>
+                                        <h2 className="text-2xl font-serif text-[var(--text-primary)] leading-tight">Add your phone number.</h2>
                                     </div>
 
                                     <div className="w-12 h-px bg-[var(--accent-primary)] mx-auto opacity-30" />
 
                                     <p className="text-[15px] text-[var(--text-primary)] font-sans font-medium leading-relaxed">
-                                        "Connection is the bridge to awareness."
+                                        "So we can reach you."
                                         <br />
                                         <span className="text-[13px] block mt-2 opacity-100 font-normal text-[var(--text-secondary)]">
                                             Share your WhatsApp number for sacred reminders and personal guidance on your path.

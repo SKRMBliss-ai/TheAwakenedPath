@@ -424,7 +424,7 @@ function quickDone(){const s=h('<section class="screen"></section>');
 /* ---------- home ---------- */
 const greet=()=>{const hr=new Date().getHours();return hr<12?'Good morning':hr<18?'Good afternoon':'Good evening'};
 function home(){if(opts.quick){if(MIC.on&&DICT)DICT.stop();quickHome();return}run=null;const done=S.lastDone===dayKey();const s=h('<section class="screen"></section>');
- const top=h('<div class="top">'+(opts.onBack?'<button class="backlink" type="button">‹ All sanctuaries</button>':'<span class="brand">Mind <b>Gym</b></span>')+'<div class="spacer"></div><button class="iconbtn" aria-label="Sound on or off">'+(soundOn?ICON.sound:ICON.mute)+'</button></div>');
+ const top=h('<div class="top">'+(opts.onBack?'<button class="backlink" type="button">‹ All options</button>':'<span class="brand">Mind <b>Gym</b></span>')+'<div class="spacer"></div><button class="iconbtn" aria-label="Sound on or off">'+(soundOn?ICON.sound:ICON.mute)+'</button></div>');
  if(opts.onBack)top.firstChild.onclick=opts.onBack;
  top.lastChild.onclick=e=>{setSound(!soundOn);e.currentTarget.innerHTML=soundOn?ICON.sound:ICON.mute;if(soundOn)chime()};if(!opts.hostControls)s.appendChild(top);
  s.appendChild(h('<div><h1>'+greet()+'.</h1><p class="lede">'+(done?'You’ve trained today. Well done.':S.days.length?'A few minutes, one step up.':'A few minutes a day to train your mind.')+'</p></div>'));
