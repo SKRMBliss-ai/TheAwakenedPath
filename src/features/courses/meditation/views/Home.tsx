@@ -2,6 +2,7 @@ import { ArrowRight, Check, Lock, RotateCcw } from 'lucide-react';
 import { itemLabel, progressNow, relativeDay } from '../helpers';
 import { dayKey, useResults } from '../results';
 import { ResultHistory } from './ResultLog';
+import { Lotus } from '../components/Lotus';
 import type { ItemSummary, Snapshot } from '../types';
 
 /**
@@ -32,8 +33,12 @@ export function Home({ snap, onPractise, onOpen }: { snap: Snapshot; onPractise:
   const basics = guide.find((g) => g.status === 'open');
   const logged = levels.filter((l) => results.some((r) => r.itemId === l.id));
 
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+
   return (
     <div className="mc-home mc-appear">
+      <p className="mc-greet">{greeting}. {doneToday ? 'You showed up today. Rest in that.' : 'A few quiet minutes are waiting for you.'}</p>
       <section className="mc-card2 mc-now" aria-labelledby="mc-now-h">
         <div className="mc-now__head">
           <p className="mc-kicker mc-kicker--champ">{cur ? `Level ${curNo} of ${levels.length}` : `All ${levels.length} levels complete`}</p>
@@ -44,9 +49,7 @@ export function Home({ snap, onPractise, onOpen }: { snap: Snapshot; onPractise:
         <h1 className="mc-h2" id="mc-now-h">{cur ? cur.title : 'You have graduated Phase 1'}</h1>
         {cur ? (
           <>
-            <div className="mc-streak" role="img" aria-label={`${now} of ${need} ${unit} in a row`}>
-              {Array.from({ length: need }).map((_, i) => <i key={i} data-on={i < now ? '1' : '0'}>{i < now ? <Check size={18} aria-hidden="true" /> : i + 1}</i>)}
-            </div>
+            <Lotus done={now} total={need} label={`${now} of ${need} ${unit} in a row`} />
             <p className="mc-now__rule">
               <strong>{now} of {need}</strong> in a row. {need - now} more {unit} {nextLevel ? `opens Level ${curNo + 1}` : 'completes Phase 1'}.
             </p>

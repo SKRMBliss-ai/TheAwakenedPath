@@ -23,7 +23,11 @@
 //     give one. It is a conservative anti-skipping floor chosen by the engineer.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const sec = (title, ...paragraphs) => ({ title, paragraphs: paragraphs.filter((p) => typeof p === 'string'), bullets: paragraphs.find(Array.isArray) || [] });
+const sec = (title, ...parts) => {
+  const at = parts.findIndex(Array.isArray);
+  if (at < 0) return { title, paragraphs: parts, bullets: [], after: [] };
+  return { title, paragraphs: parts.slice(0, at), bullets: parts[at], after: parts.slice(at + 1) };
+};
 
 const video = (title, url = null) => [{ id: 'video', title, url, durationHint: null }];
 const episodeVideos = (episode, name) => [

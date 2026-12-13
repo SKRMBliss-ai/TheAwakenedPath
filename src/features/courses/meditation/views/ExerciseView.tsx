@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Lock } from 'lucide-react';
 import { VideoSlot } from '../components/VideoSlot';
+import { Sections } from '../components/Sections';
 import { itemById, itemLabel, nextOf, phaseOf, previousOf, progressNow, requirementText, roundNoun } from '../helpers';
 import type { ActionName, ActionResult, ItemDetail, Snapshot } from '../types';
 
@@ -108,46 +109,39 @@ export function ExerciseView({ snap, itemId, loadItem, run, go }: Props) {
                 )}
               </section>
 
-              {/* Watch */}
-              <section className="mc-section" aria-labelledby="ex-watch" style={{ marginTop: 40 }}>
-                <h2 className="mc-kicker" id="ex-watch">Watch</h2>
-                <div style={{ marginTop: 14 }}>
-                  {detail.videos.length > 1 && (
-                    <div role="tablist" aria-label="Video" className="mc-vtabs">
-                      {detail.videos.map((v) => (
-                        <button key={v.id} role="tab" aria-selected={slot === v.id} onClick={() => setSlot(v.id)}>
-                          {v.id === 'explain' ? 'The episode' : v.id === 'practice' ? 'Practice with me' : 'Video'}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                  {activeVideo && (
-                    <>
-                      <VideoSlot
-                        key={activeVideo.id + (activeVideo.videoId ?? '')}
-                        videoId={activeVideo.videoId}
-                        title={activeVideo.title}
-                        onOpen={() => { void run('openVideo', { itemId, slotId: activeVideo.id }).catch(() => undefined); }}
-                      />
-                      <div className="mc-video__cap">
-                        <span className="mc-small">{activeVideo.title}</span>
-                        {activeVideo.opened && <span className="mc-small" style={{ color: 'var(--mc-ok)' }}>Watched</span>}
+              {/* Watch: only takes up room once there is a video to play. */}
+              {detail.videos.some((v) => v.videoId) && (
+                <section className="mc-section" aria-labelledby="ex-watch" style={{ marginTop: 28 }}>
+                  <h2 className="mc-kicker" id="ex-watch">Watch</h2>
+                  <div style={{ marginTop: 14 }}>
+                    {detail.videos.length > 1 && (
+                      <div role="tablist" aria-label="Video" className="mc-vtabs">
+                        {detail.videos.map((v) => (
+                          <button key={v.id} role="tab" aria-selected={slot === v.id} onClick={() => setSlot(v.id)}>
+                            {v.id === 'explain' ? 'The episode' : v.id === 'practice' ? 'Practice with me' : 'Video'}
+                          </button>
+                        ))}
                       </div>
-                    </>
-                  )}
-                </div>
-              </section>
-
-              {/* The lesson / explanation, in the source's own sections */}
-              {detail.sections.map((s, i) => (
-                <section key={i} className="mc-section" aria-labelledby={`sec-${i}`} style={{ marginTop: 40 }}>
-                  <h2 className="mc-h3" id={`sec-${i}`} style={{ fontSize: '1.25rem' }}>{s.title}</h2>
-                  <div style={{ display: 'grid', gap: 12, marginTop: 12 }}>
-                    {s.paragraphs.map((p, j) => <p key={j} className="mc-p" style={{ color: 'var(--mc-text)', opacity: 0.92, fontSize: '1.04rem' }}>{p}</p>)}
-                    {s.bullets.length > 0 && <ul className="mc-list" style={{ marginTop: 4 }}>{s.bullets.map((b) => <li key={b}>{b}</li>)}</ul>}
+                    )}
+                    {activeVideo && (
+                      <>
+                        <VideoSlot
+                          key={activeVideo.id + (activeVideo.videoId ?? '')}
+                          videoId={activeVideo.videoId}
+                          title={activeVideo.title}
+                          onOpen={() => { void run('openVideo', { itemId, slotId: activeVideo.id }).catch(() => undefined); }}
+                        />
+                        <div className="mc-video__cap">
+                          <span className="mc-small">{activeVideo.title}</span>
+                          {activeVideo.opened && <span className="mc-small" style={{ color: 'var(--mc-ok)' }}>Watched</span>}
+                        </div>
+                      </>
+                    )}
                   </div>
                 </section>
-              ))}
+              )}
+
+              <Sections sections={detail.sections} />
 
               {/* Before you start */}
               {isExercise && !soon && detail.preparation && detail.preparation.length > 0 && (

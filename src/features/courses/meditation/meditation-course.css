@@ -488,3 +488,26 @@ body.light-mode .mc-root .mc-btn.mc-btn--reset { color: var(--mc-text); backgrou
 @media (hover: none) { .mc-root::before { opacity: 1; backdrop-filter: blur(2px); } }
 
 .mc-root .mc-small svg { display: inline-block; vertical-align: -2px; }
+
+/* ── Calm visuals: greeting, lotus, lesson cards ──────────────────────── */
+.mc-greet { margin: 0; text-align: center; font: italic 400 1.3rem/1.4 var(--mc-serif); color: var(--mc-muted); }
+.mc-now { background: radial-gradient(520px 320px at 50% 0%, rgba(129, 117, 230, 0.22), transparent 70%), var(--mc-panel); }
+.mc-lotus { display: block; width: min(100%, 260px); margin: 0 auto; }
+.mc-lotus path { fill: transparent; stroke: var(--mc-line-strong); stroke-width: 1.5; transition: fill 0.8s ease; }
+.mc-lotus path[data-on="1"] { fill: var(--mc-lav); fill-opacity: 0.85; stroke: var(--mc-lav); }
+.mc-lotus path[data-next="1"] { stroke: var(--mc-champ); stroke-width: 2.5; animation: mc-glow 4s ease-in-out infinite; }
+@keyframes mc-glow { 0%, 100% { fill: transparent; } 50% { fill: rgba(220, 201, 168, 0.22); } }
+.mc-lotus circle { fill: var(--mc-bg1); stroke: var(--mc-line); }
+.mc-lotus text { fill: var(--mc-text); text-anchor: middle; font-family: var(--mc-serif); }
+.mc-lesson { display: grid; gap: 12px; margin-top: 28px; }
+.mc-lesson details { border: 1px solid var(--mc-line); border-radius: 20px; background: var(--mc-panel); }
+.mc-lesson summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 12px 18px; font-weight: 600; line-height: 1.35; }
+.mc-lesson summary::-webkit-details-marker { display: none; }
+.mc-lesson summary::after { content: "+"; margin-left: auto; font-size: 1.4rem; color: var(--mc-lav); }
+.mc-lesson details[open] summary::after { content: "−"; }
+.mc-lesson__n { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--mc-panel-2); color: var(--mc-lav); }
+.mc-lesson__body { padding: 0 18px 20px; display: grid; gap: 12px; line-height: 1.7; }
+.mc-lesson__body p { margin: 0; max-width: 62ch; }
+.mc-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.mc-points li { padding: 12px 16px; border-radius: 14px; background: var(--mc-inset); border-left: 3px solid var(--mc-lav); line-height: 1.6; }
+.mc-points strong { display: block; color: var(--mc-champ); font-size: 0.95rem; }

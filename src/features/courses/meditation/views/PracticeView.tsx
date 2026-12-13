@@ -5,6 +5,7 @@ import { useResults } from '../results';
 import { ResultLog } from './ResultLog';
 import { LiveCount } from './LiveCount';
 import { Relax } from './Relax';
+import { Lotus } from '../components/Lotus';
 import { cue, unlockAudio } from '../cues';
 import type { ActionName, ActionResult, HistoryEvent, ItemDetail, Snapshot } from '../types';
 
@@ -281,6 +282,7 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
             </div>
           ) : (
             <>
+              {strict && <Lotus done={now} total={need} label={`${now} of ${need} ${unit} in a row`} />}
               <div className="mc-toast" role="status" style={{ maxWidth: 460 }}>
                 {strict ? (isCount ? 'Round counted.' : 'Session counted.') : 'Session recorded.'} <strong>{now} / {need}</strong> {unit}{strict ? ' in a row' : ''}.{' '}
                 {need - now > 0 ? `${need - now} more to go.` : ''}

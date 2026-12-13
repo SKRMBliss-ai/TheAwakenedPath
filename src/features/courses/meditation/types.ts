@@ -81,7 +81,7 @@ export interface Snapshot {
 
 export interface VideoSlotData { id: string; title: string; videoId: string | null; durationHint: string | null; opened: boolean }
 
-export interface Section { title: string; paragraphs: string[]; bullets: string[] }
+export interface Section { title: string; paragraphs: string[]; bullets: string[]; after?: string[] }
 
 export interface ItemDetail {
   id: string; kind: ItemKind; phase: string; number: number | null; label?: string | null; title: string; objective: string;
