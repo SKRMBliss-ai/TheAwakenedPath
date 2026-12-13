@@ -80,9 +80,9 @@ export const STUDIOS: Studio[] = [
   {
     key: 'meditation',
     name: 'Soulful Meditation Studio',
-    handle: '@SoulfulMeditationStudio',
-    url: yt('@SoulfulMeditationStudio'),
-    subscribe: `${yt('@SoulfulMeditationStudio')}?sub_confirmation=1`,
+    handle: '@SoulfulMusicStudiio',
+    url: yt('@SoulfulMusicStudiio'),
+    subscribe: `${yt('@SoulfulMusicStudiio')}?sub_confirmation=1`,
     channelLine: 'Meditation music for calm, sleep and deep practice.',
     accent: '#3F7F86',
     logo: '/SoulfulStudios/Meditation/emblem.webp',

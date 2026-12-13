@@ -1738,7 +1738,7 @@ function MusicHub() {
           transition: 'opacity 1s ease, transform 1s ease', pointerEvents: heroDone ? 'auto' : 'none' }} aria-hidden={!heroDone}>
           <img src="/SoulfulStudios/Meditation/emblem.webp" alt="Soulful Meditation Studio" width={132} height={132}
             style={{ width: 132, height: 132, display: 'block', margin: '0 auto 18px', borderRadius: '50%', boxShadow: '0 10px 30px rgba(0,0,0,.45)' }} />
-          <span style={{ display: 'block', fontSize: 12, fontWeight: 800, letterSpacing: '0.22em', textTransform: 'uppercase', color: '#E9C98A', marginBottom: 10 }}>@SoulfulMeditationStudio</span>
+          <span style={{ display: 'block', fontSize: 12, fontWeight: 800, letterSpacing: '0.22em', textTransform: 'uppercase', color: '#E9C98A', marginBottom: 10 }}>@SoulfulMusicStudiio</span>
           <h1 style={{ fontFamily: SERIF, fontSize: 'clamp(38px, 6vw, 70px)', fontWeight: 400, lineHeight: 1.08, letterSpacing: '-0.02em', margin: '0 0 12px', color: '#FFFFFF' }}>
             Soulful Meditation Studio
           </h1>

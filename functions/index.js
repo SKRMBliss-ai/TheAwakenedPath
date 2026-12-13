@@ -806,7 +806,7 @@ exports.getLatestVideos = onRequest({ secrets: [youtubeApiKey], cors: true }, as
     const isMeditationChannel = req.query.channel === 'meditation';
     const isPlainChannel = isMantraChannel || isMeditationChannel;
     const channelHandle = isMantraChannel ? '@SoulfulMantraStudio'
-        : isMeditationChannel ? '@SoulfulMeditationStudio' : '@soulfulmindstudiio';
+        : isMeditationChannel ? '@SoulfulMusicStudiio' : '@soulfulmindstudiio';
     const streamPlaylists = isPlainChannel ? {} : STREAM_PLAYLISTS;
     const streamVideoIds = isPlainChannel ? {} : STREAM_VIDEO_IDS;
     const cacheRef = db.collection('cache').doc(isMantraChannel ? 'latest_youtube_videos_mantra'
@@ -1101,7 +1101,7 @@ async function getDailyYoutubeVideo(youtubeKey, firestoreDb) {
     if (!youtubeKey) return getTodaysVideo();
 
     const fallback = getTodaysVideo();
-    const handle = '@SoulfulMeditationStudio';
+    const handle = '@SoulfulMusicStudiio';
     try {
         // 0) Get video IDs sent in the last 3 days so we can avoid repeating them
         const recentlySentIds = new Set();
@@ -3122,7 +3122,7 @@ const emailFooter = ({ dark = false } = {}) => `
     </p>
     <p style="font-size:10px;color:${dark ? 'rgba(253,250,244,0.55)' : 'rgba(30,25,18,0.6)'};margin:8px 0 0;line-height:1.8;">
       By <a href="https://www.skrmblissai.in/twinsouls" style="color:#B8973A;text-decoration:none;">Twin Souls</a> &nbsp;&middot;&nbsp;
-      <a href="https://www.youtube.com/@SoulfulMeditationStudio?sub_confirmation=1" style="color:#B8973A;text-decoration:none;">
+      <a href="https://www.youtube.com/@SoulfulMusicStudiio?sub_confirmation=1" style="color:#B8973A;text-decoration:none;">
         <img src="https://img.icons8.com/material-rounded/24/B8973A/youtube-play.png" style="width:14px;height:14px;vertical-align:middle;margin-right:2px;" alt="YouTube" />
         Soulful Intelligence Studio
       </a>
