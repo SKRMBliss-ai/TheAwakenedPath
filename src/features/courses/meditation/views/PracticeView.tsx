@@ -6,6 +6,8 @@ import { ResultLog } from './ResultLog';
 import { LiveCount } from './LiveCount';
 import { Relax } from './Relax';
 import { Lotus } from '../components/Lotus';
+import { Guide } from '../components/Guide';
+import { Soundscape } from '../components/Soundscape';
 import { cue, unlockAudio } from '../cues';
 import type { ActionName, ActionResult, HistoryEvent, ItemDetail, Snapshot } from '../types';
 
@@ -128,6 +130,7 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
   if (live && isCount) {
     return (
       <div className="mc-appear mc-practice">
+        <Soundscape />
         <LiveCount snap={snap} it={it} clockOffset={clockOffset} run={run} onExit={leaveLive} />
       </div>
     );
@@ -171,6 +174,17 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
           </div>
         </div>
       )}
+
+      {(stage === 'prepare' || stage === 'relax' || stage === 'running') && <Soundscape />}
+      {stage === 'prepare' && detail && (
+        <Guide id={`prepare-${itemId}`} text={`${itemLabel(it)}, ${it.title}. ${detail.objective} First, get ready. Sit upright on a firm chair in a quiet place, hands face down on your knees. Then tap Breathe and relax. ${strict ? `If your attention slips, tap Reset. Ten clean ${isCount ? 'rounds' : 'sessions'} in a row open the next level.` : ''}`} />
+      )}
+      {stage === 'running' && (
+        <Guide id={`running-${itemId}`} text={isCount ? 'Begin your count now. When you reach the end without a slip, tap the button. If a thought pulls you away, tap the large Reset button and start again.' : 'Your session has begun. Stay with the practice. If your attention wanders, tap Reset. A bell will tell you when the time is over.'} />
+      )}
+      {stage === 'finished' && <Guide id={`finished-${itemId}`} text="Time is up. Be honest with yourself. If your attention stayed the whole way, count this session. If not, tap the other button. There is no failure here." />}
+      {stage === 'reset' && <Guide id="reset" text="Noticing the thought is the skill. Take one slow breath, then tap Begin again. You can also record how far you got." />}
+      {stage === 'result' && <Guide id="result" text="Well done. One more petal is open. Record how far you got, then close with one quiet breath of gratitude." />}
 
       {err && <div className="mc-error" role="alert" style={{ width: '100%', maxWidth: 440 }}>{err}</div>}
 
@@ -267,6 +281,7 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
         <>
           {event?.completedItem ? (
             <div className="mc-achieve" role="status">
+              <Lotus done={need} total={need} label={`${itemLabel(it)} complete`} />
               <span className="mc-kicker mc-kicker--champ">Completed</span>
               <h2 className="mc-h2">{itemLabel(it)} complete</h2>
               <p className="mc-p">

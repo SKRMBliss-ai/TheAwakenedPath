@@ -549,3 +549,13 @@ body.light-mode .mc-root .mc-btn.mc-btn--reset { color: var(--mc-text); backgrou
 .mc-jr__done { display: grid; justify-items: center; gap: 16px; text-align: center; padding-top: 24px; }
 .mc-jr__bloom { width: 128px; height: 128px; border-radius: 50%; display: grid; place-items: center; color: var(--mc-ok); background: radial-gradient(circle, rgba(143, 214, 184, 0.35), rgba(129, 117, 230, 0.14) 60%, transparent 72%); animation: mc-breath 10s ease-in-out infinite; }
 .mc-fold-card .mc-points { margin: 10px 0; }
+
+/* ── Voice guide, calm sound, bloom, evening sky ──────────────────────── */
+.mc-guide { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--mc-line-strong); background: var(--mc-panel); color: var(--mc-muted); font: 600 0.88rem var(--mc-sans); cursor: pointer; justify-self: center; align-self: center; }
+.mc-guide[aria-pressed="true"] { border-color: var(--mc-lav); color: var(--mc-text); }
+.mc-lotus path[data-on="1"] { animation: mc-bloom 1.2s ease both; }
+@keyframes mc-bloom { from { fill-opacity: 0; } to { fill-opacity: 0.85; } }
+.mc-root::after { content: ""; position: fixed; inset: -20%; z-index: -2; pointer-events: none;
+  background: radial-gradient(40% 30% at 20% 15%, rgba(129, 117, 230, 0.16), transparent 70%), radial-gradient(35% 30% at 85% 55%, rgba(143, 214, 184, 0.1), transparent 70%), radial-gradient(45% 30% at 40% 95%, rgba(220, 201, 168, 0.09), transparent 70%);
+  animation: mc-drift 40s ease-in-out infinite alternate; }
+@keyframes mc-drift { from { transform: translate3d(-3%, -2%, 0); } to { transform: translate3d(3%, 3%, 0); } }

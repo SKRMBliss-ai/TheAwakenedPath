@@ -4,6 +4,8 @@ import { itemLabel, progressNow, relativeDay } from '../helpers';
 import { dayKey, useResults } from '../results';
 import { ResultHistory } from './ResultLog';
 import { Lotus } from '../components/Lotus';
+import { Guide } from '../components/Guide';
+import { Reminder } from '../components/Reminder';
 import type { ItemSummary, Snapshot } from '../types';
 
 /**
@@ -42,6 +44,10 @@ export function Home({ snap, onPractise, onOpen, onJournal }: { snap: Snapshot; 
   return (
     <div className="mc-home mc-appear">
       <p className="mc-greet">{greeting}. {doneToday ? 'You showed up today. Rest in that.' : 'A few quiet minutes are waiting for you.'}</p>
+      <Guide id="home" text={cur
+        ? `Welcome. This is your home. You are on level ${curNo} of ${levels.length}, ${cur.title}. Each petal of the flower is one clean round in a row, and you need ${need} to open the next level. When you are ready, tap Start today's practice.`
+        : 'Welcome. You have completed every level. Tap any level to practise it again.'} />
+
       <section className="mc-card2 mc-now" aria-labelledby="mc-now-h">
         <div className="mc-now__head">
           <p className="mc-kicker mc-kicker--champ">{cur ? `Level ${curNo} of ${levels.length}` : `All ${levels.length} levels complete`}</p>
@@ -109,6 +115,8 @@ export function Home({ snap, onPractise, onOpen, onJournal }: { snap: Snapshot; 
         </ol>
         {later.length > 0 && <p className="mc-later"><Lock size={14} aria-hidden="true" /> Later: applied energy experiments (Phase 2). Still being written.</p>}
       </section>
+
+      <Reminder />
 
       {guide.length > 0 && (
         <details className="mc-card2 mc-fold-card">

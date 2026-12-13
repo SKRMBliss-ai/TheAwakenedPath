@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, BatteryLow, Check, Compass, Feather, Heart, ListChecks, Sprout, Wind } from 'lucide-react';
 import { useJournal, type Draft } from '../journal';
+import { Guide } from '../components/Guide';
 
 // A gentle self-discovery journal: a four-step guided session, two short forms
 // for low-energy days, and a weekly look back. One small thing on each screen.
@@ -34,6 +35,19 @@ const PROMPTS = [
     'What is one small, manageable step I can take today so this feels lighter?',
   ] },
 ];
+
+const SAY = {
+  home: 'This is your quiet page. For a full session choose Guided session. If you are tired, choose one sentence, or the three two one check-in.',
+  line: 'Write one honest sentence about what you are feeling or avoiding. That is enough.',
+  '321': 'Write three things you feel thankful for, two things you noticed today, and one intention for tomorrow.',
+  saved: 'Closed for today. Take one slow breath before you go.',
+  guided: [
+    'Step one. Take a slow breath. Tap the word that is closest to how you feel.',
+    'Step two. Pick just one question, and write what is true right now.',
+    'Step three. If a harsh thought showed up, write it down and answer it as you would answer a friend. If not, continue.',
+    'Step four. Name one small thing you need or can do today. Then close your journal.',
+  ],
+};
 
 type Mode = 'home' | 'guided' | 'line' | '321' | 'saved';
 const EMPTY = { feeling: '', body: '', prompt: '', answer: '', thought: '', facts: '', friend: '', next: '', one: '', three: '', two: '' };
@@ -212,6 +226,7 @@ export function JournalView({ onHome }: { onHome: () => void }) {
   return (
     <div className="mc-jr mc-appear" key={`${mode}-${step}`}>
       <button type="button" className="mc-btn mc-btn--ghost mc-btn--sm mc-jr__back" onClick={leave}><ArrowLeft size={16} aria-hidden="true" /> {mode === 'home' ? 'Home' : 'Journal'}</button>
+      <Guide key={`${mode}-${step}`} id={`journal-${mode}-${mode === 'guided' ? step : 0}`} text={mode === 'guided' ? SAY.guided[step] : SAY[mode]} />
       {body}
       {err && <div className="mc-error" role="alert">{err}</div>}
     </div>

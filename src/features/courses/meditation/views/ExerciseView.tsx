@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Lock } from 'lucide-react';
 import { VideoSlot } from '../components/VideoSlot';
 import { Sections } from '../components/Sections';
+import { Guide } from '../components/Guide';
 import { itemById, itemLabel, nextOf, phaseOf, previousOf, progressNow, requirementText, roundNoun } from '../helpers';
 import type { ActionName, ActionResult, ItemDetail, Snapshot } from '../types';
 
@@ -92,6 +93,12 @@ export function ExerciseView({ snap, itemId, loadItem, run, go }: Props) {
               {isExercise && !soon && summary.roundKind === 'count' && <span className="mc-chip">10-minute app session</span>}
             </div>
           </header>
+
+          {detail && (
+            <div style={{ marginBottom: 20 }}>
+              <Guide id={`item-${itemId}`} text={`${summary.title}. ${detail.objective} ${soon ? 'This module is still being written.' : isExercise ? 'Read how to practise below, then tap Start practice.' : 'Open each card to read it, then tap the button to mark this step as done.'}`} />
+            </div>
+          )}
 
           {error && <div className="mc-error" role="alert">{error}</div>}
           {!detail && !error && <div className="mc-skeleton" aria-busy="true" aria-label="Loading" />}
