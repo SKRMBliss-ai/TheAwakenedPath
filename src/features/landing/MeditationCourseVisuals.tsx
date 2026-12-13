@@ -120,19 +120,19 @@ export function BootcampWeek() {
   );
 }
 
-// Each level: icon, name, the skill it trains, and a teaser. The method stays
-// inside the course, and nothing here promises a result.
+// Each level: icon, one-word name, the skill it trains, and a teaser. The method
+// stays inside the course, and nothing here promises a result.
 const LEVELS: [LucideIcon, string, string, string][] = [
-  [Hash, 'Count back by 1s', 'Practise noticing the moment your mind slips away.', 'It sounds easy. Your first try may surprise you.'],
-  [Hash, 'Count back by 2s', 'Practise staying alert when the task stops being automatic.', 'One small change, and autopilot no longer works.'],
-  [Hash, 'Count back by 3s', 'Practise holding your place while your mind wants to drift.', 'The last counting level, and the one that tests you.'],
-  [Type, 'Hold one word', 'Practise resting on one thing without chasing the next thought.', 'No numbers to hold on to any more.'],
-  [Apple, 'Study an object', 'Practise paying close attention to what you usually glance at.', 'You will see an everyday thing differently.'],
-  [Sparkles, 'Use all your senses', 'Practise a richer, fuller kind of attention.', 'Seeing it in your mind is only the start.'],
-  [Move3d, 'Turn it in your mind', 'Practise keeping a clear picture while it changes.', 'Now the picture starts to move.'],
-  [Trees, 'Picture a whole place', 'Practise holding many details at once, calmly.', 'From one object to a whole world.'],
-  [Clock, 'Hear a ticking clock', 'Practise listening inwardly with nothing to look at.', 'A quieter skill than it sounds.'],
-  [Moon, 'Ten minutes of silence', 'Practise simply being aware, with nothing to hold.', 'The level everything before it prepares you for.'],
+  [Hash, 'Notice', 'Practise catching the moment your mind slips away.', 'The task sounds almost too easy. Then you try it, and meet how busy your mind really is. What you do in that moment is the heart of the whole course.'],
+  [Hash, 'Alert', 'Practise staying awake inside a task.', 'Just when the first level starts to feel familiar, one small change takes autopilot away. You will find out how much of your attention was running on habit.'],
+  [Hash, 'Steady', 'Practise keeping your place while your mind wants to drift.', 'This is where patience gets tested. A slip costs more here, and how you begin again teaches you something about yourself.'],
+  [Type, 'Anchor', 'Practise resting on one thing without chasing the next thought.', 'The support you relied on so far is taken away. One very simple thing takes its place, and choosing it is part of the practice.'],
+  [Apple, 'Observe', 'Practise close attention to what you usually glance at.', 'Something ordinary from your own home becomes your teacher. You may be surprised how much of it you have never really seen.'],
+  [Sparkles, 'Sense', 'Practise a richer, fuller kind of attention.', 'Seeing is only one part. This level opens up the rest, and asks more of your imagination than you might expect.'],
+  [Move3d, 'Shape', 'Practise keeping a picture clear while it changes.', 'Until now you held things still. Here they start to move, and keeping them sharp is a new kind of challenge.'],
+  [Trees, 'Immerse', 'Practise holding many details at once, calmly.', 'You go from one object to a whole world of your own choosing. Staying inside it is the real exercise.'],
+  [Clock, 'Listen', 'Practise listening inwardly with nothing to look at.', 'Everything visual is set aside. What remains is quieter and more delicate than it sounds.'],
+  [Moon, 'Stillness', 'Practise being aware with nothing to hold.', 'No tools and no supports. Every level before this one has been preparing you for these ten minutes.'],
 ];
 
 export function Ladder() {
@@ -188,7 +188,7 @@ export const VISUALS_CSS = `
   .mcv-ladder summary:focus-visible { outline: 2px solid var(--accent); border-radius: 24px; }
   .mcv-plus::after { content: "+"; font-size: 24px; color: var(--accent); }
   .mcv-ladder details[open] .mcv-plus::after { content: "–"; }
-  .mcv-ladder details p { margin: 0; padding: 0 18px 12px 86px; font-size: 15px; line-height: 1.55; }
+  .mcv-ladder details p { margin: 0; padding: 0 18px 14px; font-size: 15px; line-height: 1.55; }
   .mcv-ladder details p b { color: var(--ink); font-weight: 600; }
   .mcv-ladder details p svg { display: inline-block; margin-right: 4px; vertical-align: -2px; color: var(--accent); }
   .mcv-level { flex: 1; min-width: 0; display: flex; flex-direction: column; }
