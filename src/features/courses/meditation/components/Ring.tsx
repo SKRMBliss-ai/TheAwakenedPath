@@ -7,9 +7,9 @@ export function Ring({ value, total, size = 84, label, sub }: { value: number; t
   return (
     <div className="mc-ring" style={{ width: size, height: size }} role="img" aria-label={`${value} of ${total} complete`}>
       <svg width={size} height={size}>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(176,166,255,0.16)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(224, 172, 85,0.16)" strokeWidth={stroke} />
         <circle
-          cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#b9acff" strokeWidth={stroke} strokeLinecap="round"
+          cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e0ac55" strokeWidth={stroke} strokeLinecap="round"
           strokeDasharray={c} strokeDashoffset={c * (1 - pct)} style={{ transition: 'stroke-dashoffset 0.9s cubic-bezier(0.16,1,0.3,1)' }}
         />
       </svg>

@@ -14,7 +14,7 @@ export function VideoSlot({ videoId, title, onOpen }: { videoId: string | null; 
     return (
       <div className="mc-video mc-video--soon" role="group" aria-label={`${title}: video coming soon`}>
         <div>
-          <Video size={34} color="#b9acff" aria-hidden="true" style={{ display: 'block', margin: '0 auto' }} />
+          <Video size={34} color="#e0ac55" aria-hidden="true" style={{ display: 'block', margin: '0 auto' }} />
           <p className="mc-h3">Video coming soon</p>
           <p className="mc-small" style={{ marginTop: 6 }}>You can read the full exercise below{' '}and begin practising now.</p>
         </div>
@@ -40,7 +40,7 @@ export function VideoSlot({ videoId, title, onOpen }: { videoId: string | null; 
             aria-label={`Play video: ${title}`}
             onClick={() => { VoiceService.pause(); setPlaying(true); onOpen?.(); }}
           >
-            <span><Play size={30} fill="#0b0f26" style={{ marginLeft: 4 }} aria-hidden="true" /></span>
+            <span><Play size={30} fill="#1a1410" style={{ marginLeft: 4 }} aria-hidden="true" /></span>
           </button>
         </>
       )}

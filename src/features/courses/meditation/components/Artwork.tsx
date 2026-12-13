@@ -12,13 +12,13 @@ export function Artwork({ done = 0, current = -1, phase2Open = false }: { done?:
     <svg viewBox="0 0 400 400" role="img" aria-label="Ten concentric rings, one for each Phase 1 exercise" style={{ width: '100%', height: '100%' }}>
       <defs>
         <radialGradient id={`${gid}c`} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#d9d0ff" stopOpacity="0.95" />
-          <stop offset="55%" stopColor="#8175e6" stopOpacity="0.45" />
-          <stop offset="100%" stopColor="#8175e6" stopOpacity="0" />
+          <stop offset="0%" stopColor="#f3d9a4" stopOpacity="0.95" />
+          <stop offset="55%" stopColor="#c4913a" stopOpacity="0.45" />
+          <stop offset="100%" stopColor="#c4913a" stopOpacity="0" />
         </radialGradient>
         <radialGradient id={`${gid}g`} cx="50%" cy="50%" r="50%">
-          <stop offset="60%" stopColor="#8175e6" stopOpacity="0" />
-          <stop offset="100%" stopColor="#8175e6" stopOpacity="0.2" />
+          <stop offset="60%" stopColor="#c4913a" stopOpacity="0" />
+          <stop offset="100%" stopColor="#c4913a" stopOpacity="0.2" />
         </radialGradient>
       </defs>
       <circle cx="200" cy="200" r="196" fill={`url(#${gid}g)`} />
@@ -29,7 +29,7 @@ export function Artwork({ done = 0, current = -1, phase2Open = false }: { done?:
         return (
           <circle
             key={i} cx="200" cy="200" r={r} fill="none"
-            stroke={on ? '#b9acff' : isCurrent ? '#dcc9a8' : '#b0a6ff'}
+            stroke={on ? '#e0ac55' : isCurrent ? '#dcc9a8' : '#e0ac55'}
             strokeOpacity={on ? 0.9 : isCurrent ? 0.95 : 0.2}
             strokeWidth={on ? 2 : isCurrent ? 2.2 : 1.2}
           >

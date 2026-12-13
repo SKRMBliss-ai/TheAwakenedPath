@@ -163,8 +163,8 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
       {(stage === 'running' || stage === 'finished') && (
         <div className="mc-timer" role="timer" aria-label={label}>
           <svg viewBox="0 0 340 340" aria-hidden="true">
-            <circle cx="170" cy="170" r={R} fill="none" stroke="rgba(176,166,255,0.14)" strokeWidth="6" />
-            <circle cx="170" cy="170" r={R} fill="none" stroke="#b9acff" strokeWidth="6" strokeLinecap="round"
+            <circle cx="170" cy="170" r={R} fill="none" stroke="rgba(224, 172, 85,0.14)" strokeWidth="6" />
+            <circle cx="170" cy="170" r={R} fill="none" stroke="#e0ac55" strokeWidth="6" strokeLinecap="round"
               strokeDasharray={C} strokeDashoffset={C * (1 - progress)} style={{ transition: 'stroke-dashoffset 0.3s linear' }} />
           </svg>
           {stage === 'running' && <div className="mc-timer__breath" aria-hidden="true" />}
