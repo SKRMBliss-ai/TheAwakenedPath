@@ -39,7 +39,7 @@ export function siteNav({ home = false }: { home?: boolean } = {}): NavLink[] {
       subItems: [
         { label: 'Free guides', sub: 'Articles and tools', href: `${base}#tools` },
         { label: 'Videos', sub: 'Watch on YouTube', href: `${base}#videos` },
-        { label: 'About us', sub: 'Shruti Khungar & Sim Katyal', href: '/about-us' },
+        { label: 'About us', sub: 'Our story', href: '/about-us' },
       ],
     },
   ];
