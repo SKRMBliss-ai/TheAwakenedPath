@@ -1,7 +1,7 @@
 // Admin page → Audio: upload recordings for the music and mantra playlists, then
 // play or delete them. Who may write is decided by storage.rules (isAudioAdmin),
 // not by this screen. The file name is the title shown in the lists
-// (docs/playlist-uploads.md). The browser first makes a ten-minute MP3 of it
+// (docs/playlist-uploads.md). The browser first gets the file ready
 // (convertToMp3.ts).
 
 import { useCallback, useEffect, useState } from 'react';
@@ -51,10 +51,10 @@ export default function AudioUploads() {
     setMessage(''); setClip(null); setConverting(0);
     try {
       const { convertToMp3 } = await import('./convertToMp3');
-      const { blob, seconds, cut } = await convertToMp3(f, (done) => setConverting(Math.round(done * 100)));
-      if (blob.size > MAX_BYTES) { setMessage('The converted file is over 30 MB, so it cannot be uploaded.'); return; }
+      const { blob, seconds, cut, converted } = await convertToMp3(f, (done) => setConverting(Math.round(done * 100)));
+      if (blob.size > MAX_BYTES) { setMessage('The MP3 is over 30 MB, so it cannot be uploaded.'); return; }
       const length = `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
-      setClip({ blob, name: f.name, info: `${length}, ${(blob.size / 1048576).toFixed(1)} MB${cut ? ', first 10 minutes with a fade-out' : ''}` });
+      setClip({ blob, name: f.name, info: `${length}, ${(blob.size / 1048576).toFixed(1)} MB${cut ? ', first 10 minutes with a fade-out' : converted ? ', converted to MP3' : ', ready as it is'}` });
       setTitle(clean(f.name));
     } catch {
       setMessage('No sound could be read from that file. Try an MP3, WAV, M4A or MP4, in Chrome or Edge.');
@@ -103,14 +103,14 @@ export default function AudioUploads() {
         onDrop={(e) => { e.preventDefault(); setOver(false); void pick(e.dataTransfer.files[0]); }}
         className={`flex min-h-[120px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed p-4 text-center text-[14px] ${over ? 'border-[var(--accent-primary)]' : 'border-[var(--border-subtle)]'}`}>
         <Upload size={22} aria-hidden="true" />
-        <span>{clip ? `${clip.name} (${clip.info})` : 'Drop a recording or video here, or click to choose. Longer than 10 minutes is cut to 10.'}</span>
+        <span>{clip ? `${clip.name} (${clip.info})` : 'Drop a recording or video here, or click to choose. Up to 15 minutes stays whole.'}</span>
         <input type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.mp4,.mov,.webm" className="sr-only" onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} />
       </label>
 
       {converting !== null && (
         <div className="flex items-center gap-3 text-[13px]">
           <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-          <span>Making the MP3</span>
+          <span>Getting the file ready</span>
           <progress value={converting} max={100} className="flex-1" aria-label="Conversion progress" />
           <span>{converting}%</span>
         </div>

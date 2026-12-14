@@ -1,6 +1,7 @@
-// Turns a recording (MP3, WAV, M4A, or the sound of an MP4/MOV/WebM video) into
-// a 128 kbps MP3 of its first ten minutes, with a fade-out where it was cut.
-// Runs entirely in the browser; the file is read as needed, so large videos work.
+// Gets a recording (MP3, WAV, M4A, or the sound of an MP4/MOV/WebM video) ready
+// to upload. An MP3 of up to 15 minutes is used as it is, with no processing.
+// Anything else becomes a 128 kbps MP3; a recording over 15 minutes is cut to its
+// first ten, with a fade-out. Runs entirely in the browser; the file is read as needed, so large videos work.
 // Loaded on demand (the encoder is only for admins who upload).
 
 import {
@@ -27,13 +28,16 @@ function fadeOut(sample: AudioSample, end: number, fade: number): AudioSample {
   return new AudioSample({ data, format: 'f32-planar', numberOfChannels, sampleRate, timestamp });
 }
 
-export async function convertToMp3(file: Blob, onProgress: (fraction: number) => void, maxSeconds = 600, fadeSeconds = 8) {
-  if (!registered && !(await canEncodeAudio('mp3'))) { registerMp3Encoder(); registered = true; }
+export async function convertToMp3(file: Blob, onProgress: (fraction: number) => void, { keepSeconds = 15.5 * 60, cutSeconds = 600, fadeSeconds = 8, maxBytes = 30 * 1024 * 1024 } = {}) {
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
   try {
     const duration = await input.computeDuration();
-    const cut = duration > maxSeconds;
-    const seconds = Math.min(duration, maxSeconds);
+    const cut = duration > keepSeconds; // "about 15 minutes" is allowed through
+    const seconds = cut ? cutSeconds : duration;
+    if (!cut && file.size <= maxBytes && (await input.getMimeType()).startsWith('audio/mpeg')) {
+      return { blob: file, seconds, cut, converted: false };
+    }
+    if (!registered && !(await canEncodeAudio('mp3'))) { registerMp3Encoder(); registered = true; }
     const target = new BufferTarget();
     const conversion = await Conversion.init({
       input,
@@ -49,7 +53,7 @@ export async function convertToMp3(file: Blob, onProgress: (fraction: number) =>
     if (!conversion.isValid || !conversion.utilizedTracks.length) throw new Error('No sound this browser can read');
     conversion.onProgress = onProgress;
     await conversion.execute();
-    return { blob: new Blob([target.buffer!], { type: 'audio/mpeg' }), seconds, cut };
+    return { blob: new Blob([target.buffer!], { type: 'audio/mpeg' }), seconds, cut, converted: true };
   } finally {
     input.dispose();
   }
