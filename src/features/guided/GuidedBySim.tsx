@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { ArrowLeft, ChevronDown, Play } from 'lucide-react';
 import items from './guidedData.json';
-import { LatestFromStudio, useUploads } from '../catalog/studioExtras';
 
 /**
  * Listen → Guided Meditation by Sim.
@@ -93,26 +92,12 @@ function Player({ item, onBack }: { item: Item; onBack: () => void }) {
 
 export function GuidedBySim() {
   const [open, setOpen] = useState<Item | null>(null);
-  const uploads = useUploads('Playlists/Guided');
   if (open) return <Player item={open} onBack={() => setOpen(null)} />;
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
       <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--text-muted)]">Listen</p>
       <h1 className="mt-2 font-serif text-4xl text-[var(--text-primary)]">Guided Meditation by Sim</h1>
       <p className="mt-2 text-[15px] text-[var(--text-secondary)]">Short guided prayers for the morning, the evening and the moments you need direction.</p>
-      <div className="-mx-4">
-        <LatestFromStudio channel="mind" match={/prayer|meditation/} />
-      </div>
-      {uploads.length > 0 && (
-        <ul className="mt-6 space-y-4">
-          {uploads.map((u) => (
-            <li key={u.file}>
-              <p className="mb-1 text-[15px] font-semibold text-[var(--text-primary)]">{u.title}</p>
-              <audio controls preload="none" src={u.url} className="w-full" />
-            </li>
-          ))}
-        </ul>
-      )}
       <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {items.map(item => (
           <button key={item.slug} type="button" onClick={() => setOpen(item)} className="overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-left transition-transform hover:-translate-y-1">

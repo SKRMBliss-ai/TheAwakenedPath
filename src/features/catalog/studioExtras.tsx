@@ -11,24 +11,21 @@ import { useAuth } from '../auth/AuthContext';
 
 interface Video { id: string; title: string }
 
-export function LatestFromStudio({ channel, match }: { channel: 'mind' | 'mantra' | 'meditation'; match?: RegExp }) {
+export function LatestFromStudio({ channel }: { channel: 'mantra' | 'meditation' }) {
   const [videos, setVideos] = useState<Video[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
-  const pattern = match?.source;
 
   useEffect(() => {
     let live = true;
     fetch(`/api/latest-videos?channel=${channel}`)
       .then((r) => r.json())
       .then((data: { videos?: Video[] }) => {
-        const all = data.videos ?? [];
-        const matching = pattern ? all.filter((v) => new RegExp(pattern, 'i').test(v.title)) : all;
-        if (live) setVideos((matching.length ? matching : all).slice(0, 4));
+        if (live) setVideos((data.videos ?? []).slice(0, 4));
       })
       .catch(() => { /* the list below works without this block */ });
     return () => { live = false; };
-  }, [channel, pattern]);
+  }, [channel]);
 
   const current = videos.find((v) => v.id === selected) ?? videos[0];
   if (!current) return null;
