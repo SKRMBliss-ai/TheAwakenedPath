@@ -429,7 +429,7 @@ const CHAPTERS: Chapter[] = [
     keyPractice: 'Mask Dissolution Practice',
     bgGradient: 'linear-gradient(135deg, #352526 0%, #180F10 100%)',
     imgUrl: FS_ROOT('Episode5.webp'),
-    teasers: [{ label: 'Part 1 Teaser', videoId: 'j8b8ek4h1XM' }, { label: 'Part 2 Teaser', videoId: 'F425SnGwges' }, { label: 'Meditation Teaser', videoId: 'hCt_k01Q8Wo' }],
+    teasers: [{ label: 'Part 1 Teaser', videoId: '_QFmv60Cyag' }, { label: 'Part 2 Teaser', videoId: 'F425SnGwges' }, { label: 'Meditation Teaser', videoId: 'hCt_k01Q8Wo' }],
   },
   {
     num: 6,
