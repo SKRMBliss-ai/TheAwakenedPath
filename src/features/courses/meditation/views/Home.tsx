@@ -1,5 +1,6 @@
 import { IntroVideo } from '../components/IntroVideo';
 import { ArrowRight, Check, Feather, Lock, RotateCcw } from 'lucide-react';
+import { useState } from 'react';
 import { useJournal } from '../journal';
 import { itemLabel, progressNow, relativeDay } from '../helpers';
 import { dayKey, useResults } from '../results';
@@ -7,11 +8,11 @@ import { ResultHistory } from './ResultLog';
 import { Lotus } from '../components/Lotus';
 import { Guide } from '../components/Guide';
 import { Reminder } from '../components/Reminder';
-import type { ItemSummary, Snapshot } from '../types';
+import type { Snapshot } from '../types';
 
 /**
  * The course's one home screen: today, the streak toward the next level, the
- * path of levels and the person's own record. Everything shown comes from the
+ * person's own record (the path of levels is in PathRail). Everything shown comes from the
  * server's snapshot and the person's saved daily results.
  */
 export function Home({ snap, onPractise, onOpen, onJournal }: { snap: Snapshot; onPractise: (id: string) => void; onOpen: (id: string) => void; onJournal: () => void }) {
@@ -39,6 +40,7 @@ export function Home({ snap, onPractise, onOpen, onJournal }: { snap: Snapshot; 
   const basics = guide.find((g) => g.status === 'open');
   const logged = levels.filter((l) => results.some((r) => r.itemId === l.id));
 
+  const [flipped, setFlipped] = useState(false);
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
@@ -50,8 +52,11 @@ export function Home({ snap, onPractise, onOpen, onJournal }: { snap: Snapshot; 
         ? `Welcome. This is your home. You are on level ${curNo} of ${levels.length}, ${cur.title}. Each petal of the flower is one clean round in a row, and you need ${need} to open the next level. When you are ready, tap Start today's practice.`
         : 'Welcome. You have completed every level. Tap any level to practise it again.'} />
 
-      <section className="mc-card2 mc-now" aria-labelledby="mc-now-h">
+      <div className="mc-duo">
+      <div className="mc-flip" data-flipped={flipped ? '1' : '0'}>
+      <section className="mc-card2 mc-now mc-flip__face" aria-labelledby="mc-now-h" inert={flipped}>
         <div className="mc-now__head">
+          <Reminder />
           <p className="mc-kicker mc-kicker--champ">{cur ? `Level ${curNo} of ${levels.length}` : `All ${levels.length} levels complete`}</p>
           <p className="mc-badge" data-done={doneToday ? '1' : '0'} role="status">
             {doneToday ? <><Check size={14} aria-hidden="true" /> Done today</> : 'Not done today'}
@@ -74,13 +79,23 @@ export function Home({ snap, onPractise, onOpen, onJournal }: { snap: Snapshot; 
             </div>
           </>
         ) : <p className="mc-p">Tap any level below to practise it again.</p>}
+        <button type="button" className="mc-link mc-flip__btn" onClick={() => setFlipped(true)}>
+          <Feather size={16} aria-hidden="true" /> {wrote ? 'Journal: written today' : 'Reflect for 5 minutes'}
+        </button>
       </section>
 
-      <button type="button" className="mc-jr__tile mc-jr__tile--main" onClick={onJournal}>
-        <Feather size={26} aria-hidden="true" />
-        <span><strong>{wrote ? 'Journal: written today' : 'Reflect for 5 minutes'}</strong><small>{wrote ? 'Open your quiet page' : 'A gentle self-discovery journal'}</small></span>
-        {wrote ? <Check size={20} aria-hidden="true" /> : <ArrowRight size={20} aria-hidden="true" />}
-      </button>
+        <section className="mc-card2 mc-now mc-flip__face mc-flip__back" aria-labelledby="mc-reflect-h" inert={!flipped}>
+          <Feather size={34} aria-hidden="true" />
+          <h2 className="mc-h2" id="mc-reflect-h">{wrote ? 'Journal: written today' : 'Reflect for 5 minutes'}</h2>
+          <p className="mc-now__rule">{wrote ? 'Your quiet page is waiting if there is more to say.' : 'A gentle self-discovery journal.'}</p>
+          <button type="button" className="mc-btn mc-btn--block mc-btn--xl" onClick={onJournal}>
+            {wrote ? 'Open your quiet page' : 'Start writing'} <ArrowRight size={20} aria-hidden="true" />
+          </button>
+          <button type="button" className="mc-link mc-flip__btn" onClick={() => setFlipped(false)}>
+            <RotateCcw size={16} aria-hidden="true" /> Back to today’s practice
+          </button>
+        </section>
+      </div>
 
       <section className="mc-card2" aria-labelledby="mc-week-h">
         <h2 className="mc-kicker" id="mc-week-h">Your days</h2>
@@ -110,15 +125,9 @@ export function Home({ snap, onPractise, onOpen, onJournal }: { snap: Snapshot; 
         )}
       </section>
 
-      <section className="mc-card2" aria-labelledby="mc-path-h">
-        <h2 className="mc-kicker" id="mc-path-h">Your path</h2>
-        <ol className="mc-levels">
-          {levels.map((l, i) => <Level key={l.id} it={l} no={i + 1} current={l.id === cur?.id} opensNext={l.id === nextLevel?.id} onOpen={onOpen} />)}
-        </ol>
-        {later.length > 0 && <p className="mc-later"><Lock size={14} aria-hidden="true" /> Later: applied energy experiments (Phase 2). Still being written.</p>}
-      </section>
+      </div>
 
-      <Reminder />
+      {later.length > 0 && <p className="mc-later"><Lock size={14} aria-hidden="true" /> Later: applied energy experiments (Phase 2). Still being written.</p>}
 
       {guide.length > 0 && (
         <details className="mc-card2 mc-fold-card">
@@ -136,19 +145,5 @@ export function Home({ snap, onPractise, onOpen, onJournal }: { snap: Snapshot; 
         </details>
       )}
     </div>
-  );
-}
-
-function Level({ it, no, current, opensNext, onOpen }: { it: ItemSummary; no: number; current: boolean; opensNext: boolean; onOpen: (id: string) => void }) {
-  const locked = it.status === 'locked';
-  const done = it.status === 'done';
-  const sub = done ? 'Done' : current ? 'You are here' : opensNext ? `Next: opens after Level ${no - 1}` : locked ? 'Locked' : 'Open';
-  return (
-    <li>
-      <button type="button" className="mc-lv" data-current={current ? '1' : '0'} disabled={locked} onClick={() => onOpen(it.id)}>
-        <span className="mc-lv__n" data-s={it.status}>{done ? <Check size={16} aria-hidden="true" /> : locked ? <Lock size={14} aria-hidden="true" /> : no}</span>
-        <span className="mc-lv__t"><span>{it.title}</span><small>Level {no} · {sub}</small></span>
-      </button>
-    </li>
   );
 }

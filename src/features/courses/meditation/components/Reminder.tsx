@@ -28,14 +28,17 @@ export function Reminder() {
   };
 
   return (
-    <details className="mc-card2 mc-fold-card">
-      <summary><BellRing size={18} aria-hidden="true" style={{ marginRight: 10 }} /> Remind me every day</summary>
+    <details className="mc-bell">
+      <summary aria-label="Remind me every day" title="Remind me every day"><BellRing size={20} aria-hidden="true" /></summary>
+      <div className="mc-bell__pop">
+      <p className="mc-h3">Remind me every day</p>
       <p className="mc-small">The same time each day makes it easier to sit down.</p>
       <div className="mc-res__inline">
         <input type="time" className="mc-res__input" aria-label="Reminder time" value={time} onChange={(e) => { setTime(e.target.value || '07:00'); setAdded(false); }} />
         <button type="button" className="mc-btn mc-btn--sm" onClick={add}>Add to calendar</button>
       </div>
       {added && <p className="mc-small" role="status">Open the downloaded file to save it in your calendar.</p>}
+      </div>
     </details>
   );
 }

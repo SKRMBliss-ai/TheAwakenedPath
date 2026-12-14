@@ -624,7 +624,9 @@ export default function UntetheredApp() {
   });
 
   // ── Persisted navigation state — app resumes exactly where user left off ──
-  const [activeTab, setActiveTab] = usePersistedState<string>('awakened-tab', 'start');
+  const [activeTab, setActiveTab] = usePersistedState<string>('awakened-tab', 'start',
+    // These two tabs leave for /pricing. Restoring one would send the person back there on every visit.
+    (tab) => tab !== 'paywall' && tab !== 'breathe');
   /** Bumped when "Start" is tapped, so the gym returns to its front door even if it is already open. */
   const [startKey, setStartKey] = useState(0);
   // Once someone has chosen the adult path, Start / Today opens their daily practice, not the chooser.

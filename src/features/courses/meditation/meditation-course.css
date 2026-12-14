@@ -575,3 +575,52 @@ body.light-mode .mc-root .mc-btn.mc-btn--reset { color: var(--mc-text); backgrou
 .mc-tile__icon { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--mc-lav); background: var(--mc-inset); border: 1px solid var(--mc-line-strong); }
 .mc-tile__title small { display: block; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mc-faint); }
 .mc-tile__body { padding: 0 16px 16px 72px; line-height: 1.6; color: var(--mc-muted); }
+
+/* ── Member home: path rail, today beside your days, flip card, bell ───── */
+.mc-root[data-rail="1"] { overflow-x: visible; }
+.mc-main { container-type: inline-size; }
+.mc-home { max-width: 1040px; grid-template-columns: minmax(0, 1fr); }
+.mc-home > :not(.mc-duo, .mc-guide) { width: 100%; max-width: 720px; margin-left: auto; margin-right: auto; }
+.mc-duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+@container (min-width: 640px) { .mc-duo { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+
+.mc-flip { display: grid; perspective: 1400px; }
+.mc-flip__face { grid-area: 1 / 1; align-content: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform 0.6s ease, visibility 0.6s; }
+.mc-flip__back { transform: rotateY(-180deg); visibility: hidden; justify-items: center; }
+.mc-flip[data-flipped="1"] .mc-flip__face { transform: rotateY(180deg); visibility: hidden; }
+.mc-flip[data-flipped="1"] .mc-flip__back { transform: none; visibility: visible; }
+.mc-flip__btn { justify-self: center; justify-content: center; }
+.mc-flip__back > svg { color: var(--mc-lav); }
+
+.mc-now__head { justify-content: flex-start; }
+.mc-now__head .mc-badge { margin-left: auto; }
+.mc-bell { position: relative; text-align: left; }
+.mc-bell > summary { list-style: none; cursor: pointer; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--mc-line-strong); color: var(--mc-lav); }
+.mc-bell > summary::-webkit-details-marker { display: none; }
+.mc-bell[open] > summary { background: var(--mc-panel-2); }
+.mc-bell__pop { position: absolute; z-index: 20; top: 52px; left: 0; width: min(290px, 74vw); display: grid; gap: 8px; padding: 16px; border-radius: 16px; border: 1px solid var(--mc-line-strong); background: var(--mc-bg1); box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.6); }
+
+/* Phones: the path is a strip that stays under the header. */
+.mc-shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.mc-rail { position: sticky; top: 72px; z-index: 30; max-height: none; min-width: 0; overflow: visible; padding: 8px; border-radius: 18px; border: 1px solid var(--mc-line); background: var(--mc-bg1); }
+.mc-rail .mc-kicker { margin: 0 0 6px 4px; }
+.mc-rail .mc-levels { display: flex; gap: 6px; margin: 0; overflow-x: auto; scrollbar-width: thin; }
+.mc-rail li { flex: none; }
+.mc-rail .mc-lv { width: auto; min-height: 48px; gap: 8px; padding: 6px 10px; }
+.mc-rail .mc-lv[aria-current="page"] { background: var(--mc-panel-2); box-shadow: inset 3px 0 0 var(--mc-lav); }
+.mc-rail .mc-lv__n { width: 30px; height: 30px; }
+.mc-rail .mc-lv__t { display: none; }
+.mc-rail .mc-lv[data-current="1"] .mc-lv__t { display: grid; white-space: nowrap; }
+
+/* Wider screens: a left navigation beside every course screen. */
+@media (min-width: 820px) {
+  .mc-shell { grid-template-columns: 232px minmax(0, 1fr); gap: clamp(18px, 2vw, 32px); align-items: start; }
+  .mc-rail { top: 88px; max-height: calc(100vh - 110px); overflow: auto; padding: 14px 10px; scrollbar-width: thin; }
+  .mc-rail .mc-levels { display: grid; overflow: visible; }
+  .mc-rail .mc-lv { width: 100%; }
+  .mc-rail .mc-lv__t { display: grid; font-size: 0.9rem; }
+  .mc-rail .mc-lv[data-current="1"] .mc-lv__t { white-space: normal; }
+}
+/* Beside the rail a lesson page has no room for its own side column until the screen is wide. */
+@media (max-width: 1499px) { .mc-shell .mc-ex { grid-template-columns: minmax(0, 1fr); } .mc-shell .mc-aside { position: static; } }
+.mc-bell__pop .mc-res__inline { flex-wrap: wrap; } .mc-bell__pop .mc-res__input { flex-basis: 130px; }

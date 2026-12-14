@@ -7,6 +7,7 @@ import { Home } from './meditation/views/Home';
 import { JournalView } from './meditation/views/JournalView';
 import { ExerciseView } from './meditation/views/ExerciseView';
 import { PracticeView } from './meditation/views/PracticeView';
+import { PathRail } from './meditation/views/PathRail';
 
 type Route = { name: 'overview' } | { name: 'item'; id: string } | { name: 'practice'; id: string } | { name: 'journal' };
 
@@ -48,8 +49,11 @@ export function MeditationCourse({ onReturn }: { onReturn?: () => void }) {
   // Members who have begun see the home screen; everyone else sees the course introduction.
   const member = !!snap && full && snap.enrolled;
 
+  // "Your path" stays beside every screen except the timed practice, where a stray tap would lose the round.
+  const rail = member && route.name !== 'practice';
+
   return (
-    <div className="mc-root" ref={top}>
+    <div className="mc-root" ref={top} data-rail={rail ? '1' : '0'}>
       <div className="mc-wrap">
         {route.name === 'overview' && onReturn && (
           <div className="mc-top">
@@ -71,6 +75,9 @@ export function MeditationCourse({ onReturn }: { onReturn?: () => void }) {
           </div>
         )}
 
+        <div className={rail ? 'mc-shell' : undefined}>
+        {snap && rail && <PathRail snap={snap} openId={route.name === 'item' ? route.id : null} onHome={go.overview} onOpen={go.item} />}
+        <div className="mc-main">
         {/* A preview user can never be routed past the introduction. */}
         {snap && (!full || (route.name === 'overview' && !member)) && <Landing snap={snap} onBegin={begin} busy={busy} />}
         {snap && member && route.name === 'overview' && <Home snap={snap} onPractise={go.practice} onOpen={go.item} onJournal={go.journal} />}
@@ -84,6 +91,8 @@ export function MeditationCourse({ onReturn }: { onReturn?: () => void }) {
             go={{ home: go.overview, journal: go.journal }}
           />
         )}
+        </div>
+        </div>
       </div>
     </div>
   );
