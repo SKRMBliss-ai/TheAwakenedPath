@@ -440,6 +440,7 @@ export default function PricingPage() {
     return s && PRODUCTS.some((p) => p.id === s) ? canonicalId(s) : null;
   });
   const checkoutRef = useRef<HTMLDivElement>(null);
+  const [arrivedToBuy] = useState(() => selected !== null);
   const [queued, setQueued] = useState<string[]>([]);
   // The bucket (studio) being shown: from ?studio=, else the studio of the plan in ?select=, else Mind.
   const [studio, setStudio] = useState<StudioKey>(() => {
@@ -487,6 +488,20 @@ export default function PricingPage() {
   const sec: React.CSSProperties = { padding: 'clamp(28px, 4vw, 48px) clamp(16px, 4vw, 40px)' };
   const wrap: React.CSSProperties = { maxWidth: 1140, margin: '0 auto' };
 
+  const checkoutBlock = (
+    <div ref={checkoutRef} style={{ scrollMarginTop: 90 }}>
+      {selected && (
+        <section style={{ ...sec, paddingTop: 0 }}>
+          <div style={{ ...wrap, maxWidth: 620 }}>
+            <Checkout key={selected} palette={palette} id={selected} user={user} onClose={() => { setSelected(null); setQueued([]); }}
+              queued={queued} onAdd={(x) => setQueued((q) => [...q, x])} onRemove={(x) => setQueued((q) => q.filter((y) => y !== x))}
+              fromCourse={new URLSearchParams(window.location.search).get('from') === 'meditation-course'} />
+          </div>
+        </section>
+      )}
+    </div>
+  );
+
   return (
     <div className="min-h-screen w-full antialiased" style={{ fontFamily: SANS, background: palette.BG, color: palette.INK, overflowX: 'hidden' }}>
       <SiteHeader palette={palette} onToggleTheme={toggle}
@@ -499,6 +514,9 @@ export default function PricingPage() {
           <span aria-hidden="true">←</span> Back
         </a>
       </nav>
+
+      {/* A ?select= link is a buyer on the way to pay: their checkout comes first, not the plan picker. */}
+      {arrivedToBuy && checkoutBlock}
 
       <header style={{ ...sec, paddingTop: 'clamp(16px, 3vw, 32px)', textAlign: 'center' }}>
         <h1 style={{ fontFamily: SERIF, fontSize: 'clamp(28px, 5.4vw, 54px)', fontWeight: 400, lineHeight: 1.1, margin: '0 auto 12px', maxWidth: 760 }}>
@@ -529,18 +547,7 @@ export default function PricingPage() {
         </div>
       </div>
 
-      {/* Checkout appears here once something is chosen */}
-      <div ref={checkoutRef} style={{ scrollMarginTop: 90 }}>
-        {selected && (
-          <section style={{ ...sec, paddingTop: 0 }}>
-            <div style={{ ...wrap, maxWidth: 620 }}>
-              <Checkout key={selected} palette={palette} id={selected} user={user} onClose={() => { setSelected(null); setQueued([]); }}
-                queued={queued} onAdd={(x) => setQueued((q) => [...q, x])} onRemove={(x) => setQueued((q) => q.filter((y) => y !== x))}
-                fromCourse={new URLSearchParams(window.location.search).get('from') === 'meditation-course'} />
-            </div>
-          </section>
-        )}
-      </div>
+      {!arrivedToBuy && checkoutBlock}
 
       <section style={{ ...sec, paddingTop: 0, textAlign: 'center', paddingBottom: 'clamp(48px, 6vw, 80px)' }}>
         <p style={{ fontSize: 14.5, lineHeight: 1.7, color: palette.INK2, margin: '0 0 6px' }}>

@@ -18,7 +18,6 @@ import { SiteHeader, SiteFooter } from '../../components/site/SiteChrome';
 import { siteNav } from '../../components/site/siteNav';
 import SacredGeometry from './components/SacredGeometry';
 import CursorGlow from './components/CursorGlow';
-import KidsChallengeCrossSell from './components/KidsChallengeCrossSell';
 import HeroMark from '../../components/site/HeroMark';
 import BodyMapShowcase from './components/BodyMapShowcase';
 import CheckoutPage from './components/CheckoutPage';
@@ -478,6 +477,10 @@ const FAQS = [
   {
     q: 'Is there a money-back guarantee?',
     a: `Yes. ${refundOf('emotion_feelings_course')} If the course does not help, email us and we refund you in full. Adult Mind Gym memberships: ${refundOf('membership_monthly').toLowerCase()}`,
+  },
+  {
+    q: 'Do I need an account to buy?',
+    a: 'No. You pay as a guest with your name, email and phone number. Afterwards, sign in with that same email to watch.',
   },
   {
     q: 'What does it cost?',
@@ -1166,7 +1169,7 @@ export default function EmotionFeelingsCourse() {
                 marginBottom: 24,
               }}
             >
-              <Sparkles size={13} /> Soulful Mind Studio · 7-Week Guided Journey
+              <Sparkles size={13} /> Soulful Mind Studio · 7-Episode Guided Course
             </div>
 
             <h1
@@ -1181,9 +1184,9 @@ export default function EmotionFeelingsCourse() {
                 letterSpacing: '-0.01em',
               }}
             >
-              You weren't taught how emotions work.
+              Why do you snap at the people you love?
               <em style={{ fontStyle: 'italic', display: 'block', color: isDark ? '#C4913A' : '#6B5744', marginTop: 4, fontWeight: 500 }}>
-                That's why you keep fighting yourself.
+                Understand it, and choose differently.
               </em>
             </h1>
 
@@ -1197,343 +1200,52 @@ export default function EmotionFeelingsCourse() {
                 maxWidth: 480,
               }}
             >
-              This course will help you understand your inner world, break old patterns, and live with clarity, freedom and ease.
+              A short guided video course with Sim Katyal on feelings and emotions: what sets you off, where it comes from, and what to do in the moment.
             </p>
 
             <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
               <button
-                onClick={() => {
-                  setActiveVideoUrl('https://www.youtube.com/embed/nbyToUpT1_8?autoplay=1&rel=0');
-                  setShowVideoModal(true);
-                }}
+                onClick={() => openCheckout()}
                 className="si-btn-breathe si-course-hero-btn"
-                style={{
-                  padding: '15px 32px',
-                  borderRadius: 999,
-                  cursor: 'pointer',
-                  background: '#50727A',
-                  color: '#fff',
-                  border: 'none',
-                  fontFamily: SANS,
-                  fontSize: 14,
-                  fontWeight: 700,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 10,
-                  boxShadow: '0 8px 30px rgba(80,114,122,0.3)',
-                }}
+                style={{ padding: '15px 32px', borderRadius: 999, cursor: 'pointer', background: '#50727A', color: '#fff', border: 'none', fontFamily: SANS, fontSize: 14, fontWeight: 800, boxShadow: '0 8px 30px rgba(80,114,122,0.3)' }}
               >
-                <Play size={16} fill="#fff" /> Watch the Course Intro (1 min)
+                Join the Course · {priceOf('emotion_feelings_course')}
               </button>
-
               <a
-                href="#guide"
+                href="#free-lesson"
                 className="si-course-hero-btn"
-                style={{
-                  padding: '15px 24px',
-                  borderRadius: 999,
-                  color: inkSub,
-                  textDecoration: 'none',
-                  fontFamily: SANS,
-                  fontSize: 14,
-                  fontWeight: 600,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  border: `1px solid ${borderC}`,
-                }}
+                style={{ padding: '15px 24px', borderRadius: 999, color: inkSub, textDecoration: 'none', fontFamily: SANS, fontSize: 14, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8, border: `1px solid ${borderC}` }}
               >
-                Meet Sim Katyal →
+                <Play size={15} /> Watch the first lesson free
               </a>
             </div>
           </div>
         </div>
-
-        {/* Floating Watch Intro Badge — duplicates the "Watch the Course
-            Intro" button already in the text column (same onClick). Fine on
-            desktop where it floats clear in the empty right side of the
-            hero; on mobile the text column runs the full width and height,
-            so this fixed bottom/right offset landed directly on top of the
-            "Read the overview" link. Hidden below 860px rather than
-            repositioned, since the primary CTA already covers the action. */}
-        <button
-          className="si-hero-preview-badge"
-          onClick={() => {
-            setActiveVideoUrl('https://www.youtube.com/embed/nbyToUpT1_8?autoplay=1&rel=0');
-            setShowVideoModal(true);
-          }}
-          style={{
-            position: 'absolute',
-            bottom: 32,
-            right: 32,
-            zIndex: 3,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12,
-            padding: '12px 20px',
-            borderRadius: 999,
-            background: isDark ? 'rgba(20,16,24,0.85)' : 'rgba(255,255,255,0.88)',
-            backdropFilter: 'blur(16px)',
-            border: `1px solid ${borderC}`,
-            cursor: 'pointer',
-            boxShadow: '0 12px 40px rgba(0,0,0,0.2)',
-            transition: 'transform 0.3s ease',
-          }}
-          onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.04)'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.transform = 'none'; }}
-        >
-          <span
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: '50%',
-              background: '#50727A',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Play size={16} fill="#fff" style={{ marginLeft: 2 }} />
-          </span>
-          <div style={{ textAlign: 'left' }}>
-            <span style={{ display: 'block', fontFamily: SANS, fontSize: 10, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.12em', color: isDark ? '#C4913A' : '#7A5F44' }}>
-              Preview
-            </span>
-            <span style={{ display: 'block', fontFamily: SANS, fontSize: 13, fontWeight: 700, color: ink }}>
-              Watch Course Intro
-            </span>
-          </div>
-        </button>
       </section>
 
-      {/* Section Divider */}
-      <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
-
-
-
-      {/* ════════════════════════════════════════════════════════════════════
-          MEET YOUR GUIDE — SIM KATYAL
-         ════════════════════════════════════════════════════════════════════ */}
-      <section
-        id="guide"
-        className="si-reveal"
-        style={{
-          padding: 'clamp(80px, 11vw, 130px) clamp(24px, 6vw, 96px)',
-          position: 'relative',
-          zIndex: 2,
-          background: isDark
-            ? 'linear-gradient(180deg, rgba(20,15,26,0.6) 0%, rgba(13,10,18,0.92) 100%)'
-            : 'linear-gradient(180deg, rgba(246,240,230,0.7) 0%, rgba(254,251,246,0.95) 100%)',
-        }}
-      >
-        <div
-          style={{
-            maxWidth: 1120,
-            margin: '0 auto',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 'clamp(36px, 6vw, 72px)',
-            flexWrap: 'wrap',
-          }}
-        >
-          {/* Animated Portrait Card Container */}
-          <div style={{ flex: '1 1 340px', maxWidth: 450, position: 'relative' }}>
-            {/* Glowing Golden Aura Backlight */}
-            <motion.div
-              animate={{
-                scale: [0.96, 1.04, 0.96],
-                opacity: isDark ? [0.25, 0.45, 0.25] : [0.15, 0.3, 0.15],
-              }}
-              transition={{ repeat: Infinity, duration: 5, ease: 'easeInOut' }}
-              style={{
-                position: 'absolute',
-                inset: -20,
-                borderRadius: 40,
-                background: 'radial-gradient(circle, rgba(196,145,58,0.4) 0%, rgba(80,114,122,0.2) 60%, transparent 80%)',
-                filter: 'blur(30px)',
-                pointerEvents: 'none',
-              }}
-            />
-
-            {/* Floating Glass Frame */}
-            <motion.div
-              animate={{ y: [0, -10, 0] }}
-              transition={{ repeat: Infinity, duration: 6, ease: 'easeInOut' }}
-              whileHover={{ scale: 1.02, rotate: -0.5 }}
-              style={{
-                position: 'relative',
-                width: '100%',
-                aspectRatio: '4 / 5',
-                borderRadius: 32,
-                overflow: 'hidden',
-                boxShadow: isDark
-                  ? '0 30px 80px rgba(0,0,0,0.6), 0 0 40px rgba(196,145,58,0.15)'
-                  : '0 24px 60px rgba(80,114,122,0.15), 0 0 30px rgba(196,145,58,0.2)',
-                border: '1.5px solid rgba(196,145,58,0.35)',
-                background: isDark ? '#14101A' : '#FAF6F0',
-              }}
-            >
-              <img
-                src={SIM_PROFILE}
-                alt="Sim Katyal - Creator & Lead Guide"
-                loading="lazy"
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover',
-                  objectPosition: 'top center',
-                  transition: 'transform 0.8s cubic-bezier(0.16,1,0.3,1)',
-                }}
-              />
-
-              {/* Subtle Gradient Vignette */}
-              <div
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  background: 'linear-gradient(180deg, rgba(13,10,18,0.08) 0%, rgba(13,10,18,0.2) 50%, rgba(13,10,18,0.85) 100%)',
-                  pointerEvents: 'none',
-                }}
-              />
-
-              {/* Floating Glass Tag & Name Overlay */}
-              <div
-                style={{
-                  position: 'absolute',
-                  bottom: 24,
-                  left: 20,
-                  right: 20,
-                  padding: '16px 20px',
-                  borderRadius: 20,
-                  background: 'rgba(19, 14, 25, 0.75)',
-                  backdropFilter: 'blur(16px)',
-                  border: '1px solid rgba(196,145,58,0.3)',
-                  boxShadow: '0 10px 30px rgba(0,0,0,0.3)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
-                    <span
-                      style={{
-                        width: 7,
-                        height: 7,
-                        borderRadius: '50%',
-                        background: '#FFDF9E',
-                        boxShadow: '0 0 10px #FFDF9E',
-                        display: 'inline-block',
-                      }}
-                    />
-                    <span
-                      style={{
-                        fontFamily: SANS,
-                        fontSize: 10,
-                        fontWeight: 800,
-                        letterSpacing: '0.18em',
-                        color: '#FFDF9E',
-                        textTransform: 'uppercase',
-                      }}
-                    >
-                      CREATOR & LEAD GUIDE
-                    </span>
-                  </div>
-                  {/* h2, not h3: this is the first heading after the page h1, so
-                      an h3 here skipped a level and broke the outline for screen
-                      reader users. letterSpacing is pinned to normal because the
-                      base h2 rule adds tracking that h3 does not — without it the
-                      tag change would visibly alter the spacing. */}
-                  <h2 style={{ fontFamily: SERIF, fontSize: 26, fontWeight: 400, color: '#EDE9E3', margin: 0, lineHeight: 1.1, letterSpacing: 'normal' }}>
-                    Sim Katyal
-                  </h2>
-                </div>
-
-                {/* Micro Lotus Graphic */}
-                <div
-                  style={{
-                    width: 38,
-                    height: 38,
-                    borderRadius: '50%',
-                    background: 'rgba(196,145,58,0.18)',
-                    border: '1px solid rgba(196,145,58,0.4)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#FFDF9E',
-                  }}
-                >
-                  <Sparkles size={18} />
-                </div>
-              </div>
-            </motion.div>
-          </div>
-
-          {/* Guide Bio & Video Button */}
-          <div style={{ flex: '1.2 1 400px' }}>
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                padding: '6px 16px',
-                borderRadius: 999,
-                background: isDark ? 'rgba(196,145,58,0.15)' : 'rgba(196,145,58,0.1)',
-                border: '1px solid rgba(196,145,58,0.3)',
-                fontFamily: SANS,
-                fontSize: 10.5,
-                fontWeight: 800,
-                letterSpacing: '0.2em',
-                textTransform: 'uppercase',
-                color: isDark ? '#C4913A' : '#7A5F44',
-                marginBottom: 18,
-              }}
-            >
-              <Sparkles size={12} /> MEET YOUR GUIDE
-            </span>
-            <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(32px, 4vw, 50px)', fontWeight: 400, color: ink, margin: '0 0 20px', lineHeight: 1.15 }}>
-              A compassionate space to feel, understand, and set yourself free.
-            </h2>
-            <p style={{ fontFamily: SANS, fontSize: 15.5, lineHeight: 1.7, color: inkSub, margin: '0 0 16px' }}>
-              For over a decade, Sim Katyal has guided thousands of individuals through the quiet, inner architecture of human emotion — helping people move from reactive emotional patterns into conscious presence and effortless ease.
-            </p>
-            <p style={{ fontFamily: SANS, fontSize: 15, lineHeight: 1.7, color: inkSub, margin: '0 0 32px', fontStyle: 'italic', fontWeight: 500, borderLeft: '2.5px solid #C4913A', paddingLeft: 16 }}>
-              "True emotional freedom doesn't come from forcing yourself to be happy or pushing feelings down. It comes when you learn the art of witnessing — seeing yourself clearly without judgment."
-            </p>
-
-            {/* Animated Play Sim Intro Video Button */}
-            <motion.button
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => {
-                setActiveVideoUrl('https://www.youtube.com/embed/0LoCdi1YLe0?autoplay=1&rel=0');
-                setShowVideoModal(true);
-              }}
-              className="si-btn-breathe"
-              style={{
-                padding: '16px 36px',
-                borderRadius: 999,
-                cursor: 'pointer',
-                background: 'linear-gradient(135deg, #50727A 0%, #3F5C63 100%)',
-                color: '#fff',
-                border: 'none',
-                fontFamily: SANS,
-                fontSize: 14,
-                fontWeight: 700,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 12,
-                boxShadow: '0 10px 32px rgba(80,114,122,0.35)',
-              }}
-            >
-              <Play size={18} fill="#fff" /> Watch Sim's Personal Welcome (1 min)
-            </motion.button>
-          </div>
+      {/* Free taste, with the buy button right after */}
+      <section id="free-lesson" style={{ padding: 'clamp(48px, 7vw, 88px) clamp(24px, 6vw, 96px)', position: 'relative', zIndex: 2, textAlign: 'center' }}>
+        <style>{`
+          .efc-free-veil{position:absolute;inset:0;z-index:-1;pointer-events:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .35s}
+          @media (hover:hover){#free-lesson:has(.efc-free-card:hover,.efc-free-card:focus-within) .efc-free-veil{opacity:1}}
+          @media (hover:none){.efc-free-veil{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:1}}
+        `}</style>
+        <div className="efc-free-veil" aria-hidden="true" />
+        <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(28px, 3.8vw, 44px)', fontWeight: 400, color: ink, margin: '0 0 10px' }}>Start with Episode 1, free</h2>
+        <p style={{ fontFamily: SANS, fontSize: 15, color: inkSub, margin: '0 auto 24px', maxWidth: 560 }}>What are feelings and emotions, and how do they show up in everyday life?</p>
+        <div className="efc-free-card" style={{ maxWidth: 800, margin: '0 auto 24px' }}>
+          <SneakPeekVideo videoId="fTrY9KMLhAo" title="What Are Feelings and Emotions? Episode 1" />
         </div>
+        <button type="button" onClick={() => openCheckout()} style={{ fontFamily: SANS, fontSize: 14, fontWeight: 800, padding: '15px 32px', borderRadius: 999, border: 0, background: '#4A3260', color: '#fff', cursor: 'pointer' }}>
+          Get the full course · {priceOf('emotion_feelings_course')}
+        </button>
+        <p style={{ fontFamily: SANS, fontSize: 12.5, color: inkSub, margin: '12px 0 0' }}>One payment. {refundOf('emotion_feelings_course')}</p>
       </section>
 
       {/* Section Divider */}
       <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
+
+
 
       {/* ════════════════════════════════════════════════════════════════════
           2. DOES THIS SOUND FAMILIAR? (5 Symptoms)
@@ -1698,6 +1410,24 @@ export default function EmotionFeelingsCourse() {
 
       {/* Section Divider */}
       <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
+
+      {/* What you'll be able to do */}
+      <section style={{ padding: 'clamp(40px, 6vw, 72px) clamp(24px, 6vw, 96px)', position: 'relative', zIndex: 2 }}>
+        <div style={{ maxWidth: 640, margin: '0 auto' }}>
+          <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(28px, 3.8vw, 44px)', fontWeight: 400, color: ink, margin: '0 0 20px', textAlign: 'center' }}>What you'll practise</h2>
+          {[
+            'Notice a feeling in your body before it turns into a reaction',
+            'See which old patterns and triggers are running the moment',
+            'Catch when you are taking it out on the wrong person',
+            'Stay with a hard feeling instead of escaping it, and let it pass',
+          ].map((t) => (
+            <p key={t} style={{ display: 'flex', gap: 10, fontFamily: SANS, fontSize: 15, lineHeight: 1.6, color: ink, margin: '0 0 12px' }}>
+              <Check size={18} color="#C4913A" style={{ flexShrink: 0, marginTop: 3 }} />
+              {t}
+            </p>
+          ))}
+        </div>
+      </section>
 
       {/* ════════════════════════════════════════════════════════════════════
           3. WHY EMOTIONS WORK THIS WAY (Conditioning Model)
@@ -2120,7 +1850,7 @@ export default function EmotionFeelingsCourse() {
         {/* Free promo: the Episode 5 self-inquiry, playable in full */}
         <div id="self-inquiry" style={{ textAlign: 'center', maxWidth: 720, margin: '64px auto 0' }}>
           <style>{`
-            .efc-promo-veil{position:fixed;inset:0;z-index:-1;pointer-events:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .35s}
+            .efc-promo-veil{position:absolute;inset:0;z-index:-1;pointer-events:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .35s}
             @media (hover:hover){#self-inquiry:has(.efc-promo-card:hover,.efc-promo-card:focus-within) .efc-promo-veil{opacity:1}}
             @media (hover:none){.efc-promo-veil{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:1}}
           `}</style>
@@ -2151,6 +1881,230 @@ export default function EmotionFeelingsCourse() {
           >
             Watch 60s Free Teaser
           </button>
+        </div>
+      </section>
+
+      {/* Section Divider */}
+      <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
+
+      {/* ════════════════════════════════════════════════════════════════════
+          MEET YOUR GUIDE — SIM KATYAL
+         ════════════════════════════════════════════════════════════════════ */}
+      <section
+        id="guide"
+        className="si-reveal"
+        style={{
+          padding: 'clamp(80px, 11vw, 130px) clamp(24px, 6vw, 96px)',
+          position: 'relative',
+          zIndex: 2,
+          background: isDark
+            ? 'linear-gradient(180deg, rgba(20,15,26,0.6) 0%, rgba(13,10,18,0.92) 100%)'
+            : 'linear-gradient(180deg, rgba(246,240,230,0.7) 0%, rgba(254,251,246,0.95) 100%)',
+        }}
+      >
+        <div
+          style={{
+            maxWidth: 1120,
+            margin: '0 auto',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'clamp(36px, 6vw, 72px)',
+            flexWrap: 'wrap',
+          }}
+        >
+          {/* Animated Portrait Card Container */}
+          <div style={{ flex: '1 1 340px', maxWidth: 450, position: 'relative' }}>
+            {/* Glowing Golden Aura Backlight */}
+            <motion.div
+              animate={{
+                scale: [0.96, 1.04, 0.96],
+                opacity: isDark ? [0.25, 0.45, 0.25] : [0.15, 0.3, 0.15],
+              }}
+              transition={{ repeat: Infinity, duration: 5, ease: 'easeInOut' }}
+              style={{
+                position: 'absolute',
+                inset: -20,
+                borderRadius: 40,
+                background: 'radial-gradient(circle, rgba(196,145,58,0.4) 0%, rgba(80,114,122,0.2) 60%, transparent 80%)',
+                filter: 'blur(30px)',
+                pointerEvents: 'none',
+              }}
+            />
+
+            {/* Floating Glass Frame */}
+            <motion.div
+              animate={{ y: [0, -10, 0] }}
+              transition={{ repeat: Infinity, duration: 6, ease: 'easeInOut' }}
+              whileHover={{ scale: 1.02, rotate: -0.5 }}
+              style={{
+                position: 'relative',
+                width: '100%',
+                aspectRatio: '4 / 5',
+                borderRadius: 32,
+                overflow: 'hidden',
+                boxShadow: isDark
+                  ? '0 30px 80px rgba(0,0,0,0.6), 0 0 40px rgba(196,145,58,0.15)'
+                  : '0 24px 60px rgba(80,114,122,0.15), 0 0 30px rgba(196,145,58,0.2)',
+                border: '1.5px solid rgba(196,145,58,0.35)',
+                background: isDark ? '#14101A' : '#FAF6F0',
+              }}
+            >
+              <img
+                src={SIM_PROFILE}
+                alt="Sim Katyal - Creator & Lead Guide"
+                loading="lazy"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  objectPosition: 'top center',
+                  transition: 'transform 0.8s cubic-bezier(0.16,1,0.3,1)',
+                }}
+              />
+
+              {/* Subtle Gradient Vignette */}
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: 'linear-gradient(180deg, rgba(13,10,18,0.08) 0%, rgba(13,10,18,0.2) 50%, rgba(13,10,18,0.85) 100%)',
+                  pointerEvents: 'none',
+                }}
+              />
+
+              {/* Floating Glass Tag & Name Overlay */}
+              <div
+                style={{
+                  position: 'absolute',
+                  bottom: 24,
+                  left: 20,
+                  right: 20,
+                  padding: '16px 20px',
+                  borderRadius: 20,
+                  background: 'rgba(19, 14, 25, 0.75)',
+                  backdropFilter: 'blur(16px)',
+                  border: '1px solid rgba(196,145,58,0.3)',
+                  boxShadow: '0 10px 30px rgba(0,0,0,0.3)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
+                    <span
+                      style={{
+                        width: 7,
+                        height: 7,
+                        borderRadius: '50%',
+                        background: '#FFDF9E',
+                        boxShadow: '0 0 10px #FFDF9E',
+                        display: 'inline-block',
+                      }}
+                    />
+                    <span
+                      style={{
+                        fontFamily: SANS,
+                        fontSize: 10,
+                        fontWeight: 800,
+                        letterSpacing: '0.18em',
+                        color: '#FFDF9E',
+                        textTransform: 'uppercase',
+                      }}
+                    >
+                      CREATOR & LEAD GUIDE
+                    </span>
+                  </div>
+                  {/* h2, not h3: this is the first heading after the page h1, so
+                      an h3 here skipped a level and broke the outline for screen
+                      reader users. letterSpacing is pinned to normal because the
+                      base h2 rule adds tracking that h3 does not — without it the
+                      tag change would visibly alter the spacing. */}
+                  <h2 style={{ fontFamily: SERIF, fontSize: 26, fontWeight: 400, color: '#EDE9E3', margin: 0, lineHeight: 1.1, letterSpacing: 'normal' }}>
+                    Sim Katyal
+                  </h2>
+                </div>
+
+                {/* Micro Lotus Graphic */}
+                <div
+                  style={{
+                    width: 38,
+                    height: 38,
+                    borderRadius: '50%',
+                    background: 'rgba(196,145,58,0.18)',
+                    border: '1px solid rgba(196,145,58,0.4)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#FFDF9E',
+                  }}
+                >
+                  <Sparkles size={18} />
+                </div>
+              </div>
+            </motion.div>
+          </div>
+
+          {/* Guide Bio & Video Button */}
+          <div style={{ flex: '1.2 1 400px' }}>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '6px 16px',
+                borderRadius: 999,
+                background: isDark ? 'rgba(196,145,58,0.15)' : 'rgba(196,145,58,0.1)',
+                border: '1px solid rgba(196,145,58,0.3)',
+                fontFamily: SANS,
+                fontSize: 10.5,
+                fontWeight: 800,
+                letterSpacing: '0.2em',
+                textTransform: 'uppercase',
+                color: isDark ? '#C4913A' : '#7A5F44',
+                marginBottom: 18,
+              }}
+            >
+              <Sparkles size={12} /> MEET YOUR GUIDE
+            </span>
+            <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(32px, 4vw, 50px)', fontWeight: 400, color: ink, margin: '0 0 20px', lineHeight: 1.15 }}>
+              A compassionate space to feel, understand, and set yourself free.
+            </h2>
+            <p style={{ fontFamily: SANS, fontSize: 15.5, lineHeight: 1.7, color: inkSub, margin: '0 0 16px' }}>
+              For over a decade, Sim Katyal has guided thousands of individuals through the quiet, inner architecture of human emotion — helping people move from reactive emotional patterns into conscious presence and effortless ease.
+            </p>
+            <p style={{ fontFamily: SANS, fontSize: 15, lineHeight: 1.7, color: inkSub, margin: '0 0 32px', fontStyle: 'italic', fontWeight: 500, borderLeft: '2.5px solid #C4913A', paddingLeft: 16 }}>
+              "True emotional freedom doesn't come from forcing yourself to be happy or pushing feelings down. It comes when you learn the art of witnessing — seeing yourself clearly without judgment."
+            </p>
+
+            {/* Animated Play Sim Intro Video Button */}
+            <motion.button
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => {
+                setActiveVideoUrl('https://www.youtube.com/embed/0LoCdi1YLe0?autoplay=1&rel=0');
+                setShowVideoModal(true);
+              }}
+              className="si-btn-breathe"
+              style={{
+                padding: '16px 36px',
+                borderRadius: 999,
+                cursor: 'pointer',
+                background: 'linear-gradient(135deg, #50727A 0%, #3F5C63 100%)',
+                color: '#fff',
+                border: 'none',
+                fontFamily: SANS,
+                fontSize: 14,
+                fontWeight: 700,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 12,
+                boxShadow: '0 10px 32px rgba(80,114,122,0.35)',
+              }}
+            >
+              <Play size={18} fill="#fff" /> Watch Sim's Personal Welcome (1 min)
+            </motion.button>
+          </div>
         </div>
       </section>
 
@@ -2275,168 +2229,6 @@ export default function EmotionFeelingsCourse() {
       <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
 
       {/* ════════════════════════════════════════════════════════════════════
-          5b. ABOUT THE GUIDE (Sim Katyal)
-         ════════════════════════════════════════════════════════════════════ */}
-      {/* NOT id="guide": the "MEET YOUR GUIDE" section above already owns that
-          id, and the hero's "Read the overview" CTA links to it. Two elements
-          sharing an id is invalid, and getElementById resolves to the FIRST —
-          so the header's "About the Guide" item silently jumped to the short
-          blurb near the top instead of landing here. */}
-      <section
-        id="about-the-guide"
-        className="si-reveal"
-        style={{
-          padding: 'clamp(64px, 8vw, 96px) clamp(24px, 6vw, 96px)',
-          position: 'relative',
-          zIndex: 2,
-          background: isDark ? 'rgba(13,10,18,0.85)' : 'rgba(249,245,239,0.88)',
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
-          borderTop: `1px solid ${borderC}`,
-          borderBottom: `1px solid ${borderC}`,
-        }}
-      >
-        <div
-          style={{
-            maxWidth: 1040,
-            margin: '0 auto',
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: 'clamp(32px, 5vw, 64px)',
-            alignItems: 'center',
-          }}
-        >
-          <div style={{ position: 'relative', textAlign: 'center' }}>
-            <div
-              style={{
-                width: 'clamp(200px, 24vw, 280px)',
-                height: 'clamp(200px, 24vw, 280px)',
-                borderRadius: '50%',
-                overflow: 'hidden',
-                margin: '0 auto',
-                border: '3px solid #C4913A',
-                boxShadow: '0 20px 50px rgba(0,0,0,0.2), 0 0 30px rgba(196,145,58,0.25)',
-              }}
-            >
-              <img
-                src="https://firebasestorage.googleapis.com/v0/b/awakened-path-2026.firebasestorage.app/o/EmotionAndFeelingsCourse%2FSimWriting.png?alt=media"
-                alt="Sim Katyal — Presence & Awareness Guide"
-                loading="lazy"
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-              />
-            </div>
-          </div>
-
-          <div>
-            <span style={{ fontFamily: SANS, fontSize: 11, fontWeight: 800, letterSpacing: '0.18em', textTransform: 'uppercase', color: isDark ? '#C4913A' : '#7A5F44' }}>
-              About the Guide
-            </span>
-            <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(28px, 3.5vw, 44px)', fontWeight: 400, color: ink, margin: '8px 0 16px', lineHeight: 1.2 }}>
-              Guided by Sim Katyal
-            </h2>
-            <p style={{ fontFamily: SERIF, fontSize: 18, fontStyle: 'italic', color: isDark ? '#EDE9E3' : '#4A3C2E', margin: '0 0 20px', lineHeight: 1.5 }}>
-              "From struggle to stillness — a life lived from the inside out."
-            </p>
-            <p style={{ fontFamily: SANS, fontSize: 14.5, lineHeight: 1.7, color: inkSub, margin: '0 0 24px' }}>
-              Sim is a Presence &amp; Awareness Guide and co-founder of Soulful Mind Studio. Having spent years walking the path of inner transformation, she created this course to share simple, grounded somatic practices that help you quiet overthinking, release emotional blockages, and live in deep presence.
-            </p>
-            <a
-              href="/twinsouls"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                padding: '10px 22px',
-                borderRadius: 999,
-                background: '#50727A',
-                color: '#fff',
-                textDecoration: 'none',
-                fontFamily: SANS,
-                fontSize: 12.5,
-                fontWeight: 700,
-              }}
-            >
-              Learn More About Twin Souls →
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* Section Divider */}
-      <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
-
-      {/* ════════════════════════════════════════════════════════════════════
-          6. TESTIMONIALS & STATS GRID
-         ════════════════════════════════════════════════════════════════════ */}
-      <section
-        id="stories"
-        className="si-reveal"
-        style={{
-          padding: 'clamp(72px, 10vw, 120px) clamp(24px, 6vw, 96px)',
-          position: 'relative',
-          zIndex: 2,
-        }}
-      >
-        <div style={{ textAlign: 'center', maxWidth: 760, margin: '0 auto 48px' }}>
-          <p style={{ fontFamily: SANS, fontSize: 10, fontWeight: 800, letterSpacing: '0.24em', textTransform: 'uppercase', color: isDark ? '#C4913A' : '#7A5F44', marginBottom: 14 }}>
-            Honest &amp; grounded
-          </p>
-          <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(28px, 3.8vw, 48px)', fontWeight: 400, color: ink, marginBottom: 12 }}>
-            Real practice — not hype.
-          </h2>
-          <p style={{ fontFamily: SANS, fontSize: 15, lineHeight: 1.7, color: inkSub, margin: 0 }}>
-            No inflated numbers, no borrowed quotes. This course is built on lived experience and the
-            teachings that genuinely helped — and you can watch the first lessons free before you decide.
-          </p>
-        </div>
-
-        {/* Honest facts about the course — every figure here is true.
-            auto-fit with a 180px floor meant a single column on phone width
-            (375 < 2×180), so four tall cards stacked into a long scroll.
-            si-stat-grid forces two-up on mobile, with smaller padding/type
-            to match — desktop keeps the original auto-fit behavior. */}
-        <div
-          className="si-stat-grid"
-          style={{
-            maxWidth: 900,
-            margin: '0 auto',
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-            gap: 16,
-          }}
-        >
-          {[
-            { value: '7', label: 'Episodes, released weekly' },
-            { value: 'Free', label: 'First lessons to watch' },
-            { value: '100%', label: 'Money back, any time' },
-            { value: priceOf('emotion_feelings_course'), label: 'Once, yours to keep' },
-          ].map((s, i) => (
-            <div
-              key={i}
-              className="si-stat-card"
-              style={{
-                background: isDark ? 'rgba(80,114,122,0.18)' : 'rgba(80,114,122,0.06)',
-                border: '1px solid rgba(80,114,122,0.25)',
-                borderRadius: 18,
-                padding: '26px 20px',
-                textAlign: 'center',
-              }}
-            >
-              <p className="si-stat-value" style={{ fontFamily: SERIF, fontSize: 'clamp(26px,3vw,34px)', fontWeight: 500, color: isDark ? '#C4913A' : '#50727A', margin: '0 0 6px' }}>
-                {s.value}
-              </p>
-              <p style={{ fontFamily: SANS, fontSize: 11.5, fontWeight: 700, color: inkSub, margin: 0 }}>
-                {s.label}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Section Divider */}
-      <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
-
-      {/* ════════════════════════════════════════════════════════════════════
           7. WHAT'S INCLUDED & PRICING SECTION
          ════════════════════════════════════════════════════════════════════ */}
       <section
@@ -2478,15 +2270,7 @@ export default function EmotionFeelingsCourse() {
             </p>
 
             <div style={{ display: 'grid', gap: 14 }}>
-              {[
-                { ep: 'Ep 1', title: 'What Are Feelings & Emotions?', sub: 'Understand the difference and why it matters', available: true },
-                { ep: 'Ep 2', title: 'The Art of Witnessing', sub: 'Step back from the emotional storm', available: true },
-                { ep: 'Ep 3', title: 'The Body Knows First', sub: 'Reading somatic signals before the mind does', available: true },
-                { ep: 'Ep 4', title: 'Emotional Regulation', sub: 'Practical tools for nervous system ease', available: false },
-                { ep: 'Ep 5', title: 'Healing Old Patterns', sub: 'Working with stored emotional memory', available: false },
-                { ep: 'Ep 6', title: 'Relationships & Emotion', sub: 'Navigating connection with presence', available: false },
-                { ep: 'Ep 7', title: 'Living in Emotional Freedom', sub: 'Integration & your ongoing practice', available: false },
-              ].map((ep, idx) => (
+              {CHAPTERS.map((c) => ({ ep: `Ep ${c.num}`, title: c.title, sub: c.badgeKicker.split(' · ')[0].toLowerCase().replace(/^./, (m) => m.toUpperCase()), available: c.num < 7 })).map((ep, idx) => (
                 <div key={idx} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
                   <div style={{
                     minWidth: 38, height: 38, borderRadius: 10,
@@ -2511,7 +2295,7 @@ export default function EmotionFeelingsCourse() {
             </div>
 
             <p style={{ fontFamily: SANS, fontSize: 11, color: inkSub, margin: '20px 0 0', paddingTop: 16, borderTop: `1px solid ${borderC}` }}>
-              Episodes 4–7 unlock every week after you enrol.
+              Episodes 1–6 are ready to watch as soon as you join. One Episode 5 lesson is still being added.
             </p>
           </div>
 
@@ -2580,7 +2364,7 @@ export default function EmotionFeelingsCourse() {
                   }}
                 >
                   <span style={{ position: 'absolute', top: -7, right: 6, fontSize: 8.5, fontWeight: 900, background: '#C4913A', color: '#1E1426', padding: '2px 6px', borderRadius: 999, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                    Whole App 🔥
+                    Whole app
                   </span>
                   <div style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', color: selectedPlan === 'allAccess' ? '#FFDF9E' : 'rgba(255,255,255,0.7)' }}>
                     App + Course
@@ -2590,6 +2374,11 @@ export default function EmotionFeelingsCourse() {
                   </div>
                 </button>
               </div>
+
+              <p style={{ fontFamily: SANS, fontSize: 11.5, lineHeight: 1.55, color: 'rgba(237,233,227,0.75)', margin: '0 0 18px' }}>
+                <strong>Course only:</strong> this course, one payment, yours to keep.<br />
+                <strong>App + Course:</strong> this course, the Meditation Course and the Mind Gym app, while you subscribe.
+              </p>
 
               {/* Subscription period toggle — only for App + Course */}
               {selectedPlan === 'allAccess' && (
@@ -2647,7 +2436,7 @@ export default function EmotionFeelingsCourse() {
               <div style={{ display: 'grid', gap: 10, textAlign: 'left', marginBottom: 28 }}>
                 {(selectedPlan === 'course' ? [
                   '7 in-depth episodes — lifetime access',
-                  '3 episodes available now — Episodes 4, 5, 6 & 7 unlock weekly after enrollment',
+                  'Episodes 1–6 ready to watch as soon as you join',
                   'Ebooks & PDF reference course materials',
                   'Free guided meditations to practice what is taught',
                   'Personal WhatsApp support available',
@@ -2872,7 +2661,6 @@ export default function EmotionFeelingsCourse() {
 
       {/* Kids Challenge cross-sell — parents already here for their own
           emotional-intelligence work are the natural audience for this. */}
-      <KidsChallengeCrossSell palette={palette} source="course" />
 
       {/* Section Divider */}
       <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
@@ -3341,7 +3129,7 @@ export default function EmotionFeelingsCourse() {
               boxShadow: '0 8px 24px rgba(80,114,122,0.35)',
             }}
           >
-            Join the Course →
+            Join the Course · {priceOf('emotion_feelings_course')}
           </button>
         </div>
       )}
