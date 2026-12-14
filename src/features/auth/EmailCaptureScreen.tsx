@@ -334,7 +334,7 @@ export const EmailCaptureScreen = ({ onShowSignIn, onBackToPortal }: EmailCaptur
                         style={{
                           background: `linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))`,
                           color: '#fff',
-                          boxShadow: '0 4px 20px rgba(140,123,138,0.3)',
+                          boxShadow: '0 4px 20px rgba(89,125,133,0.3)',
                         }}
                       >
                         {mxChecking ? (

@@ -27,7 +27,7 @@ import { CURRENCY, FLAGSHIP, priceOf, product, refundOf } from '../catalog/catal
 const SERIF = "'Cormorant Garamond', Georgia, serif";
 const SANS = "'Outfit', system-ui, -apple-system, sans-serif";
 const GOLD = '#C4913A';
-const PLUM = '#4A3260';
+const PLUM = '#50727A';
 const IMG = '/SoulfulStudios/Meditation';
 
 // The one buy button and the price lines under it (all from the catalogue).
@@ -129,7 +129,7 @@ export default function MeditationCourseSales() {
   const cardBg = isDark ? 'rgba(255,255,255,0.045)' : '#FFFFFF';
   const borderC = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(196,181,160,0.5)';
   const accent = isDark ? '#E0AC55' : PLUM;
-  const band = isDark ? 'rgba(255,255,255,0.03)' : 'rgba(74,50,96,0.05)';
+  const band = isDark ? 'rgba(255,255,255,0.03)' : 'rgba(80,114,122,0.05)';
 
   const eyebrow: React.CSSProperties = { fontFamily: SANS, fontSize: 11.5, fontWeight: 800, letterSpacing: '0.2em', textTransform: 'uppercase', color: accent, margin: 0 };
   const h2: React.CSSProperties = { fontFamily: SERIF, fontSize: 'clamp(29px, 3.8vw, 44px)', fontWeight: 500, lineHeight: 1.15, color: ink, margin: '12px 0 0', letterSpacing: '-0.01em' };
@@ -140,7 +140,7 @@ export default function MeditationCourseSales() {
   const btn: React.CSSProperties = {
     display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 52, padding: '0 30px', borderRadius: 999,
     background: isDark ? GOLD : PLUM, color: isDark ? '#1a1410' : '#fff', fontWeight: 700, fontSize: 16.5, textDecoration: 'none', fontFamily: SANS,
-    boxShadow: isDark ? '0 8px 28px rgba(196,145,58,0.28)' : '0 8px 28px rgba(74,50,96,0.28)',
+    boxShadow: isDark ? '0 8px 28px rgba(196,145,58,0.28)' : '0 8px 28px rgba(80,114,122,0.28)',
   };
   const btnGhost: React.CSSProperties = { ...btn, background: 'transparent', color: ink, border: `1.5px solid ${borderC}`, boxShadow: 'none' };
 
@@ -159,7 +159,7 @@ export default function MeditationCourseSales() {
         .mcs-veil { position: absolute; inset: 0; background: radial-gradient(ellipse 68% 62% at 50% 44%, ${isDark ? 'rgba(13,10,18,0.86), rgba(13,10,18,0.55) 70%, rgba(13,10,18,0.35)' : 'rgba(250,245,235,0.92), rgba(250,245,235,0.66) 68%, rgba(250,245,235,0.18)'} 100%), linear-gradient(to bottom, transparent 74%, ${pageBg} 100%); }
         .mcs-obj { position: absolute; z-index: 1; pointer-events: none; filter: drop-shadow(0 14px 20px rgba(60,35,10,.35)); }
         .mcs-title { font-family: ${SERIF}; font-weight: 600; font-size: clamp(42px, 6.2vw, 80px); line-height: 1.04; letter-spacing: -0.015em; color: ${ink}; margin: 18px 0 0; text-shadow: 0 2px 22px ${isDark ? 'rgba(0,0,0,0.6)' : 'rgba(255,250,240,0.9)'}; }
-        .mcs-title em { display: block; font-style: italic; font-weight: 600; color: transparent; background: linear-gradient(100deg, ${isDark ? '#F3D08A, #C4913A 55%, #F3D08A' : '#4A3260, #8A5A1E 55%, #4A3260'}); -webkit-background-clip: text; background-clip: text; text-shadow: none; padding: 0 0.12em 0.1em; }
+        .mcs-title em { display: block; font-style: italic; font-weight: 600; color: transparent; background: linear-gradient(100deg, ${isDark ? '#F3D08A, #C4913A 55%, #F3D08A' : '#50727A, #8A5A1E 55%, #50727A'}); -webkit-background-clip: text; background-clip: text; text-shadow: none; padding: 0 0.12em 0.1em; }
         .mcs-rule { width: 88px; height: 2px; margin: 18px auto 0; background: linear-gradient(90deg, transparent, ${GOLD}, transparent); }
         .mcs-hero .mcs-actions { justify-content: center; }
         .mcs-facts { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
@@ -341,7 +341,7 @@ export default function MeditationCourseSales() {
         <section style={{ ...shell, padding: `${sectionPad} clamp(20px, 5vw, 48px)` }}>
           <div className="mcs-grid" style={{ alignItems: 'center', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 36 }}>
             <img src="/marketing/sim.webp" width={860} height={900} loading="lazy" decoding="async" alt="Sim Katyal, who teaches the Meditation Course"
-              style={{ width: '100%', maxWidth: 360, height: 'auto', background: LAVENDER, borderRadius: 28, border: `1px solid ${borderC}`, margin: '0 auto' }} />
+              style={{ width: '100%', maxWidth: 360, height: 'auto', background: isDark ? LAVENDER : '#A498A7', borderRadius: 28, border: `1px solid ${borderC}`, margin: '0 auto' }} />
             <div>
               <p style={eyebrow}>Your teacher</p>
               <h2 style={h2}>Sim Katyal</h2>

@@ -130,7 +130,7 @@ export default function ProgrammaticGlossaryView({ termSlug }: Props) {
         )}
 
         {/* Daily Practice */}
-        <section style={{ background: 'linear-gradient(135deg, #4A3260 0%, #2A1B38 100%)', color: '#fff', borderRadius: 24, padding: 32, marginBottom: 48, boxShadow: '0 16px 40px rgba(0,0,0,0.3)' }}>
+        <section style={{ background: 'linear-gradient(135deg, #50727A 0%, #24393E 100%)', color: '#fff', borderRadius: 24, padding: 32, marginBottom: 48, boxShadow: '0 16px 40px rgba(0,0,0,0.3)' }}>
           <span style={{ fontSize: 11, fontWeight: 800, color: '#FFDF9E', letterSpacing: '0.12em', textTransform: 'uppercase', display: 'block', marginBottom: 8 }}>
             How to Practice Today in MindGym
           </span>
@@ -140,7 +140,7 @@ export default function ProgrammaticGlossaryView({ termSlug }: Props) {
           <p style={{ fontFamily: SANS, fontSize: 15, color: 'rgba(255,255,255,0.85)', lineHeight: 1.6, margin: '0 0 24px' }}>
             {term.dailyPractice}
           </p>
-          <a href="/mindgym" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '12px 24px', borderRadius: 999, background: '#FFDF9E', color: '#2A1B38', fontWeight: 800, textDecoration: 'none', fontSize: 13.5 }}>
+          <a href="/mindgym" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '12px 24px', borderRadius: 999, background: '#FFDF9E', color: '#24393E', fontWeight: 800, textDecoration: 'none', fontSize: 13.5 }}>
             <span>Practice Now in MindGym App</span>
             <ArrowRight size={14} />
           </a>

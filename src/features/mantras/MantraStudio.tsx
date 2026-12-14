@@ -135,7 +135,7 @@ function FlipCard({ palette, m }: { palette: Palette; m: Mantra }) {
   const img = m.cover || (hasVideo ? thumb(m.videos![0].id) : '/marketing/mantras/emblem-sunburst.webp');
   const flip = () => { setFlipped((f) => !f); t('MANTRA_CARD_FLIP', m.slug); };
   // Cards stay in the page's own surface colour; the brand mauve is only for the buttons.
-  const MAUVE = 'linear-gradient(165deg, #A798A5 0%, #857583 100%)';
+  const MAUVE = 'linear-gradient(165deg, #8FB0B7 0%, #857583 100%)';
   return (
     <div className="sms-flip" data-flipped={flipped}>
       <div className="sms-flip-inner">
@@ -644,10 +644,10 @@ function PageStyles({ palette }: { palette: Palette }) {
         .sms-rail .sms-flip { flex: 0 0 220px; scroll-snap-align: start; }
       }
       .sms-track { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 2px 14px; -webkit-overflow-scrolling: touch;
-        scrollbar-width: thin; scrollbar-color: #A798A5 ${palette.isDark ? 'rgba(255,255,255,.10)' : 'rgba(0,0,0,.08)'}; }
+        scrollbar-width: thin; scrollbar-color: #8FB0B7 ${palette.isDark ? 'rgba(255,255,255,.10)' : 'rgba(0,0,0,.08)'}; }
       .sms-track::-webkit-scrollbar { height: 8px; }
       .sms-track::-webkit-scrollbar-track { background: ${palette.isDark ? 'rgba(255,255,255,.10)' : 'rgba(0,0,0,.08)'}; border-radius: 999px; }
-      .sms-track::-webkit-scrollbar-thumb { background: #A798A5; border-radius: 999px; }
+      .sms-track::-webkit-scrollbar-thumb { background: #8FB0B7; border-radius: 999px; }
       .sms-track::-webkit-scrollbar-thumb:hover { background: #857583; }
       .sms-track .sms-flip { flex: 0 0 min(72vw, 236px); scroll-snap-align: start; }
       .sms-arrow { display: none; }

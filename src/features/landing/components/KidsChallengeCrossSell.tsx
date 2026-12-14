@@ -77,7 +77,7 @@ export default function KidsChallengeCrossSell({
           className="si-badge-diagonal"
           style={{
             position: 'absolute', top: 22, left: -35, transform: 'rotate(-45deg)',
-            background: 'linear-gradient(135deg, #783CB4 0%, #4A2860 100%)', color: '#FFFFFF',
+            background: 'linear-gradient(135deg, #783CB4 0%, #50727A 100%)', color: '#FFFFFF',
             fontFamily: SANS, fontSize: 10, fontWeight: 800, letterSpacing: '0.18em', textTransform: 'uppercase',
             padding: '6px 45px', boxShadow: '0 4px 14px rgba(0,0,0,0.3)', zIndex: 10, pointerEvents: 'none', textAlign: 'center',
           }}

@@ -6,7 +6,7 @@ import { TrustStrip, TrustBadges, ConsentCheckboxes, FoundersFlipCard } from '..
 const SERIF = "'Cormorant Garamond', Georgia, serif";
 const SANS = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
 const GOLD = '#C4913A';
-const PLUM = '#4A3260';
+const PLUM = '#50727A';
 
 interface PricingConfig {
   currency: string;
@@ -102,7 +102,7 @@ export default function CheckoutPage({
   const cardBg = isDark ? 'rgba(255,255,255,0.035)' : '#FFFFFF';
   const borderC = isDark ? 'rgba(255,255,255,0.09)' : 'rgba(196,181,160,0.4)';
   const accent = isDark ? GOLD : PLUM;
-  const cardShadow = isDark ? '0 12px 32px rgba(0,0,0,0.28)' : '0 12px 32px rgba(74,50,96,0.06)';
+  const cardShadow = isDark ? '0 12px 32px rgba(0,0,0,0.28)' : '0 12px 32px rgba(80,114,122,0.06)';
 
   const card: React.CSSProperties = {
     background: cardBg,
@@ -143,10 +143,10 @@ export default function CheckoutPage({
       style={{
         width: '100%', padding: '15px', borderRadius: 999,
         cursor: isProcessing ? 'wait' : 'pointer',
-        background: `linear-gradient(135deg, ${PLUM} 0%, #5D3D78 100%)`, color: '#fff', border: 'none',
+        background: `linear-gradient(135deg, ${PLUM} 0%, #597D85 100%)`, color: '#fff', border: 'none',
         fontFamily: SANS, fontSize: 14.5, fontWeight: 800,
         opacity: isProcessing ? 0.7 : 1,
-        boxShadow: '0 10px 24px rgba(74,50,96,0.32)',
+        boxShadow: '0 10px 24px rgba(80,114,122,0.32)',
         transition: 'transform 0.15s ease, filter 0.15s ease',
       }}
     >
@@ -171,7 +171,7 @@ export default function CheckoutPage({
       {/* Focus rings on inline-styled inputs need real CSS (pseudo-classes
           can't be inline); scoped by class so it only touches this page. */}
       <style>{`
-        .co-field:focus { border-color: ${accent} !important; box-shadow: 0 0 0 3px ${isDark ? 'rgba(196,145,58,0.18)' : 'rgba(74,50,96,0.12)'}; }
+        .co-field:focus { border-color: ${accent} !important; box-shadow: 0 0 0 3px ${isDark ? 'rgba(196,145,58,0.18)' : 'rgba(80,114,122,0.12)'}; }
         .co-pay-btn:not(:disabled):hover { filter: brightness(1.08); transform: translateY(-1px); }
         .co-commitment-toggle:hover { opacity: 0.75; }
         @media (min-width: 861px) {
@@ -290,7 +290,7 @@ export default function CheckoutPage({
                   style={{
                     padding: '3px 8px', borderRadius: 6, fontSize: 10, fontWeight: 700, fontFamily: SANS,
                     border: `1px solid ${amount === pricing.min ? accent : borderC}`,
-                    background: amount === pricing.min ? (isDark ? 'rgba(196,145,58,0.2)' : 'rgba(74,50,96,0.1)') : 'transparent',
+                    background: amount === pricing.min ? (isDark ? 'rgba(196,145,58,0.2)' : 'rgba(80,114,122,0.1)') : 'transparent',
                     color: amount === pricing.min ? accent : inkSub, cursor: 'pointer'
                   }}
                 >
@@ -302,7 +302,7 @@ export default function CheckoutPage({
                   style={{
                     padding: '3px 8px', borderRadius: 6, fontSize: 10, fontWeight: 700, fontFamily: SANS,
                     border: `1px solid ${amount === pricing.suggested ? accent : borderC}`,
-                    background: amount === pricing.suggested ? (isDark ? 'rgba(196,145,58,0.2)' : 'rgba(74,50,96,0.1)') : 'transparent',
+                    background: amount === pricing.suggested ? (isDark ? 'rgba(196,145,58,0.2)' : 'rgba(80,114,122,0.1)') : 'transparent',
                     color: amount === pricing.suggested ? accent : inkSub, cursor: 'pointer'
                   }}
                 >
@@ -314,7 +314,7 @@ export default function CheckoutPage({
                   style={{
                     padding: '3px 8px', borderRadius: 6, fontSize: 10, fontWeight: 700, fontFamily: SANS,
                     border: `1px solid ${amount === pricing.max ? accent : borderC}`,
-                    background: amount === pricing.max ? (isDark ? 'rgba(196,145,58,0.2)' : 'rgba(74,50,96,0.1)') : 'transparent',
+                    background: amount === pricing.max ? (isDark ? 'rgba(196,145,58,0.2)' : 'rgba(80,114,122,0.1)') : 'transparent',
                     color: amount === pricing.max ? accent : inkSub, cursor: 'pointer'
                   }}
                 >
@@ -327,7 +327,7 @@ export default function CheckoutPage({
               style={{
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                 padding: '13px 16px', borderRadius: 14,
-                background: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(74,50,96,0.05)',
+                background: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(80,114,122,0.05)',
               }}
             >
               <span style={{ fontFamily: SANS, fontSize: 13, fontWeight: 700 }}>Total</span>
@@ -417,7 +417,7 @@ export default function CheckoutPage({
           </div>
 
           {/* Authentic Student Quote Callout */}
-          <div style={{ ...card, padding: '14px 18px', borderLeft: `3px solid ${accent}`, background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(74,50,96,0.03)' }}>
+          <div style={{ ...card, padding: '14px 18px', borderLeft: `3px solid ${accent}`, background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(80,114,122,0.03)' }}>
             <p style={{ fontFamily: SERIF, fontSize: 14.5, fontStyle: 'italic', color: ink, margin: '0 0 4px', lineHeight: 1.5 }}>
               &ldquo;Watching Episode 1 felt like someone finally explained how my mind and emotional body actually work.&rdquo;
             </p>
@@ -459,7 +459,7 @@ export default function CheckoutPage({
                 <div style={{ height: 2 }} />
                 {COMMITMENTS.map((c) => (
                   <div key={c.title} style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-                    <div style={{ padding: '6px 8px', borderRadius: 8, background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(74,50,96,0.06)', fontSize: 14 }}>
+                    <div style={{ padding: '6px 8px', borderRadius: 8, background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(80,114,122,0.06)', fontSize: 14 }}>
                       {c.icon}
                     </div>
                     <div>
@@ -502,7 +502,7 @@ export default function CheckoutPage({
                   style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10,
                     padding: '11px 14px', borderRadius: 12, textDecoration: 'none',
-                    background: course.current ? (isDark ? 'rgba(196,145,58,0.10)' : 'rgba(74,50,96,0.06)') : 'transparent',
+                    background: course.current ? (isDark ? 'rgba(196,145,58,0.10)' : 'rgba(80,114,122,0.06)') : 'transparent',
                     border: `1px solid ${course.current ? 'transparent' : borderC}`,
                   }}
                 >

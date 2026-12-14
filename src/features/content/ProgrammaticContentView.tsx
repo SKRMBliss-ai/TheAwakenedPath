@@ -166,7 +166,7 @@ export default function ProgrammaticContentView({ slug }: Props) {
                 {sec.content}
               </p>
               {sec.bulletPoints && sec.bulletPoints.length > 0 && (
-                <ul style={{ background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(74,50,96,0.04)', borderRadius: 16, padding: '20px 24px 20px 40px', margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <ul style={{ background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(80,114,122,0.04)', borderRadius: 16, padding: '20px 24px 20px 40px', margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {sec.bulletPoints.map((bp, bidx) => (
                     <li key={bidx} style={{ fontSize: 14.5, color: ink, lineHeight: 1.6 }}>
                       {bp}
@@ -201,7 +201,7 @@ export default function ProgrammaticContentView({ slug }: Props) {
         )}
 
         {/* Action Pathway CTA */}
-        <section style={{ background: 'linear-gradient(135deg, #4A3260 0%, #2A1B38 100%)', color: '#fff', borderRadius: 24, padding: 36, textAlign: 'center', boxShadow: '0 16px 40px rgba(0,0,0,0.3)', marginBottom: 56 }}>
+        <section style={{ background: 'linear-gradient(135deg, #50727A 0%, #24393E 100%)', color: '#fff', borderRadius: 24, padding: 36, textAlign: 'center', boxShadow: '0 16px 40px rgba(0,0,0,0.3)', marginBottom: 56 }}>
           <Sparkles size={28} color="#FFDF9E" style={{ margin: '0 auto 12px' }} />
           <h3 style={{ fontFamily: SERIF, fontSize: 28, fontWeight: 400, margin: '0 0 12px' }}>
             Put This Into Practice in MindGym
@@ -210,7 +210,7 @@ export default function ProgrammaticContentView({ slug }: Props) {
             Experience guided presence breathwork, witness reflection journaling, and emotional body scanning inside our daily mind training app.
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 16 }}>
-            <a href="/mindgym" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '14px 28px', borderRadius: 999, background: '#FFDF9E', color: '#2A1B38', fontWeight: 800, textDecoration: 'none', fontSize: 14 }}>
+            <a href="/mindgym" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '14px 28px', borderRadius: 999, background: '#FFDF9E', color: '#24393E', fontWeight: 800, textDecoration: 'none', fontSize: 14 }}>
               <span>Open MindGym App</span>
               <ArrowRight size={16} />
             </a>

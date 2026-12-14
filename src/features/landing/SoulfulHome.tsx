@@ -388,7 +388,7 @@ export default function SoulfulHome() {
                 gap: 8,
                 padding: '8px 22px',
                 borderRadius: 999,
-                background: isDark ? 'rgba(74,50,96,0.25)' : 'rgba(74,50,96,0.08)',
+                background: isDark ? 'rgba(80,114,122,0.25)' : 'rgba(80,114,122,0.08)',
                 border: '1px solid rgba(196,145,58,0.35)',
                 margin: '0 0 36px',
                 boxShadow: '0 4px 16px rgba(0,0,0,0.04)',
@@ -417,7 +417,7 @@ export default function SoulfulHome() {
                 style={{
                   padding: '16px 36px',
                   borderRadius: 999,
-                  background: 'linear-gradient(135deg, #4A3260 0%, #362248 100%)',
+                  background: 'linear-gradient(135deg, #50727A 0%, #3F5C63 100%)',
                   color: '#fff',
                   textDecoration: 'none',
                   fontFamily: SANS,
@@ -426,7 +426,7 @@ export default function SoulfulHome() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 10,
-                  boxShadow: '0 10px 32px rgba(74,50,96,0.35)',
+                  boxShadow: '0 10px 32px rgba(80,114,122,0.35)',
                 }}
               >
                 <MessageCircle size={18} fill="currentColor" /> Start a project →
@@ -474,7 +474,7 @@ export default function SoulfulHome() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: idx * 0.08 }}
-                  whileHover={{ y: -6, boxShadow: isDark ? '0 20px 50px rgba(0,0,0,0.45)' : '0 16px 40px rgba(74,50,96,0.12)' }}
+                  whileHover={{ y: -6, boxShadow: isDark ? '0 20px 50px rgba(0,0,0,0.45)' : '0 16px 40px rgba(80,114,122,0.12)' }}
                   style={{
                     background: isDark
                       ? 'linear-gradient(145deg, rgba(38,30,22,0.85) 0%, rgba(24,18,14,0.9) 100%)'
@@ -550,7 +550,7 @@ export default function SoulfulHome() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: idx * 0.1 }}
-                  whileHover={{ y: -6, boxShadow: isDark ? '0 20px 50px rgba(0,0,0,0.45)' : '0 16px 40px rgba(74,50,96,0.12)' }}
+                  whileHover={{ y: -6, boxShadow: isDark ? '0 20px 50px rgba(0,0,0,0.45)' : '0 16px 40px rgba(80,114,122,0.12)' }}
                   style={{
                     background: CARD,
                     border: `1.5px solid ${isDark ? 'rgba(196,145,58,0.25)' : 'rgba(196,181,160,0.4)'}`,
@@ -571,7 +571,7 @@ export default function SoulfulHome() {
                       left: 0,
                       right: 0,
                       height: 3,
-                      background: 'linear-gradient(90deg, #C4913A 0%, #4A3260 100%)',
+                      background: 'linear-gradient(90deg, #C4913A 0%, #50727A 100%)',
                       opacity: 0.55,
                     }}
                   />
@@ -599,7 +599,7 @@ export default function SoulfulHome() {
               style={{
                 padding: '16px 36px',
                 borderRadius: 999,
-                background: 'linear-gradient(135deg, #4A3260 0%, #362248 100%)',
+                background: 'linear-gradient(135deg, #50727A 0%, #3F5C63 100%)',
                 color: '#fff',
                 textDecoration: 'none',
                 fontFamily: SANS,
@@ -608,7 +608,7 @@ export default function SoulfulHome() {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 10,
-                boxShadow: '0 10px 32px rgba(74,50,96,0.35)',
+                boxShadow: '0 10px 32px rgba(80,114,122,0.35)',
               }}
             >
               <MessageCircle size={18} fill="currentColor" /> Start a project on WhatsApp →
@@ -655,7 +655,7 @@ export default function SoulfulHome() {
                       fontFamily: SANS,
                       transition: 'all 0.25s ease',
                       background: productFilter === tab.key
-                        ? (isDark ? '#C4913A' : '#4A3260')
+                        ? (isDark ? '#C4913A' : '#50727A')
                         : 'transparent',
                       color: productFilter === tab.key ? '#ffffff' : INK2,
                     }}
@@ -798,7 +798,7 @@ export default function SoulfulHome() {
                       initial={{ opacity: 0, y: 24 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.4, delay: idx * 0.05 }}
-                      whileHover={{ y: -6, boxShadow: isDark ? '0 24px 60px rgba(0,0,0,0.5)' : '0 20px 50px rgba(74,50,96,0.15)' }}
+                      whileHover={{ y: -6, boxShadow: isDark ? '0 24px 60px rgba(0,0,0,0.5)' : '0 20px 50px rgba(80,114,122,0.15)' }}
                       style={{
                         display: 'flex', flexDirection: 'column',
                         textAlign: 'left',
@@ -922,9 +922,9 @@ export default function SoulfulHome() {
                           fontSize: 9, fontWeight: 900, letterSpacing: '0.16em', textTransform: 'uppercase',
                           padding: '5px 12px', borderRadius: 999,
                           background: isDark ? 'rgba(196,145,58,0.9)' : '#ffffff',
-                          color: isDark ? '#ffffff' : '#4A3260',
+                          color: isDark ? '#ffffff' : '#50727A',
                           boxShadow: isDark ? '0 4px 12px rgba(0,0,0,0.4)' : '0 2px 10px rgba(0,0,0,0.12)',
-                          border: isDark ? '1px solid rgba(255,255,255,0.2)' : '1px solid rgba(74,50,96,0.12)',
+                          border: isDark ? '1px solid rgba(255,255,255,0.2)' : '1px solid rgba(80,114,122,0.12)',
                           backdropFilter: 'blur(8px)',
                         }}>
                           {app.type === 'apps' ? 'APP' : 'WEBSITE'}
@@ -942,7 +942,7 @@ export default function SoulfulHome() {
                         <p style={{ fontSize: 13.5, color: INK2, margin: 0, lineHeight: 1.65, fontFamily: SANS, flex: 1 }}>
                           {app.desc}
                         </p>
-                        <span style={{ marginTop: 20, fontSize: 13.5, fontWeight: 700, color: isDark ? '#FFDF9E' : '#4A3260', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                        <span style={{ marginTop: 20, fontSize: 13.5, fontWeight: 700, color: isDark ? '#FFDF9E' : '#50727A', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                           {app.action}
                         </span>
                       </div>

@@ -188,7 +188,7 @@ export default function WhatBringsYou({ palette }: { palette: Palette }) {
                 padding: '24px 18px',
                 borderRadius: 22,
                 background: isSelected
-                  ? (isDark ? 'rgba(74,50,96,0.35)' : 'rgba(74,50,96,0.12)')
+                  ? (isDark ? 'rgba(80,114,122,0.35)' : 'rgba(80,114,122,0.12)')
                   : (isDark ? 'linear-gradient(145deg, rgba(38,30,22,0.85) 0%, rgba(24,18,14,0.9) 100%)' : 'linear-gradient(145deg, rgba(255,252,247,0.95) 0%, rgba(248,242,233,0.9) 100%)'),
                 border: `1.5px solid ${isSelected ? '#C4913A' : (isDark ? 'rgba(196,145,58,0.25)' : 'rgba(196,181,160,0.5)')}`,
                 boxShadow: isSelected ? '0 12px 32px rgba(196,145,58,0.25)' : '0 8px 24px rgba(0,0,0,0.04)',
@@ -230,7 +230,7 @@ export default function WhatBringsYou({ palette }: { palette: Palette }) {
                   padding: '5px 14px',
                   borderRadius: 999,
                   background: isSelected
-                    ? 'linear-gradient(135deg, #4A3260 0%, #362248 100%)'
+                    ? 'linear-gradient(135deg, #50727A 0%, #3F5C63 100%)'
                     : (isDark ? 'rgba(196,145,58,0.14)' : 'rgba(196,145,58,0.1)'),
                   border: `1px solid ${isSelected ? '#C4913A' : 'rgba(196,145,58,0.35)'}`,
                   fontSize: 10.5,
@@ -238,7 +238,7 @@ export default function WhatBringsYou({ palette }: { palette: Palette }) {
                   letterSpacing: '0.08em',
                   textTransform: 'uppercase',
                   color: isSelected ? '#FFDF9E' : (isDark ? '#C4913A' : '#7A5F44'),
-                  boxShadow: isSelected ? '0 4px 14px rgba(74,50,96,0.3)' : 'none',
+                  boxShadow: isSelected ? '0 4px 14px rgba(80,114,122,0.3)' : 'none',
                   transition: 'all 0.3s ease',
                 }}
               >

@@ -113,18 +113,18 @@ interface Reward {
 }
 
 const themeColors: any = {
-  inhale: { text: 'INHALE', scale: 1.3, glow: '0 0 100px rgba(207,194,205, 0.4)', duration: 4 },
+  inhale: { text: 'INHALE', scale: 1.3, glow: '0 0 100px rgba(157,195,202, 0.4)', duration: 4 },
   hold: { text: 'HOLD', scale: 1.0, glow: '0 0 60px rgba(198, 95, 157, 0.3)', duration: 2 },
-  exhale: { text: 'EXHALE', scale: 0.6, glow: '0 0 40px rgba(207,194,205, 0.2)', duration: 4 },
+  exhale: { text: 'EXHALE', scale: 0.6, glow: '0 0 40px rgba(157,195,202, 0.2)', duration: 4 },
   rest: { text: 'REST', scale: 0.5, glow: 'none', duration: 2 }
 };
 
 const EMOTION_MAP: Record<string, string> = {
   ANXIETY: '#FF7043',
   SADNESS: '#5C6BC0',
-  INSECURITY: '#8C7B8A',
+  INSECURITY: '#50727A',
   ANGER: '#E53935',
-  PEACE: '#CFC2CD',
+  PEACE: '#9DC3CA',
   JOY: '#C9AE8E',
   GUILT: '#9575CD',
   SHAME: '#7986CB',
@@ -412,7 +412,7 @@ const PremiumPaywall = ({ user, checkOut, isProcessing, onSuccess }: any) => {
           </div>
 
           {/* Sacred Promise */}
-          <div className="flex flex-col items-center gap-6 py-10 px-8 rounded-[40px] bg-[var(--accent-primary)]/10 border border-[var(--accent-primary)]/20 text-center shadow-[0_0_50px_rgba(140,123,138,0.05)]">
+          <div className="flex flex-col items-center gap-6 py-10 px-8 rounded-[40px] bg-[var(--accent-primary)]/10 border border-[var(--accent-primary)]/20 text-center shadow-[0_0_50px_rgba(89,125,133,0.05)]">
             <div className="flex items-center justify-center gap-4 text-[var(--accent-primary)]">
               <Sparkles size={20} className="filter drop-shadow-[0_0_8px_var(--glow-primary)]" />
               <h5 className="text-[14px] font-bold uppercase tracking-[0.4em] text-[var(--accent-primary)] drop-shadow-sm">Our promise</h5>
@@ -479,7 +479,7 @@ const PremiumPaywall = ({ user, checkOut, isProcessing, onSuccess }: any) => {
                 suggested={MEMBERSHIP_SUGGESTED[currency]?.monthly ?? MEMBERSHIP_SUGGESTED.USD.monthly}
                 value={monthlyAmt}
                 onChange={setMonthlyAmt}
-                accent="#8C7B8A"
+                accent="#50727A"
                 dark={mode === 'dark'}
               />
             </div>
@@ -501,7 +501,7 @@ const PremiumPaywall = ({ user, checkOut, isProcessing, onSuccess }: any) => {
           </div>
 
           {/* 3. Yearly membership */}
-          <div className="relative p-6 rounded-[32px] border-2 border-[var(--accent-primary)] bg-[var(--bg-surface)] shadow-[0_0_40px_rgba(140,123,138,0.15)] flex flex-col transform lg:scale-105 z-10">
+          <div className="relative p-6 rounded-[32px] border-2 border-[var(--accent-primary)] bg-[var(--bg-surface)] shadow-[0_0_40px_rgba(89,125,133,0.15)] flex flex-col transform lg:scale-105 z-10">
             <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1.5 bg-[var(--accent-primary)] rounded-full text-[10px] font-bold uppercase tracking-widest text-black whitespace-nowrap shadow-xl">
               Most Devoted Path
             </div>
@@ -1475,7 +1475,7 @@ export default function UntetheredApp() {
   if (showReward) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95">
-        <div className="p-12 rounded-3xl bg-gradient-to-br from-[#CFC2CD] to-[#C3B8D5] text-center text-black shadow-[0_0_50px_rgba(207,194,205,0.5)]">
+        <div className="p-12 rounded-3xl bg-gradient-to-br from-[#9DC3CA] to-[#C3B8D5] text-center text-black shadow-[0_0_50px_rgba(157,195,202,0.5)]">
           <Sparkles className="w-20 h-20 mx-auto mb-4" />
           <h2 className="text-3xl font-bold">+{showReward.xp} XP</h2>
           <p className="opacity-60">{showReward.title}</p>

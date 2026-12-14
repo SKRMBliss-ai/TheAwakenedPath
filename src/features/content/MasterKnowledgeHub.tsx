@@ -115,7 +115,7 @@ export default function MasterKnowledgeHub() {
                 <p style={{ fontFamily: SANS, fontSize: 13.5, color: inkSub, margin: '0 0 16px', lineHeight: 1.5 }}>{hub.tagline}</p>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                   {hub.featuredArticleSlugs.map((slug) => (
-                    <a key={slug} href={`/guides/${slug}`} style={{ fontSize: 12, fontWeight: 700, color: ink, textDecoration: 'none', background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(74,50,96,0.08)', padding: '6px 12px', borderRadius: 999, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                    <a key={slug} href={`/guides/${slug}`} style={{ fontSize: 12, fontWeight: 700, color: ink, textDecoration: 'none', background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(80,114,122,0.08)', padding: '6px 12px', borderRadius: 999, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                       <span>{ARTICLES_REGISTRY[slug]?.title.split(':')[0] || slug}</span>
                       <ArrowRight size={12} color={gold} />
                     </a>
@@ -136,7 +136,7 @@ export default function MasterKnowledgeHub() {
                 padding: '8px 20px',
                 borderRadius: 999,
                 border: 'none',
-                background: activeTab === tab ? (isDark ? '#4A3260' : '#4A3260') : 'transparent',
+                background: activeTab === tab ? (isDark ? '#50727A' : '#50727A') : 'transparent',
                 color: activeTab === tab ? '#fff' : inkSub,
                 fontSize: 13.5,
                 fontWeight: 700,

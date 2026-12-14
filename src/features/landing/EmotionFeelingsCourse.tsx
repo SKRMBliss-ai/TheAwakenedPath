@@ -1210,7 +1210,7 @@ export default function EmotionFeelingsCourse() {
                   padding: '15px 32px',
                   borderRadius: 999,
                   cursor: 'pointer',
-                  background: '#4A3260',
+                  background: '#50727A',
                   color: '#fff',
                   border: 'none',
                   fontFamily: SANS,
@@ -1219,7 +1219,7 @@ export default function EmotionFeelingsCourse() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 10,
-                  boxShadow: '0 8px 30px rgba(74,50,96,0.3)',
+                  boxShadow: '0 8px 30px rgba(80,114,122,0.3)',
                 }}
               >
                 <Play size={16} fill="#fff" /> Watch the Course Intro (1 min)
@@ -1286,7 +1286,7 @@ export default function EmotionFeelingsCourse() {
               width: 38,
               height: 38,
               borderRadius: '50%',
-              background: '#4A3260',
+              background: '#50727A',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -1377,7 +1377,7 @@ export default function EmotionFeelingsCourse() {
                 position: 'absolute',
                 inset: -20,
                 borderRadius: 40,
-                background: 'radial-gradient(circle, rgba(196,145,58,0.4) 0%, rgba(74,50,96,0.2) 60%, transparent 80%)',
+                background: 'radial-gradient(circle, rgba(196,145,58,0.4) 0%, rgba(80,114,122,0.2) 60%, transparent 80%)',
                 filter: 'blur(30px)',
                 pointerEvents: 'none',
               }}
@@ -1396,7 +1396,7 @@ export default function EmotionFeelingsCourse() {
                 overflow: 'hidden',
                 boxShadow: isDark
                   ? '0 30px 80px rgba(0,0,0,0.6), 0 0 40px rgba(196,145,58,0.15)'
-                  : '0 24px 60px rgba(74,50,96,0.15), 0 0 30px rgba(196,145,58,0.2)',
+                  : '0 24px 60px rgba(80,114,122,0.15), 0 0 30px rgba(196,145,58,0.2)',
                 border: '1.5px solid rgba(196,145,58,0.35)',
                 background: isDark ? '#14101A' : '#FAF6F0',
               }}
@@ -1542,7 +1542,7 @@ export default function EmotionFeelingsCourse() {
                 padding: '16px 36px',
                 borderRadius: 999,
                 cursor: 'pointer',
-                background: 'linear-gradient(135deg, #4A3260 0%, #362248 100%)',
+                background: 'linear-gradient(135deg, #50727A 0%, #3F5C63 100%)',
                 color: '#fff',
                 border: 'none',
                 fontFamily: SANS,
@@ -1551,7 +1551,7 @@ export default function EmotionFeelingsCourse() {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 12,
-                boxShadow: '0 10px 32px rgba(74,50,96,0.35)',
+                boxShadow: '0 10px 32px rgba(80,114,122,0.35)',
               }}
             >
               <Play size={18} fill="#fff" /> Watch Sim's Personal Welcome (1 min)
@@ -1605,7 +1605,7 @@ export default function EmotionFeelingsCourse() {
                 onClick={() => setSelectedSymptom(isSelected ? null : s.id)}
                 style={{
                   background: isSelected
-                    ? (isDark ? 'rgba(74,50,96,0.35)' : 'rgba(74,50,96,0.12)')
+                    ? (isDark ? 'rgba(80,114,122,0.35)' : 'rgba(80,114,122,0.12)')
                     : (isDark ? 'linear-gradient(145deg, rgba(38,30,22,0.85) 0%, rgba(24,18,14,0.9) 100%)' : 'linear-gradient(145deg, rgba(255,252,247,0.95) 0%, rgba(248,242,233,0.9) 100%)'),
                   border: `1.5px solid ${isSelected ? '#C4913A' : (isDark ? 'rgba(196,145,58,0.25)' : 'rgba(196,181,160,0.5)')}`,
                   borderRadius: 22,
@@ -1647,7 +1647,7 @@ export default function EmotionFeelingsCourse() {
                     padding: '5px 14px',
                     borderRadius: 999,
                     background: isSelected
-                      ? 'linear-gradient(135deg, #4A3260 0%, #362248 100%)'
+                      ? 'linear-gradient(135deg, #50727A 0%, #3F5C63 100%)'
                       : (isDark ? 'rgba(196,145,58,0.14)' : 'rgba(196,145,58,0.1)'),
                     border: `1px solid ${isSelected ? '#C4913A' : 'rgba(196,145,58,0.35)'}`,
                     fontSize: 10.5,
@@ -1655,7 +1655,7 @@ export default function EmotionFeelingsCourse() {
                     letterSpacing: '0.08em',
                     textTransform: 'uppercase',
                     color: isSelected ? '#FFDF9E' : (isDark ? '#C4913A' : '#7A5F44'),
-                    boxShadow: isSelected ? '0 4px 14px rgba(74,50,96,0.3)' : 'none',
+                    boxShadow: isSelected ? '0 4px 14px rgba(80,114,122,0.3)' : 'none',
                     transition: 'all 0.3s ease',
                   }}
                 >
@@ -1682,8 +1682,8 @@ export default function EmotionFeelingsCourse() {
                 return (
                   <div
                     style={{
-                      background: isDark ? 'rgba(74,50,96,0.18)' : 'rgba(74,50,96,0.06)',
-                      border: '1px solid rgba(74,50,96,0.25)',
+                      background: isDark ? 'rgba(80,114,122,0.18)' : 'rgba(80,114,122,0.06)',
+                      border: '1px solid rgba(80,114,122,0.25)',
                       borderRadius: 24,
                       padding: '28px 36px',
                       display: 'flex',
@@ -1775,13 +1775,13 @@ export default function EmotionFeelingsCourse() {
                 gap: 8,
                 padding: '12px 26px',
                 borderRadius: 999,
-                background: '#4A3260',
+                background: '#50727A',
                 color: '#fff',
                 textDecoration: 'none',
                 fontFamily: SANS,
                 fontSize: 13.5,
                 fontWeight: 700,
-                boxShadow: '0 8px 24px rgba(74,50,96,0.25)',
+                boxShadow: '0 8px 24px rgba(80,114,122,0.25)',
               }}
             >
               Learn the simple model
@@ -1896,7 +1896,7 @@ export default function EmotionFeelingsCourse() {
                     width: 38,
                     height: 38,
                     borderRadius: '50%',
-                    background: selectedChapter === ch.num ? '#4A3260' : isDark ? '#1C1524' : '#FFFDF9',
+                    background: selectedChapter === ch.num ? '#50727A' : isDark ? '#1C1524' : '#FFFDF9',
                     border: `1.5px solid ${selectedChapter === ch.num ? '#C4913A' : borderC}`,
                     color: selectedChapter === ch.num ? '#FFF' : ink,
                     fontFamily: SERIF,
@@ -2027,7 +2027,7 @@ export default function EmotionFeelingsCourse() {
                         style={{
                           padding: '8px 16px',
                           borderRadius: 999,
-                          background: 'linear-gradient(135deg, #4A3260 0%, #362248 100%)',
+                          background: 'linear-gradient(135deg, #50727A 0%, #3F5C63 100%)',
                           color: '#fff',
                           border: '1px solid #C4913A',
                           fontFamily: SANS,
@@ -2037,7 +2037,7 @@ export default function EmotionFeelingsCourse() {
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: 6,
-                          boxShadow: '0 6px 20px rgba(74,50,96,0.3)',
+                          boxShadow: '0 6px 20px rgba(80,114,122,0.3)',
                         }}
                       >
                         <Play size={12} fill="#fff" /> {t.label}
@@ -2051,7 +2051,7 @@ export default function EmotionFeelingsCourse() {
                       style={{
                         padding: '9px 20px',
                         borderRadius: 999,
-                        background: 'linear-gradient(135deg, #4A3260 0%, #362248 100%)',
+                        background: 'linear-gradient(135deg, #50727A 0%, #3F5C63 100%)',
                         color: '#fff',
                         border: '1px solid #C4913A',
                         fontFamily: SANS,
@@ -2061,7 +2061,7 @@ export default function EmotionFeelingsCourse() {
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: 8,
-                        boxShadow: '0 6px 20px rgba(74,50,96,0.3)',
+                        boxShadow: '0 6px 20px rgba(80,114,122,0.3)',
                       }}
                     >
                       <Play size={14} fill="#fff" /> Watch 60s Free Teaser
@@ -2074,7 +2074,7 @@ export default function EmotionFeelingsCourse() {
                       alignSelf: 'flex-start',
                       padding: '8px 18px',
                       borderRadius: 999,
-                      background: isOpen ? (isDark ? 'rgba(74,50,96,0.3)' : '#4A3260') : 'transparent',
+                      background: isOpen ? (isDark ? 'rgba(80,114,122,0.3)' : '#50727A') : 'transparent',
                       color: isOpen ? '#fff' : ink,
                       border: `1px solid ${borderC}`,
                       fontFamily: SANS,
@@ -2223,7 +2223,7 @@ export default function EmotionFeelingsCourse() {
                         padding: '12px 28px',
                         borderRadius: 999,
                         cursor: reflectionInput.trim() ? 'pointer' : 'default',
-                        background: reflectionInput.trim() ? '#4A3260' : (isDark ? 'rgba(255,255,255,0.08)' : 'rgba(60,40,20,0.08)'),
+                        background: reflectionInput.trim() ? '#50727A' : (isDark ? 'rgba(255,255,255,0.08)' : 'rgba(60,40,20,0.08)'),
                         color: reflectionInput.trim() ? '#fff' : inkSub,
                         border: 'none',
                         fontFamily: SANS,
@@ -2341,7 +2341,7 @@ export default function EmotionFeelingsCourse() {
                 gap: 8,
                 padding: '10px 22px',
                 borderRadius: 999,
-                background: '#4A3260',
+                background: '#50727A',
                 color: '#fff',
                 textDecoration: 'none',
                 fontFamily: SANS,
@@ -2408,14 +2408,14 @@ export default function EmotionFeelingsCourse() {
               key={i}
               className="si-stat-card"
               style={{
-                background: isDark ? 'rgba(74,50,96,0.18)' : 'rgba(74,50,96,0.06)',
-                border: '1px solid rgba(74,50,96,0.25)',
+                background: isDark ? 'rgba(80,114,122,0.18)' : 'rgba(80,114,122,0.06)',
+                border: '1px solid rgba(80,114,122,0.25)',
                 borderRadius: 18,
                 padding: '26px 20px',
                 textAlign: 'center',
               }}
             >
-              <p className="si-stat-value" style={{ fontFamily: SERIF, fontSize: 'clamp(26px,3vw,34px)', fontWeight: 500, color: isDark ? '#C4913A' : '#4A3260', margin: '0 0 6px' }}>
+              <p className="si-stat-value" style={{ fontFamily: SERIF, fontSize: 'clamp(26px,3vw,34px)', fontWeight: 500, color: isDark ? '#C4913A' : '#50727A', margin: '0 0 6px' }}>
                 {s.value}
               </p>
               <p style={{ fontFamily: SANS, fontSize: 11.5, fontWeight: 700, color: inkSub, margin: 0 }}>
@@ -2939,7 +2939,7 @@ export default function EmotionFeelingsCourse() {
               padding: '16px 40px',
               borderRadius: 999,
               cursor: 'pointer',
-              background: '#4A3260',
+              background: '#50727A',
               color: '#fff',
               border: 'none',
               fontFamily: SANS,
@@ -2948,7 +2948,7 @@ export default function EmotionFeelingsCourse() {
               display: 'inline-flex',
               alignItems: 'center',
               gap: 10,
-              boxShadow: '0 12px 40px rgba(74,50,96,0.3)',
+              boxShadow: '0 12px 40px rgba(80,114,122,0.3)',
             }}
           >
             Begin Your Journey Today <ArrowRight size={16} />
@@ -3191,7 +3191,7 @@ export default function EmotionFeelingsCourse() {
             >
               <div style={{
                 width: 56, height: 56, borderRadius: '50%', margin: '0 auto 18px',
-                background: 'rgba(74,50,96,0.12)', border: '1px solid rgba(196,145,58,0.4)',
+                background: 'rgba(80,114,122,0.12)', border: '1px solid rgba(196,145,58,0.4)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontSize: 26,
               }}>
@@ -3238,13 +3238,13 @@ export default function EmotionFeelingsCourse() {
                   padding: '15px 28px',
                   borderRadius: 999,
                   cursor: 'pointer',
-                  background: '#4A3260',
+                  background: '#50727A',
                   color: '#fff',
                   border: 'none',
                   fontFamily: SANS,
                   fontSize: 14,
                   fontWeight: 800,
-                  boxShadow: '0 8px 30px rgba(74,50,96,0.3)',
+                  boxShadow: '0 8px 30px rgba(80,114,122,0.3)',
                 }}
               >
                 Open Mind Gym →
@@ -3325,13 +3325,13 @@ export default function EmotionFeelingsCourse() {
               padding: '14px 24px',
               borderRadius: 999,
               cursor: 'pointer',
-              background: '#4A3260',
+              background: '#50727A',
               color: '#fff',
               border: 'none',
               fontFamily: SANS,
               fontSize: 16,
               fontWeight: 800,
-              boxShadow: '0 8px 24px rgba(74,50,96,0.35)',
+              boxShadow: '0 8px 24px rgba(80,114,122,0.35)',
             }}
           >
             Join the Course →

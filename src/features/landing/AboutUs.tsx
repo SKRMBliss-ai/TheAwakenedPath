@@ -23,7 +23,7 @@ import { usePageView } from '../../lib/analytics';
 const SERIF = "'Cormorant Garamond', Georgia, serif";
 const SANS = "'Outfit', system-ui, -apple-system, sans-serif";
 const GOLD = '#C4913A';
-const PLUM = '#4A3260';
+const PLUM = '#50727A';
 
 const TWINSOULS_URL = '/twinsouls/';
 /** Each founder's coin opens her own profile directly, not the shared /twinsouls page. */
@@ -222,7 +222,7 @@ export default function AboutUs() {
         </section>
 
         {/* ── 2. Why & how ───────────────────────────────────────────── */}
-        <section style={{ background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(74,50,96,0.04)', padding: `${sectionPad} 0` }}>
+        <section style={{ background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(80,114,122,0.04)', padding: `${sectionPad} 0` }}>
           <div style={{ ...shell, display: 'grid', gap: 'clamp(32px, 5vw, 64px)', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}>
             <div>
               <p style={eyebrow}>Our why</p>
@@ -295,10 +295,10 @@ export default function AboutUs() {
                             background: isDark
                               ? 'radial-gradient(circle at 50% 28%, #2A1B3D 0%, #14101B 78%)'
                               : 'radial-gradient(circle at 50% 28%, #FFFFFF 0%, #EFE7DA 82%)',
-                            border: `3px solid ${isDark ? 'rgba(196,145,58,0.45)' : 'rgba(74,50,96,0.28)'}`,
+                            border: `3px solid ${isDark ? 'rgba(196,145,58,0.45)' : 'rgba(80,114,122,0.28)'}`,
                             boxShadow: isDark
                               ? '0 24px 60px -22px rgba(0,0,0,0.75), inset 0 0 46px rgba(0,0,0,0.45)'
-                              : '0 24px 60px -22px rgba(74,50,96,0.35), inset 0 0 46px rgba(74,50,96,0.06)',
+                              : '0 24px 60px -22px rgba(80,114,122,0.35), inset 0 0 46px rgba(80,114,122,0.06)',
                             display: 'flex', alignItems: 'flex-end', justifyContent: 'center',
                           }}
                         >
@@ -339,7 +339,7 @@ export default function AboutUs() {
                             border: `3px solid ${accent}`,
                             boxShadow: isDark
                               ? '0 24px 60px -22px rgba(0,0,0,0.75)'
-                              : '0 24px 60px -22px rgba(74,50,96,0.35)',
+                              : '0 24px 60px -22px rgba(80,114,122,0.35)',
                             display: 'flex', flexDirection: 'column',
                             alignItems: 'center', justifyContent: 'center',
                             padding: '15%', textAlign: 'center', gap: 9,
@@ -413,7 +413,7 @@ export default function AboutUs() {
         </section>
 
         {/* ── 4. Lineage ─────────────────────────────────────────────── */}
-        <section style={{ background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(74,50,96,0.04)', padding: `${sectionPad} 0` }}>
+        <section style={{ background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(80,114,122,0.04)', padding: `${sectionPad} 0` }}>
           <div style={{ ...shell, textAlign: 'center' }}>
             <p style={eyebrow}>The work this stands on</p>
             <h2 style={{ ...h2, maxWidth: 620, margin: '14px auto 0' }}>We did not invent any of this.</h2>
@@ -499,7 +499,7 @@ export default function AboutUs() {
             style={{
               background: cardBg, border: `1px solid ${borderC}`, borderRadius: 24,
               padding: 'clamp(32px, 5vw, 56px)', textAlign: 'center',
-              boxShadow: isDark ? '0 20px 50px rgba(0,0,0,0.3)' : '0 20px 50px rgba(74,50,96,0.07)',
+              boxShadow: isDark ? '0 20px 50px rgba(0,0,0,0.3)' : '0 20px 50px rgba(80,114,122,0.07)',
             }}
           >
             <h2 style={{ ...h2, margin: '0 auto', maxWidth: 540 }}>Start where you are.</h2>
@@ -515,7 +515,7 @@ export default function AboutUs() {
                   padding: '15px 32px', borderRadius: 999, textDecoration: 'none',
                   background: PLUM, color: '#fff',
                   fontFamily: SANS, fontSize: 14, fontWeight: 800,
-                  boxShadow: '0 10px 28px rgba(74,50,96,0.3)',
+                  boxShadow: '0 10px 28px rgba(80,114,122,0.3)',
                 }}
               >
                 Start Free Practice

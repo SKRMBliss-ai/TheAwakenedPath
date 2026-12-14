@@ -165,7 +165,7 @@ export default function FeaturedCourse({
             onError={(e) => {
               // Fallback gradient if not yet uploaded
               (e.currentTarget.parentElement as HTMLElement).style.background =
-                'linear-gradient(135deg, #2A1E40 0%, #4A2860 50%, #C4913A 150%)';
+                'linear-gradient(135deg, #24393E 0%, #50727A 50%, #C4913A 150%)';
               e.currentTarget.style.display = 'none';
             }}
           />

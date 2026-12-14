@@ -431,7 +431,7 @@ export const SacredToast = ({ message, visible }: { message: string; visible: bo
                     background: "rgba(13,0,20,0.95)",
                     border: `1px solid ${tokens.teal}45`,
                     backdropFilter: "blur(20px)",
-                    boxShadow: "0 20px 60px rgba(0,0,0,0.5), 0 0 30px rgba(207,194,205,0.15)",
+                    boxShadow: "0 20px 60px rgba(0,0,0,0.5), 0 0 30px rgba(157,195,202,0.15)",
                     display: "flex", alignItems: "center", gap: 12,
                 }}
             >

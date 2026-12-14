@@ -10,7 +10,7 @@ const SERIF = "'Cormorant Garamond', Georgia, serif";
 const SANS  = "'Outfit', system-ui, sans-serif";
 
 const COPY = {
-  mind: { h2: 'You have spent years trying to change your mind.', h3: 'Maybe it is time to understand it.', cta: 'Begin Your Journey', href: '/mindgym', color: '#4A3260' },
+  mind: { h2: 'You have spent years trying to change your mind.', h3: 'Maybe it is time to understand it.', cta: 'Begin Your Journey', href: '/mindgym', color: '#50727A' },
   mantra: { h2: 'You do not have to chant alone, or in a hurry.', h3: 'One mantra, one lamp, a few quiet minutes.', cta: 'Chant with the Mantra Pass', href: '/mantras/lifetime-pass', color: '#A87420' },
   meditation: { h2: 'Rest is not a reward you have to earn.', h3: 'Let the music do the settling.', cta: 'Get the Meditation Music Pass', href: '/meditation-music/lifetime-pass', color: '#2F6A71' },
 } as const;
@@ -97,11 +97,11 @@ export default function FinalCta({ palette, onCta, studio = 'mind' }: { palette:
       {/* Bottom decoration: minimal SVG circle */}
       <div aria-hidden="true" style={{ marginTop: 80, display: 'flex', justifyContent: 'center', gap: 16 }}>
         <svg width="48" height="48" viewBox="0 0 48 48" fill="none" opacity="0.2">
-          <circle cx="24" cy="24" r="20" stroke={isDark ? '#EDE9E3' : '#4A3260'} strokeWidth="0.8" />
-          <circle cx="24" cy="24" r="13" stroke={isDark ? '#EDE9E3' : '#4A3260'} strokeWidth="0.8" />
-          <circle cx="24" cy="24" r="6" stroke={isDark ? '#EDE9E3' : '#4A3260'} strokeWidth="0.8" />
-          <line x1="24" y1="4" x2="24" y2="44" stroke={isDark ? '#EDE9E3' : '#4A3260'} strokeWidth="0.5" />
-          <line x1="4" y1="24" x2="44" y2="24" stroke={isDark ? '#EDE9E3' : '#4A3260'} strokeWidth="0.5" />
+          <circle cx="24" cy="24" r="20" stroke={isDark ? '#EDE9E3' : '#50727A'} strokeWidth="0.8" />
+          <circle cx="24" cy="24" r="13" stroke={isDark ? '#EDE9E3' : '#50727A'} strokeWidth="0.8" />
+          <circle cx="24" cy="24" r="6" stroke={isDark ? '#EDE9E3' : '#50727A'} strokeWidth="0.8" />
+          <line x1="24" y1="4" x2="24" y2="44" stroke={isDark ? '#EDE9E3' : '#50727A'} strokeWidth="0.5" />
+          <line x1="4" y1="24" x2="44" y2="24" stroke={isDark ? '#EDE9E3' : '#50727A'} strokeWidth="0.5" />
         </svg>
       </div>
     </section>

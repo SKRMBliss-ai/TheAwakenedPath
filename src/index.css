@@ -66,15 +66,15 @@ html, body {
   --text-disabled:  rgba(237, 233, 227, 0.60);
 
   /* Accents */
-  --accent-primary:          #8C7B8A;
-  --accent-text:             #CFC2CD;
-  --accent-secondary:        #8C7B8A;
-  --brand-primary:           #8C7B8A;
-  --brand-secondary:         #8C7B8A;
-  --teal-glow:               #8C7B8A;
-  --accent-primary-dim:      rgba(140,123,138, 0.08);
-  --accent-secondary-muted:  rgba(140,123,138, 0.10);
-  --accent-secondary-border: rgba(140,123,138, 0.25);
+  --accent-primary:          #50727A;
+  --accent-text:             #9DC3CA;
+  --accent-secondary:        #50727A;
+  --brand-primary:           #50727A;
+  --brand-secondary:         #50727A;
+  --teal-glow:               #50727A;
+  --accent-primary-dim:      rgba(89,125,133, 0.08);
+  --accent-secondary-muted:  rgba(89,125,133, 0.10);
+  --accent-secondary-border: rgba(89,125,133, 0.25);
 
   /* ─── PRACTICE PATH · semantic accents ──────────────────────────────────
      Three roles only, all inside Mind Gym's warm plum/brown family so the
@@ -90,14 +90,14 @@ html, body {
   --practice-accent:      #C9A87C;
   --practice-accent-soft: rgba(201, 168, 124, 0.12);
   --practice-accent-line: rgba(201, 168, 124, 0.42);
-  --virtue-accent:        #B9A5B7;
+  --virtue-accent:        #8FB0B7;
   --virtue-accent-soft:   rgba(185, 165, 183, 0.12);
   --virtue-accent-line:   rgba(185, 165, 183, 0.42);
   --done-accent:          #8FB9A3;
   --done-accent-soft:     rgba(143, 185, 163, 0.14);
   --done-accent-line:     rgba(143, 185, 163, 0.45);
   /* Solid-fill button accent uses the upper brand mauve with dark text. */
-  --accent-solid:         #A798A5;
+  --accent-solid:         #8FB0B7;
   --on-accent:            #1a1410;
 
   /* Borders */
@@ -110,30 +110,30 @@ html, body {
   /* Shadows & Glows */
   --shadow:           none;
   --shadow-elevated:  0 8px 32px rgba(0, 0, 0, 0.5);
-  --glow-primary:     rgba(140,123,138, 0.25);
-  --glow-cyan:        rgba(140,123,138, 0.12);
+  --glow-primary:     rgba(89,125,133, 0.25);
+  --glow-cyan:        rgba(89,125,133, 0.12);
   --glow-gold:        rgba(232, 184, 122, 0.15);
-  --card-glow-base:   rgba(140,123,138, 0.20);
-  --card-glow-pulse:  rgba(140,123,138, 0.38);
-  --card-glow-surge:  rgba(140,123,138, 0.65);
-  --video-shadow:     0 30px 100px rgba(0,0,0,0.9), 0 0 40px rgba(140,123,138, 0.12);
+  --card-glow-base:   rgba(89,125,133, 0.20);
+  --card-glow-pulse:  rgba(89,125,133, 0.38);
+  --card-glow-surge:  rgba(89,125,133, 0.65);
+  --video-shadow:     0 30px 100px rgba(0,0,0,0.9), 0 0 40px rgba(89,125,133, 0.12);
   --video-border:     rgba(255, 255, 255, 0.12);
 
   /* Orb */
-  --orb-fill:     radial-gradient(circle at 40% 35%, rgba(140,123,138,0.18) 0%, rgba(60,160,140,0.10) 60%, rgba(40,130,115,0.03) 100%);
+  --orb-fill:     radial-gradient(circle at 40% 35%, rgba(89,125,133,0.18) 0%, rgba(60,160,140,0.10) 60%, rgba(40,130,115,0.03) 100%);
   --orb-text:     rgba(255, 255, 255, 0.95);
   --orb-particle: rgba(255, 255, 255, 0.50);
   --orb-shadow:   none;
 
   /* Navigation */
-  --nav-active-bg:     rgba(140,123,138, 0.15);
-  --nav-active-border: rgba(140,123,138, 0.45);
+  --nav-active-bg:     rgba(89,125,133, 0.15);
+  --nav-active-border: rgba(89,125,133, 0.45);
 
   /* Chips */
   --chip-bg:              rgba(255, 255, 255, 0.05);
   --chip-border:          rgba(255, 255, 255, 0.12);
-  --chip-selected-bg:     rgba(140,123,138, 0.15);
-  --chip-selected-border: rgba(140,123,138, 0.45);
+  --chip-selected-bg:     rgba(89,125,133, 0.15);
+  --chip-selected-border: rgba(89,125,133, 0.45);
 
   /* Fonts */
   --font-serif: "Cormorant Garamond", Georgia, serif;
@@ -360,10 +360,10 @@ h6 {
 
 .card-glow:hover .light-dot {
     opacity: 1;
-    background: #CFC2CD;
-    box-shadow: 0 0 20px #CFC2CD, 0 0 40px rgba(207,194,205, 0.4);
+    background: #9DC3CA;
+    box-shadow: 0 0 20px #9DC3CA, 0 0 40px rgba(157,195,202, 0.4);
     transform: scale(1.1);
-    border-color: #CFC2CD;
+    border-color: #9DC3CA;
 }
 
 .card-glow:hover .card-graphic {
@@ -378,7 +378,7 @@ h6 {
     width: 14px;
     height: 14px;
     background: transparent;
-    border: 2px solid rgba(207,194,205, 0.4);
+    border: 2px solid rgba(157,195,202, 0.4);
     border-radius: 50%;
     transition: all 0.5s var(--ease-fluid);
     pointer-events: none;
@@ -563,9 +563,9 @@ h6 {
 .practicing-now .pulse-dot {
     width: 6px;
     height: 6px;
-    background: #CFC2CD;
+    background: #9DC3CA;
     border-radius: 50%;
-    box-shadow: 0 0 10px #CFC2CD;
+    box-shadow: 0 0 10px #9DC3CA;
     animation: dot-pulse 2s infinite;
 }
 
@@ -576,7 +576,7 @@ h6 {
     border-radius: 50%;
     background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.1), transparent);
     box-shadow: inset 0 0 60px rgba(255, 255, 255, 0.1),
-        0 0 100px rgba(207,194,205, 0.15);
+        0 0 100px rgba(157,195,202, 0.15);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -673,8 +673,8 @@ body.dark-mode .mouse-glow {
   --si-beige-mid:   #E8DDD0;
   --si-taupe:       #C4B5A0;
   --si-taupe-dark:  #9C8B78;
-  --si-lavender:    #D4CDE8;
-  --si-lavender-dk: #8C7B9E;
+  --si-lavender:    #C5DEE2;
+  --si-lavender-dk: #597D85;
   --si-ink:         #2A2118;
   --si-ink-mid:     #4A3C2E;
   --si-ink-warm:    #6B5744;
@@ -1192,7 +1192,7 @@ html:not(.dark) {
   --practice-accent:      #7A5F44;
   --practice-accent-soft: rgba(122, 95, 68, 0.10);
   --practice-accent-line: rgba(122, 95, 68, 0.38);
-  --virtue-accent:        #695E68;
+  --virtue-accent:        #46656D;
   --virtue-accent-soft:   rgba(105, 94, 104, 0.10);
   --virtue-accent-line:   rgba(105, 94, 104, 0.38);
   --done-accent:          #4F7A63;
@@ -1200,7 +1200,7 @@ html:not(.dark) {
   --done-accent-line:     rgba(79, 122, 99, 0.40);
   --accent-solid:         #80707E;
   --on-accent:            #FFFFFF;
-  --accent-text:          #695E68;
+  --accent-text:          #46656D;
 }
 
 /* Checkout is a payment page, not a browsing surface: the site-wide floating
@@ -1230,8 +1230,8 @@ body.zen-chanting-open button[aria-label="Collapse sidebar"] {
 /* Floating dock (compass FAB) — purple pulse, matching its own border color
    so it reads as "this is alive" from across the page without a hover. */
 @keyframes si-fab-pulse {
-  0%, 100% { box-shadow: 0 8px 24px rgba(0,0,0,0.35), 0 0 0 0 rgba(74,50,96,0.55); }
-  50%      { box-shadow: 0 8px 24px rgba(0,0,0,0.35), 0 0 0 7px rgba(74,50,96,0); }
+  0%, 100% { box-shadow: 0 8px 24px rgba(0,0,0,0.35), 0 0 0 0 rgba(80,114,122,0.55); }
+  50%      { box-shadow: 0 8px 24px rgba(0,0,0,0.35), 0 0 0 7px rgba(80,114,122,0); }
 }
 .si-fab-pulse {
   animation: si-fab-pulse 2.6s ease-in-out infinite;

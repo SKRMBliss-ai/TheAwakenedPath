@@ -30,7 +30,7 @@ const GUIDES: Guide[] = [
     subtitle: "A plain-English guide to the key ideas of Eckhart Tolle\u2019s The Power of Now.",
     cover: GUIDE_COVER('living-in-the-now.webp'),
     href: GUIDE_COVER('Living-in-the-Now%20(1).pdf'),
-    accent: '#8C7B9E',
+    accent: '#597D85',
   },
   {
     eyebrow: 'Free Guide · Letting Go',
@@ -84,7 +84,7 @@ function GuideCard({ guide, palette }: { guide: Guide; palette: Palette }) {
   // One accent for every guide button, matching the theme (gold in dark, plum
   // in light) — the per-guide colours drifted off-palette (one was blue). Text
   // colour flips so contrast stays strong on either background.
-  const btnBg   = isDark ? '#C4913A' : '#4A3260';
+  const btnBg   = isDark ? '#C4913A' : '#50727A';
   const btnText = isDark ? '#1A140F' : '#FFFFFF';
   const inputStyle: React.CSSProperties = {
     width: '100%', padding: '10px 12px', borderRadius: 10, fontSize: 13.5,

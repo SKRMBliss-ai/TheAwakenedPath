@@ -9,7 +9,7 @@ const GOLD = 'border border-[#A98A67]/30 dark:border-[#A98A67]/40';
 const EYEBROW = 'text-[11px] uppercase tracking-[0.22em] text-[#8A6A45] dark:text-[#C9A877] mb-3 font-semibold';
 const H2 = 'font-[Outfit] text-[clamp(26px,4vw,38px)] font-light tracking-tight text-black dark:text-white leading-tight';
 const BODY = 'text-base leading-relaxed text-black/75 dark:text-white/75';
-const PRIMARY = 'inline-flex items-center justify-center min-h-[52px] px-8 rounded-full bg-[#4A3260] dark:bg-[#C4913A] text-white dark:text-[#1a1410] font-bold text-base tracking-wide shadow-lg hover:opacity-90 transition-opacity';
+const PRIMARY = 'inline-flex items-center justify-center min-h-[52px] px-8 rounded-full bg-[#50727A] dark:bg-[#C4913A] text-white dark:text-[#1a1410] font-bold text-base tracking-wide shadow-lg hover:opacity-90 transition-opacity';
 const SECONDARY = 'inline-flex items-center justify-center min-h-[48px] px-6 rounded-full border border-black/20 dark:border-white/25 text-black dark:text-white font-semibold text-sm hover:bg-black/5 dark:hover:bg-white/10 transition-colors';
 
 // ─── App-screen mock-ups ────────────────────────────────────────────────────
@@ -170,7 +170,7 @@ export function HowADayWorks() {
                 <ol className="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     {DAY.map((s) => (
                         <li key={s.n} className="rounded-3xl border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.04] p-6">
-                            <span className="inline-grid place-items-center w-10 h-10 rounded-full bg-[#4A3260] dark:bg-[#C4913A] text-white dark:text-[#1a1410] font-bold" aria-hidden="true">{s.n}</span>
+                            <span className="inline-grid place-items-center w-10 h-10 rounded-full bg-[#50727A] dark:bg-[#C4913A] text-white dark:text-[#1a1410] font-bold" aria-hidden="true">{s.n}</span>
                             <h3 className="mt-4 text-lg font-semibold text-black dark:text-white">{s.title}</h3>
                             <p className="mt-2 text-sm leading-relaxed text-black/75 dark:text-white/75">{s.body}</p>
                         </li>
@@ -184,7 +184,7 @@ export function HowADayWorks() {
 // ─── Screens ────────────────────────────────────────────────────────────────
 export function ScreensSection() {
     return (
-        <section className={`px-6 py-14 md:py-20 border-b ${GOLD} bg-[#8C7B8A]/[0.05]`}>
+        <section className={`px-6 py-14 md:py-20 border-b ${GOLD} bg-[#50727A]/[0.05]`}>
             <div className="max-w-6xl mx-auto">
                 <p className={`${EYEBROW} text-center`}>Inside the app</p>
                 <h2 className={`${H2} text-center`}>What you will see.</h2>
@@ -271,7 +271,7 @@ export function LibrarySection() {
                             <div className="p-6">
                                 <h3 className="text-lg font-semibold text-black dark:text-white">{l.title}</h3>
                                 <p className="mt-2 text-sm leading-relaxed text-black/75 dark:text-white/75">{l.body}</p>
-                                <span className="mt-4 inline-flex items-center min-h-[44px] text-sm font-semibold text-[#4A3260] dark:text-[#E0B66B] underline underline-offset-4">{l.cta} →</span>
+                                <span className="mt-4 inline-flex items-center min-h-[44px] text-sm font-semibold text-[#50727A] dark:text-[#E0B66B] underline underline-offset-4">{l.cta} →</span>
                             </div>
                         </a>
                     ))}
@@ -340,7 +340,7 @@ export function PlansSection() {
                         </ul>
                         <a href={APP_URL} className={`${SECONDARY} mt-6`}>Open the app</a>
                     </div>
-                    <div className="rounded-3xl border-2 border-[#A98A67]/60 bg-[#8C7B8A]/[0.08] p-6 md:p-8">
+                    <div className="rounded-3xl border-2 border-[#A98A67]/60 bg-[#50727A]/[0.08] p-6 md:p-8">
                         <h3 className="text-lg font-semibold text-black dark:text-white">Adult Mind Gym membership</h3>
                         <p className="mt-1 text-sm text-black/75 dark:text-white/75">
                             <strong className="text-2xl font-semibold text-black dark:text-white">{priceOf('membership_monthly')}</strong> a month, or {priceOf('membership_yearly')} a year

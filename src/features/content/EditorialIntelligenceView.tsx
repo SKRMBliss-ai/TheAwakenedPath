@@ -169,7 +169,7 @@ export default function EditorialIntelligenceView() {
                     <span style={{ fontSize: 10, fontWeight: 800, color: inkSub, textTransform: 'uppercase', display: 'block' }}>AI Citation</span>
                     <span style={{ fontFamily: SANS, fontSize: 20, fontWeight: 800, color: '#4ADE80' }}>{aud.aiCitationScore}/100</span>
                   </div>
-                  <a href={`/guides/${aud.slug}`} style={{ padding: '8px 16px', borderRadius: 999, background: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(74,50,96,0.08)', color: ink, textDecoration: 'none', fontSize: 12.5, fontWeight: 700 }}>
+                  <a href={`/guides/${aud.slug}`} style={{ padding: '8px 16px', borderRadius: 999, background: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(80,114,122,0.08)', color: ink, textDecoration: 'none', fontSize: 12.5, fontWeight: 700 }}>
                     Inspect →
                   </a>
                 </div>
@@ -189,7 +189,7 @@ export default function EditorialIntelligenceView() {
               <div key={ent.id} style={{ background: cardBg, border: `1px solid ${borderC}`, borderRadius: 20, padding: 24 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                   <h3 style={{ fontFamily: SERIF, fontSize: 22, color: ink, margin: 0, fontWeight: 600 }}>{ent.name}</h3>
-                  <span style={{ fontSize: 10, fontWeight: 800, color: gold, textTransform: 'uppercase', background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(74,50,96,0.06)', padding: '4px 8px', borderRadius: 6 }}>{ent.schemaType}</span>
+                  <span style={{ fontSize: 10, fontWeight: 800, color: gold, textTransform: 'uppercase', background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(80,114,122,0.06)', padding: '4px 8px', borderRadius: 6 }}>{ent.schemaType}</span>
                 </div>
                 <p style={{ fontFamily: SANS, fontSize: 13, color: inkSub, margin: '0 0 14px', lineHeight: 1.5 }}>{ent.shortDefinition}</p>
                 <div style={{ fontSize: 12, color: inkSub, borderTop: `1px dashed ${borderC}`, paddingTop: 12 }}>

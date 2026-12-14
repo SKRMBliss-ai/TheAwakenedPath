@@ -89,7 +89,7 @@ export interface Palette {
 
 // The accent band. Shared by both modes on purpose — see Palette.BAND.
 const BAND_TOKENS = {
-  BAND: '#AA98A9',
+  BAND: '#A498A7',
   ON_BAND: '#241E24',
   ON_BAND_SOFT: 'rgba(36,30,36,0.82)',
   BAND_TILE: 'rgba(255,255,255,0.20)',
@@ -107,16 +107,16 @@ const BAND_TOKENS = {
 // hovering.
 export const LIGHT: Palette = {
   BG: '#F4F1EA', BG2: '#EAE6DC', CARD: '#FFFFFF',
-  PURPLE: '#8C7B8A', PURPLE_STRONG: '#695E68', BROWN: '#7A5F44', ON_ACCENT: '#FFFFFF',
+  PURPLE: '#50727A', PURPLE_STRONG: '#46656D', BROWN: '#7A5F44', ON_ACCENT: '#FFFFFF',
   ...BAND_TOKENS,
   INK: '#2A2420', INK2: '#5C5449',
-  BORDER: 'rgba(140,123,138,0.34)',
+  BORDER: 'rgba(89,125,133,0.34)',
   isDark: false,
 };
 
 export const DARK: Palette = {
   BG: '#15120F', BG2: '#1E1A16', CARD: '#221D18',
-  PURPLE: '#BFB0BD', PURPLE_STRONG: '#BFB0BD', BROWN: '#C9AE8E', ON_ACCENT: '#15120F',
+  PURPLE: '#9DC3CA', PURPLE_STRONG: '#9DC3CA', BROWN: '#C9AE8E', ON_ACCENT: '#15120F',
   ...BAND_TOKENS,
   INK: '#F4F1EA', INK2: '#BCB2A4',
   BORDER: 'rgba(201,174,142,0.30)',

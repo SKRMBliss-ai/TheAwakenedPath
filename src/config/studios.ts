@@ -49,7 +49,7 @@ export const STUDIOS: Studio[] = [
     url: yt('@soulfulmindstudiio'),
     subscribe: `${yt('@soulfulmindstudiio')}?sub_confirmation=1`,
     channelLine: 'Sim Katyal’s courses, Mind Gym app demos and Kids Mind Gym videos.',
-    accent: '#4A3260',
+    accent: '#50727A',
     logo: '/SoulfulStudios/Mind/soulful-mind-studio-logo.webp',
     images: [
       { src: '/marketing/adult-guide-shruti-mic.webp', alt: 'Shruti Khungar, guide for the Mind Gym app' },

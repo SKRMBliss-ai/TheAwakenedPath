@@ -114,7 +114,7 @@ export default function NotFoundView() {
               fontSize: '0.9375rem',
               fontWeight: 600,
               textDecoration: 'none',
-              background: 'var(--accent-primary, #4A3260)',
+              background: 'var(--accent-primary, #50727A)',
               color: 'var(--bg-base, #F4F1EA)',
               border: '1.5px solid transparent',
             }}

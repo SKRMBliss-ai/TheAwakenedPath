@@ -309,7 +309,7 @@ export function SoundLibrary({ kind, title, kicker, description, cover, tracks, 
     <div ref={pageRef} className="relative max-w-5xl mx-auto px-3 sm:px-4 md:px-8 pt-3 sm:pt-6 pb-28" style={{ paddingBottom: 112 + Math.max(0, (barBox?.bottom ?? 12) - 12) }}>
       {/* Header: a soft mauve hero card — compact on mobile */}
       <header className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[var(--border-subtle)] p-3.5 sm:p-8 mb-3 sm:mb-6"
-        style={{ background: 'linear-gradient(135deg, color-mix(in srgb, #A798A5 22%, var(--bg-surface)) 0%, var(--bg-surface) 62%)' }}>
+        style={{ background: 'linear-gradient(135deg, color-mix(in srgb, #8FB0B7 22%, var(--bg-surface)) 0%, var(--bg-surface) 62%)' }}>
         <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 w-72 h-72 rounded-full"
           style={{ background: 'radial-gradient(circle, rgba(233,201,138,.28) 0%, rgba(233,201,138,0) 70%)' }} />
         <div className="relative flex flex-col sm:flex-row gap-3 sm:gap-8 sm:items-center">

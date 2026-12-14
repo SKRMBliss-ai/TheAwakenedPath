@@ -128,7 +128,7 @@ export default function BodyMapShowcase({ isDark }: { isDark: boolean }) {
   // and this token is used for small uppercase labels. #8B6A1A is the same
   // amber family at 4.6:1 in light mode.
   const gold   = isDark ? '#C4913A' : '#8B6A1A';
-  const bodyFill   = isDark ? 'rgba(255,247,235,0.05)' : 'rgba(74,50,96,0.05)';
+  const bodyFill   = isDark ? 'rgba(255,247,235,0.05)' : 'rgba(80,114,122,0.05)';
   const bodyStroke = isDark ? 'rgba(196,145,58,0.3)' : 'rgba(122,95,68,0.28)';
 
   return (
@@ -232,8 +232,8 @@ export default function BodyMapShowcase({ isDark }: { isDark: boolean }) {
                 transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                 style={{
                   width: '100%',
-                  background: isDark ? 'rgba(74,50,96,0.18)' : 'rgba(74,50,96,0.06)',
-                  border: `1px solid ${isDark ? 'rgba(196,145,58,0.28)' : 'rgba(74,50,96,0.2)'}`,
+                  background: isDark ? 'rgba(80,114,122,0.18)' : 'rgba(80,114,122,0.06)',
+                  border: `1px solid ${isDark ? 'rgba(196,145,58,0.28)' : 'rgba(80,114,122,0.2)'}`,
                   borderRadius: 24,
                   padding: 'clamp(24px, 4vw, 34px)',
                 }}

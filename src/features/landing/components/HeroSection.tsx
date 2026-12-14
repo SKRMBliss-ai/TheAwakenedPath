@@ -43,7 +43,7 @@ export default function HeroSection({ palette, onStartPractice }: Props) {
 
   const ink       = isDark ? '#EDE9E3' : '#2A2118';
   const inkSoft   = isDark ? 'rgba(237,233,227,0.68)' : '#6B5744';
-  const goldBtn   = '#4A3260';   // SI purple for primary CTA
+  const goldBtn   = '#50727A';   // SI purple for primary CTA
 
   useEffect(() => {
     if (shouldReduceMotion) return;
@@ -119,7 +119,7 @@ export default function HeroSection({ palette, onStartPractice }: Props) {
           position: 'absolute',
           inset: 0,
           background: isDark
-            ? 'radial-gradient(120% 90% at 50% 0%, rgba(74,50,96,0.35) 0%, rgba(13,10,18,0) 60%), #0D0A12'
+            ? 'radial-gradient(120% 90% at 50% 0%, rgba(80,114,122,0.35) 0%, rgba(13,10,18,0) 60%), #0D0A12'
             : 'radial-gradient(120% 90% at 50% 0%, rgba(196,145,58,0.14) 0%, rgba(249,245,239,0) 58%), #F9F5EF',
         }}
       />
@@ -314,7 +314,7 @@ export default function HeroSection({ palette, onStartPractice }: Props) {
                 fontWeight: 800,
                 letterSpacing: '0.01em',
                 whiteSpace: 'nowrap',
-                boxShadow: '0 8px 30px rgba(74,50,96,0.3)',
+                boxShadow: '0 8px 30px rgba(80,114,122,0.3)',
               }}
             >
               Find what’s right for you ↓

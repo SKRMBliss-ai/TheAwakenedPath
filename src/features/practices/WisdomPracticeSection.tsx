@@ -94,7 +94,7 @@ const WISDOM_PRACTICES = [
     practiceName: 'The Clarity Sit',
     practiceDesc: 'Sit for 3 minutes. Don\'t silence the mind — just stay settled beneath it.',
     duration: '3 min',
-    color: '#8C7B8A',
+    color: '#50727A',
     imageLight: VoiceService.getStorageUrl('PracticeRoom/WisdomUntethered/q5_light.png'),
     imageDark: VoiceService.getStorageUrl('PracticeRoom/WisdomUntethered/q5_dark.png'),
     audioPath: 'PracticeRoom/WisdomUntethered/PracticeMeditationsforQ/Prac-q5.mp3',

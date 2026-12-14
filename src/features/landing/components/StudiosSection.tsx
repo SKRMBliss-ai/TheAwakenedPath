@@ -182,19 +182,19 @@ export default function StudiosSection({ palette, active, onChange }: { palette:
 
         {/* The common price: one membership that covers every studio */}
         <div style={{ marginTop: 22, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 18,
-          padding: 'clamp(20px, 3.5vw, 30px)', borderRadius: 26, color: '#F4EFE6',
-          background: 'linear-gradient(135deg, #2A1E40, #4A3260)', border: '1px solid rgba(233,201,138,.35)' }}>
+          padding: 'clamp(20px, 3.5vw, 30px)', borderRadius: 26, color: '#241E24',
+          background: '#A498A7', border: '1px solid rgba(36,30,36,.26)' }}>
           <div style={{ flex: '1 1 420px' }}>
-            <span style={{ fontFamily: SANS, fontSize: 11, fontWeight: 800, letterSpacing: '0.2em', textTransform: 'uppercase', color: '#E9C98A' }}>One membership for everything</span>
+            <span style={{ fontFamily: SANS, fontSize: 11, fontWeight: 800, letterSpacing: '0.2em', textTransform: 'uppercase', color: '#241E24' }}>One membership for everything</span>
             <h3 style={{ fontFamily: SERIF, fontSize: 'clamp(26px, 3vw, 36px)', fontWeight: 500, margin: '6px 0 6px' }}>
               Adult Mind Gym · {price('membership_monthly')} or {price('membership_yearly')}
             </h3>
-            <p style={{ fontFamily: SANS, fontSize: 14.5, lineHeight: 1.6, margin: 0, color: 'rgba(244,239,230,.85)' }}>
+            <p style={{ fontFamily: SANS, fontSize: 14.5, lineHeight: 1.6, margin: 0, color: '#241E24' }}>
               The flagship Meditation Course, daily practice, journal, every course, all mantras and all meditation music, in the web app. Or add Kids Mind Gym with the Family plan from {price('family_monthly')}.
             </p>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-            <a href="/pricing" className="st-btn" onClick={() => track('HOME_COMMON_PRICING')} style={{ background: '#E9C98A', color: '#241E24', flex: '0 0 auto', padding: '0 26px' }}>See all plans</a>
+            <a href="/pricing" className="st-btn" onClick={() => track('HOME_COMMON_PRICING')} style={{ background: '#50727A', color: '#fff', flex: '0 0 auto', padding: '0 26px' }}>See all plans</a>
           </div>
         </div>
       </div>

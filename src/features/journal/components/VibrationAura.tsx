@@ -4,9 +4,9 @@ import { vibrationWord, type VibrationBalance } from '../loveFear';
 function auraColor(balance: number): string {
   // −1 → blue, 0 → violet, +1 → gold
   if (balance >= 0) {
-    return `color-mix(in srgb, #E8B04B ${Math.round(balance * 100)}%, #B9A5B7)`;
+    return `color-mix(in srgb, #E8B04B ${Math.round(balance * 100)}%, #8FB0B7)`;
   }
-  return `color-mix(in srgb, #7EA6E0 ${Math.round(-balance * 100)}%, #B9A5B7)`;
+  return `color-mix(in srgb, #7EA6E0 ${Math.round(-balance * 100)}%, #8FB0B7)`;
 }
 
 /** The small aura orb — sits beside the user's name. */
@@ -48,7 +48,7 @@ export function VibrationCard({ balance }: { balance: VibrationBalance }) {
 
           {/* The spectrum: fear (left) → love (right). A marker rises toward love. */}
           <div className="relative h-3 rounded-full overflow-hidden"
-            style={{ background: 'linear-gradient(90deg, #7EA6E0, #B9A5B7 50%, #E8B04B)' }}>
+            style={{ background: 'linear-gradient(90deg, #7EA6E0, #8FB0B7 50%, #E8B04B)' }}>
             <div
               className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full border-2 border-white shadow"
               style={{ left: `${pct}%`, background: auraColor(balance.balance) }}

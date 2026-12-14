@@ -236,7 +236,7 @@ export const PRACTICE_LIBRARY: Record<string, QuestionPractice> = {
     ],
     completionCriteria: 'Completed the 3-minute clarity sit today.',
     durationLabel: '3 minutes',
-    color: '#8C7B8A',
+    color: '#50727A',
     audioPath: 'PracticeRoom/WisdomUntethered/PracticeMeditationsforQ/Prac-q5.mp3',
     icon: 'clarity',
   },

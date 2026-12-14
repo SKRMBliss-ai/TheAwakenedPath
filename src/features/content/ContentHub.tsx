@@ -114,7 +114,7 @@ export default function ContentHub() {
                 </div>
                 <div style={{ borderTop: `1px dashed ${borderC}`, paddingTop: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <span style={{ fontSize: 12, fontWeight: 700, color: ink }}>Read Full Guide</span>
-                  <div style={{ width: 28, height: 28, borderRadius: '50%', background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(74,50,96,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <div style={{ width: 28, height: 28, borderRadius: '50%', background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(80,114,122,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <ArrowRight size={14} color={gold} />
                   </div>
                 </div>

@@ -186,7 +186,7 @@ export default function Policies() {
             borderRadius: 20,
             padding: '32px 28px',
             marginBottom: 28,
-            boxShadow: isDark ? '0 10px 30px rgba(0,0,0,0.3)' : '0 10px 30px rgba(74,50,96,0.04)',
+            boxShadow: isDark ? '0 10px 30px rgba(0,0,0,0.3)' : '0 10px 30px rgba(80,114,122,0.04)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
@@ -324,7 +324,7 @@ export default function Policies() {
             borderRadius: 20,
             padding: '32px 28px',
             marginBottom: 28,
-            boxShadow: isDark ? '0 10px 30px rgba(0,0,0,0.3)' : '0 10px 30px rgba(74,50,96,0.04)',
+            boxShadow: isDark ? '0 10px 30px rgba(0,0,0,0.3)' : '0 10px 30px rgba(80,114,122,0.04)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
@@ -387,7 +387,7 @@ export default function Policies() {
             borderRadius: 20,
             padding: '32px 28px',
             marginBottom: 28,
-            boxShadow: isDark ? '0 10px 30px rgba(0,0,0,0.3)' : '0 10px 30px rgba(74,50,96,0.04)',
+            boxShadow: isDark ? '0 10px 30px rgba(0,0,0,0.3)' : '0 10px 30px rgba(80,114,122,0.04)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>

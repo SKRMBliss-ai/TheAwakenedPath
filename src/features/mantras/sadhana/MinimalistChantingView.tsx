@@ -674,7 +674,7 @@ export function MinimalistChantingView({
                 onClick={() => onSelectTarget(target)}
                 className="min-h-11 rounded-full text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{
-                  background: malaTarget === target ? (isDark ? '#FFD147' : '#A798A5') : (isDark ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.75)'),
+                  background: malaTarget === target ? (isDark ? '#FFD147' : '#8FB0B7') : (isDark ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.75)'),
                   color: malaTarget === target ? (isDark ? '#17130A' : '#211A22') : (isDark ? '#FFFFFF' : '#332C34'),
                   border: `1px solid ${isDark ? 'rgba(255,209,71,.35)' : 'rgba(80,65,82,.3)'}`,
                 }}

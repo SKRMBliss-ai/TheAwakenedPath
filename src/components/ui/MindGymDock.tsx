@@ -213,14 +213,14 @@ export function MindGymDock({ tools, hidden, active }: MindGymDockProps) {
             'border-2 active:scale-95 overflow-hidden',
             open
               ? 'bg-[var(--bg-surface)] border-[var(--border-default)] text-[var(--text-primary)]'
-              : 'border-[var(--accent-primary)]/60 bg-[#2A1E40]',
+              : 'border-[var(--accent-primary)]/60 bg-[#24393E]',
           )}
         >
           {open ? <X className="w-6 h-6" /> : (
             <>
               <img src="/guide-avatar.webp" alt="" className="w-full h-full object-cover" />
               <span className={cn(
-                'absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full ring-2 ring-[#2A1E40]',
+                'absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full ring-2 ring-[#24393E]',
                 active ? 'bg-[#25D366]' : 'bg-[var(--accent-primary)]',
               )} />
             </>

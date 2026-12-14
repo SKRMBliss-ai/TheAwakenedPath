@@ -9,7 +9,7 @@
   --mc-line: rgba(224, 172, 85, 0.16);
   --mc-line-strong: rgba(224, 172, 85, 0.34);
   --mc-text: #ede9e3;
-  --mc-muted: #c0b6c6;
+  --mc-muted: #B4C8CC;
   --mc-faint: #8f8398;
   --mc-lav: #e0ac55;
   --mc-lav-deep: #c4913a;
@@ -311,7 +311,7 @@
 .mc-card {
   position: relative; display: block; width: 100%; text-align: left; cursor: pointer; overflow: hidden;
   padding: 11px 12px 12px; margin: 4px 0; border-radius: 16px; border: 1px solid rgba(224, 172, 85, 0.22);
-  background: radial-gradient(160px 80px at 0% 0%, rgba(196, 145, 58, 0.3), transparent 70%), linear-gradient(160deg, #2a1b38, #140d1e);
+  background: radial-gradient(160px 80px at 0% 0%, rgba(196, 145, 58, 0.3), transparent 70%), linear-gradient(160deg, #24393E, #140d1e);
   color: #ede9e3; font-family: var(--font-sans, "Outfit", system-ui, sans-serif);
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
@@ -321,7 +321,7 @@
 .mc-card__row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .mc-card__title { font-size: 12.5px; font-weight: 600; letter-spacing: 0.06em; line-height: 1.25; }
 .mc-card__badge { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px; font-size: 8px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #dcc9a8; border: 1px solid rgba(220, 201, 168, 0.4); background: rgba(220, 201, 168, 0.08); }
-.mc-card__sub { margin-top: 5px; font-size: 10.5px; line-height: 1.4; color: #c0b6c6; }
+.mc-card__sub { margin-top: 5px; font-size: 10.5px; line-height: 1.4; color: #B4C8CC; }
 .mc-card__bar { margin-top: 8px; height: 3px; border-radius: 3px; background: rgba(224, 172, 85, 0.18); overflow: hidden; }
 .mc-card__bar i { display: block; height: 100%; background: linear-gradient(90deg, #c4913a, #e0ac55); border-radius: 3px; transition: width 0.6s ease; }
 .mc-card__go { margin-top: 7px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; color: #e0ac55; }
@@ -353,12 +353,12 @@
 body.light-mode .mc-root {
   --mc-bg0: #f7f4ee; --mc-bg1: #fffdf9;
   --mc-panel: #ffffff; --mc-panel-2: #f3eef6;
-  --mc-line: rgba(74, 50, 96, 0.14); --mc-line-strong: rgba(74, 50, 96, 0.32);
+  --mc-line: rgba(80,114,122, 0.14); --mc-line-strong: rgba(80,114,122, 0.32);
   --mc-text: #2a2118; --mc-muted: #5e4b3a; --mc-faint: #7a6a5a;
-  --mc-lav: #4a3260; --mc-lav-deep: #3a2650; --mc-champ: #8a6420;
+  --mc-lav: #50727A; --mc-lav-deep: #3F5C63; --mc-champ: #8a6420;
   --mc-ok: #1f7a56; --mc-warn: #a2511f; --mc-on-accent: #ffffff;
 }
-body.light-mode .mc-btn:not(.mc-btn--ghost):not(.mc-btn--champ) { color: #fff; background: linear-gradient(180deg, #5d4077, #4a3260); }
+body.light-mode .mc-btn:not(.mc-btn--ghost):not(.mc-btn--champ) { color: #fff; background: linear-gradient(180deg, #597D85, #50727A); }
 body.light-mode .mc-btn--champ { color: #fff; background: linear-gradient(180deg, #a9812f, #866018); }
 body.light-mode .mc-mini__dot[data-s="done"], body.light-mode .mc-node[data-s="done"] .mc-node__dot,
 body.light-mode .mc-vtabs button[aria-selected="true"], body.light-mode .mc-video__play span { color: #fff; }
@@ -367,19 +367,19 @@ body.light-mode .mc-seg { background: #efe9f2; }
 body.light-mode .mc-seg button[aria-current="page"] { color: #fff; }
 
 /* ── Light mode: sidebar card and inset surfaces ─────────────────────── */
-body.light-mode .mc-root { --mc-inset: rgba(74, 50, 96, 0.06); --mc-fade: var(--bg-primary, #f7f4ee); }
+body.light-mode .mc-root { --mc-inset: rgba(80,114,122, 0.06); --mc-fade: var(--bg-primary, #f7f4ee); }
 body.light-mode .mc-card {
-  background: radial-gradient(180px 90px at 0% 0%, rgba(74, 50, 96, 0.10), transparent 70%), #ffffff;
-  color: #2a2118; border-color: rgba(74, 50, 96, 0.2);
+  background: radial-gradient(180px 90px at 0% 0%, rgba(80,114,122, 0.10), transparent 70%), #ffffff;
+  color: #2a2118; border-color: rgba(80,114,122, 0.2);
 }
-body.light-mode .mc-card:hover, body.light-mode .mc-card:focus-visible { border-color: #4a3260; box-shadow: 0 10px 28px -16px rgba(74, 50, 96, 0.55); }
+body.light-mode .mc-card:hover, body.light-mode .mc-card:focus-visible { border-color: #50727A; box-shadow: 0 10px 28px -16px rgba(80,114,122, 0.55); }
 body.light-mode .mc-card:focus-visible { outline-color: #8a6420; }
-body.light-mode .mc-card[data-active="1"] { border-color: #4a3260; }
+body.light-mode .mc-card[data-active="1"] { border-color: #50727A; }
 body.light-mode .mc-card__badge { color: #8a6420; border-color: rgba(138, 100, 32, 0.4); background: rgba(138, 100, 32, 0.08); }
 body.light-mode .mc-card__sub { color: #5e4b3a; }
-body.light-mode .mc-card__bar { background: rgba(74, 50, 96, 0.14); }
-body.light-mode .mc-card__bar i { background: linear-gradient(90deg, #3a2650, #5d4077); }
-body.light-mode .mc-card__go { color: #4a3260; }
+body.light-mode .mc-card__bar { background: rgba(80,114,122, 0.14); }
+body.light-mode .mc-card__bar i { background: linear-gradient(90deg, #3F5C63, #597D85); }
+body.light-mode .mc-card__go { color: #50727A; }
 body.light-mode .mc-video__play { background: linear-gradient(180deg, transparent, rgba(37, 35, 58, 0.25)); }
 
 /* ── Course outline: persistent rail (wide) or sheet (narrow) ────────── */

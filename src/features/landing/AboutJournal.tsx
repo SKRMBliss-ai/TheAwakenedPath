@@ -128,16 +128,16 @@ const JournalDownload = () => {
     };
 
     return (
-        <section id="download" className={`px-6 py-12 md:py-16 border-b ${GOLD_BORDER} bg-[#8C7B8A]/[0.03] dark:bg-[#8C7B8A]/[0.05]`}>
+        <section id="download" className={`px-6 py-12 md:py-16 border-b ${GOLD_BORDER} bg-[#50727A]/[0.03] dark:bg-[#50727A]/[0.05]`}>
             <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center gap-8 md:gap-12">
                 <div className="flex-1 text-center md:text-left">
-                    <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#8C7B8A]/10 ${GOLD_BORDER} text-[10px] tracking-[0.2em] uppercase font-semibold text-[#8C7B8A] mb-6`}>
+                    <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#50727A]/10 ${GOLD_BORDER} text-[10px] tracking-[0.2em] uppercase font-semibold text-[#50727A] mb-6`}>
                         <BookOpen className="w-3 h-3" />
                         Free Resource
                     </div>
                     <h2 className="font-[Outfit] text-[clamp(28px,4vw,40px)] font-light tracking-tight text-black dark:text-white leading-[1.1]">
                         The 30-Day <br />
-                        <span className="font-medium text-[#8C7B8A]">Presence Guide.</span>
+                        <span className="font-medium text-[#50727A]">Presence Guide.</span>
                     </h2>
                     <p className="mt-6 text-base text-black/60 dark:text-white/65 leading-relaxed">
                         A beautiful, printable 30-day guided journal to help you begin the practice of witnessing your thoughts. 
@@ -149,7 +149,7 @@ const JournalDownload = () => {
                             <form onSubmit={handleGrantAccess} className="max-w-md">
                                 <div className={`flex flex-col sm:flex-row gap-2 p-1.5 rounded-full bg-white dark:bg-white/5 border transition-colors shadow-sm ${
                                     errorMsg ? 'border-red-400/50' : suggestion ? 'border-amber-400/50' : GOLD_BORDER
-                                } focus-within:border-[#8C7B8A]/50`}>
+                                } focus-within:border-[#50727A]/50`}>
                                     <input
                                         type="text"
                                         value={email}
@@ -162,7 +162,7 @@ const JournalDownload = () => {
                                     <button
                                         type="submit"
                                         disabled={status === 'submitting' || status === 'checking'}
-                                        className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-[#8C7B8A] hover:bg-[#8C7B8A] disabled:opacity-50 text-[#0c0910] text-sm font-semibold tracking-wide transition-all shadow-sm group"
+                                        className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-[#50727A] hover:bg-[#50727A] disabled:opacity-50 text-white text-sm font-semibold tracking-wide transition-all shadow-sm group"
                                     >
                                         {status === 'checking' ? (
                                             <><Loader2 className="w-4 h-4 animate-spin" /><span>Verifying…</span></>
@@ -202,7 +202,7 @@ const JournalDownload = () => {
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     onClick={handleDownloadClick}
-                                    className="group inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#8C7B8A] hover:bg-[#8C7B8A] text-[#0c0910] text-sm font-bold tracking-wide transition-all shadow-lg hover:shadow-[#8C7B8A]/20"
+                                    className="group inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#50727A] hover:bg-[#50727A] text-white text-sm font-bold tracking-wide transition-all shadow-lg hover:shadow-[#50727A]/20"
                                 >
                                     Download PDF Journal
                                     <Download className="w-4 h-4 transition-transform group-hover:translate-y-0.5" />
