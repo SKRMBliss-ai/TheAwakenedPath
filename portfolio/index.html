@@ -46,7 +46,14 @@
     </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown until the app mounts, so crawlers that do not run scripts still get the page. -->
+      <main style="max-width:640px;margin:0 auto;padding:48px 20px;font:16px/1.7 system-ui,sans-serif;color:#8a7f76">
+        <h1>Shruti and Sim: twin souls, one studio</h1>
+        <p>The two people behind Soulful Mind Studio: mindfulness practice and digital craft.</p>
+        <p><a href="/about-us">About us</a> · <a href="/">Soulful Mind Studio</a> · <a href="/mindgym">Mind Gym</a></p>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

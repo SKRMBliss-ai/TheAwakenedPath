@@ -30,6 +30,7 @@ const page = ({ url, title, description, image, body, ld }) => `<!doctype html>
 <meta property="og:url" content="${SITE}${url}">
 <meta property="og:image" content="${SITE}${image}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${SITE}${image}">
 <link rel="icon" href="/favicon.ico">
 ${ld.map((d) => `<script type="application/ld+json">${json(d)}</script>`).join('\n')}
 <style>
@@ -75,7 +76,7 @@ for (const item of items) {
     : `<img src="${image}" alt="${esc(item.title)}, guided by Sim">`;
   const others = items.filter((o) => o !== item).map((o) => `<li><a href="${BASE}/${o.slug}">${esc(o.title)}</a></li>`).join('');
   write(`${url}/index.html`, page({
-    url, title: item.title, description: item.summary, image, ld,
+    url, title: item.title, description: item.summary.length > 165 ? `${item.summary.slice(0, item.summary.lastIndexOf(' ', 160))}…` : item.summary, image, ld,
     body: `<nav><a href="${BASE}">Guided Meditation by Sim</a></nav>
 <h1>${esc(item.title)}</h1>
 <p>${esc(item.summary)}</p>
