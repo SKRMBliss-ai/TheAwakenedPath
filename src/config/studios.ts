@@ -101,3 +101,8 @@ export const studio = (key: StudioKey) => STUDIOS.find((s) => s.key === key)!;
 // characters and starts with PL). While it is empty or unreadable, the page
 // shows the latest uploads of the Soulful Mind Studio channel instead.
 export const WISDOM_PLAYLIST_ID = 'PLcKxE6SWvbt0'; // confirmed by the owner (short id is correct)
+
+// Listen → "Guided Meditation by Sim" adds new videos by itself. Paste the id of
+// a playlist (the part after `list=`) to show exactly what is in it. While this
+// is empty, it shows uploads with "prayer" or "meditation" in the title.
+export const GUIDED_PLAYLIST_ID = '';

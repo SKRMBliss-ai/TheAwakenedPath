@@ -1152,6 +1152,98 @@ exports.getWisdomVideos = onRequest({ secrets: [youtubeApiKey], cors: true }, as
     }
 });
 
+/**
+ * New prayers and meditations for Listen -> "Guided Meditation by Sim".
+ * GET ?playlistId= (optional; GUIDED_PLAYLIST_ID in src/config/studios.ts).
+ *
+ * With a readable playlist every video in it is returned. Without one, Soulful
+ * Mind Studio uploads titled "prayer" or "meditation". No scheduled job: the
+ * first visit after 24h refreshes one Firestore doc (cache/guided_videos).
+ * Title matches that have scrolled past the newest 50 uploads are kept.
+ */
+exports.getGuidedVideos = onRequest({ secrets: [youtubeApiKey], cors: true }, async (req, res) => {
+    const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+    const rawId = String(req.query.playlistId || '').trim();
+    const playlistId = /^[A-Za-z0-9_-]{10,64}$/.test(rawId) ? rawId : '';
+    const cacheRef = db.collection('cache').doc('guided_videos');
+    const sendOk = (videos) => {
+        res.set('Cache-Control', 'public, max-age=3600, s-maxage=21600');
+        return res.json({ videos });
+    };
+
+    let cached = null;
+    try {
+        const snap = await cacheRef.get();
+        if (snap.exists && (snap.data().requestedId || '') === playlistId) cached = snap.data();
+    } catch (e) {
+        console.warn('[getGuidedVideos] cache read failed:', e.message);
+    }
+    const previous = (cached && Array.isArray(cached.videos)) ? cached.videos : [];
+    const age = cached && cached.fetchedAt && cached.fetchedAt.toMillis ? Date.now() - cached.fetchedAt.toMillis() : Infinity;
+    if (age < CACHE_TTL_MS) return sendOk(previous);
+
+    try {
+        const key = youtubeApiKey.value();
+        if (!key) throw new Error('YOUTUBE_API_KEY not configured');
+        const ua = { 'User-Agent': 'MindGym/1.0' };
+        const listPlaylist = async (id) => {
+            const url = `https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&playlistId=${encodeURIComponent(id)}&maxResults=50&key=${encodeURIComponent(key)}`;
+            const data = await httpsGetJsonWithHeaders(url, ua);
+            return ((data && data.items) || []).map((it) => it && it.contentDetails && it.contentDetails.videoId).filter(Boolean);
+        };
+
+        let ids = [];
+        let fromPlaylist = false;
+        if (playlistId) {
+            try {
+                ids = await listPlaylist(playlistId);
+                fromPlaylist = ids.length > 0;
+            } catch (e) {
+                console.warn('[getGuidedVideos] playlist unreadable, matching titles:', String(e.message).slice(0, 200));
+            }
+        }
+        if (!fromPlaylist) {
+            const uploads = await resolveUploadsPlaylistId(key, '@soulfulmindstudiio', null);
+            if (!uploads) throw new Error('Could not resolve uploads playlist');
+            ids = await listPlaylist(uploads);
+        }
+        if (!ids.length) throw new Error('No playlist items returned');
+
+        const videosUrl = `https://www.googleapis.com/youtube/v3/videos?part=status,snippet,contentDetails&id=${encodeURIComponent(ids.join(','))}&key=${encodeURIComponent(key)}`;
+        const data = await httpsGetJsonWithHeaders(videosUrl, ua);
+        const all = ((data && data.items) || []).map((v) => {
+            const s = v.snippet || {};
+            const t = s.thumbnails || {};
+            return {
+                id: v.id,
+                title: s.title || '',
+                publishedAt: s.publishedAt || null,
+                durationSec: parseYouTubeDurationToSeconds(v.contentDetails && v.contentDetails.duration),
+                thumb: (t.high && t.high.url) || (t.medium && t.medium.url) || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`,
+                open: !!(v.status && v.status.privacyStatus === 'public') && (s.liveBroadcastContent || 'none') === 'none',
+            };
+        });
+        const fresh = all
+            .filter((v) => v.open && (fromPlaylist || (/\b(prayer|meditation)s?\b/i.test(v.title)
+                && !/#shorts/i.test(v.title) && !(v.durationSec > 0 && v.durationSec <= 75))))
+            .map(({ open, ...v }) => v);
+
+        // Keep earlier matches only if they are older than everything just read;
+        // a newer one that is missing now was removed or made private.
+        const oldest = Math.min(...all.map((v) => new Date(v.publishedAt || 0).getTime()));
+        const kept = fromPlaylist ? [] : previous.filter((v) => new Date(v.publishedAt || 0).getTime() < oldest);
+        const videos = [...fresh, ...kept]
+            .sort((a, b) => new Date(b.publishedAt || 0).getTime() - new Date(a.publishedAt || 0).getTime())
+            .slice(0, 100);
+
+        await cacheRef.set({ videos, requestedId: playlistId, fetchedAt: admin.firestore.FieldValue.serverTimestamp() });
+        return sendOk(videos);
+    } catch (err) {
+        console.error('[getGuidedVideos] failed:', err.message);
+        return res.json({ videos: previous });
+    }
+});
+
 async function getDailyYoutubeVideo(youtubeKey) {
     const fromFeed = await getLatestMindVideoFromFeed(youtubeKey);
     if (fromFeed) return fromFeed;

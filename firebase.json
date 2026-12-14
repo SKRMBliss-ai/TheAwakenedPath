@@ -256,6 +256,13 @@
         }
       },
       {
+        "source": "/api/guided-videos",
+        "function": {
+          "functionId": "getGuidedVideos",
+          "region": "us-central1"
+        }
+      },
+      {
         "source": "/api/wisdom-videos",
         "function": {
           "functionId": "getWisdomVideos",

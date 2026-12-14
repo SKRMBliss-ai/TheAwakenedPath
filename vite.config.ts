@@ -269,6 +269,10 @@ export default defineConfig({
           if (path.startsWith('/api/razorpay-subscription')) return '/createRazorpaySubscription';
           if (path.startsWith('/api/razorpay-order')) return '/createRazorpayOrder';
           if (path.startsWith('/api/razorpay-verify')) return '/verifyRazorpayPayment';
+          if (path.startsWith('/api/guided-videos')) {
+            const qIndex = path.indexOf('?');
+            return '/getGuidedVideos' + (qIndex >= 0 ? path.slice(qIndex) : '');
+          }
           if (path.startsWith('/api/wisdom-videos')) {
             const qIndex = path.indexOf('?');
             return '/getWisdomVideos' + (qIndex >= 0 ? path.slice(qIndex) : '');

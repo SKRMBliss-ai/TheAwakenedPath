@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, ChevronDown, Play } from 'lucide-react';
 import items from './guidedData.json';
+import { GUIDED_PLAYLIST_ID } from '../../config/studios';
 
 /**
  * Listen → Guided Meditation by Sim.
@@ -8,10 +9,36 @@ import items from './guidedData.json';
  * All content lives in guidedData.json. To publish one: paste its YouTube id into
  * `youtubeId` and the upload day (YYYY-MM-DD) into `uploadDate`, then run
  * `node scripts/gen-guided-pages.mjs` so the public pages match.
+ *
+ * New videos also appear by themselves (getGuidedVideos, refreshed daily): one
+ * whose title contains an item's `match` fills that "coming soon" card, the
+ * rest are added after the items with their YouTube thumbnail.
  */
-type Item = (typeof items)[number];
+type Data = (typeof items)[number];
+type Item = Pick<Data, 'slug' | 'title' | 'youtubeId' | 'length'>
+  & Partial<Pick<Data, 'summary' | 'chapters' | 'questions' | 'transcript'>>
+  & { cover: string };
+interface Video { id: string; title: string; durationSec?: number; thumb: string }
 
-const cover = (item: Item) => `/guided-meditation/covers/${item.slug}.jpg`;
+const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ');
+const clock = (sec?: number) => (sec ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : '');
+
+function merge(videos: Video[]): Item[] {
+  const used = new Set(items.map(item => item.youtubeId).filter(Boolean));
+  const own: Item[] = items.map(item => {
+    let youtubeId = item.youtubeId;
+    const match = 'match' in item ? item.match : undefined;
+    if (!youtubeId && match) {
+      const found = videos.find(v => !used.has(v.id) && plain(v.title).includes(match));
+      if (found) { youtubeId = found.id; used.add(found.id); }
+    }
+    return { ...item, youtubeId, cover: `/guided-meditation/covers/${item.slug}.jpg` };
+  });
+  const added = videos
+    .filter(v => !used.has(v.id) && !items.some(item => plain(v.title).includes(plain(item.title))))
+    .map(v => ({ slug: v.id, title: v.title, youtubeId: v.id, length: clock(v.durationSec), cover: v.thumb }));
+  return [...own, ...added];
+}
 const seconds = (at: string) => at.split(':').reduce((total, part) => total * 60 + Number(part), 0);
 
 function Fold({ title, children }: { title: string; children: React.ReactNode }) {
@@ -47,7 +74,7 @@ function Player({ item, onBack }: { item: Item; onBack: () => void }) {
           />
         ) : (
           <>
-            <img src={cover(item)} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={item.cover} alt="" className="absolute inset-0 h-full w-full object-cover" />
             {item.youtubeId ? (
               <button type="button" onClick={() => setStart(0)} aria-label={`Play ${item.title}`} className="absolute inset-0 flex items-center justify-center bg-black/10">
                 <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/95 shadow-lg"><Play size={26} className="ml-1 text-[#2b2a2e]" fill="currentColor" /></span>
@@ -60,10 +87,15 @@ function Player({ item, onBack }: { item: Item; onBack: () => void }) {
       </div>
 
       <h2 className="mt-6 font-serif text-3xl text-[var(--text-primary)]">{item.title}</h2>
-      <p className="mt-2 text-[15px] leading-relaxed text-[var(--text-secondary)]">{item.summary}</p>
+      {item.summary && <p className="mt-2 text-[15px] leading-relaxed text-[var(--text-secondary)]">{item.summary}</p>}
+      {!item.summary && (
+        <a href={`https://www.youtube.com/watch?v=${item.youtubeId}`} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-[44px] items-center rounded-full border border-[var(--border-subtle)] px-5 text-[14px] font-semibold text-[var(--text-primary)]">
+          Open on YouTube
+        </a>
+      )}
 
       <div className="mt-6 space-y-3">
-        {item.youtubeId && (
+        {item.youtubeId && item.chapters && (
           <Fold title="Chapters">
             <ul>
               {item.chapters.map(chapter => (
@@ -76,15 +108,15 @@ function Player({ item, onBack }: { item: Item; onBack: () => void }) {
             </ul>
           </Fold>
         )}
-        <Fold title="Read the prayer"><p>{item.transcript}</p></Fold>
-        <Fold title="Common questions">
+        {item.transcript && <Fold title="Read the prayer"><p>{item.transcript}</p></Fold>}
+        {item.questions && <Fold title="Common questions">
           {item.questions.map(({ q, a }) => (
             <div key={q} className="mb-4 last:mb-0">
               <p className="font-semibold text-[var(--text-primary)]">{q}</p>
               <p>{a}</p>
             </div>
           ))}
-        </Fold>
+        </Fold>}
       </div>
     </div>
   );
@@ -92,6 +124,14 @@ function Player({ item, onBack }: { item: Item; onBack: () => void }) {
 
 export function GuidedBySim() {
   const [open, setOpen] = useState<Item | null>(null);
+  const [videos, setVideos] = useState<Video[]>([]);
+  // If this fails the three prayers above still show, so there is no error state.
+  useEffect(() => {
+    fetch(`/api/guided-videos?playlistId=${encodeURIComponent(GUIDED_PLAYLIST_ID)}`)
+      .then(r => r.json())
+      .then(data => { if (Array.isArray(data?.videos)) setVideos(data.videos); })
+      .catch(() => {});
+  }, []);
   if (open) return <Player item={open} onBack={() => setOpen(null)} />;
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
@@ -99,12 +139,12 @@ export function GuidedBySim() {
       <h1 className="mt-2 font-serif text-4xl text-[var(--text-primary)]">Guided Meditation by Sim</h1>
       <p className="mt-2 text-[15px] text-[var(--text-secondary)]">Short guided prayers for the morning, the evening and the moments you need direction.</p>
       <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map(item => (
+        {merge(videos).map(item => (
           <button key={item.slug} type="button" onClick={() => setOpen(item)} className="overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-left transition-transform hover:-translate-y-1">
-            <img src={cover(item)} alt="" loading="lazy" className="aspect-video w-full object-cover" />
+            <img src={item.cover} alt="" loading="lazy" className="aspect-video w-full object-cover" />
             <span className="block p-5">
               <span className="block font-serif text-xl leading-snug text-[var(--text-primary)]">{item.title}</span>
-              <span className="mt-2 block text-[13px] text-[var(--text-muted)]">{item.length} min{item.youtubeId ? '' : ' · coming soon'}</span>
+              <span className="mt-2 block text-[13px] text-[var(--text-muted)]">{[item.length && `${item.length} min`, !item.youtubeId && 'coming soon'].filter(Boolean).join(' · ')}</span>
             </span>
           </button>
         ))}
