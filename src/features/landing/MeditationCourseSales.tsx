@@ -33,6 +33,7 @@ const IMG = '/SoulfulStudios/Meditation';
 // The one buy button and the price lines under it (all from the catalogue).
 // The pale plum also seen behind the small icons.
 const LAVENDER = '#E2DDE7';
+const MAUVE = '#A498A7';
 
 const BUY = {
   label: 'Buy the course',
@@ -146,7 +147,7 @@ export default function MeditationCourseSales() {
 
   return (
     <div style={{ background: pageBg, color: ink, fontFamily: SANS, minHeight: '100vh', position: 'relative', overflowX: 'hidden',
-      ...({ '--ink': ink, '--sub': inkSub, '--card': cardBg, '--solid': isDark ? '#17121f' : '#FFFFFF', '--line': borderC, '--face': isDark ? cardBg : LAVENDER, '--accent': accent, '--on-accent': isDark ? '#1a1410' : '#fff' } as React.CSSProperties) }}>
+      ...({ '--ink': ink, '--sub': inkSub, '--card': cardBg, '--solid': isDark ? '#17121f' : '#FFFFFF', '--line': borderC, '--face': isDark ? cardBg : MAUVE, '--face-ink': isDark ? accent : '#241E24', '--accent': accent, '--on-accent': isDark ? '#1a1410' : '#fff' } as React.CSSProperties) }}>
       <SiteBackdrop />
       <style>{`
         .mcs-cta:hover { filter: brightness(1.08); transform: translateY(-1px); }
@@ -341,7 +342,7 @@ export default function MeditationCourseSales() {
         <section style={{ ...shell, padding: `${sectionPad} clamp(20px, 5vw, 48px)` }}>
           <div className="mcs-grid" style={{ alignItems: 'center', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 36 }}>
             <img src="/marketing/sim.webp" width={860} height={900} loading="lazy" decoding="async" alt="Sim Katyal, who teaches the Meditation Course"
-              style={{ width: '100%', maxWidth: 360, height: 'auto', background: isDark ? LAVENDER : '#A498A7', borderRadius: 28, border: `1px solid ${borderC}`, margin: '0 auto' }} />
+              style={{ width: '100%', maxWidth: 360, height: 'auto', background: isDark ? LAVENDER : MAUVE, borderRadius: 28, border: `1px solid ${borderC}`, margin: '0 auto' }} />
             <div>
               <p style={eyebrow}>Your teacher</p>
               <h2 style={h2}>Sim Katyal</h2>

@@ -218,7 +218,7 @@ export const VISUALS_CSS = `
   .mcv-flip.on { transform: rotateY(180deg); }
   .mcv-flip:focus-visible { outline: 2px solid var(--accent); border-radius: 24px; }
   .mcv-face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px 14px; min-height: 230px; text-align: center; }
-  .mcv-front { background: var(--face); }
+  .mcv-front { background: var(--face); color: var(--face-ink); --accent: var(--face-ink); }
   .mcv-face svg { width: 84px; height: 84px; color: var(--accent); }
   .mcv-face .mcv-level { display: flex; flex-direction: column; gap: 4px; align-items: center; }
   .mcv-level b { color: var(--ink); font-size: 17px; }

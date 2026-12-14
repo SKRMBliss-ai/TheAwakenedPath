@@ -286,7 +286,7 @@ export default function SoulfulHome() {
 
           {/* 9. Free things to try: the Mind guides, or mantras / music previews */}
           <div id="tools">
-            {studio === 'mind' && <div style={{ padding: '0 16px' }}><BreathworkCard /></div>}
+            {studio === 'mind' && <div style={{ padding: '24px 24px 0' }}><BreathworkCard palette={palette} /></div>}
             {studio === 'mind' ? <FreeGuides palette={palette} /> : <StudioTryFree palette={palette} studio={studio} />}
           </div>
 
