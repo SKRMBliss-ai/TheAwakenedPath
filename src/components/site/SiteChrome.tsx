@@ -444,6 +444,7 @@ export function studioCols(): { title: string; items: NavLink[] }[] {
       title: 'Help',
       items: [
         { label: 'About us', href: '/about-us' },
+        { label: 'Blog', href: '/blog' },
         { label: 'connect@skrmblissai.in', href: 'mailto:connect@skrmblissai.in' },
         { label: 'WhatsApp +91 82175 81238', href: WHATSAPP_URL },
         { label: 'Privacy', href: '/policies#privacy' },

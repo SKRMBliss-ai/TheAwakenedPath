@@ -3955,7 +3955,7 @@ function weeklyPickCards(picks, click) {
           <a href="${click(`https://www.youtube.com/watch?v=${p.videoId}`)}"><img src="https://i.ytimg.com/vi/${p.videoId}/hqdefault.jpg" alt="${escHtml(p.title)}" style="display:block;width:100%;border-radius:10px;" /></a>
           <p style="font-size:14px;line-height:2.1;margin:14px 0 0;">
             <a href="${click(p.page)}" style="${link}">${pageLabel[p.studio] || 'Explore'} &rarr;</a> &nbsp;&middot;&nbsp;
-            <a href="${click(p.post)}" style="${link}">Read on the blog</a> &nbsp;&middot;&nbsp;
+            <a href="${click(p.post)}" style="${link}">Read the article</a> &nbsp;&middot;&nbsp;
             <a href="${click(p.subscribe)}" style="${link}">Subscribe</a>
           </p>
         </div>
@@ -4020,6 +4020,10 @@ function buildWeeklyEssayHtml(essay, userId, trackEmail, blastId, latest = null,
         <p style="font-size:16px;line-height:1.85;color:#2E261C;margin:0 0 30px;font-family:Georgia,serif;">If that sounds familiar, here's what's usually happening.</p>
         ${points}
       </td></tr>
+
+      ${picks.some((p) => p.studio === 'mind' || p.studio === 'mantras') ? '' : `<tr><td style="padding:0 48px 20px;text-align:center;">
+        <a href="${click('https://www.skrmblissai.in/blog')}" style="color:#8B6A1A;text-decoration:none;font-weight:600;">Read the blog &rarr;</a>
+      </td></tr>`}
 
       ${picks.length ? weeklyPickCards(picks, click) : `<tr><td style="padding:0 48px 24px;">
         <hr style="border:none;border-top:1px solid rgba(184,151,58,0.25);margin:0 0 22px;" />

@@ -170,7 +170,23 @@ const crumbs = (trail) => ({
 });
 const ORG = { '@type': 'Organization', name: 'Soulful Mind Studio', url: SITE, logo: `${SITE}/pwa-512x512.png` };
 
-function page({ url, title, description, image, schema, body, published }) {
+/** Share row: plain links and a few lines of script, nothing third-party. */
+function shareBar(url, title) {
+  const full = `${SITE}${url}`;
+  const u = encodeURIComponent(full);
+  const t = encodeURIComponent(title);
+  return `<div class="share">
+<span>Share:</span>
+<button type="button" data-native hidden onclick="navigator.share({title:document.title,url:'${full}'}).catch(function(){})">Share</button>
+<a href="https://wa.me/?text=${t}%20${u}" target="_blank" rel="noopener">WhatsApp</a>
+<a href="https://www.facebook.com/sharer/sharer.php?u=${u}" target="_blank" rel="noopener">Facebook</a>
+<a href="https://twitter.com/intent/tweet?text=${t}&amp;url=${u}" target="_blank" rel="noopener">X</a>
+<button type="button" onclick="var b=this;navigator.clipboard.writeText('${full}').then(function(){b.textContent='Copied'})">Copy link</button>
+</div>
+<script>if(navigator.share)document.querySelector('[data-native]').hidden=false</script>`;
+}
+
+function page({ url, title, description, image, schema, body, published, share }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -190,11 +206,12 @@ ${published ? `<meta property="article:published_time" content="${published}">` 
 <meta property="og:url" content="${SITE}${url}">
 <meta property="og:image" content="${image || `${SITE}/pwa-512x512.png`}">
 ${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>` : ''}
-<style>body{margin:0;background:#F6F2EA;color:#2E261C;font:17px/1.75 Georgia,serif}main{max-width:680px;margin:0 auto;padding:24px 18px 48px}a{color:#8B6A1A}h1{font-size:28px;line-height:1.3;font-weight:normal}h2{font-size:20px}iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px}nav,footer{font-size:14px}footer{border-top:1px solid #d9cba6;margin-top:36px;padding-top:16px}</style>
+<style>body{margin:0;background:#F6F2EA;color:#2E261C;font:17px/1.75 Georgia,serif}main{max-width:680px;margin:0 auto;padding:24px 18px 48px}a{color:#8B6A1A}h1{font-size:28px;line-height:1.3;font-weight:normal}h2{font-size:20px}iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px}nav,footer{font-size:14px}footer{border-top:1px solid #d9cba6;margin-top:36px;padding-top:16px}.share{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:28px;font-size:15px}.share a,.share button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 14px;border:1px solid #b8973a;border-radius:999px;background:transparent;color:inherit;font:inherit;text-decoration:none;cursor:pointer}.share [hidden]{display:none}@media(prefers-color-scheme:dark){body{background:#17130d;color:#f1e9da}a{color:#e6c57d}footer{border-color:#4a3f28}}</style>
 </head>
 <body><main>
 <nav><a href="/">Home</a> · <a href="/blog">Blog</a></nav>
 ${body}
+${share ? shareBar(url, share) : ''}
 <footer>
 <p>Subscribe on YouTube: ${Object.values(STUDIOS).map((s) => `<a href="${subscribe(s)}">${s.name}</a>`).join(' · ')}</p>
 </footer>
@@ -234,7 +251,7 @@ for (const p of posts) {
   const graph = [article, crumbs([['Blog', '/blog'], [s.name, `/blog/${p.studio}`], [p.title, url]])];
   if (faqs.length) graph.push({ '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
   write(at('public/blog', p.studio, p.slug, 'index.html'), page({
-    url, title: cut(p.title, 60), description: describe(p), image: p.videoId && thumb(p.videoId), published: p.date,
+    share: p.title, url, title: cut(p.title, 60), description: describe(p), image: p.videoId && thumb(p.videoId), published: p.date,
     schema: { '@context': 'https://schema.org', '@graph': graph }, body: [body, faqHtml, more].filter(Boolean).join('\n'),
   }));
 }
@@ -248,7 +265,7 @@ for (const [key, s] of Object.entries(STUDIOS)) {
   }));
 }
 write(at('public/blog/index.html'), page({
-  url: '/blog', title: 'Blog | Soulful Studios', description: 'Weekly posts from the Soulful Mind, Mantras and Meditation studios.',
+  share: 'Soulful Studios blog', url: '/blog', title: 'Blog | Soulful Studios', description: 'Weekly posts from the Soulful Mind, Mantras and Meditation studios.',
   body: `<h1>Blog</h1>\n${Object.entries(STUDIOS).map(([key, s]) => `<h2><a href="/blog/${key}">${s.name}</a></h2>\n${list(posts.filter((p) => p.studio === key).slice(0, 10))}`).join('\n')}`,
 }));
 
