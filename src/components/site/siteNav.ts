@@ -38,6 +38,7 @@ export function siteNav({ home = false }: { home?: boolean } = {}): NavLink[] {
       secondary: true,
       subItems: [
         { label: 'Free guides', sub: 'Articles and tools', href: `${base}#tools` },
+        { label: 'Blog', sub: 'Weekly posts', href: '/blog' },
         { label: 'Videos', sub: 'Watch on YouTube', href: `${base}#videos` },
         { label: 'About us', sub: 'Our story', href: '/about-us' },
       ],

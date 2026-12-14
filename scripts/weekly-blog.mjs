@@ -161,13 +161,16 @@ const urlOf = (p) => `/blog/${p.studio}/${p.slug}`;
 const essays = readJson(at('content/blog/essays.json'));
 const thumb = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 
-function describe(p) {
-  const s = STUDIOS[p.studio];
-  const lead = (p.body || '').replace(/\s+/g, ' ').trim().slice(0, 110);
-  return `${p.title.slice(0, 80)} (${s.name}, ${p.date}). ${lead}`.trim();
-}
+/** Cut at a word boundary. */
+const cut = (text, max) => (text.length <= max ? text : `${text.slice(0, max - 1).replace(/\s+\S*$/, '')}…`);
+const describe = (p) => cut((p.body || p.title).replace(/\*\*|\s+/g, (m) => (m === '**' ? '' : ' ')).trim(), 155);
+const crumbs = (trail) => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: trail.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${url}` })),
+});
+const ORG = { '@type': 'Organization', name: 'Soulful Mind Studio', url: SITE, logo: `${SITE}/pwa-512x512.png` };
 
-function page({ url, title, description, image, schema, body }) {
+function page({ url, title, description, image, schema, body, published }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -176,6 +179,12 @@ function page({ url, title, description, image, schema, body }) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${SITE}${url}">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<link rel="alternate" type="application/rss+xml" title="Soulful Studios blog" href="${SITE}/blog/feed.xml">
+<meta property="og:type" content="${published ? 'article' : 'website'}">
+<meta property="og:site_name" content="Soulful Mind Studio">
+${published ? `<meta property="article:published_time" content="${published}">` : ''}
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${SITE}${url}">
@@ -211,18 +220,30 @@ for (const p of posts) {
     // Wording taken from the kids page's own description.
     p.studio === 'mind' ? '<p>Kids Mind Gym helps children ages 3 to 12 practise noticing feelings, calming down and making kind choices through games, stories and a daily diary. <a href="/tiny-kids-transformations">See Kids Mind Gym</a></p>' : '',
   ].filter(Boolean).join('\n');
-  const posting = {
-    '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title.slice(0, 110), datePublished: p.date,
+  // Questions answered only with text already on the mantra page.
+  const faqs = m ? [[`What does ${m.name} mean?`, m.meaning], [`When is ${m.name} chanted?`, m.when]] : [];
+  const faqHtml = faqs.map(([q, a]) => `<h2>${esc(q)}</h2>\n<p>${esc(a)}</p>`).join('\n');
+  const related = posts.filter((o) => o !== p && o.studio === p.studio).slice(0, 3);
+  const more = related.length ? `<h2>More from ${s.name}</h2>\n<ul>${related.map((o) => `<li><a href="${urlOf(o)}">${esc(o.title)}</a></li>`).join('')}</ul>` : '';
+  const article = {
+    '@type': 'BlogPosting', headline: cut(p.title, 110), description: describe(p), datePublished: p.date, dateModified: p.date,
+    inLanguage: 'en', publisher: ORG, image: p.videoId ? thumb(p.videoId) : `${SITE}/pwa-512x512.png`,
     author: s.author || { '@type': 'Organization', name: s.name }, mainEntityOfPage: `${SITE}${url}`,
     ...(p.videoId && p.uploaded ? { video: { '@type': 'VideoObject', name: p.title, description: describe(p), thumbnailUrl: thumb(p.videoId), uploadDate: p.uploaded, embedUrl: `https://www.youtube.com/embed/${p.videoId}` } } : {}),
   };
-  write(at('public/blog', p.studio, p.slug, 'index.html'), page({ url, title: `${p.title.slice(0, 70)} | ${s.name}`, description: describe(p), image: p.videoId && thumb(p.videoId), schema: posting, body }));
+  const graph = [article, crumbs([['Blog', '/blog'], [s.name, `/blog/${p.studio}`], [p.title, url]])];
+  if (faqs.length) graph.push({ '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+  write(at('public/blog', p.studio, p.slug, 'index.html'), page({
+    url, title: cut(p.title, 60), description: describe(p), image: p.videoId && thumb(p.videoId), published: p.date,
+    schema: { '@context': 'https://schema.org', '@graph': graph }, body: [body, faqHtml, more].filter(Boolean).join('\n'),
+  }));
 }
 
 const list = (items) => `<ul>\n${items.map((p) => `<li><a href="${urlOf(p)}">${esc(p.title)}</a> <small>${p.date}</small></li>`).join('\n')}\n</ul>`;
 for (const [key, s] of Object.entries(STUDIOS)) {
   write(at('public/blog', key, 'index.html'), page({
     url: `/blog/${key}`, title: `${s.name} blog`, description: `${s.name} blog. ${s.about}`,
+    schema: { '@context': 'https://schema.org', '@type': 'Blog', name: `${s.name} blog`, url: `${SITE}/blog/${key}`, publisher: ORG },
     body: `<h1>${s.name}</h1>\n<p>${esc(s.about)}</p>\n${list(posts.filter((p) => p.studio === key))}`,
   }));
 }
@@ -230,6 +251,12 @@ write(at('public/blog/index.html'), page({
   url: '/blog', title: 'Blog | Soulful Studios', description: 'Weekly posts from the Soulful Mind, Mantras and Meditation studios.',
   body: `<h1>Blog</h1>\n${Object.entries(STUDIOS).map(([key, s]) => `<h2><a href="/blog/${key}">${s.name}</a></h2>\n${list(posts.filter((p) => p.studio === key).slice(0, 10))}`).join('\n')}`,
 }));
+
+write(at('public/blog/feed.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Soulful Studios blog</title><link>${SITE}/blog</link><description>Weekly posts from the Soulful Mind, Mantras and Meditation studios.</description>
+${posts.slice(0, 30).map((p) => `<item><title>${esc(p.title)}</title><link>${SITE}${urlOf(p)}</link><guid>${SITE}${urlOf(p)}</guid><pubDate>${new Date(`${p.date}T00:00:00Z`).toUTCString()}</pubDate><description>${esc(describe(p))}</description></item>`).join('\n')}
+</channel></rss>
+`);
 
 // The email reads this. Left alone when nothing new was published, so a second
 // run in the same week does not empty it; the email ignores it once it is stale.

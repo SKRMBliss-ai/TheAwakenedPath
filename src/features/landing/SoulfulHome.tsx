@@ -967,7 +967,7 @@ export default function SoulfulHome() {
           </details>
         ))}
         <p style={{ margin: '20px 0 0', fontSize: 14.5, color: INK2, textAlign: 'center' }}>
-          {[['/meditation-course', 'The Meditation Course'], ['/mantras', 'Mantra library'], ['/meditation-music', 'Meditation music'], ['/guided-meditation', 'Guided meditations'], ['/breathwork', 'Breathing timer'], ['/guides', 'Guides']].map(([href, label]) => (
+          {[['/meditation-course', 'The Meditation Course'], ['/mantras', 'Mantra library'], ['/meditation-music', 'Meditation music'], ['/guided-meditation', 'Guided meditations'], ['/breathwork', 'Breathing timer'], ['/guides', 'Guides'], ['/blog', 'Blog']].map(([href, label]) => (
             <a key={href} href={href} style={{ display: 'inline-block', margin: '0 10px 8px', color: INK, textDecoration: 'underline' }}>{label}</a>
           ))}
         </p>
