@@ -201,7 +201,7 @@ export const LESSONS: Lesson[] = [
     kicker: 'Episode 5 · Part 2 — See Your Masks',
     title: 'The Mask of Achievement & Approval (Part 2)',
     desc: 'Understanding why we construct ego masks to seek approval and how to stop performing for validation.',
-    videoId: 'fxD_lNCSGCs',
+    videoId: 'F425SnGwges',
     week: 0,
   },
   {
