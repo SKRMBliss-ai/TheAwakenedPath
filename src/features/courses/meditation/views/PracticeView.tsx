@@ -115,7 +115,7 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
     if (res) { cue('good'); setEvent(res.event); setStage('result'); setNote(''); }
   };
 
-  /** Straight into the practice, with the app counting aloud on countdown levels if chosen. */
+  /** Straight into the practice, with the app counting along on countdown levels if chosen. */
   const start = () => {
     unlockAudio(); setErr(null); setSaved(null);
     if (isCount && aloud) { setLive(true); return; }
@@ -198,7 +198,7 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
             <li><Check size={18} aria-hidden="true" /> Hands face down on your knees. Eyes closed.</li>
           </ul>
           {isCount && (
-            <label className="mc-res__check"><input type="checkbox" checked={aloud} onChange={(e) => setAloud(e.target.checked)} /> Count aloud with me</label>
+            <label className="mc-res__check"><input type="checkbox" checked={aloud} onChange={(e) => setAloud(e.target.checked)} /> Count with me, with a soft bell</label>
           )}
           <div className="mc-practice__actions">
             <button className="mc-btn mc-btn--block mc-btn--xl" onClick={() => { unlockAudio(); setErr(null); setStage('relax'); }} disabled={busy}><Wind size={20} aria-hidden="true" /> Breathe and relax</button>

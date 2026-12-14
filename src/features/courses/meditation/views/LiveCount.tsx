@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, RotateCcw, Square, Volume2, VolumeX } from 'lucide-react';
 import { progressNow } from '../helpers';
-import { cue } from '../cues';
+import { cue, setSoundOn, soundOn } from '../cues';
 import type { ActionName, ActionResult, HistoryEvent, ItemSummary, Snapshot } from '../types';
 
 // Live guided counting for Exercises 1 to 3: the app counts down at a steady pace
-// (on screen, and aloud with the browser's own voice, which is free) and stops a few
+// (on screen, with a soft bell on each number) and stops a few
 // numbers before the end. You carry on silently, then answer: clean, or a thought came.
 // Every round still goes through the same server actions as the plain timer
 // (startRound / completeRound / reset), so unlocks are exactly as honest as before.
@@ -19,16 +19,6 @@ export const stepOf = (it: Pick<ItemSummary, 'number'>) => Math.min(3, Math.max(
 
 type Phase = 'counting' | 'waiting' | 'between';
 
-function speak(text: string, on: boolean) {
-  if (!on) return;
-  try {
-    const u = new SpeechSynthesisUtterance(text);
-    u.rate = 0.95; u.volume = 0.9;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(u);
-  } catch { /* the voice is optional */ }
-}
-
 export function LiveCount({ snap, it, clockOffset, run, onExit }: {
   snap: Snapshot;
   it: ItemSummary;
@@ -41,7 +31,7 @@ export function LiveCount({ snap, it, clockOffset, run, onExit }: {
   const [phase, setPhase] = useState<Phase>('counting');
   const [n, setN] = useState(START);
   const [round, setRound] = useState(1);
-  const [voice, setVoice] = useState(true);
+  const [sound, setSound] = useState(soundOn);
   const [tempo, setTempo] = useState(1);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -50,10 +40,8 @@ export function LiveCount({ snap, it, clockOffset, run, onExit }: {
   const [wait, setWait] = useState(0);
   const lastEvent = useRef<HistoryEvent | null>(null);
   const startedAt = useRef<number | null>(null);
-  const voiceRef = useRef(voice);
-  useEffect(() => { voiceRef.current = voice; }, [voice]);
   const alive = useRef(true);
-  useEffect(() => { alive.current = true; return () => { alive.current = false; try { window.speechSynthesis.cancel(); } catch { /* ok */ } }; }, []);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
 
   const call = useCallback(async (a: ActionName) => {
     setBusy(true); setErr(null);
@@ -67,7 +55,7 @@ export function LiveCount({ snap, it, clockOffset, run, onExit }: {
     if (!res || !alive.current) return;
     startedAt.current = res.snapshot.active?.startedAt ?? null;
     setN(START); setMsg(null); setPhase('counting'); setStarted(true);
-    speak(String(START), voiceRef.current);
+    cue('count');
   }, [call]);
 
   // Start round 1 as soon as live mode opens.
@@ -79,10 +67,10 @@ export function LiveCount({ snap, it, clockOffset, run, onExit }: {
     const t = setTimeout(() => {
       const next = n - step;
       if (next < STOP_AT) {
-        setPhase('waiting'); speak('Carry on silently to zero, then tell me.', voiceRef.current);
+        setPhase('waiting'); cue('turn');
         return;
       }
-      setN(next); speak(String(next), voiceRef.current);
+      setN(next); cue('count');
     }, TEMPOS[tempo].ms);
     return () => clearTimeout(t);
   }, [phase, n, step, tempo, started]);
@@ -113,7 +101,6 @@ export function LiveCount({ snap, it, clockOffset, run, onExit }: {
     lastEvent.current = res.event;
     cue('reset');
     setMsg(`That thought was noticed, and that is the skill. Round ${round + 1} is starting.`);
-    speak(`Round ${round + 1} is starting.`, voiceRef.current);
     setPhase('between');
   };
   const stop = async () => {
@@ -132,8 +119,8 @@ export function LiveCount({ snap, it, clockOffset, run, onExit }: {
     <div className="mc-live" role="region" aria-label="Live counting session">
       <div className="mc-live__bar">
         <span className="mc-kicker">Round {round} · {now} / {need} in a row</span>
-        <button className="mc-btn mc-btn--ghost mc-btn--sm" onClick={() => setVoice((v) => !v)} aria-pressed={voice} aria-label={voice ? 'Turn the voice off' : 'Turn the voice on'}>
-          {voice ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />} {voice ? 'Voice on' : 'Voice off'}
+        <button className="mc-btn mc-btn--ghost mc-btn--sm" onClick={() => { setSoundOn(!sound); setSound(!sound); }} aria-pressed={sound} aria-label={sound ? 'Turn the sound off' : 'Turn the sound on'}>
+          {sound ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />} {sound ? 'Sound on' : 'Sound off'}
         </button>
       </div>
 

@@ -1,17 +1,29 @@
-// Sound, vibration and voice cues so practice can be followed with eyes closed.
+// Soft bell and vibration cues so practice can be followed with eyes closed.
 // Every one is optional: a browser that lacks it stays silent.
 
 let ctx: AudioContext | null = null;
 
-function tone(freq: number, at: number, dur: number, peak: number) {
-  if (!ctx) return;
-  const o = ctx.createOscillator(); const g = ctx.createGain();
+const KEY = 'mc-sound';
+export function soundOn() {
+  try { return localStorage.getItem(KEY) !== '0'; } catch { return true; }
+}
+export function setSoundOn(on: boolean) {
+  try { localStorage.setItem(KEY, on ? '1' : '0'); } catch { /* optional */ }
+}
+
+/** A small singing bowl: two sine partials, a soft attack and a long fade. */
+function bell(freq: number, at: number, dur: number, peak: number) {
+  if (!ctx || !soundOn()) return;
   const t = ctx.currentTime + at;
-  o.type = 'sine'; o.frequency.value = freq;
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(peak, t + 0.05);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur + 0.05);
+  [[1, 1], [2.76, 0.18]].forEach(([ratio, level]) => {
+    const o = ctx!.createOscillator(); const g = ctx!.createGain();
+    o.type = 'sine'; o.frequency.value = freq * ratio;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(peak * level, t + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur / ratio);
+    g.gain.linearRampToValueAtTime(0, t + dur / ratio + 0.03);
+    o.connect(g).connect(ctx!.destination); o.start(t); o.stop(t + dur / ratio + 0.05);
+  });
 }
 
 /** Call from a tap, so later cues are allowed to play. */
@@ -27,23 +39,13 @@ function buzz(pattern: number | number[]) {
   try { navigator.vibrate?.(pattern); } catch { /* optional */ }
 }
 
-export function cue(kind: 'step' | 'reset' | 'good' | 'end') {
+export function cue(kind: 'count' | 'step' | 'turn' | 'reset' | 'good' | 'end') {
   unlockAudio();
-  if (kind === 'step') { tone(440, 0, 0.5, 0.08); buzz(60); }
-  if (kind === 'reset') { tone(220, 0, 0.7, 0.16); buzz(250); }
-  if (kind === 'good') { tone(528, 0, 0.6, 0.14); tone(660, 0.18, 0.8, 0.12); buzz([60, 60, 60]); }
-  if (kind === 'end') { tone(528, 0, 2.6, 0.18); buzz([180, 90, 180]); }
-}
-
-export function say(text: string) {
-  try {
-    const u = new SpeechSynthesisUtterance(text);
-    u.rate = 0.85; u.volume = 0.9;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(u);
-  } catch { /* the voice is optional */ }
-}
-
-export function hush() {
-  try { window.speechSynthesis.cancel(); } catch { /* ok */ }
+  // Shorter than the quickest counting pace (750ms), so bells never pile up.
+  if (kind === 'count') bell(528, 0, 0.65, 0.05);
+  if (kind === 'step') { bell(440, 0, 1.6, 0.07); buzz(60); }
+  if (kind === 'turn') { bell(440, 0, 1.4, 0.07); bell(528, 0.35, 1.6, 0.07); buzz(60); }
+  if (kind === 'reset') { bell(264, 0, 1.6, 0.1); buzz(250); }
+  if (kind === 'good') { bell(528, 0, 1.2, 0.09); bell(660, 0.22, 1.4, 0.08); buzz([60, 60, 60]); }
+  if (kind === 'end') { bell(528, 0, 3.2, 0.12); buzz([180, 90, 180]); }
 }
