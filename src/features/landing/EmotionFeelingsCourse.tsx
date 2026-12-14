@@ -22,6 +22,7 @@ import KidsChallengeCrossSell from './components/KidsChallengeCrossSell';
 import HeroMark from '../../components/site/HeroMark';
 import BodyMapShowcase from './components/BodyMapShowcase';
 import CheckoutPage from './components/CheckoutPage';
+import SneakPeekVideo, { PART7 } from '../courses/SneakPeekVideo';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Emotion & Feelings Course Page — /feelingsandemotioncourse
@@ -756,6 +757,16 @@ export default function EmotionFeelingsCourse() {
           embedUrl: 'https://www.youtube.com/embed/fTrY9KMLhAo',
           uploadDate: '2026-01-01T00:00:00Z',
         },
+        {
+          '@type': 'VideoObject',
+          '@id': 'https://www.skrmblissai.in/feelingsandemotioncourse/#video-part7',
+          name: PART7.title,
+          description: PART7.title,
+          thumbnailUrl: `https://i.ytimg.com/vi/${PART7.videoId}/hqdefault.jpg`,
+          embedUrl: `https://www.youtube-nocookie.com/embed/${PART7.videoId}`,
+          uploadDate: PART7.uploadDate,
+          duration: PART7.duration,
+        },
       ],
     },
   });
@@ -1296,6 +1307,35 @@ export default function EmotionFeelingsCourse() {
 
       {/* Section Divider */}
       <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
+
+      {/* Sneak peek — Part 7 */}
+      <section
+        id="sneak-peek"
+        style={{ padding: 'clamp(56px, 8vw, 96px) clamp(24px, 6vw, 96px)', position: 'relative', zIndex: 2, textAlign: 'center' }}
+      >
+        <style>{`
+          .efc-peek-veil{position:fixed;inset:0;z-index:-1;pointer-events:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .35s}
+          @media (hover:hover){#sneak-peek:has(.efc-peek-card:hover,.efc-peek-card:focus-within) .efc-peek-veil{opacity:1}}
+          @media (hover:none){.efc-peek-veil{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:1}}
+        `}</style>
+        <div className="efc-peek-veil" aria-hidden="true" />
+        <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(30px, 4vw, 48px)', fontWeight: 400, color: ink, margin: '0 0 10px' }}>
+          Sneak peek: Part 7
+        </h2>
+        <p style={{ fontFamily: SANS, fontSize: 15, color: inkSub, margin: '0 auto 28px', maxWidth: 640 }}>
+          Why you take it out on the wrong person: projection, explained.
+        </p>
+        <div className="efc-peek-card" style={{ maxWidth: 820, margin: '0 auto 28px' }}>
+          <SneakPeekVideo />
+        </div>
+        <button
+          type="button"
+          onClick={() => openCheckout()}
+          style={{ fontFamily: SANS, fontSize: 14, fontWeight: 800, padding: '14px 32px', borderRadius: 999, border: 0, background: '#4A3260', color: '#fff', cursor: 'pointer' }}
+        >
+          Join the Course
+        </button>
+      </section>
 
 
 

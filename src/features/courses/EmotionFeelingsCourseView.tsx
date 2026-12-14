@@ -8,6 +8,7 @@ import { useCourseTracking } from '../../hooks/useCourseTracking';
 import { useRazorpay } from '../../hooks/useRazorpay';
 import { VoiceService } from '../../services/voiceService';
 import { usePageSeo } from '../../lib/seo';
+import SneakPeekVideo, { PART7 } from './SneakPeekVideo';
 
 // Charge currency for in-app checkout — a subset matching the backend's
 // COURSE_PRICES_BY_CURRENCY. Anything else bills in USD (backend also falls
@@ -224,10 +225,10 @@ export const LESSONS: Lesson[] = [
   {
     id: 'ep6',
     badge: '6',
-    kicker: 'Episode 6 — See Yourself Clearly',
-    title: 'The Emotions We See in Others — And in Ourselves',
+    kicker: 'Episode 6 · Part 7 — See Yourself Clearly',
+    title: 'Why You Take It Out on the Wrong Person (Projection)',
     desc: "How we project, judge, and react to emotions in others that are actually the parts of us we can't accept or feel.",
-    videoId: 'j3xiMiqnrf4',
+    videoId: PART7.videoId,
     week: 0,
   },
   {
@@ -558,7 +559,23 @@ export function EmotionFeelingsCourseView({ owns = false, adminPreview = false, 
         </motion.div>
       </AnimatePresence>
 
-
+      {/* Non-buyers: Part 7 is public on YouTube as the sneak peek; the lesson row stays paid. */}
+      {!owns && (
+        <div className="mt-8 rounded-3xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 sm:p-5">
+          <p className="text-[11px] font-black uppercase tracking-[0.2em] mb-3" style={{ color: GOLD }}>
+            Sneak peek: Part 7
+          </p>
+          <SneakPeekVideo />
+          <button
+            onClick={handleUnlock}
+            disabled={isProcessing}
+            className="mt-4 px-6 py-3 rounded-full font-bold text-black text-sm active:scale-95 transition-transform disabled:opacity-60"
+            style={{ background: GOLD }}
+          >
+            {isProcessing ? 'Opening secure payment…' : 'Unlock full course →'}
+          </button>
+        </div>
+      )}
 
       {/* ── Lesson list ── */}
       <div className="mt-8 space-y-4">
