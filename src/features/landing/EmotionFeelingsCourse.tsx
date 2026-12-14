@@ -22,7 +22,7 @@ import KidsChallengeCrossSell from './components/KidsChallengeCrossSell';
 import HeroMark from '../../components/site/HeroMark';
 import BodyMapShowcase from './components/BodyMapShowcase';
 import CheckoutPage from './components/CheckoutPage';
-import { PART7 } from '../courses/SneakPeekVideo';
+import SneakPeekVideo, { PART7 } from '../courses/SneakPeekVideo';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Emotion & Feelings Course Page — /feelingsandemotioncourse
@@ -2117,6 +2117,25 @@ export default function EmotionFeelingsCourse() {
             );
           })}
         </div>
+        {/* Free promo: the Episode 5 self-inquiry, playable in full */}
+        <div id="self-inquiry" style={{ textAlign: 'center', maxWidth: 720, margin: '64px auto 0' }}>
+          <style>{`
+            .efc-promo-veil{position:fixed;inset:0;z-index:-1;pointer-events:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .35s}
+            @media (hover:hover){#self-inquiry:has(.efc-promo-card:hover,.efc-promo-card:focus-within) .efc-promo-veil{opacity:1}}
+            @media (hover:none){.efc-promo-veil{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:1}}
+          `}</style>
+          <div className="efc-promo-veil" aria-hidden="true" />
+          <p style={{ fontFamily: SANS, fontSize: 10, fontWeight: 800, letterSpacing: '0.24em', textTransform: 'uppercase', color: isDark ? '#C4913A' : '#7A5F44', margin: '0 0 10px' }}>
+            Free 3-minute self-inquiry
+          </p>
+          <h3 style={{ fontFamily: SERIF, fontSize: 'clamp(24px, 3vw, 34px)', fontWeight: 400, color: ink, margin: '0 0 18px' }}>
+            Are you wearing a mask?
+          </h3>
+          <div className="efc-promo-card">
+            <SneakPeekVideo videoId="YOhxNo9dL9E" title="Are You Wearing a Mask? Take This 3-Minute Self-Inquiry" />
+          </div>
+        </div>
+
         {/* Bonus video — unlisted on YouTube, so only the 60s teaser is offered here */}
         <div style={{ textAlign: 'center', maxWidth: 640, margin: '48px auto 0' }}>
           <p style={{ fontFamily: SANS, fontSize: 10, fontWeight: 800, letterSpacing: '0.24em', textTransform: 'uppercase', color: isDark ? '#C4913A' : '#7A5F44', margin: '0 0 10px' }}>

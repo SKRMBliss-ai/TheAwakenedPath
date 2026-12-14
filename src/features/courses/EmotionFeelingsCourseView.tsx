@@ -205,6 +205,16 @@ export const LESSONS: Lesson[] = [
     week: 0,
   },
   {
+    id: 'ep5-inquiry',
+    badge: '5·?',
+    kicker: 'Episode 5 · Self-Inquiry — See Your Masks',
+    title: 'Are You Wearing a Mask? Take This 3-Minute Self-Inquiry',
+    desc: 'A short self-inquiry to notice the mask you may be wearing.',
+    videoId: 'YOhxNo9dL9E',
+    week: 0,
+    free: true,
+  },
+  {
     id: 'ep5-part3',
     badge: '5·3',
     kicker: 'Episode 5 · Part 3 — See Your Masks',
@@ -370,7 +380,7 @@ const MODULE_GROUPS: { id: string; kicker: string; title: string; lessonIds: str
     id: 'ep5',
     kicker: 'Episode 5',
     title: 'Episode 5 — See Your Masks',
-    lessonIds: ['ep5-part1', 'ep5-part2', 'ep5-part3', 'ep5-meditation'],
+    lessonIds: ['ep5-part1', 'ep5-part2', 'ep5-inquiry', 'ep5-part3', 'ep5-meditation'],
   },
   {
     id: 'ep6',

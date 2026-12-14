@@ -10,14 +10,14 @@ export const PART7 = {
 };
 
 /** Click-to-play: only the thumbnail loads until the viewer asks for the video. */
-export default function SneakPeekVideo() {
+export default function SneakPeekVideo({ videoId = PART7.videoId, title = PART7.title }: { videoId?: string; title?: string }) {
   const [playing, setPlaying] = useState(false);
   return (
     <div style={{ position: 'relative', width: '100%', aspectRatio: '16 / 9', borderRadius: 24, overflow: 'hidden', background: '#000' }}>
       {playing ? (
         <iframe
-          src={`https://www.youtube-nocookie.com/embed/${PART7.videoId}?autoplay=1&rel=0`}
-          title={PART7.title}
+          src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`}
+          title={title}
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
           allowFullScreen
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }}
@@ -26,13 +26,13 @@ export default function SneakPeekVideo() {
         <button
           type="button"
           onClick={() => setPlaying(true)}
-          aria-label={`Play video: ${PART7.title}`}
-          title={PART7.title}
+          aria-label={`Play video: ${title}`}
+          title={title}
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', padding: 0, border: 0, background: 'none', cursor: 'pointer' }}
         >
           <img
-            src={`https://i.ytimg.com/vi/${PART7.videoId}/hqdefault.jpg`}
-            alt={PART7.title}
+            src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`}
+            alt={title}
             loading="lazy"
             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
           />
