@@ -255,7 +255,7 @@ h1{font:500 clamp(30px,6vw,46px)/1.15 'Cormorant Garamond',Georgia,serif;margin:
 .grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
 .card{display:flex;flex-direction:column;overflow:hidden;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:18px;color:var(--ink);text-decoration:none}
 .card:hover{transform:translateY(-3px)}.card .pic{display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;background:color-mix(in srgb,var(--c) 22%,var(--card))}
-.card img{width:100%;height:100%;object-fit:cover}.card img.logo{width:84px;height:84px;object-fit:contain}
+.card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.card img.logo{width:84px;height:84px;object-fit:contain}
 .card .text{display:flex;flex-direction:column;gap:6px;padding:16px 18px 18px}.card strong{font:600 21px/1.3 'Cormorant Garamond',Georgia,serif}.ex{font-size:15px;line-height:1.6;color:var(--soft)}small{color:var(--soft);font:12px system-ui,sans-serif}
 .tag{align-self:flex-start;font:700 11px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:var(--c);color:#fff}
 .hero,iframe{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border:0;border-radius:16px}
