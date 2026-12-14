@@ -227,9 +227,9 @@ export const LESSONS: Lesson[] = [
     id: 'ep5-meditation',
     badge: '5·M',
     kicker: 'Episode 5 · Guided Meditation',
-    title: 'Seeing Through Your Masks (Guided Meditation)',
-    desc: 'A deep guided meditation on releasing ego masks, softening performance pressure, and resting in authentic presence.',
-    videoId: null,
+    title: 'Turning Towards What We Feel (Guided Meditation)',
+    desc: 'A 19-minute deep guided meditation to settle into presence, release the heavy backpack of daily worries, busy life and family grief, and hand your burdens over to Divine Love.',
+    videoId: 'hCt_k01Q8Wo',
     week: 0,
   },
   {
