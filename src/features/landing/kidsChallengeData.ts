@@ -79,7 +79,6 @@ export const KIDS_INCLUDES = [
   '“Let\u2019s Be Our Best Every Day!” activity chart',
   'A simple daily reflection practice',
   'Parent-supported emotional awareness activities',
-  'Best Every Day Champion completion certificate',
 ];
 
 export const KIDS_STEPS = [

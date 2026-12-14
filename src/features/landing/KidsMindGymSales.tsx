@@ -48,7 +48,6 @@ const ZOOM_INCLUDES = [
   '“Let’s Be Our Best Every Day!” activity chart',
   'A simple daily reflection practice',
   'Parent-supported emotional awareness activities',
-  'Best Every Day Champion completion certificate',
 ];
 
 // Real rooms from the Kids Mind Gym app (src/features/practise/kids/rooms.ts): name + what the child practises.
