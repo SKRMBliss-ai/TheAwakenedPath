@@ -472,7 +472,7 @@ const FAQS = [
   },
   {
     q: 'What if I fall behind or need more time?',
-    a: 'You receive lifetime access to all 7 episodes, future updates, and guided workbooks. Episodes 1–6 are ready now; Episode 7 is still to come. You can revisit it over months at your own speed.',
+    a: 'You receive lifetime access to all 7 episodes, and future updates. Episodes 1–6 are ready now; Episode 7 is still to come. You can revisit it over months at your own speed.',
   },
   {
     q: 'Is there a money-back guarantee?',
@@ -1804,7 +1804,7 @@ export default function EmotionFeelingsCourse() {
                         <span style={{ fontWeight: 800, color: isDark ? '#C4913A' : '#7A5F44', display: 'block', marginBottom: 4 }}>
                           Guided Practice: {ch.keyPractice}
                         </span>
-                        Watch the lesson and complete the reflection workbook inside your Mind Gym account.
+                        Watch the lesson inside your Mind Gym account.
                       </div>
                     </motion.div>
                   )}
@@ -2437,9 +2437,8 @@ export default function EmotionFeelingsCourse() {
                 {(selectedPlan === 'course' ? [
                   '7 in-depth episodes — lifetime access',
                   'Episodes 1–6 ready to watch as soon as you join',
-                  'Ebooks & PDF reference course materials',
                   'Free guided meditations to practice what is taught',
-                  'Personal WhatsApp support available',
+                  'Personal WhatsApp support: +91 821 758 1238',
                   'Access to Inner Circle community support',
                                   'Watch on any device, forever'
                 ] : [

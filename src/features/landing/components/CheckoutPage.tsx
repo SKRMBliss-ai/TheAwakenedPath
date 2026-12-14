@@ -47,9 +47,8 @@ const INCLUDED = {
   course: [
     '7 in-depth episodes — lifetime access',
     '3 episodes available now — Episodes 4, 5, 6 & 7 unlock weekly after enrollment',
-    'Ebooks & PDF reference course materials',
     'Free guided meditations to practice what is taught',
-    'Personal WhatsApp support available',
+    'Personal WhatsApp support: +91 821 758 1238',
     'Access to Inner Circle community support',
     'Watch on any device, forever',
   ],
