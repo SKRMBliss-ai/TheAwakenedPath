@@ -247,7 +247,7 @@ export const LESSONS: Lesson[] = [
     kicker: 'Episode 7 — Let Go',
     title: 'How It Gets Better — And Why Letting It Go Is The Key',
     desc: 'Why feeling it all the way through brings true healing — and how letting go is the doorway to freedom and lasting peace.',
-    videoId: 'nbyToUpT1_8',
+    videoId: null,
     week: 0,
   },
   {
@@ -656,7 +656,7 @@ export function EmotionFeelingsCourseView({ owns = false, adminPreview = false, 
                   <p className="text-[13px] sm:text-sm font-bold text-[var(--text-primary)] truncate">{l.title}</p>
                   <p className="text-[11px] sm:text-xs text-[var(--text-muted)] truncate">
                     {soon
-                      ? `Unlocks in week ${l.week}`
+                      ? 'Coming soon'
                       : paywall
                       ? 'Paid — tap to unlock'
                       : scheduled

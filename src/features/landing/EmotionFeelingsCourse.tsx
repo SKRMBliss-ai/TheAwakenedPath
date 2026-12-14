@@ -450,7 +450,7 @@ const CHAPTERS: Chapter[] = [
     title: 'How It Gets Better — And Why Letting It Go Is The Key',
     artworkTitle: 'Let Go',
     desc: 'Why feeling it all the way through brings true healing — and how letting go is the doorway to freedom and lasting peace.',
-    duration: 'Available Immediately',
+    duration: 'Coming soon',
     keyPractice: 'Complete Emotional Surrender',
     bgGradient: 'linear-gradient(135deg, #3B2E1D 0%, #1A130A 100%)',
     imgUrl: FS_ROOT('Episode7.webp'),
@@ -472,7 +472,7 @@ const FAQS = [
   },
   {
     q: 'What if I fall behind or need more time?',
-    a: 'You receive lifetime access to all 7 episodes, future updates, and guided workbooks. You can complete it in 7 weeks or revisit it over months at your own speed.',
+    a: 'You receive lifetime access to all 7 episodes, future updates, and guided workbooks. Episodes 1–6 are ready now; Episode 7 is still to come. You can revisit it over months at your own speed.',
   },
   {
     q: 'Is there a money-back guarantee?',
@@ -2295,7 +2295,7 @@ export default function EmotionFeelingsCourse() {
             </div>
 
             <p style={{ fontFamily: SANS, fontSize: 11, color: inkSub, margin: '20px 0 0', paddingTop: 16, borderTop: `1px solid ${borderC}` }}>
-              Episodes 1–6 are ready to watch as soon as you join. One Episode 5 lesson is still being added.
+              Episodes 1–6 are ready to watch as soon as you join. One Episode 5 lesson and Episode 7 are still to come.
             </p>
           </div>
 
