@@ -5,6 +5,7 @@
 // (convertToMp3.ts).
 
 import { useCallback, useEffect, useState } from 'react';
+import { getAuth } from 'firebase/auth';
 import { deleteObject, getDownloadURL, getStorage, listAll, ref, uploadBytesResumable } from 'firebase/storage';
 import { Loader2, Trash2, Upload } from 'lucide-react';
 
@@ -16,6 +17,14 @@ type Kind = keyof typeof KINDS;
 
 const MAX_BYTES = 30 * 1024 * 1024;
 const clean = (s: string) => s.replace(/\.(mp3|m4a|wav|mp4|m4v|mov|webm)$/i, '').replace(/^playlist - /i, '').replace(/[\\/#?*[\]]/g, ' ').replace(/\s+/g, ' ').trim();
+
+/** Says which of the three usual causes it was. */
+function whyRefused(code: string) {
+  const email = getAuth().currentUser?.email;
+  if (!email) return 'You are not signed in here. Sign in with an admin account, then upload again.';
+  if (code === 'storage/unauthorized') return `Storage refused ${email}. Either that is not an admin account, or the new Storage rules are not deployed yet (firebase deploy --only storage).`;
+  return `The upload did not finish (${code}). Check your connection and try again.`;
+}
 
 export default function AudioUploads() {
   const [kind, setKind] = useState<Kind>('music');
@@ -62,7 +71,7 @@ export default function AudioUploads() {
     const task = uploadBytesResumable(ref(getStorage(), `${folder}/${name}`), clip.blob, { contentType: 'audio/mpeg' });
     task.on('state_changed',
       (s) => setProgress(Math.round((s.bytesTransferred / s.totalBytes) * 100)),
-      () => { setProgress(null); setMessage('The upload was refused or interrupted. Check that you are signed in as an admin and the Storage rules are deployed.'); },
+      (e) => { setProgress(null); setMessage(whyRefused(e.code)); },
       () => { setProgress(null); setClip(null); setTitle(''); setMessage(`Uploaded "${name}".`); void refresh(); });
   };
 
