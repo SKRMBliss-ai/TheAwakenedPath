@@ -11,7 +11,11 @@ import { useAuth } from '../auth/AuthContext';
 
 interface Video { id: string; title: string }
 
-export function LatestFromStudio({ channel }: { channel: 'mantra' | 'meditation' }) {
+export function LatestFromStudio({ channel, onShown }: {
+  channel: 'mantra' | 'meditation';
+  /** Told which videos are listed, so the page can avoid repeating them. */
+  onShown?: (ids: string[]) => void;
+}) {
   const [videos, setVideos] = useState<Video[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -21,7 +25,8 @@ export function LatestFromStudio({ channel }: { channel: 'mantra' | 'meditation'
     fetch(`/api/latest-videos?channel=${channel}`)
       .then((r) => r.json())
       .then((data: { videos?: Video[] }) => {
-        if (live) setVideos((data.videos ?? []).slice(0, 4));
+        const latest = (data.videos ?? []).slice(0, 4);
+        if (live) { setVideos(latest); onShown?.(latest.map((v) => v.id)); }
       })
       .catch(() => { /* the list below works without this block */ });
     return () => { live = false; };

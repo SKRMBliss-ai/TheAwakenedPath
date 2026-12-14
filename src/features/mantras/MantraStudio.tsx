@@ -14,7 +14,8 @@ import { track } from '../../lib/analytics';
 import { useSiteTheme, type Palette } from '../../lib/siteTheme';
 import { SiteHeader, SiteFooter, studioCols, SERIF, SANS } from '../../components/site/SiteChrome';
 import { siteNav } from '../../components/site/siteNav';
-import { studio } from '../../config/studios';
+import { MANTRA_PLAYLIST_ID, studio } from '../../config/studios';
+import { PlaylistVideos } from '../videos/PlaylistVideos';
 import { useRazorpay } from '../../hooks/useRazorpay';
 import { usePaypal } from '../../hooks/usePaypal';
 import { VoiceService, useVoiceStatus } from '../../services/voiceService';
@@ -927,6 +928,8 @@ function MantraHub() {
           </div>
         </div>
       </section>
+
+      <PlaylistVideos playlistId={MANTRA_PLAYLIST_ID} heading="Soothing Mantra Chants" />
 
       {/* How to begin */}
       <section id="begin" style={{ ...sec, background: palette.BG2 }}>

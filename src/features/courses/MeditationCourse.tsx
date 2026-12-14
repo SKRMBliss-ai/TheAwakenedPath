@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import './meditation/meditation-course.css';
+import { PlaylistVideos } from '../videos/PlaylistVideos';
+import { COURSE_PLAYLIST_ID } from '../../config/studios';
+import { INTRO_VIDEO_ID } from './meditation/components/IntroVideo';
+import { UPGRADE_HREF } from './meditation/helpers';
 import { useMeditationCourse } from './meditation/useMeditationCourse';
 import { Landing } from './meditation/views/Landing';
 import { Home } from './meditation/views/Home';
@@ -80,6 +84,11 @@ export function MeditationCourse({ onReturn }: { onReturn?: () => void }) {
         <div className="mc-main">
         {/* A preview user can never be routed past the introduction. */}
         {snap && (!full || (route.name === 'overview' && !member)) && <Landing snap={snap} onBegin={begin} busy={busy} />}
+        {snap && !full && (
+          <PlaylistVideos playlistId={COURSE_PLAYLIST_ID} heading="Free videos: meditation for beginners" exclude={[INTRO_VIDEO_ID]} oldestFirst>
+            <a className="mc-btn mc-btn--champ" href={UPGRADE_HREF}>Unlock the course</a>
+          </PlaylistVideos>
+        )}
         {snap && member && route.name === 'overview' && <Home snap={snap} onPractise={go.practice} onOpen={go.item} onJournal={go.journal} />}
         {snap && member && route.name === 'journal' && <JournalView onHome={go.overview} />}
         {snap && full && route.name === 'item' && (

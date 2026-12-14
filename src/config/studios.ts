@@ -102,7 +102,11 @@ export const studio = (key: StudioKey) => STUDIOS.find((s) => s.key === key)!;
 // shows the latest uploads of the Soulful Mind Studio channel instead.
 export const WISDOM_PLAYLIST_ID = 'PLcKxE6SWvbt0'; // confirmed by the owner (short id is correct)
 
-// Listen → "Guided Meditation by Sim" adds new videos by itself. Paste the id of
-// a playlist (the part after `list=`) to show exactly what is in it. While this
-// is empty, it shows uploads with "prayer" or "meditation" in the title.
-export const GUIDED_PLAYLIST_ID = '';
+// Listen → "Guided Meditation by Sim" adds whatever is put in this playlist
+// ("Sim Meditations"). If it cannot be read, uploads with "prayer" or
+// "meditation" in the title are shown instead.
+export const GUIDED_PLAYLIST_ID = 'PLMsgu-FGob-o';
+// "Soothing Mantra Chants": /mantras and the Mind Gym Mantras list.
+export const MANTRA_PLAYLIST_ID = 'PLApE6CgWjH7s';
+// "Meditation Course For Beginners": free videos on /meditation-course and in the course.
+export const COURSE_PLAYLIST_ID = 'PLITIjUtgjCVM';

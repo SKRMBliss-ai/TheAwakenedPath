@@ -9,6 +9,8 @@ import { usePageView } from '../../lib/analytics';
 import { BootcampWeek, DayStrip, FocusPicture, Ladder, TryRound, VISUALS_CSS } from './MeditationCourseVisuals';
 import { INTRO_VIDEO_ID } from '../courses/meditation/components/IntroVideo';
 import { CURRENCY, FLAGSHIP, priceOf, product, refundOf } from '../catalog/catalog';
+import { COURSE_PLAYLIST_ID } from '../../config/studios';
+import { PlaylistVideos } from '../videos/PlaylistVideos';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The Meditation Course: public sales page, /meditation-course
@@ -247,6 +249,10 @@ export default function MeditationCourseSales() {
             <TryRound />
           </div>
         </section>
+
+        <PlaylistVideos playlistId={COURSE_PLAYLIST_ID} heading="Free videos: meditation for beginners" exclude={[INTRO_VIDEO_ID]} oldestFirst>
+          <a className="mcs-btn mcs-cta" href={cta.href} style={btn}>{cta.label} →</a>
+        </PlaylistVideos>
 
         {/* 4 · A day */}
         <section style={{ background: band, padding: `${sectionPad} 0`, scrollMarginTop: 72 }}>

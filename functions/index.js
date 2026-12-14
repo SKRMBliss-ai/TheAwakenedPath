@@ -1165,7 +1165,11 @@ exports.getGuidedVideos = onRequest({ secrets: [youtubeApiKey], cors: true }, as
     const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
     const rawId = String(req.query.playlistId || '').trim();
     const playlistId = /^[A-Za-z0-9_-]{10,64}$/.test(rawId) ? rawId : '';
-    const cacheRef = db.collection('cache').doc('guided_videos');
+    // ?only=1: just that playlist, never the title fallback (used by the Mantras
+    // and Meditation Course video blocks). Each such playlist has its own doc.
+    const only = req.query.only === '1';
+    if (only && !playlistId) return res.json({ videos: [] });
+    const cacheRef = db.collection('cache').doc(only ? `playlist_${playlistId}` : 'guided_videos');
     const sendOk = (videos) => {
         res.set('Cache-Control', 'public, max-age=3600, s-maxage=21600');
         return res.json({ videos });
@@ -1202,6 +1206,7 @@ exports.getGuidedVideos = onRequest({ secrets: [youtubeApiKey], cors: true }, as
                 console.warn('[getGuidedVideos] playlist unreadable, matching titles:', String(e.message).slice(0, 200));
             }
         }
+        if (!fromPlaylist && only) throw new Error('Playlist empty or unreadable');
         if (!fromPlaylist) {
             const uploads = await resolveUploadsPlaylistId(key, '@soulfulmindstudiio', null);
             if (!uploads) throw new Error('Could not resolve uploads playlist');

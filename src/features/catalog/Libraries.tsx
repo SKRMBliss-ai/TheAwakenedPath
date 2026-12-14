@@ -1,7 +1,9 @@
 // The two in-app libraries: Mantras (Soulful Mantra Studio) and Sacred Sounds
 // (meditation music). Both are SoundLibrary with their own tracks and playlists.
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { PlaylistVideos } from '../videos/PlaylistVideos';
+import { MANTRA_PLAYLIST_ID } from '../../config/studios';
 import { SoundLibrary, type LibraryTrack, type Playlist } from './SoundLibrary';
 import { MANTRAS, MOMENTS, DEITIES, getMantraAudioUrl, thumb } from '../mantras/mantraData';
 import { isAarti } from '../mantras/sadhana/sadhanaStore';
@@ -14,6 +16,7 @@ const MANTRA_FALLBACK_COVER = '/marketing/mantras/bowl-lotus.webp';
 
 export function MantraLibrary({ previewAsGuest = false, previewAsOwner = false }: { previewAsGuest?: boolean; previewAsOwner?: boolean } = {}) {
   const uploads = useUploads('Playlists/Mantras');
+  const [latestIds, setLatestIds] = useState<string[]>([]);
   const tracks: LibraryTrack[] = useMemo(() => [...MANTRAS.map((m) => ({
     id: `mantra:${m.slug}`,
     title: m.name,
@@ -41,7 +44,8 @@ export function MantraLibrary({ previewAsGuest = false, previewAsOwner = false }
 
   return (
     <>
-      <LatestFromStudio channel="mantra" />
+      <LatestFromStudio channel="mantra" onShown={setLatestIds} />
+      <PlaylistVideos playlistId={MANTRA_PLAYLIST_ID} heading="Soothing Mantra Chants" exclude={latestIds} />
       <SoundLibrary previewAsGuest={previewAsGuest} previewAsOwner={previewAsOwner} kind="mantras" kicker="Sounds" title="Mantras"
         description="Sacred chants by time of day, by deity and for every festival. Tap a chant to listen."
         cover="/marketing/mantras/emblem-sunburst.webp" tracks={tracks} playlists={playlists} />
