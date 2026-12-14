@@ -4055,6 +4055,13 @@ function buildWeeklyEssayHtml(essay, userId, trackEmail, blastId, latest = null,
         </p>
       </td></tr>
 
+      <tr><td style="padding:0 48px 34px;">
+        <div style="border:1px solid rgba(184,151,58,0.35);border-radius:12px;padding:18px 22px;text-align:center;">
+          <p style="font-size:15px;line-height:1.7;color:#2E261C;margin:0 0 8px;">Kids Mind Gym helps children ages 3 to 12 practise noticing feelings, calming down and making kind choices through games, stories and a daily diary.</p>
+          <a href="${click('https://www.skrmblissai.in/tiny-kids-transformations')}" style="color:#8B6A1A;text-decoration:none;font-weight:600;">See Kids Mind Gym &rarr;</a>
+        </div>
+      </td></tr>
+
       <tr><td style="background-color:rgba(184,151,58,0.03);padding:32px 48px;border-top:1px solid rgba(184,151,58,0.2);text-align:center;">
         <p style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(184,151,58,0.8);margin:0 0 16px;font-family:-apple-system,Segoe UI,Roboto,sans-serif;">Mind Gym</p>
         ${emailFooter({ dark: false })}
