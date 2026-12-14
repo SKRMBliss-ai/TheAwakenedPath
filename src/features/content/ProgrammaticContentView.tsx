@@ -178,6 +178,10 @@ export default function ProgrammaticContentView({ slug }: Props) {
           ))}
         </article>
 
+        <p style={{ fontSize: 14.5, lineHeight: 1.6, color: ink, margin: '24px 0' }}>
+          Are you a parent? <a href="/tiny-kids-transformations" style={{ color: 'inherit', fontWeight: 700 }}>Kids Mind Gym</a> helps children ages 3 to 12 practise noticing feelings and calming down.
+        </p>
+
         {/* FAQ Accordion Section */}
         {article.faqs && article.faqs.length > 0 && (
           <section style={{ background: cardBg, border: `1px solid ${borderC}`, borderRadius: 24, padding: 32, marginBottom: 56 }}>

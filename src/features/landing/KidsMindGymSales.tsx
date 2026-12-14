@@ -91,6 +91,8 @@ const STEPS = [
 ];
 
 const FAQ = [
+  { q: 'How much does it cost?', a: `${formatKidsPrice(KIDS_ZOOM_PLANS.monthly.price as number)} a month or ${formatKidsPrice(KIDS_ZOOM_PLANS.yearly.price as number)} a year. The app and the live Zoom class are both included.` },
+  { q: 'How can it help when my child has big feelings?', a: 'It gives your child a place to practise naming a feeling, pausing and choosing what to do next, through short rooms such as the Anger Room, Worry Room and Pause Room. It is practice, not a promise of a particular result.' },
   { q: 'Is this therapy?', a: 'No. It is practice and play for emotional skills such as naming feelings, pausing and making kind choices. It is not therapy, diagnosis or medical care, and it does not replace a professional if your child needs one.' },
   { q: 'What ages is it for?', a: 'It is designed for children ages 3 to 12. Children of 3 to 5 take part with a grown-up alongside; older children can explore more on their own.' },
   { q: 'Does my child need me with them?', a: 'We suggest a grown-up joins for the first sessions, then stays nearby. The grown-up section explains how to support at home.' },
@@ -491,9 +493,8 @@ export default function KidsMindGymSales() {
   const sched = KIDS_ZOOM_SCHEDULE;
 
   usePageSeo({
-    title: 'Kids Mind Gym — Feelings, Stories & Games for Ages 3–12 | Live Zoom Class Included',
-    description:
-      'Kids Mind Gym helps children ages 3 to 12 practise noticing feelings, calming down and making kind choices through games, stories and a daily diary. Membership includes a live Zoom class on a Saturday or Sunday that suits you.',
+    title: 'Kids Mind Gym: Feelings and Calm Practice for Ages 3–12',
+    description: `For parents of 3 to 12 year olds: feelings, stories, calm games and a daily diary, with a live Zoom class. ${formatKidsPrice(KIDS_ZOOM_PLANS.monthly.price as number)} a month.`,
     url: URL_,
     image: 'https://firebasestorage.googleapis.com/v0/b/awakened-path-2026.firebasestorage.app/o/Marketting%2Fposter.png?alt=media',
     jsonLd: [
@@ -501,6 +502,16 @@ export default function KidsMindGymSales() {
         '@context': 'https://schema.org', '@type': 'WebPage', name: 'Kids Mind Gym', url: URL_,
         description: 'Practice and games for children ages 3 to 12 to build emotional skills, with live Zoom class included in membership.',
         publisher: { '@type': 'Organization', name: 'Soulful Mind Studio', url: 'https://www.skrmblissai.in' },
+      },
+      {
+        '@context': 'https://schema.org', '@type': 'Product', name: 'Kids Mind Gym',
+        description: 'Membership for children ages 3 to 12: the Kids Mind Gym app and a live Zoom class.',
+        image: 'https://firebasestorage.googleapis.com/v0/b/awakened-path-2026.firebasestorage.app/o/Marketting%2Fposter.png?alt=media',
+        brand: { '@type': 'Brand', name: 'Soulful Mind Studio' },
+        offers: [KIDS_ZOOM_PLANS.monthly, KIDS_ZOOM_PLANS.yearly].filter((p) => p.price != null).map((p) => ({
+          '@type': 'Offer', name: `Kids Mind Gym, one ${p.period}`, price: String(p.price), priceCurrency: KIDS_ZOOM_CURRENCY,
+          availability: 'https://schema.org/InStock', url: URL_,
+        })),
       },
       {
         '@context': 'https://schema.org', '@type': 'FAQPage',

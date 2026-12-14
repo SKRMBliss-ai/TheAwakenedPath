@@ -17,6 +17,7 @@ import SacredGeometry from './components/SacredGeometry';
 import CursorGlow from './components/CursorGlow';
 import HeroSection from './components/HeroSection';
 import FreeGuides from './components/FreeGuides';
+import KidsChallengeCrossSell from './components/KidsChallengeCrossSell';
 import AiKnowledgeBlock from './components/AiKnowledgeBlock';
 import FinalCta from './components/FinalCta';
 
@@ -953,6 +954,8 @@ export default function SoulfulHome() {
           </section>
         </main>
       )}
+
+      {audience === 'you' && <KidsChallengeCrossSell palette={palette} source="home" />}
 
       {/* ── Questions & answers: visible, and mirrored in the FAQPage schema ── */}
       <section style={{ position: 'relative', zIndex: 2, maxWidth: 760, margin: '0 auto', padding: '40px 24px 64px', fontFamily: SANS }}>
