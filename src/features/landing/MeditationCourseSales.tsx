@@ -91,7 +91,7 @@ export default function MeditationCourseSales() {
     description: `A step-by-step meditation course by Sim Katyal inside Mind Gym: a 7-day bootcamp, then ten exercises that build focus from calm breathing to ten minutes of mental silence. Buy it once for ${priceOf('meditation_course')}, or get it with Adult Mind Gym. ${refundOf('meditation_course')}`,
     url: 'https://www.skrmblissai.in/meditation-course',
     image: `https://www.skrmblissai.in${IMG}/ritual-objects.webp`,
-    jsonLd: {
+    jsonLd: [{
       '@context': 'https://schema.org',
       '@type': 'Course',
       name: 'The Meditation Course',
@@ -107,8 +107,12 @@ export default function MeditationCourseSales() {
         url: 'https://www.skrmblissai.in/meditation-course',
         availability: 'https://schema.org/InStock',
       },
-      hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online', courseWorkload: 'PT15M per day' },
-    },
+      hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online', courseWorkload: 'PT15M' },
+    }, {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    }],
   });
 
   const ink = isDark ? '#EDE9E3' : '#2A2118';

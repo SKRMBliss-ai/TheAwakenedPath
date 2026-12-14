@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import { Sparkles, MessageCircle } from 'lucide-react';
 import { usePageSeo } from '../../lib/seo';
 import { useSiteTheme } from '../../lib/siteTheme';
+import { priceOf } from '../catalog/catalog';
 import { SiteHeader, SiteFooter, SI_LOGO_SRC } from '../../components/site/SiteChrome';
 import { siteNav } from '../../components/site/siteNav';
 import HeroMark from '../../components/site/HeroMark';
@@ -95,6 +96,14 @@ export default function SoulfulHome() {
   };
 
   // Master SEO + AEO + GEO Schema Graph setup
+  const faq = [
+    { q: 'What is Soulful Mind Studio?', a: 'A wellbeing studio founded by Shruti Khungar and Sim Katyal. It makes Mind Gym, Kids Mind Gym, courses on attention and emotions, mantra recordings and meditation music.' },
+    { q: 'What is Mind Gym?', a: 'A daily practice for a calmer mind that runs in your browser. It has a one-minute practice with no sign-up, a feeling score before and after, breathing, guided meditation and a journal.' },
+    { q: 'What does it cost?', a: `It is free to start. Adult Mind Gym is ${priceOf('membership_monthly')} a month or ${priceOf('membership_yearly')} a year, Kids Mind Gym is ${priceOf('kids_zoom_monthly')} a month, and the Mantra Pass is ${priceOf('mantra_lifetime_pass')} once.` },
+    { q: 'Is there anything for children?', a: 'Yes. Kids Mind Gym is for ages 3 to 12, with games, stories, a daily diary and a live Zoom class.' },
+    { q: 'Is this therapy or medical advice?', a: 'No. It is self-help practice and education, not a substitute for professional care.' },
+  ];
+
   usePageSeo({
     title: 'Soulful Mind Studio — Presence, Awareness, Mindfulness | SKRM Bliss AI',
     description: 'A studio for a quieter mind and braver ideas. Home of Mind Gym, guided courses on emotions and presence, free wellbeing tools, and pay-what-you-feel digital services for brands & startups.',
@@ -110,13 +119,16 @@ export default function SoulfulHome() {
           alternateName: ['SKRM Bliss AI', 'Soulful Intelligence'],
           url: 'https://www.skrmblissai.in',
           logo: SI_LOGO,
-          sameAs: [YOUTUBE, 'https://www.skrmblissai.in/feelingsandemotioncourse', 'https://www.skrmblissai.in/mindgym'],
+          sameAs: [YOUTUBE, 'https://www.youtube.com/@SoulfulMantraStudio', 'https://www.youtube.com/@SoulfulMusicStudiio', 'https://www.skrmblissai.in/feelingsandemotioncourse', 'https://www.skrmblissai.in/mindgym'],
           description: 'Home of Mind Gym, guided courses on presence and emotions, free wellbeing tools, and pay-what-you-feel digital studio services.',
-          founder: {
-            '@type': 'Person',
-            name: 'Sim Katyal',
-            jobTitle: 'Mindfulness & Emotional Intelligence Guide',
-          },
+          founder: [
+            { '@type': 'Person', name: 'Shruti Khungar', jobTitle: 'Co-Founder' },
+            { '@type': 'Person', name: 'Sim Katyal', jobTitle: 'Co-Founder, mindfulness and emotional intelligence guide' },
+          ],
+        },
+        {
+          '@type': 'FAQPage',
+          mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
         },
         {
           '@type': 'WebSite',
@@ -941,6 +953,22 @@ export default function SoulfulHome() {
           </section>
         </main>
       )}
+
+      {/* ── Questions & answers: visible, and mirrored in the FAQPage schema ── */}
+      <section style={{ position: 'relative', zIndex: 2, maxWidth: 760, margin: '0 auto', padding: '40px 24px 64px', fontFamily: SANS }}>
+        <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(26px, 3.4vw, 38px)', fontWeight: 400, margin: '0 0 18px', color: INK, textAlign: 'center' }}>Common questions</h2>
+        {faq.map((f) => (
+          <details key={f.q} style={{ borderBottom: `1px solid ${isDark ? 'rgba(255,255,255,0.14)' : 'rgba(196,181,160,0.55)'}` }}>
+            <summary style={{ cursor: 'pointer', padding: '14px 0', fontSize: 15.5, fontWeight: 700, color: INK }}>{f.q}</summary>
+            <p style={{ margin: 0, padding: '0 0 16px', fontSize: 14.5, lineHeight: 1.7, color: INK2 }}>{f.a}</p>
+          </details>
+        ))}
+        <p style={{ margin: '20px 0 0', fontSize: 14.5, color: INK2, textAlign: 'center' }}>
+          {[['/meditation-course', 'The Meditation Course'], ['/mantras', 'Mantra library'], ['/meditation-music', 'Meditation music'], ['/guided-meditation', 'Guided meditations'], ['/breathwork', 'Breathing timer'], ['/guides', 'Guides']].map(([href, label]) => (
+            <a key={href} href={href} style={{ display: 'inline-block', margin: '0 10px 8px', color: INK, textDecoration: 'underline' }}>{label}</a>
+          ))}
+        </p>
+      </section>
 
       {/* ── Footer & social fab (shared) ─────────────────────────────────── */}
       <div style={{ position: 'relative', zIndex: 2 }}>

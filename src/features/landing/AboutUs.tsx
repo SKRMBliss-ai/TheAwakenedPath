@@ -109,6 +109,11 @@ export default function AboutUs() {
     description:
       'The twin sisters behind Soulful Mind Studio and Mind Gym: twenty years of enterprise product engineering, and a lived journey through illness, loss and emotional recovery.',
     url: 'https://www.skrmblissai.in/about-us',
+    jsonLd: ['Shruti Khungar', 'Sim Katyal'].map((name) => ({
+      '@context': 'https://schema.org', '@type': 'Person', name, jobTitle: 'Co-Founder',
+      worksFor: { '@type': 'Organization', '@id': 'https://www.skrmblissai.in/#organization', name: 'Soulful Mind Studio' },
+      url: 'https://www.skrmblissai.in/about-us',
+    })),
   });
 
   usePageView('PAGE_VISIT_ABOUT_US');

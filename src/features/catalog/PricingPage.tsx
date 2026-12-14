@@ -467,6 +467,14 @@ export default function PricingPage() {
     title: 'Pricing: Adult Mind Gym, Kids Mind Gym, Mantras & Music | SKRM Bliss AI',
     description: 'Three simple plans: Adult Mind Gym for you, Kids Mind Gym for your child, and separate passes for mantras and meditation music.',
     url: 'https://www.skrmblissai.in/pricing',
+    jsonLd: PRODUCTS.filter((p) => !p.retired).map((p) => ({
+      '@context': 'https://schema.org', '@type': 'Product',
+      name: p.billing === 'once' ? p.name : `${p.name} (${p.billing === 'month' ? 'monthly' : 'yearly'})`,
+      description: p.pitch,
+      image: 'https://www.skrmblissai.in/og/home.png',
+      brand: { '@type': 'Brand', name: 'Soulful Mind Studio' },
+      offers: { '@type': 'Offer', price: String(p.price[CURRENCY]), priceCurrency: CURRENCY, availability: 'https://schema.org/InStock', url: 'https://www.skrmblissai.in/pricing' },
+    })),
   });
 
   const pick = (id: string) => {
