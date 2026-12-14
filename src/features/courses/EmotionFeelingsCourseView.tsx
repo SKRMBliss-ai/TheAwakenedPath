@@ -192,7 +192,7 @@ export const LESSONS: Lesson[] = [
     kicker: 'Episode 5 · Part 1 — See Your Masks',
     title: 'Why We Keep Trying to Prove Ourselves (Part 1)',
     desc: "The drive to achieve, people-please, and prove ourselves — and the quiet, bottomless ache that success can't fill.",
-    videoId: null,
+    videoId: 'j8b8ek4h1XM',
     week: 0,
   },
   {
