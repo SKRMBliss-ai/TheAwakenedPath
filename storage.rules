@@ -19,10 +19,17 @@ service firebase.storage {
     }
 
     // 3. Everything else stays publicly readable, EXCEPT the full-length
-    // meditation music. The rules above do not protect it on their own,
-    // because any matching `allow` wins, so the exclusion has to be here.
-    match /{allPaths=**} {
-      allow read: if !(allPaths.matches('Soundscapes/[^/]+') || allPaths.matches('mp3/Music/[^/]+'));
+    // meditation music. Any matching `allow` wins, so the exclusion has to be
+    // here. Compare single path segments: a {name=**} wildcard is a path, not a
+    // string, and calling .matches() on it denies every file.
+    match /{top}/{rest=**} {
+      allow read: if top != 'Soundscapes' && top != 'mp3';
+    }
+    match /mp3/{sub}/{rest=**} {
+      allow read: if sub != 'Music';
+    }
+    match /Soundscapes/{folder}/{file} {
+      allow read: if true;
     }
 
     // Admin page → Audio uploads. Same people as isAdmin() in firestore.rules
