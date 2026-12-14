@@ -5143,8 +5143,26 @@ exports.getMusicPreview = onCall({ region: 'us-central1', memory: '512MiB' }, as
 /** What the signed-in user can do with the meditation music: { pass, owned: [trackId] }. */
 exports.getMusicAccess = onCall({ region: 'us-central1' }, async (request) => {
     if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in to see your music.');
-    return musicAccessFor(request.auth.uid, request.auth.token);
+    const access = await musicAccessFor(request.auth.uid, request.auth.token);
+    return { ...access, uploads: await listMusicUploads() };
 });
+
+// Owner uploads for the paid music list: files named "playlist - <Title>.mp3"
+// directly in mp3/Music/ (private in storage.rules; subfolders there are not).
+const MUSIC_UPLOAD_PATH = /^mp3\/Music\/playlist - [^/]+\.(mp3|m4a)$/i;
+
+async function listMusicUploads() {
+    try {
+        const [files] = await admin.storage().bucket('awakened-path-2026.firebasestorage.app').getFiles({ prefix: 'mp3/Music/playlist - ' });
+        return files.filter((f) => MUSIC_UPLOAD_PATH.test(f.name)).map((f) => {
+            const file = f.name.slice('mp3/Music/'.length);
+            return { file, title: file.replace(/^playlist - /i, '').replace(/\.(mp3|m4a)$/i, '') };
+        });
+    } catch (e) {
+        console.warn('[listMusicUploads] failed:', e.message);
+        return [];
+    }
+}
 
 /**
  * Generates a temporary signed URL for a meditation music track.
@@ -5162,6 +5180,20 @@ exports.getSecureTrackUrl = onCall({
 
     const { trackId, path, download, filename } = request.data || {};
     const norm = (p) => String(p || '').replace(/^\/+/, '');
+
+    // Uploaded tracks: pass holders and members may listen; no free plays or downloads.
+    if (String(trackId || '').startsWith('upload:')) {
+        const uploadPath = `mp3/Music/${String(trackId).slice(7)}`;
+        if (!MUSIC_UPLOAD_PATH.test(uploadPath)) throw new HttpsError('not-found', 'Unknown track.');
+        const { pass } = await musicAccessFor(request.auth.uid, request.auth.token);
+        if (download || !pass) throw new HttpsError('permission-denied', 'Get the Meditation Music Pass to play this track.');
+        const file = admin.storage().bucket('awakened-path-2026.firebasestorage.app').file(uploadPath);
+        const [exists] = await file.exists();
+        if (!exists) throw new HttpsError('not-found', 'This track is not available right now.');
+        const [url] = await file.getSignedUrl({ version: 'v4', action: 'read', expires: Date.now() + 90 * 60 * 1000 });
+        return { url };
+    }
+
     const id = SACRED_TRACK_FILES[trackId]
         ? trackId
         : Object.keys(SACRED_TRACK_FILES).find((k) => SACRED_TRACK_FILES[k] === norm(path));

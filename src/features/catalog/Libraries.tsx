@@ -8,19 +8,24 @@ import { isAarti } from '../mantras/sadhana/sadhanaStore';
 import { SACRED_TRACKS } from '../music/musicData';
 import { VoiceService } from '../../services/voiceService';
 import { useTheme } from '../../theme/ThemeSystem';
+import { LatestFromStudio, useUploads, useMusicUploads } from './studioExtras';
 
 const MANTRA_FALLBACK_COVER = '/marketing/mantras/bowl-lotus.webp';
 
 export function MantraLibrary({ previewAsGuest = false, previewAsOwner = false }: { previewAsGuest?: boolean; previewAsOwner?: boolean } = {}) {
-  const tracks: LibraryTrack[] = useMemo(() => MANTRAS.map((m) => ({
+  const uploads = useUploads('Playlists/Mantras');
+  const tracks: LibraryTrack[] = useMemo(() => [...MANTRAS.map((m) => ({
     id: `mantra:${m.slug}`,
     title: m.name,
     subtitle: `${m.deity} · ${m.occasions.slice(0, 2).join(' · ')}`,
     cover: m.cover || (m.videos?.[0] ? thumb(m.videos[0].id) : MANTRA_FALLBACK_COVER),
     path: m.audioUrl || getMantraAudioUrl(m.slug),
-  })), []);
+  })), ...uploads.map((u) => ({
+    id: `upload:${u.file}`, title: u.title, subtitle: 'New recording', cover: MANTRA_FALLBACK_COVER, path: u.url,
+  }))], [uploads]);
 
   const playlists: Playlist[] = useMemo(() => [
+    { id: 'type:new', group: 'Type', name: 'New', blurb: 'The latest recordings.', trackIds: uploads.map((u) => `upload:${u.file}`) },
     // Aartis are whole songs, not repeated mantras, so they get their own list.
     { id: 'type:aarti', group: 'Type', name: 'Aarti', blurb: 'Devotional songs of offering, sung at the close of a puja.',
       trackIds: MANTRAS.filter((m) => isAarti(m.slug)).map((m) => `mantra:${m.slug}`) },
@@ -32,12 +37,15 @@ export function MantraLibrary({ previewAsGuest = false, previewAsOwner = false }
       id: `deity:${d}`, group: 'Deity', name: d, blurb: `Mantras to ${d}.`,
       trackIds: MANTRAS.filter((m) => m.deity === d).map((m) => `mantra:${m.slug}`),
     })),
-  ], []);
+  ], [uploads]);
 
   return (
-    <SoundLibrary previewAsGuest={previewAsGuest} previewAsOwner={previewAsOwner} kind="mantras" kicker="Sounds" title="Mantras"
-      description="Sacred chants by time of day, by deity and for every festival. Tap a chant to listen."
-      cover="/marketing/mantras/emblem-sunburst.webp" tracks={tracks} playlists={playlists} />
+    <>
+      <LatestFromStudio channel="mantra" />
+      <SoundLibrary previewAsGuest={previewAsGuest} previewAsOwner={previewAsOwner} kind="mantras" kicker="Sounds" title="Mantras"
+        description="Sacred chants by time of day, by deity and for every festival. Tap a chant to listen."
+        cover="/marketing/mantras/emblem-sunburst.webp" tracks={tracks} playlists={playlists} />
+    </>
   );
 }
 
@@ -53,7 +61,8 @@ export function SacredSoundsLibrary({ previewAsGuest = false }: { previewAsGuest
   const { mode } = useTheme();
   const fallback = VoiceService.getStorageUrl(`/Soundscapes/Images/sacred-bg-${mode === 'dark' ? 'dark' : 'light'}.webp`);
 
-  const tracks: LibraryTrack[] = useMemo(() => SACRED_TRACKS.map((t) => ({
+  const uploads = useMusicUploads();
+  const tracks: LibraryTrack[] = useMemo(() => [...SACRED_TRACKS.map((t) => ({
     id: t.id,
     title: t.title,
     subtitle: `${t.mood} · ${t.description.split('. ')[0]}`,
@@ -63,16 +72,23 @@ export function SacredSoundsLibrary({ previewAsGuest = false }: { previewAsGuest
     // signed link only for free tracks, pass or membership holders and owners.
     path: t.audioPath,
     resolve: () => VoiceService.getSecureUrl(t.id, t.audioPath),
-  })), [mode, fallback]);
+  })), ...uploads.map((u) => ({
+    id: `upload:${u.file}`, title: u.title, subtitle: 'New recording', cover: fallback, path: u.file,
+    resolve: () => VoiceService.getSecureUrl(`upload:${u.file}`, u.file),
+  }))], [mode, fallback, uploads]);
 
   const playlists: Playlist[] = useMemo(() => {
     const moods = Array.from(new Set(SACRED_TRACKS.map((t) => t.mood)));
-    return moods.map((m) => ({ id: `mood:${m}`, group: 'Mood', name: m, blurb: MOOD_BLURB[m] || '', trackIds: SACRED_TRACKS.filter((t) => t.mood === m).map((t) => t.id) }));
-  }, []);
+    const fresh = { id: 'mood:new', group: 'Mood', name: 'New', blurb: 'The latest recordings.', trackIds: uploads.map((u) => `upload:${u.file}`) };
+    return [fresh, ...moods.map((m) => ({ id: `mood:${m}`, group: 'Mood', name: m, blurb: MOOD_BLURB[m] || '', trackIds: SACRED_TRACKS.filter((t) => t.mood === m).map((t) => t.id) }))];
+  }, [uploads]);
 
   return (
-    <SoundLibrary previewAsGuest={previewAsGuest} kind="sacred_sounds" kicker="Sounds" title="Meditation Music"
-      description="Meditation music for calm, sleep and deep practice. Tap a track to listen."
-      cover={fallback} tracks={tracks} playlists={playlists} />
+    <>
+      <LatestFromStudio channel="meditation" />
+      <SoundLibrary previewAsGuest={previewAsGuest} kind="sacred_sounds" kicker="Sounds" title="Meditation Music"
+        description="Meditation music for calm, sleep and deep practice. Tap a track to listen."
+        cover={fallback} tracks={tracks} playlists={playlists} />
+    </>
   );
 }
