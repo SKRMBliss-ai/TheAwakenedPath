@@ -5238,7 +5238,9 @@ exports.getMusicPreview = onCall({ region: 'us-central1', memory: '512MiB' }, as
 });
 
 /** What the signed-in user can do with the meditation music: { pass, owned: [trackId] }. */
-exports.getMusicAccess = onCall({ region: 'us-central1' }, async (request) => {
+// invoker 'public': the browser must be able to reach it (it checks sign-in itself).
+// Its first deploy left it unreachable (403), and stating it re-applies the setting.
+exports.getMusicAccess = onCall({ region: 'us-central1', invoker: 'public' }, async (request) => {
     if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in to see your music.');
     return musicAccessFor(request.auth.uid, request.auth.token);
 });

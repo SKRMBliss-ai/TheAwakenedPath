@@ -110,3 +110,5 @@ export const GUIDED_PLAYLIST_ID = 'PLMsgu-FGob-o';
 export const MANTRA_PLAYLIST_ID = 'PLApE6CgWjH7s';
 // "Meditation Course For Beginners": free videos on /meditation-course and in the course.
 export const COURSE_PLAYLIST_ID = 'PLITIjUtgjCVM';
+// "Meditation Music Playlist": /meditation-music and the Mind Gym Meditation Music list.
+export const MEDITATION_PLAYLIST_ID = 'PLJgH3fpxa83s7fayyCsmcJCgE3p1R7YB6';

@@ -9,3 +9,6 @@ The file name is the title shown in the app. MP3 or M4A.
 
 Uploading paid Meditation Music this way is not available yet.
 Reload the app to see a new file. To remove a track, delete the file.
+
+New files appear in the Mind Gym list and on /meditation-music (signed in, with the pass).
+Signed-out visitors do not see them. They are for listening only: no price, no single-track sale.

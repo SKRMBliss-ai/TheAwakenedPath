@@ -34,15 +34,26 @@ const FALLBACK_COVER = '/marketing/mantras/bowl-lotus.webp';
 const playerId = (id: string) => `music:${id}`;
 const t = (action: string, details = '') => analytics(action, details, '/meditation-music');
 
-interface Access { pass: boolean; owned: string[] }
+interface Access { pass: boolean; owned: string[]; uploads?: { file: string; title: string }[] }
+
+// MP3s the owner added in Storage (see docs/playlist-uploads.md). Pass holders and members only.
+const isUpload = (id: string) => id.startsWith('upload:');
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-export default function MusicLibrary({ palette, tracks, passPath, passPrice }: {
+export default function MusicLibrary({ palette, tracks: baseTracks, passPath, passPrice }: {
   palette: Palette; tracks: SacredTrack[]; passPath: string; passPrice: string;
 }) {
   const [user, setUser] = useState<User | null>(null);
   const [access, setAccess] = useState<Access | null>(null);
+  // New recordings come first. They have no price, so there is nothing to buy.
+  const tracks = useMemo<SacredTrack[]>(() => [
+    ...(access?.uploads ?? []).map((u): SacredTrack => ({
+      id: `upload:${u.file}`, title: u.title, artist: 'Sacred Sounds', duration: 'New', previewUrl: '', audioPath: '', priceUSD: 0,
+      description: 'A new recording, included with the Meditation Music Pass.', mood: 'Meditation',
+    })),
+    ...baseTracks,
+  ], [access, baseTracks]);
   const [notice, setNotice] = useState('');
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [loop, setLoop] = useState(false);
@@ -105,6 +116,10 @@ export default function MusicLibrary({ palette, tracks, passPath, passPrice }: {
           isFull = !!url;
         } catch { setNotice('Your full track could not be opened, so here is the preview. Please try again in a moment.'); }
       }
+      if (!url && isUpload(tr.id)) {
+        setNotice(`New recordings play with the Meditation Music Pass (${passPrice}).`);
+        return;
+      }
       if (!url) {
         // Previews are cut on the server (the first ~30 seconds), because the full file is private.
         url = previews.current.get(tr.id) ?? '';
@@ -139,9 +154,10 @@ export default function MusicLibrary({ palette, tracks, passPath, passPrice }: {
     void play(tr, null);
   };
   const playAll = () => {
-    const q = tracks.map((x) => x.id);
+    const q = tracks.filter((x) => hasPass || !isUpload(x.id)).map((x) => x.id);
     setQueue(q); live.current.queue = q;
-    if (tracks[0]) void play(tracks[0], q);
+    const first = tracks.find((x) => x.id === q[0]);
+    if (first) void play(first, q);
   };
   const step = (dir: 1 | -1) => {
     if (!current) return;
@@ -284,12 +300,12 @@ export default function MusicLibrary({ palette, tracks, passPath, passPrice }: {
               <p style={{ margin: '0 4px 12px', fontSize: 14.5, lineHeight: 1.6, color: palette.INK2, flex: 1 }}>{tr.description}</p>
 
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '0 4px 2px' }}>
-                {!fullHere && (
+                {!fullHere && !isUpload(tr.id) && (
                   <button type="button" onClick={() => onTrack(tr)} style={pill(true)}>
                     {isPlaying ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />} Preview
                   </button>
                 )}
-                {own ? (
+                {isUpload(tr.id) ? null : own ? (
                   <button type="button" onClick={() => void download(tr)} disabled={downloading === tr.id} style={pill(false)}>
                     {downloading === tr.id ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Download size={16} aria-hidden="true" />} Download
                   </button>

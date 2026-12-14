@@ -28,6 +28,7 @@ import LightScene from '../meditation/LightScene';
 import MoodMoments, { type Mood } from '../meditation/MoodMoments';
 import { SACRED_TRACKS } from '../music/musicData';
 import MusicLibrary from '../music/MusicLibrary';
+import MeditationPlaylist from '../music/PlaylistVideos';
 import { formatKidsPrice } from '../landing/kidsPricing';
 import { downloadAudio } from './mantraDownload';
 import { MantraWalkthroughModal } from './components/MantraWalkthroughModal';
@@ -1791,6 +1792,10 @@ function MusicHub() {
           <MusicLibrary palette={palette} tracks={shown} passPath={MUSIC_PASS_PATH} passPrice={musicPrice()} />
         </div>
       </section>
+
+      <div id="playlist" style={{ background: palette.BG2 }}>
+        <MeditationPlaylist style={{ color: palette.INK }} />
+      </div>
 
       <section style={{ background: palette.BAND, color: palette.ON_BAND, padding: 'clamp(36px, 6vw, 56px) clamp(16px, 5vw, 96px)' }}>
         <div style={{ maxWidth: 1000, margin: '0 auto', display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'center', justifyContent: 'space-between' }}>
