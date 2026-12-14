@@ -669,20 +669,75 @@ const DAILY_SUBJECTS = [
     'Every time you catch yourself — that is the practice.',   // Sat
 ];
 
-// Daily YouTube rotation (Sun->Sat) from Soulful Mind Studio.
+// The emails feature the newest upload of Soulful Mind Studio. This rotation is
+// only used when both the public feed and the YouTube API are unreachable.
+const MIND_CHANNEL_ID = 'UCrcEfgTkrmlMMVc8v4o7AYg'; // @soulfulmindstudiio
 const DAILY_VIDEO_ROTATION = [
-    { id: "rLXnxzq_Dlk", title: "The Witness Practice", focus: "Return to the watcher behind thought." },
-    { id: "cGfM9JwzY8s", title: "Relax and Release", focus: "Soften resistance and let the moment move through." },
-    { id: "l0Hq6YQv4zA", title: "One Breath Presence", focus: "Use one conscious breath to reset attention." },
-    { id: "bqQ9fN7b2XM", title: "Silent Observation", focus: "Feel the stillness beneath mental movement." },
-    { id: "VgQx7S8kT3A", title: "Inner Clarity Sit", focus: "Sit as awareness while the mind settles itself." },
-    { id: "xA0m8uY2kNQ", title: "Witnessing Emotions", focus: "Observe feelings without becoming them." },
-    { id: "Qh7Jk2Pz6LM", title: "Celebrate Noticing", focus: "Treat each moment of awareness as progress." }
+    { id: "WP-MZonTVto", title: "Why You Take It Out on the Wrong Person | Projection Explained" },
+    { id: "y40T91QMwHA", title: "Train Your Mind Like a Muscle | A 10 Level Course to Build Real Focus" },
+    { id: "6lA7Thm5Yp4", title: "How to Stop Letting Your Past Define You | Change the Story You Tell Yourself" },
+    { id: "aY00j2Fizjc", title: "Why You Can't Move On And What Holding On Is Costing You" },
+    { id: "IVOLxCosknE", title: "Why You Feel So Much Pressure (and How to Live Lighter)" },
+    { id: "QeuQi1GDw34", title: "How to Calm an Overthinking Mind | The Zen Art of Letting Go" },
+    { id: "Czy2LrPG0qw", title: "Why Is Life So Unfair The Buddhist View of Karma, Explained" }
 ];
 
 function getTodaysVideo() {
     const day = new Date().getDay();
-    return DAILY_VIDEO_ROTATION[day];
+    return { ...DAILY_VIDEO_ROTATION[day], isFallback: true };
+}
+
+function decodeXml(s) {
+    return String(s || '').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+}
+
+/**
+ * Newest full-length upload from the channel's public RSS feed (no key, no
+ * quota). Shorts are recognised by their /shorts/ link. With an API key, a
+ * scheduled premiere or live stream is skipped too. Returns null on failure.
+ */
+async function getLatestMindVideoFromFeed(youtubeKey) {
+    try {
+        const xml = await new Promise((resolve, reject) => {
+            const request = require('https').get(`https://www.youtube.com/feeds/videos.xml?channel_id=${MIND_CHANNEL_ID}`, { headers: { 'User-Agent': 'MindGym/1.0' }, timeout: 8000 }, (r) => {
+                let raw = '';
+                r.setEncoding('utf8');
+                r.on('data', (c) => { raw += c; });
+                r.on('end', () => (r.statusCode === 200 ? resolve(raw) : reject(new Error(`HTTP ${r.statusCode}`))));
+            });
+            request.on('timeout', () => request.destroy(new Error('timeout')));
+            request.on('error', reject);
+        });
+        let videos = (xml.match(/<entry>[\s\S]*?<\/entry>/g) || [])
+            .filter((e) => !e.includes('youtube.com/shorts/'))
+            .map((e) => ({
+                id: (e.match(/<yt:videoId>([^<]+)</) || [])[1],
+                title: decodeXml((e.match(/<title>([^<]*)</) || [])[1]),
+                publishedAt: (e.match(/<published>([^<]+)</) || [])[1] || '',
+            }))
+            .filter((v) => v.id && !/#shorts/i.test(v.title))
+            .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+
+        if (youtubeKey && videos.length) {
+            try {
+                const data = await httpsGetJsonWithHeaders(`https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${videos.map((v) => v.id).join(',')}&key=${encodeURIComponent(youtubeKey)}`, { 'User-Agent': 'MindGym/1.0' });
+                const notYet = new Set(((data && data.items) || [])
+                    .filter((v) => ['live', 'upcoming'].includes(v.snippet && v.snippet.liveBroadcastContent))
+                    .map((v) => v.id));
+                videos = videos.filter((v) => !notYet.has(v.id));
+            } catch (e) {
+                console.warn('[YouTube] Could not check live/upcoming status:', e.message);
+            }
+        }
+
+        const latest = videos[0];
+        if (!latest) return null;
+        console.log('[YouTube] Latest upload from feed:', latest.id, latest.title);
+        return { id: latest.id, title: latest.title, thumb: `https://i.ytimg.com/vi/${latest.id}/hqdefault.jpg` };
+    } catch (e) {
+        console.warn('[YouTube] Feed read failed:', e.message);
+        return null;
+    }
 }
 
 function parseYouTubeDurationToSeconds(iso) {
@@ -1097,66 +1152,17 @@ exports.getWisdomVideos = onRequest({ secrets: [youtubeApiKey], cors: true }, as
     }
 });
 
-async function getDailyYoutubeVideo(youtubeKey, firestoreDb) {
-    if (!youtubeKey) return getTodaysVideo();
+async function getDailyYoutubeVideo(youtubeKey) {
+    const fromFeed = await getLatestMindVideoFromFeed(youtubeKey);
+    if (fromFeed) return fromFeed;
 
     const fallback = getTodaysVideo();
-    const handle = '@SoulfulMusicStudiio';
+    if (!youtubeKey) return fallback;
     try {
-        // 0) Get video IDs sent in the last 3 days so we can avoid repeating them
-        const recentlySentIds = new Set();
-        if (firestoreDb) {
-            try {
-                const threeDaysAgo = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000);
-                const blastsSnap = await firestoreDb.collection('email_blasts')
-                    .where('sentAt', '>=', threeDaysAgo)
-                    .where('videoId', '!=', null)
-                    .get();
-                blastsSnap.docs.forEach(d => {
-                    const vid = d.data().videoId;
-                    if (vid) recentlySentIds.add(vid);
-                });
-                console.log('[YouTube] Recently sent video IDs (last 3 days):', [...recentlySentIds]);
-            } catch (e) {
-                console.log('[YouTube] Could not query recent blasts:', e.message);
-            }
-        }
+        // A channel's uploads playlist id is its channel id with UC -> UU.
+        const uploadsPlaylistId = `UU${MIND_CHANNEL_ID.slice(2)}`;
 
-        // 1) Resolve handle -> uploads playlist
-        const channelsUrl = `https://www.googleapis.com/youtube/v3/channels?part=contentDetails,snippet&forHandle=${encodeURIComponent(handle)}&key=${encodeURIComponent(youtubeKey)}`;
-        console.log('[YouTube] Resolving channel with handle:', handle);
-        const channelsData = await httpsGetJsonWithHeaders(channelsUrl, {
-            'User-Agent': 'MindGym/1.0'
-        });
-        const channelItem = channelsData && channelsData.items && channelsData.items[0];
-        let uploadsPlaylistId = channelItem && channelItem.contentDetails && channelItem.contentDetails.relatedPlaylists && channelItem.contentDetails.relatedPlaylists.uploads;
-
-        // Fallback: resolve channel via search endpoint if forHandle fails/returns none.
-        if (!uploadsPlaylistId) {
-            console.log('[YouTube] Handle lookup returned no uploads playlist, trying search fallback.');
-            const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&maxResults=1&q=${encodeURIComponent('Soulful Music Studio')}&key=${encodeURIComponent(youtubeKey)}`;
-            const searchData = await httpsGetJsonWithHeaders(searchUrl, {
-                'User-Agent': 'MindGym/1.0'
-            });
-            const channelId = searchData && searchData.items && searchData.items[0] && searchData.items[0].snippet && searchData.items[0].snippet.channelId;
-            if (!channelId) {
-                console.log('[YouTube] Search fallback failed to resolve channel id.');
-                return fallback;
-            }
-            const channelsByIdUrl = `https://www.googleapis.com/youtube/v3/channels?part=contentDetails&id=${encodeURIComponent(channelId)}&key=${encodeURIComponent(youtubeKey)}`;
-            const channelsById = await httpsGetJsonWithHeaders(channelsByIdUrl, {
-                'User-Agent': 'MindGym/1.0'
-            });
-            const byIdItem = channelsById && channelsById.items && channelsById.items[0];
-            uploadsPlaylistId = byIdItem && byIdItem.contentDetails && byIdItem.contentDetails.relatedPlaylists && byIdItem.contentDetails.relatedPlaylists.uploads;
-            if (!uploadsPlaylistId) {
-                console.log('[YouTube] Could not resolve uploads playlist from channel id fallback.');
-                return fallback;
-            }
-        }
-        console.log('[YouTube] uploadsPlaylistId:', uploadsPlaylistId);
-
-        // 2) Read latest uploads from channel uploads playlist (fetch more to have fallbacks)
+        // Read latest uploads from the uploads playlist (fetch more to have fallbacks)
         const playlistItemsUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${encodeURIComponent(uploadsPlaylistId)}&maxResults=25&key=${encodeURIComponent(youtubeKey)}`;
         const playlistData = await httpsGetJsonWithHeaders(playlistItemsUrl, {
             'User-Agent': 'MindGym/1.0'
@@ -1197,7 +1203,7 @@ async function getDailyYoutubeVideo(youtubeKey, firestoreDb) {
             const title = ((v.snippet && v.snippet.title) || '').toLowerCase();
             const durationSec = parseYouTubeDurationToSeconds(v.contentDetails && v.contentDetails.duration);
             const isShortByTitle = title.includes('#shorts') || title.includes(' shorts');
-            const isShortByLength = durationSec > 0 && durationSec <= 75;
+            const isShortByLength = durationSec > 0 && durationSec <= 180;
             if (isLiveOrScheduled) {
                 console.log(`[YouTube] Skipping ${broadcastStatus} video: ${v.id} - ${v.snippet && v.snippet.title}`);
             }
@@ -1216,38 +1222,12 @@ async function getDailyYoutubeVideo(youtubeKey, firestoreDb) {
             return fallback;
         }
 
-        // 4) Smart selection:
-        //    a) Latest video not sent in last 3 days  → use it
-        //    b) If latest was sent → best by views not sent in last 3 days
-        //    c) If all top by views also sent → next best by views (even if sent before)
-        const latestVideo = validVideos[0]; // playlist is newest-first
-
-        let pick;
-        if (!recentlySentIds.has(latestVideo.id)) {
-            // Latest is fresh — use it
-            pick = latestVideo;
-            console.log('[YouTube] Using latest video (not recently sent):', pick.id, pick.title);
-        } else {
-            console.log('[YouTube] Latest video was recently sent:', latestVideo.id, '— looking for best performer.');
-            // Sort all valid videos by viewCount descending
-            const byViews = [...validVideos].sort((a, b) =>
-                (statsMap[b.id].viewCount || 0) - (statsMap[a.id].viewCount || 0)
-            );
-            // Find best not sent recently
-            pick = byViews.find(v => !recentlySentIds.has(v.id));
-            if (pick) {
-                console.log(`[YouTube] Using best performer not recently sent: ${pick.id} (${statsMap[pick.id].viewCount} views) - ${pick.title}`);
-            } else {
-                // All top performers were also sent — just pick the highest-viewed regardless
-                pick = byViews[0];
-                console.log(`[YouTube] All candidates recently sent; using top by views: ${pick.id} (${statsMap[pick.id].viewCount} views) - ${pick.title}`);
-            }
-        }
+        const pick = validVideos[0]; // playlist is newest-first
+        console.log('[YouTube] Latest upload from API:', pick.id, pick.title);
 
         return {
             id: pick.id,
             title: pick.title || fallback.title,
-            focus: fallback.focus,
             thumb: pick.thumb || `https://img.youtube.com/vi/${pick.id}/hqdefault.jpg`,
             viewCount: statsMap[pick.id] ? statsMap[pick.id].viewCount : 0,
         };
@@ -2892,7 +2872,7 @@ exports.previewReminderEmail = onRequest({
         const daily = await getDailyEmailContent(geminiKey.value());
         const todayPractice = getTodaysPractice();
         const todaySubject = DAILY_SUBJECTS[new Date().getDay()];
-        const todayVideo = await getDailyYoutubeVideo(youtubeApiKey.value(), db);
+        const todayVideo = await getDailyYoutubeVideo(youtubeApiKey.value());
         const videoUrl = `https://www.youtube.com/watch?v=${todayVideo.id}`;
         const videoThumb = todayVideo.thumb || `https://img.youtube.com/vi/${todayVideo.id}/hqdefault.jpg`;
         const transporter = getTransporter();
@@ -2936,11 +2916,11 @@ exports.previewReminderEmail = onRequest({
                         <td style="padding:0 48px 24px;">
                             <div style="padding:24px; background: rgba(184, 151, 58, 0.04); border: 1px solid rgba(184, 151, 58, 0.25); border-radius: 12px;">
                                 <p style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#B8973A;margin:0 0 14px;font-weight:700;">Today's Video</p>
-                                <p style="font-size:22px;font-weight:600;color:#1E1912;margin:0 0 14px;line-height:1.35;">${todayVideo.title}</p>
+                                <p style="font-size:22px;font-weight:600;color:#1E1912;margin:0 0 14px;line-height:1.35;">${escHtml(todayVideo.title)}</p>
                                 <!-- Thumbnail with play button overlay -->
                                 <div style="position:relative;line-height:0;border-radius:10px;overflow:hidden;">
                                     <a href="${videoUrl}" target="_blank" rel="noopener noreferrer" style="display:block;line-height:0;">
-                                        <img src="${videoThumb}" alt="Today's Soulful Music Studio video" style="display:block;width:100%;max-width:100%;border-radius:10px;border:1px solid rgba(184,151,58,0.25);" />
+                                        <img src="${videoThumb}" alt="Today's Soulful Mind Studio video" style="display:block;width:100%;max-width:100%;border-radius:10px;border:1px solid rgba(184,151,58,0.25);" />
                                     </a>
                                     <a href="${videoUrl}" target="_blank" rel="noopener noreferrer"
                                        style="position:absolute;top:50%;left:50%;margin-top:-40px;margin-left:-40px;
@@ -2954,7 +2934,7 @@ exports.previewReminderEmail = onRequest({
                                                      margin-top:25px;margin-left:6px;vertical-align:top;"></span>
                                     </a>
                                 </div>
-                                <p style="font-size:15px;line-height:1.7;color:#2E261C;margin:14px 0 0;">Watch on YouTube: <a href="${videoUrl}" style="color:#8B6A1A;text-decoration:none;font-weight:600;">Soulful Music Studio ↗</a></p>
+                                <p style="font-size:15px;line-height:1.7;color:#2E261C;margin:14px 0 0;">Watch on YouTube: <a href="${videoUrl}" style="color:#8B6A1A;text-decoration:none;font-weight:600;">Soulful Mind Studio ↗</a></p>
                             </div>
                         </td>
                     </tr>
@@ -2966,7 +2946,6 @@ exports.previewReminderEmail = onRequest({
                                 <p style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#B8973A;margin:0 0 16px;font-weight:700;">Practice from Today's Video</p>
                                 <p style="font-size:26px;font-weight:400;font-style:italic;color:#1E1912;margin:0 0 12px;line-height:1.3;">${todayPractice.name}</p>
                                 <p style="font-size:17px;line-height:1.75;color:#2E261C;margin:0 0 14px;font-weight:400;">${todayPractice.tagline}</p>
-                                <p style="font-size:16px;line-height:1.7;color:#3A2E1E;margin:0 0 20px;"><strong style="color:#1E1912;">Video focus:</strong> ${todayVideo.focus}</p>
                                 <span style="display:inline-block;font-size:13px;letter-spacing:1px;color:#B8973A;background:rgba(184,151,58,0.12);padding:8px 18px;border-radius:20px;border:1px solid rgba(184,151,58,0.3);font-weight:600;">${todayPractice.duration}</span>
                             </div>
                         </td>
@@ -3064,10 +3043,10 @@ const signatureBlock = ({ dark = false } = {}) => {
           <div style="background-color:${overlayColor};padding:28px 16px;border-radius:12px;width:94%;max-width:760px;margin:16px auto;box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
             <div style="margin-bottom:12px;font-size:18px;opacity:0.7;">✋</div>
             <p style="margin:0 auto 12px;font-size:15px;font-style:italic;color:${textColor};line-height:1.4;font-family:Georgia,serif;max-width:95%;">
-              "Take what you need. Give what you can. Everything here is offered pay-what-you-feel."
+              "Pause. Notice. Begin again. We are practising right alongside you."
             </p>
             <p style="margin:0;font-size:11px;font-weight:600;color:${subTextColor};text-transform:uppercase;letter-spacing:1px;font-family:sans-serif;">
-              &mdash; The Soulful Mind Studio promise
+              &mdash; Shruti &amp; Sim
             </p>
           </div>
           <!--[if gte mso 9]>
@@ -3080,33 +3059,38 @@ const signatureBlock = ({ dark = false } = {}) => {
 };
 
 /**
- * The three "scan to explore" QR codes, previously living only inside
- * previewReminderEmail's template — pulled out so every customer-facing
- * email can carry the same footer instead of each template growing its own
- * slightly different version. All three images already exist in Storage;
- * this doesn't generate anything new.
+ * "Scan to explore" QR codes. Inline-block cells so they wrap to two per row on
+ * a phone. Each image is also a link, since a phone cannot scan its own screen.
  */
-const qrCodesBlock = () => `
-    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="margin:0 auto 24px;max-width:680px;">
-      <tr>
-        <td align="center" width="33%" style="padding:0 8px;vertical-align:top;">
-          <img src="https://firebasestorage.googleapis.com/v0/b/awakened-path-2026.firebasestorage.app/o/Marketting%2FKidsDiaryCourseQR.png?alt=media" alt="Kids Challenge QR" width="90" height="90" style="display:block;margin:0 auto 10px;border-radius:12px;border:1px solid rgba(184,151,58,0.2);" />
-          <span style="font-size:10px;font-weight:bold;color:#2E261C;text-transform:uppercase;letter-spacing:1px;display:block;">Kids<br/>Challenge</span>
-        </td>
-        <td align="center" width="33%" style="padding:0 8px;vertical-align:top;">
-          <img src="https://firebasestorage.googleapis.com/v0/b/awakened-path-2026.firebasestorage.app/o/EmotionAndFeelingsCourse%2FMindGym.png?alt=media" alt="Mind Gym QR" width="90" height="90" style="display:block;margin:0 auto 10px;border-radius:12px;border:1px solid rgba(184,151,58,0.2);" />
-          <span style="font-size:10px;font-weight:bold;color:#2E261C;text-transform:uppercase;letter-spacing:1px;display:block;">Mind Gym<br/>App</span>
-        </td>
-        <td align="center" width="33%" style="padding:0 8px;vertical-align:top;">
-          <img src="https://firebasestorage.googleapis.com/v0/b/awakened-path-2026.firebasestorage.app/o/EmotionAndFeelingsCourse%2Ffeelingsandemotioncourse.png?alt=media" alt="Feelings Course QR" width="90" height="90" style="display:block;margin:0 auto 10px;border-radius:12px;border:1px solid rgba(184,151,58,0.2);" />
-          <span style="font-size:10px;font-weight:bold;color:#2E261C;text-transform:uppercase;letter-spacing:1px;display:block;">Feelings<br/>Course</span>
-        </td>
-      </tr>
-    </table>`;
+const QR_STORAGE = 'https://firebasestorage.googleapis.com/v0/b/awakened-path-2026.firebasestorage.app/o/';
+const QR_CODES = [
+    { label: 'Meditation<br/>Course', alt: 'Meditation Course QR', path: '/meditation-course', img: 'https://www.skrmblissai.in/qr/meditation-course.png' },
+    { label: 'Mind Gym<br/>App', alt: 'Mind Gym QR', path: '/mindgym', img: `${QR_STORAGE}EmotionAndFeelingsCourse%2FMindGym.png?alt=media` },
+    { label: 'Feelings<br/>Course', alt: 'Feelings Course QR', path: '/feelingsandemotioncourse', img: `${QR_STORAGE}EmotionAndFeelingsCourse%2Ffeelingsandemotioncourse.png?alt=media` },
+    { label: 'Kids<br/>Mind Gym', alt: 'Kids Mind Gym QR', path: '/tiny-kids-transformations', img: 'https://www.skrmblissai.in/qr/kids-mind-gym.png' },
+];
+
+const qrCodesBlock = ({ dark = false } = {}) => `
+    <div style="text-align:center;margin:0 auto 20px;max-width:680px;">
+      ${QR_CODES.map((q) => `<div style="display:inline-block;width:110px;vertical-align:top;margin:0 4px 14px;text-align:center;">
+        <a href="https://www.skrmblissai.in${q.path}" style="text-decoration:none;">
+          <img src="${q.img}" alt="${q.alt}" width="90" height="90" style="display:block;margin:0 auto 8px;border-radius:12px;border:1px solid rgba(184,151,58,0.2);" />
+          <span style="font-size:10px;font-weight:bold;color:${dark ? '#FDFAF4' : '#2E261C'};text-transform:uppercase;letter-spacing:1px;display:block;">${q.label}</span>
+        </a>
+      </div>`).join('')}
+    </div>`;
+
+// Same three channels as src/config/studios.ts.
+const STUDIO_CHANNELS = [
+    { name: 'Soulful Mind Studio', handle: '@soulfulmindstudiio' },
+    { name: 'Soulful Mantras Studio', handle: '@SoulfulMantraStudio' },
+    { name: 'Soulful Music Studio', handle: '@SoulfulMusicStudiio' },
+];
 
 /**
  * The one footer every customer-facing email should share: the founders'
- * signature, the three QR codes, WhatsApp support, and the brand line.
+ * signature, QR codes, studio links, WhatsApp support, brand line, and the
+ * three channel subscribe links.
  * `dark` matches signatureBlock's — pass the same value used for the rest of
  * that template. Callers still control their own OUTER <td> background/
  * border/padding since that varies by template (dark meditation-reminder
@@ -3115,17 +3099,22 @@ const qrCodesBlock = () => `
  */
 const emailFooter = ({ dark = false } = {}) => `
     ${signatureBlock({ dark })}
-    ${qrCodesBlock()}
+    ${qrCodesBlock({ dark })}
+    <p style="font-size:13px;margin:0 0 14px;line-height:2.1;">
+      <a href="https://www.skrmblissai.in/mantras" style="color:#B8973A;text-decoration:none;font-weight:600;white-space:nowrap;">Mantras</a> &nbsp;&middot;&nbsp;
+      <a href="https://www.skrmblissai.in/meditation-music" style="color:#B8973A;text-decoration:none;font-weight:600;white-space:nowrap;">Meditation Music</a> &nbsp;&middot;&nbsp;
+      <a href="https://www.skrmblissai.in/meditation-course" style="color:#B8973A;text-decoration:none;font-weight:600;white-space:nowrap;">Meditation Course</a>
+    </p>
     <p style="font-size:10px;color:${dark ? 'rgba(253,250,244,0.55)' : 'rgba(30,25,18,0.6)'};margin:0;line-height:1.8;">
       <a href="https://www.skrmblissai.in" style="color:#B8973A;text-decoration:none;">www.skrmblissai.in</a> &nbsp;&middot;&nbsp;
       <a href="https://wa.me/918217581238" style="color:#B8973A;text-decoration:none;">WhatsApp: +91 82175 81238</a>
     </p>
     <p style="font-size:10px;color:${dark ? 'rgba(253,250,244,0.55)' : 'rgba(30,25,18,0.6)'};margin:8px 0 0;line-height:1.8;">
-      By <a href="https://www.skrmblissai.in/twinsouls" style="color:#B8973A;text-decoration:none;">Twin Souls</a> &nbsp;&middot;&nbsp;
-      <a href="https://www.youtube.com/@SoulfulMusicStudiio?sub_confirmation=1" style="color:#B8973A;text-decoration:none;">
-        <img src="https://img.icons8.com/material-rounded/24/B8973A/youtube-play.png" style="width:14px;height:14px;vertical-align:middle;margin-right:2px;" alt="YouTube" />
-        Soulful Music Studio
-      </a>
+      By <a href="https://www.skrmblissai.in/twinsouls" style="color:#B8973A;text-decoration:none;">Twin Souls</a>
+    </p>
+    <p style="font-size:12px;color:${dark ? 'rgba(253,250,244,0.55)' : 'rgba(30,25,18,0.6)'};margin:12px 0 0;line-height:2.1;">
+      Subscribe on YouTube:<br/>
+      ${STUDIO_CHANNELS.map((c) => `<a href="https://www.youtube.com/${c.handle}?sub_confirmation=1" style="color:#B8973A;text-decoration:none;font-weight:600;white-space:nowrap;">${c.name}</a>`).join(' &nbsp;&middot;&nbsp; ')}
     </p>`;
 
 /**
@@ -3824,7 +3813,7 @@ function ytId(url = '') {
     return long ? long[1] : '';
 }
 
-function buildWeeklyEssayHtml(essay, userId, trackEmail, blastId) {
+function buildWeeklyEssayHtml(essay, userId, trackEmail, blastId, latest = null) {
     const click = (url) =>
         `https://us-central1-awakened-path-2026.cloudfunctions.net/emailClickTracker?blastId=${blastId}&email=${encodeURIComponent(trackEmail)}&url=${encodeURIComponent(url)}`;
 
@@ -3836,8 +3825,13 @@ function buildWeeklyEssayHtml(essay, userId, trackEmail, blastId) {
     // 404 at every size — which would render as a broken image for the whole
     // list. Those essays point `thumb` at an image we host instead. Keep any
     // override in PNG or JPG: Outlook does not render WebP.
-    const videoId = ytId(essay.sourceUrl);
-    const thumbUrl = essay.thumb || `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+    // The card shows the channel's newest upload; the essay's own source video
+    // is the fallback when that could not be read.
+    const videoUrl = latest ? `https://www.youtube.com/watch?v=${latest.id}` : essay.sourceUrl;
+    const videoTitle = escHtml(latest ? latest.title : essay.sourceTitle);
+    const thumbUrl = latest
+        ? latest.thumb
+        : essay.thumb || `https://img.youtube.com/vi/${ytId(essay.sourceUrl)}/hqdefault.jpg`;
 
     // Each essay can name its own guide; otherwise fall back to the hub so the
     // card is never empty and never links nowhere.
@@ -3882,13 +3876,13 @@ function buildWeeklyEssayHtml(essay, userId, trackEmail, blastId) {
         <hr style="border:none;border-top:1px solid rgba(184,151,58,0.25);margin:0 0 22px;" />
         <div style="padding:24px;background:rgba(184,151,58,0.04);border:1px solid rgba(184,151,58,0.25);border-radius:12px;">
           <p style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#B8973A;margin:0 0 14px;font-weight:700;font-family:-apple-system,Segoe UI,Roboto,sans-serif;">This Week's Video</p>
-          <p style="font-size:22px;font-weight:600;color:#1E1912;margin:0 0 14px;line-height:1.35;font-family:Georgia,serif;">${essay.sourceTitle}</p>
+          <p style="font-size:22px;font-weight:600;color:#1E1912;margin:0 0 14px;line-height:1.35;font-family:Georgia,serif;">${videoTitle}</p>
           <!-- Thumbnail with play button overlay -->
           <div style="position:relative;line-height:0;border-radius:10px;overflow:hidden;">
-            <a href="${click(essay.sourceUrl)}" target="_blank" rel="noopener noreferrer" style="display:block;line-height:0;">
-              <img src="${thumbUrl}" alt="${essay.sourceTitle}" style="display:block;width:100%;max-width:100%;border-radius:10px;border:1px solid rgba(184,151,58,0.25);" />
+            <a href="${click(videoUrl)}" target="_blank" rel="noopener noreferrer" style="display:block;line-height:0;">
+              <img src="${thumbUrl}" alt="${videoTitle}" style="display:block;width:100%;max-width:100%;border-radius:10px;border:1px solid rgba(184,151,58,0.25);" />
             </a>
-            <a href="${click(essay.sourceUrl)}" target="_blank" rel="noopener noreferrer"
+            <a href="${click(videoUrl)}" target="_blank" rel="noopener noreferrer"
                style="position:absolute;top:50%;left:50%;margin-top:-40px;margin-left:-40px;
                       width:80px;height:80px;background:rgba(0,0,0,0.62);
                       border-radius:50%;border:3px solid rgba(255,255,255,0.92);
@@ -3900,7 +3894,7 @@ function buildWeeklyEssayHtml(essay, userId, trackEmail, blastId) {
                            margin-top:25px;margin-left:6px;vertical-align:top;"></span>
             </a>
           </div>
-          <p style="font-size:15px;line-height:1.7;color:#2E261C;margin:14px 0 0;font-family:Georgia,serif;">Watch on YouTube: <a href="${click(essay.sourceUrl)}" style="color:#8B6A1A;text-decoration:none;font-weight:600;">Soulful Mind Studio &#8599;</a></p>
+          <p style="font-size:15px;line-height:1.7;color:#2E261C;margin:14px 0 0;font-family:Georgia,serif;">Watch on YouTube: <a href="${click(videoUrl)}" style="color:#8B6A1A;text-decoration:none;font-weight:600;">Soulful Mind Studio &#8599;</a></p>
         </div>
       </td></tr>
 
@@ -3955,7 +3949,7 @@ exports.sendWeeklyEssay = onSchedule({
     // EST/EDT switch itself — a fixed UTC cron would drift by an hour each spring.
     schedule: "0 18 * * 5",
     timeZone: "America/New_York",
-    secrets: [emailUser, emailPass],
+    secrets: [emailUser, emailPass, youtubeApiKey],
     // 540s is the ceiling for a scheduled trigger (only HTTP can go higher).
     // The send loop batches, so a full list finishes well inside this rather
     // than racing the limit the way the first attempt did.
@@ -4018,6 +4012,9 @@ async function runWeeklyEssay({ onlyEmail = null } = {}) {
 
     if (onlyEmail) subscriberEmails = [onlyEmail.toLowerCase()];
 
+    const newest = await getDailyYoutubeVideo(youtubeApiKey.value());
+    const latestVideo = newest.isFallback ? null : newest;
+
     const transporter = getTransporter();
     try {
         await transporter.verify();
@@ -4072,7 +4069,7 @@ async function runWeeklyEssay({ onlyEmail = null } = {}) {
                 from: `"Sim at Mind Gym" <${emailUser.value()}>`,
                 to: emailAddr,
                 subject: essay.subject,
-                html: buildWeeklyEssayHtml(essay, userId, emailAddr, blastId),
+                html: buildWeeklyEssayHtml(essay, userId, emailAddr, blastId, latestVideo),
             });
             sent++;
             justSent.push(emailAddr);
@@ -4116,7 +4113,7 @@ async function runWeeklyEssay({ onlyEmail = null } = {}) {
  * double-send. Requires ?confirm=SEND so it can't fire by accident.
  */
 exports.sendWeeklyEssayNow = onRequest({
-    secrets: [emailUser, emailPass],
+    secrets: [emailUser, emailPass, youtubeApiKey],
     // The default 60s is nowhere near enough: the first attempt was killed
     // mid-run before it had sent anything. 964 recipients need real headroom.
     timeoutSeconds: 3600,
@@ -4132,7 +4129,7 @@ exports.sendWeeklyEssayNow = onRequest({
 });
 
 /** Manual test send — hit with ?email=you@example.com. Never touches the list. */
-exports.testWeeklyEssay = onRequest({ secrets: [emailUser, emailPass, adminToken] }, async (req, res) => {
+exports.testWeeklyEssay = onRequest({ secrets: [emailUser, emailPass, youtubeApiKey, adminToken] }, async (req, res) => {
     if (!verifyAdminToken(req)) { res.status(401).send('Unauthorized'); return; }
     const to = req.query.email;
     if (!to) { res.status(400).send('Pass ?email=you@example.com'); return; }
@@ -4222,7 +4219,6 @@ function getTodaysGuide() {
 
 async function getDailyEmailContent(apiKey, video) {
     const videoTitle = video ? video.title : '';
-    const videoFocus = video ? video.focus : '';
     const dayIndex = new Date().getDay(); // 0=Sun … 6=Sat
 
     try {
@@ -4232,7 +4228,6 @@ async function getDailyEmailContent(apiKey, video) {
 You are a Presence Coach who sends a daily evening email to spiritual seekers studying 'The Untethered Soul' and 'The Power of Now'.
 
 Today's YouTube video is: "${videoTitle}"
-Video focus/theme: "${videoFocus}"
 
 Your job: write email content that:
 1. Identifies ONE real, relatable mental problem this video addresses (e.g. "mind that won't stop", "replaying past events", "anxiety about tomorrow")
@@ -4313,7 +4308,7 @@ async function runReminderLogic(apiKey, youtubeKey, force = false) {
             daily = data.emailContent;
         } else {
             console.log(`[DailyCache] MISS — generating fresh content for ${today}.`);
-            todayVideo = await getDailyYoutubeVideo(youtubeKey, db);
+            todayVideo = await getDailyYoutubeVideo(youtubeKey);
             daily = await getDailyEmailContent(apiKey, todayVideo);
             // Only cache if Gemini actually generated the content (not a static fallback).
             // If we cached fallback content, every hourly run today would serve the same
@@ -4332,7 +4327,7 @@ async function runReminderLogic(apiKey, youtubeKey, force = false) {
         }
     } catch (cacheErr) {
         console.error('[DailyCache] Cache error, falling back to live generation:', cacheErr.message);
-        todayVideo = await getDailyYoutubeVideo(youtubeKey, db);
+        todayVideo = await getDailyYoutubeVideo(youtubeKey);
         daily = await getDailyEmailContent(apiKey, todayVideo);
     }
 
@@ -4402,11 +4397,11 @@ async function runReminderLogic(apiKey, youtubeKey, force = false) {
                         <td style="padding:0 48px 24px;">
                             <div style="padding:24px; background: rgba(184, 151, 58, 0.04); border: 1px solid rgba(184, 151, 58, 0.25); border-radius: 12px;">
                                 <p style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#B8973A;margin:0 0 14px;font-weight:700;">Today's Video</p>
-                                <p style="font-size:22px;font-weight:600;color:#1E1912;margin:0 0 14px;line-height:1.35;">${todayVideo.title}</p>
+                                <p style="font-size:22px;font-weight:600;color:#1E1912;margin:0 0 14px;line-height:1.35;">${escHtml(todayVideo.title)}</p>
                                 <!-- Thumbnail with play button overlay -->
                                 <div style="position:relative;line-height:0;border-radius:10px;overflow:hidden;">
                                     <a href="https://us-central1-awakened-path-2026.cloudfunctions.net/emailClickTracker?blastId=DAILY_REMINDER&email={{USER_EMAIL_TRACK}}&url=${encodeURIComponent(videoUrl)}" target="_blank" rel="noopener noreferrer" style="display:block;line-height:0;">
-                                        <img src="${videoThumb}" alt="Today's Soulful Music Studio video" style="display:block;width:100%;max-width:100%;border-radius:10px;border:1px solid rgba(184,151,58,0.25);" />
+                                        <img src="${videoThumb}" alt="Today's Soulful Mind Studio video" style="display:block;width:100%;max-width:100%;border-radius:10px;border:1px solid rgba(184,151,58,0.25);" />
                                     </a>
                                     <a href="https://us-central1-awakened-path-2026.cloudfunctions.net/emailClickTracker?blastId=DAILY_REMINDER&email={{USER_EMAIL_TRACK}}&url=${encodeURIComponent(videoUrl)}"
                                        target="_blank" rel="noopener noreferrer"
@@ -4421,7 +4416,7 @@ async function runReminderLogic(apiKey, youtubeKey, force = false) {
                                                      margin-top:25px;margin-left:6px;vertical-align:top;"></span>
                                     </a>
                                 </div>
-                                <p style="font-size:15px;line-height:1.7;color:#2E261C;margin:14px 0 0;">Watch on YouTube: <a href="https://us-central1-awakened-path-2026.cloudfunctions.net/emailClickTracker?blastId=DAILY_REMINDER&email={{USER_EMAIL_TRACK}}&url=${encodeURIComponent(videoUrl)}" style="color:#8B6A1A;text-decoration:none;font-weight:600;">Soulful Music Studio ↗</a></p>
+                                <p style="font-size:15px;line-height:1.7;color:#2E261C;margin:14px 0 0;">Watch on YouTube: <a href="https://us-central1-awakened-path-2026.cloudfunctions.net/emailClickTracker?blastId=DAILY_REMINDER&email={{USER_EMAIL_TRACK}}&url=${encodeURIComponent(videoUrl)}" style="color:#8B6A1A;text-decoration:none;font-weight:600;">Soulful Mind Studio ↗</a></p>
                             </div>
                         </td>
                     </tr>
@@ -4433,7 +4428,6 @@ async function runReminderLogic(apiKey, youtubeKey, force = false) {
                                 <p style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#B8973A;margin:0 0 16px;font-weight:700;">Practice from Today's Video</p>
                                 <p style="font-size:26px;font-weight:400;font-style:italic;color:#1E1912;margin:0 0 12px;line-height:1.3;">${todayPractice.name}</p>
                                 <p style="font-size:17px;line-height:1.75;color:#2E261C;margin:0 0 14px;font-weight:400;">${todayPractice.tagline}</p>
-                                <p style="font-size:16px;line-height:1.7;color:#3A2E1E;margin:0 0 20px;"><strong style="color:#1E1912;">Video focus:</strong> ${todayVideo.focus}</p>
                                 <span style="display:inline-block;font-size:13px;letter-spacing:1px;color:#B8973A;background:rgba(184,151,58,0.12);padding:8px 18px;border-radius:20px;border:1px solid rgba(184,151,58,0.3);font-weight:600;">${todayPractice.duration}</span>
                             </div>
                         </td>
