@@ -419,6 +419,7 @@ export function studioCols(): { title: string; items: NavLink[] }[] {
         { label: 'Feelings & Emotions course', href: '/feelingsandemotioncourse' },
         { label: 'Kids Mind Gym', href: '/tiny-kids-transformations' },
         { label: 'Open the app', href: '/mindgym' },
+        { label: 'Breathing timer', href: '/breathwork' },
         { label: 'Videos on YouTube', href: yt('mind') },
       ],
     },

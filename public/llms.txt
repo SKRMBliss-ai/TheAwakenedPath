@@ -24,7 +24,7 @@
 - [Soulful Mantra Studio](https://www.skrmblissai.in/mantras): Sanskrit mantras with Devanagari, transliteration, meaning and recordings.
 - [Soulful Music Studio](https://www.skrmblissai.in/meditation-music): meditation music for calm, sleep and practice.
 - [Guided Meditation by Sim](https://www.skrmblissai.in/guided-meditation): short guided prayers.
-- [Breathing timer](https://www.skrmblissai.in/breathwork): free even, box and long-exhale breathing.
+- [Breathing timer](https://www.skrmblissai.in/breathwork): free animated timer for even, box (4-4-4-4), triangle, long-exhale, 4-4-6, calming sigh and custom rhythms, with how-to answers.
 
 ## Primary Canonical Resources
 - [Blog](https://www.skrmblissai.in/blog): weekly posts on prayer, meditation, mantras (with meaning) and meditation music. Feed: https://www.skrmblissai.in/blog/feed.xml
