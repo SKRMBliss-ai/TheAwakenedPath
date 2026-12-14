@@ -2117,6 +2117,22 @@ export default function EmotionFeelingsCourse() {
             );
           })}
         </div>
+        {/* Bonus video — unlisted on YouTube, so only the 60s teaser is offered here */}
+        <div style={{ textAlign: 'center', maxWidth: 640, margin: '48px auto 0' }}>
+          <p style={{ fontFamily: SANS, fontSize: 10, fontWeight: 800, letterSpacing: '0.24em', textTransform: 'uppercase', color: isDark ? '#C4913A' : '#7A5F44', margin: '0 0 10px' }}>
+            Bonus video
+          </p>
+          <h3 style={{ fontFamily: SERIF, fontSize: 'clamp(24px, 3vw, 34px)', fontWeight: 400, color: ink, margin: '0 0 18px' }}>
+            What to do when you feel hurt or angry: 4 simple steps
+          </h3>
+          <button
+            type="button"
+            onClick={() => startTeaser('5-7L-f_hBB0', 'Bonus: 4 Simple Steps', 0)}
+            style={{ fontFamily: SANS, fontSize: 13, fontWeight: 800, padding: '12px 26px', borderRadius: 999, border: 0, background: '#4A3260', color: '#fff', cursor: 'pointer' }}
+          >
+            Watch 60s Free Teaser
+          </button>
+        </div>
       </section>
 
       {/* Section Divider */}

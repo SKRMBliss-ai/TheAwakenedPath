@@ -240,6 +240,16 @@ export const LESSONS: Lesson[] = [
     videoId: 'nbyToUpT1_8',
     week: 0,
   },
+  {
+    // Unlisted on YouTube, so it stays paid: no `free` flag.
+    id: 'bonus-hurt-angry',
+    badge: '★',
+    kicker: 'Bonus Video',
+    title: 'What to Do When You Feel Hurt or Angry: 4 Simple Steps',
+    desc: 'Why a small sentence can feel so big, the signals in your body, thoughts and behaviour, and four steps to practise: pause, name, allow, choose.',
+    videoId: '5-7L-f_hBB0',
+    week: 0,
+  },
 ];
 
 // ─── YouTube facade → iframe (matches the Wisdom course pattern) ──────────────
@@ -373,6 +383,12 @@ const MODULE_GROUPS: { id: string; kicker: string; title: string; lessonIds: str
     kicker: 'Episode 7',
     title: 'Episode 7 — Let Go',
     lessonIds: ['ep7'],
+  },
+  {
+    id: 'bonus',
+    kicker: 'Bonus',
+    title: 'Bonus Video',
+    lessonIds: ['bonus-hurt-angry'],
   },
 ];
 
