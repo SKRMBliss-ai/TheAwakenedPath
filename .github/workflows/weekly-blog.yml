@@ -1,14 +1,13 @@
-name: Weekly studio blog
+name: Daily studio blog
 
-# Writes the week's posts (scripts/weekly-blog.mjs), commits them to main and
-# starts a hosting deploy. Sends no email. Approved by the owner: no review step.
-# To switch off, set "enabled" to false in content/blog/config.json.
+# Publishes at most one post a day (scripts/weekly-blog.mjs), commits it to main
+# and starts a hosting deploy. Sends no email. Approved by the owner: no review
+# step. To switch off, set "enabled" to false in content/blog/config.json.
 on:
   schedule:
-    # Fridays, ahead of the weekly email (18:00 New York). The second run is a
-    # retry; a week that already has its posts gets no new ones.
-    - cron: '17 13 * * 5'
-    - cron: '17 18 * * 5'
+    # The second run is a retry; a day that already has its post gets no new one.
+    - cron: '17 13 * * *'
+    - cron: '17 18 * * *'
   workflow_dispatch:
 
 concurrency:
@@ -37,7 +36,7 @@ jobs:
           if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Weekly studio blog posts"
+          git commit -m "Daily studio blog post"
           git pull --rebase origin main
           git push origin HEAD:main
           # A push made with GITHUB_TOKEN starts no workflow, so ask for the deploy.

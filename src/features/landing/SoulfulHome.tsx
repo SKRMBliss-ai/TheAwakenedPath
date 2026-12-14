@@ -20,6 +20,7 @@ import FreeGuides from './components/FreeGuides';
 import KidsChallengeCrossSell from './components/KidsChallengeCrossSell';
 import AiKnowledgeBlock from './components/AiKnowledgeBlock';
 import FinalCta from './components/FinalCta';
+import LatestFromBlog from './components/LatestFromBlog';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Soulful Mind Studio — Brand Home (skrmblissai.in root)
@@ -972,6 +973,8 @@ export default function SoulfulHome() {
           ))}
         </p>
       </section>
+
+      <LatestFromBlog ink={INK} soft={INK2} />
 
       {/* ── Footer & social fab (shared) ─────────────────────────────────── */}
       <div style={{ position: 'relative', zIndex: 2 }}>

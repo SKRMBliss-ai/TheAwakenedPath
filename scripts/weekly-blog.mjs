@@ -1,10 +1,11 @@
-// Publishes this week's studio blog posts, with no approval step, and writes
-// public/blog/latest.json, which the Friday email reads.
+// Publishes at most one blog post a day, with no approval step, and writes
+// public/blog/latest.json (read by the Friday email) and recent.json (home page).
 //   node scripts/weekly-blog.mjs
 // Switch off: set "enabled" to false in content/blog/config.json.
 // Words come only from the video's own title and description, the weekly essays
-// (content/blog/essays.json) and the mantra pages' data. Nothing is generated.
-// One post per studio per ISO week; a video is never featured twice.
+// (content/blog/essays.json), the mantra pages' data, the breathing page and
+// videos, and the kids' choice scenes. Nothing is generated. Nothing is repeated;
+// a day with no new, substantial source publishes nothing.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -105,53 +106,95 @@ const posts = Object.keys(STUDIOS).flatMap((key) => {
   const dir = at('content/blog', key);
   return existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => readJson(path.join(dir, f))) : [];
 });
+posts.forEach((p) => { p.category ||= p.studio; });
 const featured = new Set(posts.map((p) => p.videoId).filter(Boolean));
+const done = new Set(posts.map((p) => p.source).filter(Boolean));
 const slugify = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
 
-const fresh = [];
-for (const [key, studio] of Object.entries(STUDIOS)) {
-  if (posts.some((p) => p.studio === key && p.week === weekKey)) continue;
-  const list = await uploads(studio);
-  let video = list[0];
-  if (key === 'mind') {
-    const prayer = list.find((v) => /prayer|meditation/i.test(v.title));
-    console.log(prayer ? 'mind: newest upload with "prayer" or "meditation" in its title' : 'mind: no prayer or meditation title found, using the newest upload');
-    video = prayer || video;
-  }
-  if (video && featured.has(video.id)) video = undefined;
+async function loadModule(file) {
+  const out = await build({ entryPoints: [at(file)], bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'error' });
+  return import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`);
+}
 
-  const post = { studio: key, week: weekKey, date: today };
-  if (video) Object.assign(post, { videoId: video.id, title: video.title, uploaded: video.publishedAt, body: clean(video.description) });
+/** Newest upload not yet featured whose own description is long enough to read. */
+async function nextVideo(key, match) {
+  const list = (await uploads(STUDIOS[key])).filter((v) => !featured.has(v.id) && (!match || match.test(v.title)));
+  return list.map((v) => ({ videoId: v.id, title: v.title, uploaded: v.publishedAt, body: clean(v.description) }))
+    .find((v) => v.body.length >= 300);
+}
 
-  if (key === 'mind') {
-    const essays = readJson(at('content/blog/essays.json'));
-    const essay = essays[week % essays.length];
-    if (video && !posts.some((p) => p.essayId === essay.id)) post.essayId = essay.id;
-  }
-  if (key === 'mantras') {
-    const mantras = await loadMantras();
+// The breathing page's own safety wording and practice counts.
+const SAFETY = 'Practise safely: breathe comfortably and never force it. Skip any hold that feels uneasy. Stop if you feel dizzy or unwell. Never practise while driving, or in or near water. If you are pregnant or have a heart, lung, blood pressure, seizure or mental health condition, ask a doctor first. This is general wellbeing guidance, not medical advice.';
+
+function breathingPosts() {
+  const videos = readJson(at('src/features/breath/breathVideos.json'));
+  const spoken = (slug) => videos.find((v) => v.slug === slug)?.transcript || '';
+  return [
+    { source: 'breath:all', title: 'Breathing practices you can try, count by count', body: 'These are the practices in the free breathing timer. Each line gives the counts for one round, in seconds.\n\nEven: in 5, out 5.\nEasy calm: in 4, out 4.\nLong exhale: in 4, out 6.\nSlow and deep: in 6, out 6.\nBox: in 4, hold 4, out 4, hold 4.\nBox five: in 5, hold 5, out 5, hold 5.\nTriangle: in 4, hold 4, out 4.\nCalming sigh: in 3, a second sip in for 1, out 6.\n4-4-6: in 4, hold 4, out 6.\n\nChoose one, find your rhythm and return to the present.' },
+    { source: 'breath:box', title: 'Box breathing: in, hold, out, hold', body: `Box breathing is a rhythm with four equal parts: breathe in, hold, breathe out, hold, each for the same count, often four seconds.\n\nIn the timer, Box is 4 counts for each part and Box five is 5 counts for each part: breathe in for 5, hold softly for 5, out for 5 and pause for 5.` },
+    { source: 'breath:even', title: 'Even breathing: in for 5, out for 5', body: spoken('even-breathing-5-5') },
+    { source: 'breath:long', title: 'Long exhale breathing: in for 4, out for 6', body: `Breathing out for longer than you breathe in is a simple way many people use to slow down and feel more settled.\n\nBreathe in for 4 counts and out for 6.\n\n${spoken('inner-fire-guided-practice')}` },
+    { source: 'breath:inner-fire', title: 'Your Inner Fire: a guided breathing visualisation', body: spoken('your-inner-fire-meditation') },
+  ].filter((p) => p.body.length >= 300).map((p) => ({ ...p, body: `${p.body}\n\n${SAFETY}` }));
+}
+
+const SOURCES = {
+  mind: async () => {
+    const v = await nextVideo('mind', /prayer|meditation|course/i);
+    if (!v) return null;
+    const essay = readJson(at('content/blog/essays.json')).find((e) => !posts.some((p) => p.essayId === e.id));
+    return { studio: 'mind', ...v, ...(essay ? { essayId: essay.id } : {}) };
+  },
+  mantras: async () => {
+    const { MANTRAS } = await loadModule('src/features/mantras/mantraData.ts');
     const used = new Set(posts.map((p) => p.mantra));
-    const flat = (s) => s.toLowerCase().replace(/[^a-z]/g, '');
-    const match = video && mantras.find((m) => m.videos?.some((v) => v.id === video.id) || flat(video.title).includes(flat(m.name)));
-    const mantra = match && !used.has(match.slug) ? match : mantras.find((m) => !used.has(m.slug));
-    if (mantra) {
-      post.mantra = mantra.slug;
-      post.mantraText = { name: mantra.name, devanagari: mantra.devanagari, transliteration: mantra.transliteration, meaning: mantra.meaning, when: mantra.when };
-      if (!video) {
-        const own = mantra.videos?.find((v) => !featured.has(v.id));
-        if (own) Object.assign(post, { videoId: own.id, uploaded: '' });
-        post.title = `${mantra.name}: words and meaning`;
-        post.body = mantra.blurb;
-      }
-    }
-  }
-  if (!post.title) { console.log(`${key}: nothing new, no post`); continue; }
+    const open = MANTRAS.filter((m) => !used.has(m.slug));
+    const own = (m) => m.videos?.find((v) => !featured.has(v.id));
+    const mantra = open.find(own) || open[0];
+    if (!mantra) return null;
+    const video = own(mantra);
+    return {
+      studio: 'mantras', title: `${mantra.name}: words and meaning`, body: mantra.blurb,
+      ...(video ? { videoId: video.id, uploaded: '' } : {}), mantra: mantra.slug,
+      mantraText: { name: mantra.name, devanagari: mantra.devanagari, transliteration: mantra.transliteration, meaning: mantra.meaning, when: mantra.when },
+    };
+  },
+  breathing: async () => {
+    const next = breathingPosts().find((p) => !done.has(p.source));
+    return next ? { studio: 'mind', ...next } : null;
+  },
+  meditation: async () => {
+    const v = await nextVideo('meditation');
+    return v ? { studio: 'meditation', ...v } : null;
+  },
+  kids: async () => {
+    const { SCENARIOS } = await loadModule('src/features/kids/scenarios.ts');
+    const next = SCENARIOS.find((s) => !done.has(`kids:${s.id}`));
+    if (!next) return null;
+    const title = next.title.replace(/[….!]+$/, '');
+    return {
+      studio: 'mind', source: `kids:${next.id}`, title: `${title}: a choice to talk through with your child`,
+      body: `A scene from Kids Mind Gym to read together.\n\n${next.setup}\n\nThe choices, and what the Feelings Crew says:\n\n${next.choices.map((c) => `${c.label}: ${c.response}`).join('\n\n')}`,
+    };
+  },
+};
 
-  post.slug = `${slugify(post.title) || post.videoId.toLowerCase()}-${today}`;
-  write(at('content/blog', key, `${post.slug}.json`), `${JSON.stringify(post, null, 2)}\n`);
-  posts.push(post);
-  if (video) fresh.push(post);
-  console.log(`${key}: published ${post.slug}`);
+// FORCE=<category> publishes that category even if today already has a post.
+const force = process.env.FORCE;
+if (force || !posts.some((p) => p.date === today)) {
+  const order = Object.keys(SOURCES);
+  const last = [...posts].sort((a, b) => b.date.localeCompare(a.date))[0]?.category;
+  const from = (order.indexOf(last) + 1) % order.length;
+  for (const category of force ? [force] : [...order.slice(from), ...order.slice(0, from)]) {
+    const found = await SOURCES[category]();
+    if (!found) { console.log(`${category}: nothing new`); continue; }
+    const post = { ...found, category, week: weekKey, date: today };
+    post.slug = `${slugify(post.title) || post.videoId.toLowerCase()}-${today}`;
+    write(at('content/blog', post.studio, `${post.slug}.json`), `${JSON.stringify(post, null, 2)}\n`);
+    posts.push(post);
+    console.log(`${category}: published ${post.slug}`);
+    break;
+  }
 }
 
 // ── Pages ───────────────────────────────────────────────────────────────────
@@ -186,6 +229,41 @@ function shareBar(url, title) {
 <script>if(navigator.share)document.querySelector('[data-native]').hidden=false</script>`;
 }
 
+const COLOR = { mind: '#50727A', mantras: '#C4913A', meditation: '#3F7F86' };
+const LABEL = { mind: 'Mind', mantras: 'Mantra', breathing: 'Breathing', meditation: 'Meditation Music', kids: 'Kids' };
+const day = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const excerpt = (p) => cut((p.mantraText?.meaning || p.body || p.title).replace(/\*\*/g, '').replace(/\s+/g, ' ').trim(), 120);
+
+/** One post as a picture card. */
+function card(p) {
+  return `<a class="card" href="${urlOf(p)}" style="--c:${COLOR[p.studio]}">
+<span class="pic">${p.videoId ? `<img src="${thumb(p.videoId)}" alt="" loading="lazy">` : `<img class="logo" src="/soulful-mind-studio-logo.webp" alt="" loading="lazy">`}</span>
+<span class="text"><span class="tag">${LABEL[p.category]}</span><strong>${esc(p.title)}</strong><span class="ex">${esc(excerpt(p))}</span><small>${day(p.date)}</small></span></a>`;
+}
+const grid = (items) => `<div class="grid">\n${items.map(card).join('\n')}\n</div>`;
+
+const CSS = `:root{--bg:#F6F2EA;--card:#FFFCF6;--ink:#2E261C;--soft:#6d6253;--line:#e4d9bd;--link:#8B6A1A}
+@media(prefers-color-scheme:dark){:root{--bg:#15110c;--card:#201a12;--ink:#f1e9da;--soft:#b9ad98;--line:#3b3222;--link:#e6c57d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 Georgia,serif}a{color:var(--link)}
+header,main,footer{max-width:1040px;margin:0 auto;padding-left:18px;padding-right:18px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);text-decoration:none;font-size:18px}.brand img{width:36px;height:36px;object-fit:contain}
+header nav{display:flex;flex-wrap:wrap;gap:2px 14px;font:600 14px/1 system-ui,sans-serif}header nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none}
+main{padding-top:28px;padding-bottom:40px}article{max-width:700px;margin:0 auto}
+h1{font:500 clamp(30px,6vw,46px)/1.15 'Cormorant Garamond',Georgia,serif;margin:8px 0 18px}h2{font:600 24px/1.3 'Cormorant Garamond',Georgia,serif;margin:32px 0 10px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}.pills a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);text-decoration:none;font:600 14px system-ui,sans-serif}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.card{display:flex;flex-direction:column;overflow:hidden;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:18px;color:var(--ink);text-decoration:none}
+.card:hover{transform:translateY(-3px)}.card .pic{display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;background:color-mix(in srgb,var(--c) 22%,var(--card))}
+.card img{width:100%;height:100%;object-fit:cover}.card img.logo{width:84px;height:84px;object-fit:contain}
+.card .text{display:flex;flex-direction:column;gap:6px;padding:16px 18px 18px}.card strong{font:600 21px/1.3 'Cormorant Garamond',Georgia,serif}.ex{font-size:15px;line-height:1.6;color:var(--soft)}small{color:var(--soft);font:12px system-ui,sans-serif}
+.tag{align-self:flex-start;font:700 11px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:var(--c);color:#fff}
+.hero,iframe{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border:0;border-radius:16px}
+.share{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:700px;margin:28px auto 0;font-size:15px}.share a,.share button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 14px;border:1px solid #b8973a;border-radius:999px;background:transparent;color:inherit;font:inherit;text-decoration:none;cursor:pointer}.share [hidden]{display:none}
+footer{border-top:1px solid var(--line);padding-top:20px;padding-bottom:32px;font-size:14px}`;
+
+const NAV = [['/', 'Home'], ['/meditation-course', 'Courses'], ['/mantras', 'Mantras'], ['/meditation-music', 'Music'], ['/breathwork', 'Breathe'], ['/blog', 'Blog']];
+
 function page({ url, title, description, image, schema, body, published, share }) {
   return `<!doctype html>
 <html lang="en">
@@ -206,16 +284,21 @@ ${published ? `<meta property="article:published_time" content="${published}">` 
 <meta property="og:url" content="${SITE}${url}">
 <meta property="og:image" content="${image || `${SITE}/pwa-512x512.png`}">
 ${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>` : ''}
-<style>body{margin:0;background:#F6F2EA;color:#2E261C;font:17px/1.75 Georgia,serif}main{max-width:680px;margin:0 auto;padding:24px 18px 48px}a{color:#8B6A1A}h1{font-size:28px;line-height:1.3;font-weight:normal}h2{font-size:20px}iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px}nav,footer{font-size:14px}footer{border-top:1px solid #d9cba6;margin-top:36px;padding-top:16px}.share{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:28px;font-size:15px}.share a,.share button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 14px;border:1px solid #b8973a;border-radius:999px;background:transparent;color:inherit;font:inherit;text-decoration:none;cursor:pointer}.share [hidden]{display:none}@media(prefers-color-scheme:dark){body{background:#17130d;color:#f1e9da}a{color:#e6c57d}footer{border-color:#4a3f28}}</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap">
+<style>${CSS}</style>
 </head>
-<body><main>
-<nav><a href="/">Home</a> · <a href="/blog">Blog</a></nav>
+<body>
+<header><a class="brand" href="/"><img src="/soulful-mind-studio-logo.webp" alt="">Soulful Studios</a><nav>${NAV.map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}</nav></header>
+<main>
 ${body}
 ${share ? shareBar(url, share) : ''}
+</main>
 <footer>
 <p>Subscribe on YouTube: ${Object.values(STUDIOS).map((s) => `<a href="${subscribe(s)}">${s.name}</a>`).join(' · ')}</p>
+<p><a href="/blog">Blog</a> · <a href="/about-us">About us</a> · <a href="/pricing">Pricing</a> · <a href="/policies">Policies</a></p>
 </footer>
-</main></body>
+</body>
 </html>
 `;
 }
@@ -227,21 +310,21 @@ for (const p of posts) {
   const m = p.mantraText;
   const url = urlOf(p);
   const body = [
-    `<p><a href="/blog/${p.studio}">${s.name}</a> · ${p.date}</p>`,
+    `<p><a class="tag" style="--c:${COLOR[p.studio]};text-decoration:none" href="/blog/${p.studio}">${LABEL[p.category]}</a> <small>${s.name} · ${day(p.date)}</small></p>`,
     `<h1>${esc(p.title)}</h1>`,
     p.videoId ? `<iframe src="https://www.youtube.com/embed/${p.videoId}" title="${esc(p.title)}" allowfullscreen loading="lazy"></iframe>\n<p><a href="https://www.youtube.com/watch?v=${p.videoId}">Watch on YouTube</a></p>` : '',
     para(p.body || ''),
     m ? `<h2>${esc(m.name)}</h2>\n<p lang="sa">${m.devanagari.map(esc).join('<br>')}</p>\n<p><em>${m.transliteration.map(esc).join('<br>')}</em></p>\n<p><strong>Meaning:</strong> ${esc(m.meaning)}</p>\n<p><strong>When:</strong> ${esc(m.when)}</p>\n<p><a href="/mantras/${p.mantra}">Open the ${esc(m.name)} page</a></p>` : '',
     essay ? `<h2>${esc(essay.subject)}</h2>\n${essay.story.map((t) => para(t)).join('\n')}\n${essay.points.map((pt) => `<h2>${esc(pt.h)}</h2>\n${pt.p.map((t) => para(t)).join('\n')}`).join('\n')}\n<p>${esc(essay.practiceIntro)}</p>\n<p><em>${esc(essay.practiceQuote)}</em></p>\n<p>${esc(essay.practiceOutro)}</p>` : '',
-    `<p>${s.links.map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join(' · ')}</p>`,
+    `<p>${(p.category === 'breathing' ? [['/breathwork', 'Open the breathing timer']] : s.links).map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join(' · ')}</p>`,
     // Wording taken from the kids page's own description.
-    p.studio === 'mind' ? '<p>Kids Mind Gym helps children ages 3 to 12 practise noticing feelings, calming down and making kind choices through games, stories and a daily diary. <a href="/tiny-kids-transformations">See Kids Mind Gym</a></p>' : '',
+    p.studio === 'mind' && p.category !== 'breathing' ? '<p>Kids Mind Gym helps children ages 3 to 12 practise noticing feelings, calming down and making kind choices through games, stories and a daily diary. <a href="/tiny-kids-transformations">See Kids Mind Gym</a></p>' : '',
   ].filter(Boolean).join('\n');
   // Questions answered only with text already on the mantra page.
   const faqs = m ? [[`What does ${m.name} mean?`, m.meaning], [`When is ${m.name} chanted?`, m.when]] : [];
   const faqHtml = faqs.map(([q, a]) => `<h2>${esc(q)}</h2>\n<p>${esc(a)}</p>`).join('\n');
   const related = posts.filter((o) => o !== p && o.studio === p.studio).slice(0, 3);
-  const more = related.length ? `<h2>More from ${s.name}</h2>\n<ul>${related.map((o) => `<li><a href="${urlOf(o)}">${esc(o.title)}</a></li>`).join('')}</ul>` : '';
+  const more = related.length ? `<h2>More from ${s.name}</h2>\n${grid(related)}` : '';
   const article = {
     '@type': 'BlogPosting', headline: cut(p.title, 110), description: describe(p), datePublished: p.date, dateModified: p.date,
     inLanguage: 'en', publisher: ORG, image: p.videoId ? thumb(p.videoId) : `${SITE}/pwa-512x512.png`,
@@ -252,22 +335,26 @@ for (const p of posts) {
   if (faqs.length) graph.push({ '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
   write(at('public/blog', p.studio, p.slug, 'index.html'), page({
     share: p.title, url, title: cut(p.title, 60), description: describe(p), image: p.videoId && thumb(p.videoId), published: p.date,
-    schema: { '@context': 'https://schema.org', '@graph': graph }, body: [body, faqHtml, more].filter(Boolean).join('\n'),
+    schema: { '@context': 'https://schema.org', '@graph': graph }, body: `<article>\n${[body, faqHtml, more].filter(Boolean).join('\n')}\n</article>`,
   }));
 }
 
-const list = (items) => `<ul>\n${items.map((p) => `<li><a href="${urlOf(p)}">${esc(p.title)}</a> <small>${p.date}</small></li>`).join('\n')}\n</ul>`;
+const pills = `<p class="pills"><a href="/blog">All</a>${Object.entries(STUDIOS).map(([key, s]) => `<a href="/blog/${key}">${s.name}</a>`).join('')}</p>`;
 for (const [key, s] of Object.entries(STUDIOS)) {
   write(at('public/blog', key, 'index.html'), page({
-    url: `/blog/${key}`, title: `${s.name} blog`, description: `${s.name} blog. ${s.about}`,
+    share: `${s.name} blog`, url: `/blog/${key}`, title: `${s.name} blog`, description: `${s.name} blog. ${s.about}`,
     schema: { '@context': 'https://schema.org', '@type': 'Blog', name: `${s.name} blog`, url: `${SITE}/blog/${key}`, publisher: ORG },
-    body: `<h1>${s.name}</h1>\n<p>${esc(s.about)}</p>\n${list(posts.filter((p) => p.studio === key))}`,
+    body: `<h1>${s.name}</h1>\n<p>${esc(s.about)}</p>\n${pills}\n${grid(posts.filter((p) => p.studio === key))}`,
   }));
 }
 write(at('public/blog/index.html'), page({
-  share: 'Soulful Studios blog', url: '/blog', title: 'Blog | Soulful Studios', description: 'Weekly posts from the Soulful Mind, Mantras and Meditation studios.',
-  body: `<h1>Blog</h1>\n${Object.entries(STUDIOS).map(([key, s]) => `<h2><a href="/blog/${key}">${s.name}</a></h2>\n${list(posts.filter((p) => p.studio === key).slice(0, 10))}`).join('\n')}`,
+  share: 'Soulful Studios blog', url: '/blog', title: 'Blog | Soulful Studios', description: 'Posts from the Soulful Mind, Mantras and Meditation studios.',
+  body: `<h1>Blog</h1>\n<p>Prayers, mantras, breathing, meditation music and ideas for children.</p>\n${pills}\n${grid(posts)}`,
 }));
+
+// The newest post of each studio, for the home page.
+write(at('public/blog/recent.json'), `${JSON.stringify(Object.keys(STUDIOS).map((key) => posts.find((p) => p.studio === key)).filter(Boolean)
+  .map((p) => ({ title: p.title, url: urlOf(p), label: LABEL[p.category], color: COLOR[p.studio], date: day(p.date), excerpt: excerpt(p), image: p.videoId ? thumb(p.videoId) : '' })), null, 2)}\n`);
 
 write(at('public/blog/feed.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel><title>Soulful Studios blog</title><link>${SITE}/blog</link><description>Weekly posts from the Soulful Mind, Mantras and Meditation studios.</description>
@@ -275,17 +362,19 @@ ${posts.slice(0, 30).map((p) => `<item><title>${esc(p.title)}</title><link>${SIT
 </channel></rss>
 `);
 
-// The email reads this. Left alone when nothing new was published, so a second
-// run in the same week does not empty it; the email ignores it once it is stale.
+// The email reads this: this week's newest video post for each studio. Rewritten
+// only when that changes; the email ignores it once it is stale.
 const latestFile = at('public/blog/latest.json');
-if (fresh.length) {
-  const previous = existsSync(latestFile) ? readJson(latestFile) : null;
-  const kept = previous?.week === weekKey ? previous.items : [];
-  const items = fresh.map((p) => ({
+const items = Object.keys(STUDIOS)
+  .map((key) => posts.find((p) => p.week === weekKey && p.videoId && p.category === key))
+  .filter(Boolean)
+  .map((p) => ({
     studio: p.studio, name: STUDIOS[p.studio].name, title: p.title, videoId: p.videoId,
     post: `${SITE}${urlOf(p)}`, page: `${SITE}${PAGE[p.studio]}`, subscribe: subscribe(STUDIOS[p.studio]),
   }));
-  write(latestFile, `${JSON.stringify({ week: weekKey, generatedAt: now.toISOString(), items: [...kept, ...items] }, null, 2)}\n`);
+const previous = existsSync(latestFile) ? readJson(latestFile) : null;
+if (items.length && JSON.stringify(previous?.items) !== JSON.stringify(items)) {
+  write(latestFile, `${JSON.stringify({ week: weekKey, generatedAt: now.toISOString(), items }, null, 2)}\n`);
 }
 
 const sitemapFile = at('public/sitemap.xml');
