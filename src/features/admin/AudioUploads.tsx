@@ -1,13 +1,12 @@
-// Admin page → Audio: upload MP3s for the music and mantra playlists, then play
-// or delete them. Who may write is decided by storage.rules (isAudioAdmin), not
-// by this screen. The file name is the title shown in the lists
-// (docs/playlist-uploads.md). A full-length MP3 is cut to ten minutes with a
-// fade-out in the browser (mp3Trim.ts); other formats are not converted.
+// Admin page → Audio: upload recordings for the music and mantra playlists, then
+// play or delete them. Who may write is decided by storage.rules (isAudioAdmin),
+// not by this screen. The file name is the title shown in the lists
+// (docs/playlist-uploads.md). The browser first makes a ten-minute MP3 of it
+// (convertToMp3.ts).
 
 import { useCallback, useEffect, useState } from 'react';
 import { deleteObject, getDownloadURL, getStorage, listAll, ref, uploadBytesResumable } from 'firebase/storage';
 import { Loader2, Trash2, Upload } from 'lucide-react';
-import { trimMp3 } from './mp3Trim';
 
 const KINDS = {
   music: { label: 'Meditation music', folder: 'mp3/Music', prefix: 'playlist - ', note: 'Plays for Music Pass holders and members.' },
@@ -16,9 +15,7 @@ const KINDS = {
 type Kind = keyof typeof KINDS;
 
 const MAX_BYTES = 30 * 1024 * 1024;
-// Ten minutes of the highest MP3 bitrate is 24 MB, so only the start is read.
-const READ_BYTES = 40 * 1024 * 1024;
-const clean = (s: string) => s.replace(/\.mp3$/i, '').replace(/^playlist - /i, '').replace(/[\\/#?*[\]]/g, ' ').replace(/\s+/g, ' ').trim();
+const clean = (s: string) => s.replace(/\.(mp3|m4a|wav|mp4|m4v|mov|webm)$/i, '').replace(/^playlist - /i, '').replace(/[\\/#?*[\]]/g, ' ').replace(/\s+/g, ' ').trim();
 
 export default function AudioUploads() {
   const [kind, setKind] = useState<Kind>('music');
@@ -27,6 +24,7 @@ export default function AudioUploads() {
   const [progress, setProgress] = useState<number | null>(null);
   const [message, setMessage] = useState('');
   const [over, setOver] = useState(false);
+  const [converting, setConverting] = useState<number | null>(null);
   const [files, setFiles] = useState<{ path: string; name: string }[]>([]);
   const [urls, setUrls] = useState<Record<string, string>>({});
   const { folder, prefix, note } = KINDS[kind];
@@ -40,17 +38,20 @@ export default function AudioUploads() {
   useEffect(() => { setFiles([]); void refresh(); }, [refresh]);
 
   const pick = async (f: File | undefined) => {
-    setMessage(''); setClip(null);
-    if (!f) return;
-    if (!/\.mp3$/i.test(f.name)) { setMessage('Choose an MP3 file. Video, WAV and M4A cannot be converted here yet.'); return; }
+    if (!f || converting !== null) return;
+    setMessage(''); setClip(null); setConverting(0);
     try {
-      const { audio, seconds, cut } = trimMp3(new Uint8Array(await f.slice(0, READ_BYTES).arrayBuffer()));
-      if (audio.length > MAX_BYTES) { setMessage('The ten-minute clip is over 30 MB, so it cannot be uploaded.'); return; }
+      const { convertToMp3 } = await import('./convertToMp3');
+      const { blob, seconds, cut } = await convertToMp3(f, (done) => setConverting(Math.round(done * 100)));
+      if (blob.size > MAX_BYTES) { setMessage('The converted file is over 30 MB, so it cannot be uploaded.'); return; }
       const length = `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
-      setClip({ blob: new Blob([audio as BlobPart], { type: 'audio/mpeg' }), name: f.name,
-        info: `${length}, ${(audio.length / 1048576).toFixed(1)} MB${cut ? ', first 10 minutes with a fade-out' : ''}` });
+      setClip({ blob, name: f.name, info: `${length}, ${(blob.size / 1048576).toFixed(1)} MB${cut ? ', first 10 minutes with a fade-out' : ''}` });
       setTitle(clean(f.name));
-    } catch { setMessage('That file could not be read as an MP3.'); }
+    } catch {
+      setMessage('No sound could be read from that file. Try an MP3, WAV, M4A or MP4, in Chrome or Edge.');
+    } finally {
+      setConverting(null);
+    }
   };
 
   const upload = () => {
@@ -93,9 +94,18 @@ export default function AudioUploads() {
         onDrop={(e) => { e.preventDefault(); setOver(false); void pick(e.dataTransfer.files[0]); }}
         className={`flex min-h-[120px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed p-4 text-center text-[14px] ${over ? 'border-[var(--accent-primary)]' : 'border-[var(--border-subtle)]'}`}>
         <Upload size={22} aria-hidden="true" />
-        <span>{clip ? `${clip.name} (${clip.info})` : 'Drop an MP3 here, or click to choose. Longer than 10 minutes is cut to 10.'}</span>
-        <input type="file" accept=".mp3,audio/mpeg" className="sr-only" onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} />
+        <span>{clip ? `${clip.name} (${clip.info})` : 'Drop a recording or video here, or click to choose. Longer than 10 minutes is cut to 10.'}</span>
+        <input type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.mp4,.mov,.webm" className="sr-only" onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} />
       </label>
+
+      {converting !== null && (
+        <div className="flex items-center gap-3 text-[13px]">
+          <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+          <span>Making the MP3</span>
+          <progress value={converting} max={100} className="flex-1" aria-label="Conversion progress" />
+          <span>{converting}%</span>
+        </div>
+      )}
 
       {clip && (
         <div className="space-y-2">

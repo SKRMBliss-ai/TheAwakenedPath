@@ -1,7 +1,9 @@
 # Adding your own MP3s to Mind Gym
 
 Admins: open the app, then the Engagement report → **Audio** tab. Drop an MP3
-of any length; it is cut to the first 10 minutes with a fade-out and uploaded.
+(or a WAV, M4A or video) of any length;
+the browser makes a 128 kbps MP3 of the first 10 minutes, with a fade-out, and
+uploads it. Use Chrome or Edge.
 You can also play and delete files there. (Needs `storage.rules` deployed.)
 The Firebase console (project `awakened-path-2026` → Storage) works too.
 The file name is the title shown in the app. MP3 or M4A.
