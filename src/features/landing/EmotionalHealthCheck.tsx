@@ -499,8 +499,8 @@ export default function EmotionalHealthCheck() {
     const [history, setHistory] = useState<Entry[]>([]);
 
     usePageSeo({
-        title: `Today's reflection · ${THEME.name} — Mind Gym`,
-        description: `${THEME.hook} A free, private 2-minute emotional check-in with personalized insight.`,
+        title: 'Free 2-Minute Emotional Health Check | Mind Gym',
+        description: 'A free, private 2-minute emotional check-in: notice what you are feeling, spot stress patterns and get one practice to try today.',
         url: SHARE_URL,
         image: 'https://www.skrmblissai.in/og/quiz.png',
         jsonLd: {

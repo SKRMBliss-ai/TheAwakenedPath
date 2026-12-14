@@ -1025,7 +1025,7 @@ function MantraDetail({ m }: { m: Mantra }) {
   const others = MANTRAS.filter((o) => o.slug !== m.slug && (o.deity === m.deity || o.moments.some((x) => m.moments.includes(x)))).slice(0, 3);
 
   usePageSeo({
-    title: `${m.name}: Lyrics, Meaning & How to Chant | Soulful Mantra Studio`,
+    title: `${m.name}: Lyrics & Meaning | Soulful Mantra Studio`,
     description: `${m.name} in Devanagari with transliteration, word meanings and when to chant it. ${m.blurb} Listen to our soft studio recording.`,
     url,
     image: coverImg,

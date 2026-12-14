@@ -20,7 +20,29 @@ export interface PageSeo {
   noindex?: boolean;
 }
 
-export function usePageSeo({ title, description, url, image, jsonLd, noindex }: PageSeo) {
+const SITE = 'https://www.skrmblissai.in';
+const DEFAULT_IMAGE = `${SITE}/og/home.png`;
+
+/** Search results cut long titles: drop the trailing " | Brand" when over 65 characters. */
+function fitTitle(t: string) {
+  const cut = t.lastIndexOf(' | ');
+  return t.length > 65 && cut > 0 ? t.slice(0, cut) : t;
+}
+
+/** Keep descriptions near 160 characters, ending on a sentence or a whole word. */
+function fitDescription(d: string) {
+  if (d.length <= 165) return d;
+  const head = d.slice(0, 160);
+  const stop = head.lastIndexOf('. ');
+  return stop >= 90 ? head.slice(0, stop + 1) : `${head.slice(0, head.lastIndexOf(' '))}…`;
+}
+
+export function usePageSeo(page: PageSeo) {
+  const { url, jsonLd, noindex } = page;
+  const title = fitTitle(page.title);
+  const description = fitDescription(page.description);
+  // Social crawlers ignore relative image paths.
+  const image = new URL(page.image || DEFAULT_IMAGE, SITE).href;
   // Serialize jsonLd so the effect only re-runs when its content actually changes.
   const jsonLdStr = jsonLd ? JSON.stringify(jsonLd) : '';
 
@@ -41,13 +63,11 @@ export function usePageSeo({ title, description, url, image, jsonLd, noindex }: 
     meta('property', 'og:title', title);
     meta('property', 'og:description', description);
     meta('property', 'og:url', url);
-    meta('name', 'twitter:card', image ? 'summary_large_image' : 'summary');
+    meta('name', 'twitter:card', 'summary_large_image');
     meta('name', 'twitter:title', title);
     meta('name', 'twitter:description', description);
-    if (image) {
-      meta('property', 'og:image', image);
-      meta('name', 'twitter:image', image);
-    }
+    meta('property', 'og:image', image);
+    meta('name', 'twitter:image', image);
 
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical); }
