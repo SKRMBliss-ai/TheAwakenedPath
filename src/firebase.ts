@@ -30,7 +30,9 @@ const app = initializeApp(firebaseConfig);
  * functions/index.js. Enforcing before tokens are live rejects real visitors.
  */
 const appCheckSiteKey = import.meta.env.VITE_APPCHECK_SITE_KEY;
-if (appCheckSiteKey) {
+// OFF unless VITE_APPCHECK_ENABLED=true: the live key timed out ("reCAPTCHA Timeout")
+// and Google sign-in stopped opening. Turn on only after testing the key.
+if (appCheckSiteKey && import.meta.env.VITE_APPCHECK_ENABLED === 'true') {
   initializeAppCheck(app, {
     provider: new ReCaptchaEnterpriseProvider(appCheckSiteKey),
     // Lets a returning visitor reuse an attestation instead of re-running
