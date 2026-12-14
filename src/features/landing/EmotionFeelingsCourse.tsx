@@ -442,6 +442,7 @@ const CHAPTERS: Chapter[] = [
     keyPractice: 'Mirror & Projection Clearing',
     bgGradient: 'linear-gradient(135deg, #252D35 0%, #101418 100%)',
     imgUrl: FS_ROOT('Episode6.webp'),
+    teaserVideoId: PART7.videoId,
   },
   {
     num: 7,
@@ -454,7 +455,6 @@ const CHAPTERS: Chapter[] = [
     keyPractice: 'Complete Emotional Surrender',
     bgGradient: 'linear-gradient(135deg, #3B2E1D 0%, #1A130A 100%)',
     imgUrl: FS_ROOT('Episode7.webp'),
-    teaserVideoId: PART7.videoId,
   },
 ];
 
