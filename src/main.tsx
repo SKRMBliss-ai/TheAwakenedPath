@@ -413,7 +413,7 @@ if (isLibraryPreviewRoute) {
   root.render(
     <ErrorBoundary featureName="MeditationCourseSales">
       <Suspense fallback={null}>
-        <MeditationCourseSales />
+        <AuthProvider><MeditationCourseSales /></AuthProvider>
       </Suspense>
       <SiteWidgets />
     </ErrorBoundary>,

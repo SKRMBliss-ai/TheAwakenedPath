@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useAuth } from '../auth/AuthContext';
 import { usePageSeo } from '../../lib/seo';
 import { useSiteTheme } from '../../lib/siteTheme';
 import { SiteHeader, SiteFooter } from '../../components/site/SiteChrome';
@@ -30,6 +31,9 @@ const PLUM = '#4A3260';
 const IMG = '/SoulfulStudios/Meditation';
 
 // The one buy button and the price lines under it (all from the catalogue).
+// The pale plum also seen behind the small icons.
+const LAVENDER = '#E2DDE7';
+
 const BUY = {
   label: 'Buy the course',
   href: FLAGSHIP.unlockHref,
@@ -85,6 +89,10 @@ export default function MeditationCourseSales() {
 
   const [playIntro, setPlayIntro] = useState(false);
   const course = product('meditation_course');
+  // People who already have the course get a way in instead of a price.
+  const { profile, isPremiumUser } = useAuth();
+  const owns = isPremiumUser || !!profile?.purchasedCourses?.some((c) => c === 'meditation_course' || c === 'all_access');
+  const cta = owns ? { label: 'Open your course', href: '/mindgym?tab=meditation-course' } : BUY;
   const plan = product('membership_monthly');
   usePageSeo({
     title: 'The Meditation Course: Train Focus, Calm and Awareness | Mind Gym',
@@ -138,7 +146,7 @@ export default function MeditationCourseSales() {
 
   return (
     <div style={{ background: pageBg, color: ink, fontFamily: SANS, minHeight: '100vh', position: 'relative', overflowX: 'hidden',
-      ...({ '--ink': ink, '--sub': inkSub, '--card': cardBg, '--solid': isDark ? '#17121f' : '#FFFFFF', '--line': borderC, '--accent': accent, '--on-accent': isDark ? '#1a1410' : '#fff' } as React.CSSProperties) }}>
+      ...({ '--ink': ink, '--sub': inkSub, '--card': cardBg, '--solid': isDark ? '#17121f' : '#FFFFFF', '--line': borderC, '--face': isDark ? cardBg : LAVENDER, '--accent': accent, '--on-accent': isDark ? '#1a1410' : '#fff' } as React.CSSProperties) }}>
       <SiteBackdrop />
       <style>{`
         .mcs-cta:hover { filter: brightness(1.08); transform: translateY(-1px); }
@@ -195,10 +203,10 @@ export default function MeditationCourseSales() {
               {['10 to 15 min a day', '7-day starter week', '10 levels to unlock'].map((f) => <li key={f}>{f}</li>)}
             </ul>
             <div className="mcs-actions" style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 28 }}>
-              <a className="mcs-btn mcs-cta" href={BUY.href} style={btn}>{BUY.label} →</a>
+              <a className="mcs-btn mcs-cta" href={cta.href} style={btn}>{cta.label} →</a>
               <a className="mcs-btn" href="#try" style={{ ...btnGhost, background: cardBg }}>Try 30 seconds free</a>
             </div>
-            <p style={{ ...body, fontSize: 14.5, marginTop: 16, color: ink }}>{BUY.priceLine()}<br />{BUY.memberLine()}</p>
+            <p style={{ ...body, fontSize: 14.5, marginTop: 16, color: ink }}>{owns ? 'This course is already yours.' : <>{BUY.priceLine()}<br />{BUY.memberLine()}</>}</p>
           </div>
         </section>
 
@@ -266,6 +274,7 @@ export default function MeditationCourseSales() {
             <Ladder />
             <p style={{ ...body, marginTop: 18 }}>Most dedicated practitioners take 3 to 6 months for these ten.</p>
             <p style={{ ...body, fontSize: 14.5, marginTop: 8 }}>After level 10, Phase 2 is taught as personal observation and experiment. Its lessons are still being written.</p>
+            <p style={{ marginTop: 26 }}><a className="mcs-btn mcs-cta" href={cta.href} style={btn}>{cta.label} →</a></p>
           </div>
         </section>
 
@@ -332,7 +341,7 @@ export default function MeditationCourseSales() {
         <section style={{ ...shell, padding: `${sectionPad} clamp(20px, 5vw, 48px)` }}>
           <div className="mcs-grid" style={{ alignItems: 'center', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 36 }}>
             <img src="/marketing/sim.webp" width={860} height={900} loading="lazy" decoding="async" alt="Sim Katyal, who teaches the Meditation Course"
-              style={{ width: '100%', maxWidth: 360, height: 'auto', borderRadius: 28, border: `1px solid ${borderC}`, margin: '0 auto' }} />
+              style={{ width: '100%', maxWidth: 360, height: 'auto', background: LAVENDER, borderRadius: 28, border: `1px solid ${borderC}`, margin: '0 auto' }} />
             <div>
               <p style={eyebrow}>Your teacher</p>
               <h2 style={h2}>Sim Katyal</h2>
@@ -340,6 +349,7 @@ export default function MeditationCourseSales() {
                 Sim teaches presence, healing and transformation at Soulful Mind Studio. For a decade she has studied and practised every teaching against her own experience before teaching it to anyone else, and she built this course as a disciplined, structured path for the mind.
               </p>
               <p style={{ marginTop: 16 }}><a className="mcs-btn" href="/aboutus" style={{ ...btnGhost, minHeight: 44, padding: '0 22px', fontSize: 15 }}>Read Sim&rsquo;s story</a></p>
+              <p style={{ marginTop: 16 }}><a className="mcs-btn mcs-cta" href={cta.href} style={btn}>{cta.label} →</a></p>
             </div>
           </div>
         </section>
@@ -376,8 +386,8 @@ export default function MeditationCourseSales() {
               style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.4 }} />
             <div style={{ position: 'relative' }}>
               <h2 style={{ ...h2, color: '#F4EEE6', maxWidth: 640, margin: '0 auto' }}>Your mind is a muscle. Put it in the gym.</h2>
-              <p style={{ ...body, color: 'rgba(244,238,230,0.85)', margin: '14px auto 0', maxWidth: 520 }}>{BUY.priceLine()}</p>
-              <p style={{ marginTop: 26 }}><a className="mcs-btn mcs-cta" href={BUY.href} style={{ ...btn, background: GOLD, color: '#1a1410' }}>{BUY.label} →</a></p>
+              <p style={{ ...body, color: 'rgba(244,238,230,0.85)', margin: '14px auto 0', maxWidth: 520 }}>{owns ? 'This course is already yours.' : BUY.priceLine()}</p>
+              <p style={{ marginTop: 26 }}><a className="mcs-btn mcs-cta" href={cta.href} style={{ ...btn, background: GOLD, color: '#1a1410' }}>{cta.label} →</a></p>
             </div>
           </div>
         </section>
@@ -387,9 +397,9 @@ export default function MeditationCourseSales() {
       <div className={`mcs-bar${showBar ? ' on' : ''}`} aria-hidden={!showBar}>
         <div style={{ lineHeight: 1.25 }}>
           <div style={{ fontWeight: 700, fontSize: 14, color: ink }}>Meditation Course</div>
-          <div style={{ fontSize: 13, color: inkSub }}>{BUY.priceShort()}</div>
+          <div style={{ fontSize: 13, color: inkSub }}>{owns ? 'Already yours' : BUY.priceShort()}</div>
         </div>
-        <a className="mcs-btn mcs-cta" href={BUY.href} tabIndex={showBar ? 0 : -1} style={{ ...btn, minHeight: 46, padding: '0 18px', fontSize: 15, whiteSpace: 'nowrap' }}>{BUY.label}</a>
+        <a className="mcs-btn mcs-cta" href={cta.href} tabIndex={showBar ? 0 : -1} style={{ ...btn, minHeight: 46, padding: '0 18px', fontSize: 15, whiteSpace: 'nowrap' }}>{cta.label}</a>
       </div>
 
       <SiteFooter palette={palette} />

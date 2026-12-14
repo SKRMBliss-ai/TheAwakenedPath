@@ -169,7 +169,7 @@ export function Ladder() {
         return (
           <li key={title}>
             <button type="button" className={`mcv-flip${turned ? ' on' : ''}`} aria-expanded={turned} onClick={() => flip(i)}>
-              <span className="mcv-face mcv-card" aria-hidden={turned}>
+              <span className="mcv-face mcv-front mcv-card" aria-hidden={turned}>
                 <svg viewBox="0 0 96 96" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">{ART[i]}</svg>
                 <span className="mcv-level"><small>Level {i + 1}</small><b>{title}</b></span>
                 <span className="mcv-hint">Flip</span>
@@ -218,6 +218,7 @@ export const VISUALS_CSS = `
   .mcv-flip.on { transform: rotateY(180deg); }
   .mcv-flip:focus-visible { outline: 2px solid var(--accent); border-radius: 24px; }
   .mcv-face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px 14px; min-height: 230px; text-align: center; }
+  .mcv-front { background: var(--face); }
   .mcv-face svg { width: 84px; height: 84px; color: var(--accent); }
   .mcv-face .mcv-level { display: flex; flex-direction: column; gap: 4px; align-items: center; }
   .mcv-level b { color: var(--ink); font-size: 17px; }
