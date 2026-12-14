@@ -225,10 +225,10 @@ export const LESSONS: Lesson[] = [
   {
     id: 'ep6',
     badge: '6',
-    kicker: 'Episode 6 · Part 7 — See Yourself Clearly',
-    title: 'Why You Take It Out on the Wrong Person (Projection)',
+    kicker: 'Episode 6 — See Yourself Clearly',
+    title: 'The Emotions We See in Others — And in Ourselves',
     desc: "How we project, judge, and react to emotions in others that are actually the parts of us we can't accept or feel.",
-    videoId: PART7.videoId,
+    videoId: 'j3xiMiqnrf4',
     week: 0,
   },
   {
@@ -237,7 +237,7 @@ export const LESSONS: Lesson[] = [
     kicker: 'Episode 7 — Let Go',
     title: 'How It Gets Better — And Why Letting It Go Is The Key',
     desc: 'Why feeling it all the way through brings true healing — and how letting go is the doorway to freedom and lasting peace.',
-    videoId: 'nbyToUpT1_8',
+    videoId: PART7.videoId,
     week: 0,
   },
 ];
@@ -559,11 +559,11 @@ export function EmotionFeelingsCourseView({ owns = false, adminPreview = false, 
         </motion.div>
       </AnimatePresence>
 
-      {/* Non-buyers: Part 7 is public on YouTube as the sneak peek; the lesson row stays paid. */}
+      {/* Non-buyers: Part 7 is public on YouTube as the sneak peek; the Episode 7 lesson row stays paid. */}
       {!owns && (
         <div className="mt-8 rounded-3xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 sm:p-5">
           <p className="text-[11px] font-black uppercase tracking-[0.2em] mb-3" style={{ color: GOLD }}>
-            Sneak peek: Part 7
+            Sneak peek: Episode 7
           </p>
           <SneakPeekVideo />
           <button
