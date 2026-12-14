@@ -4,7 +4,21 @@ const { onSchedule } = require("firebase-functions/v2/scheduler");
 // Caps how many copies of any v2 function can run at once, so a flood of
 // requests cannot scale the bill without limit. A function's own maxInstances
 // overrides this. Must stay above every function definition.
-require("firebase-functions/v2").setGlobalOptions({ maxInstances: 5 });
+//
+// CPU: the project has a fixed regional Cloud Run CPU quota (20 vCPU), so light
+// functions run small ('gcf_gen1' = 1/6 vCPU at 256MiB, 1/3 at 512MiB). Below
+// one vCPU an instance can only take one request at a time (concurrency 1).
+// No minInstances anywhere: idle costs nothing.
+require("firebase-functions/v2").setGlobalOptions({
+    maxInstances: 5,
+    memory: '256MiB',
+    cpu: 'gcf_gen1',
+    concurrency: 1,
+});
+// Checkout and paid-audio access: someone is waiting on these, so a full vCPU.
+const FAST = { cpu: 1, concurrency: 80, maxInstances: 3 };
+// Bulk email senders: rare, one at a time, and must finish before they time out.
+const BULK_MAIL = { cpu: 1, maxInstances: 1 };
 const functionsV1 = require("firebase-functions/v1");
 const { defineSecret } = require("firebase-functions/params");
 const { GoogleGenerativeAI } = require("@google/generative-ai");
@@ -1340,7 +1354,7 @@ async function getDailyYoutubeVideo(youtubeKey) {
 /**
  * Creates a Razorpay Order
  */
-exports.createRazorpayOrder = onRequest({ secrets: [razorpayKeyId, razorpayKeySecret], cors: true }, async (req, res) => {
+exports.createRazorpayOrder = onRequest({ ...FAST,secrets: [razorpayKeyId, razorpayKeySecret], cors: true }, async (req, res) => {
     const { courseId, userId, currency = "USD", guestEmail, guestPhone, amount: clientAmount } = req.body;
 
     const orderInfo = resolveItemsTotal(courseId, currency, clientAmount);
@@ -1639,7 +1653,7 @@ async function grantPurchase({
 /**
  * Verifies Razorpay Payment Signature and grants access
  */
-exports.verifyRazorpayPayment = onRequest({ secrets: [razorpayKeyId, razorpayKeySecret, emailUser, emailPass], cors: true }, async (req, res) => {
+exports.verifyRazorpayPayment = onRequest({ ...FAST,secrets: [razorpayKeyId, razorpayKeySecret, emailUser, emailPass], cors: true }, async (req, res) => {
     const { 
         razorpay_order_id, 
         razorpay_payment_id, 
@@ -1750,7 +1764,7 @@ async function paypalAccessToken() {
  * createPaypalOrder's response is too late for that). Not a secret — this
  * value ships in the SDK's own script URL on every PayPal-enabled page.
  */
-exports.getPaypalConfig = onRequest({ secrets: [paypalClientId], cors: true }, async (req, res) => {
+exports.getPaypalConfig = onRequest({ ...FAST,secrets: [paypalClientId], cors: true }, async (req, res) => {
     res.json({ clientId: paypalClientId.value() });
 });
 
@@ -1759,7 +1773,7 @@ exports.getPaypalConfig = onRequest({ secrets: [paypalClientId], cors: true }, a
  * resolution, same request shape, so the frontend can treat both providers
  * identically up to which SDK it hands the order id to.
  */
-exports.createPaypalOrder = onRequest({ secrets: [paypalClientId, paypalSecret], cors: true }, async (req, res) => {
+exports.createPaypalOrder = onRequest({ ...FAST,secrets: [paypalClientId, paypalSecret], cors: true }, async (req, res) => {
     const { courseId, userId, currency = "USD", guestEmail, guestPhone, amount: clientAmount } = req.body;
 
     const orderInfo = resolveItemsTotal(courseId, currency, clientAmount);
@@ -1852,7 +1866,7 @@ exports.createPaypalOrder = onRequest({ secrets: [paypalClientId, paypalSecret],
  * (that HMAC exists because Razorpay's handler fires client-side and could be
  * spoofed; PayPal's capture is a server-to-server call we make ourselves).
  */
-exports.verifyPaypalPayment = onRequest({ secrets: [paypalClientId, paypalSecret, emailUser, emailPass], cors: true }, async (req, res) => {
+exports.verifyPaypalPayment = onRequest({ ...FAST,secrets: [paypalClientId, paypalSecret, emailUser, emailPass], cors: true }, async (req, res) => {
     const { orderID } = req.body;
     if (!orderID) {
         return res.status(400).send("Missing orderID");
@@ -1961,7 +1975,7 @@ async function grantSubscriptionCharge(subscription, payment) {
     });
 }
 
-exports.createRazorpaySubscription = onRequest({ secrets: [razorpayKeyId, razorpayKeySecret], cors: true }, async (req, res) => {
+exports.createRazorpaySubscription = onRequest({ ...FAST,secrets: [razorpayKeyId, razorpayKeySecret], cors: true }, async (req, res) => {
     const { userId, planId = "premium_monthly", currency = "USD", guestEmail = "", guestPhone = "" } = req.body;
 
     if (!userId) {
@@ -2033,7 +2047,7 @@ exports.createRazorpaySubscription = onRequest({ secrets: [razorpayKeyId, razorp
 /**
  * Verifies Razorpay Subscription Payment
  */
-exports.verifyRazorpaySubscription = onRequest({ secrets: [razorpayKeyId, razorpayKeySecret, emailUser, emailPass], cors: true }, async (req, res) => {
+exports.verifyRazorpaySubscription = onRequest({ ...FAST,secrets: [razorpayKeyId, razorpayKeySecret, emailUser, emailPass], cors: true }, async (req, res) => {
     const { 
         razorpay_payment_id, 
         razorpay_subscription_id, 
@@ -2150,7 +2164,7 @@ exports.verifyRazorpaySubscription = onRequest({ secrets: [razorpayKeyId, razorp
  * Optional: Razorpay Webhook for async capture (Robustness)
  * You would point https://your-app.web.app/api/razorpay-webhook to this in Razorpay Dashboard
  */
-exports.razorpayWebhook = onRequest({ secrets: [razorpayKeyId, razorpayKeySecret, razorpayWebhookSecret, emailUser, emailPass], cors: false }, async (req, res) => {
+exports.razorpayWebhook = onRequest({ ...FAST,secrets: [razorpayKeyId, razorpayKeySecret, razorpayWebhookSecret, emailUser, emailPass], cors: false }, async (req, res) => {
     let secret = '';
     try { secret = razorpayWebhookSecret.value(); } catch (_) { secret = ''; }
     if (!secret) {
@@ -2355,7 +2369,7 @@ function callerKey(req) {
     return req.ip || req.headers["x-forwarded-for"] || "anon";
 }
 
-exports.textToSpeech = onRequest({ secrets: [geminiKey], cors: true, maxInstances: 3 }, async (req, res) => {
+exports.textToSpeech = onRequest({ secrets: [geminiKey], cors: true, memory: '512MiB' }, async (req, res) => {
     if (aiRateLimited("textToSpeech", callerKey(req))) {
         return res.status(429).send("Too many requests — please wait a moment.");
     }
@@ -2427,7 +2441,7 @@ exports.textToSpeech = onRequest({ secrets: [geminiKey], cors: true, maxInstance
     }
 });
 
-exports.witnessPresence = onRequest({ secrets: [geminiKey], cors: true, maxInstances: 3 }, async (req, res) => {
+exports.witnessPresence = onRequest({ secrets: [geminiKey], cors: true }, async (req, res) => {
     if (aiRateLimited("witnessPresence", callerKey(req))) {
         return res.status(429).send("Too many requests — please wait a moment.");
     }
@@ -2489,7 +2503,7 @@ exports.witnessPresence = onRequest({ secrets: [geminiKey], cors: true, maxInsta
     }
 });
 
-exports.getGrounding = onRequest({ secrets: [geminiKey], cors: true, maxInstances: 3 }, async (req, res) => {
+exports.getGrounding = onRequest({ secrets: [geminiKey], cors: true }, async (req, res) => {
     if (aiRateLimited("getGrounding", callerKey(req))) {
         return res.status(429).send("Too many requests — please wait a moment.");
     }
@@ -2530,7 +2544,7 @@ const MIND_WEATHER = ["Clear", "Cloudy", "Foggy", "Stormy"];
 const MIND_PATTERNS = ["Mind reading", "Catastrophising", "All-or-nothing", "Should statements", "Labelling", "Fortune telling", "Comparison", "Personalising", "Overgeneralising", "Emotional reasoning", "Overthinking loop"];
 const MIND_CRISIS = /\b(kill myself|end my life|suicid|hurt myself|self.?harm|don.?t want to live|want to die)\b/i;
 const mindClip = (v, n) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n);
-exports.mindGuide = onRequest({ secrets: [geminiKey], cors: true, maxInstances: 3, timeoutSeconds: 60 }, async (req, res) => {
+exports.mindGuide = onRequest({ secrets: [geminiKey], cors: true,timeoutSeconds: 60 }, async (req, res) => {
     if (req.method !== "POST") return res.status(405).send("POST only.");
     if (aiRateLimited("mindGuide", callerKey(req))) {
         return res.status(429).send("Too many requests. Please wait a moment.");
@@ -2595,7 +2609,7 @@ exports.mindGuide = onRequest({ secrets: [geminiKey], cors: true, maxInstances: 
     }
 });
 
-exports.getDailyMeditation = onRequest({ secrets: [geminiKey], cors: true, maxInstances: 3 }, async (req, res) => {
+exports.getDailyMeditation = onRequest({ secrets: [geminiKey], cors: true }, async (req, res) => {
     if (aiRateLimited("getDailyMeditation", callerKey(req))) {
         return res.status(429).send("Too many requests — please wait a moment.");
     }
@@ -2639,7 +2653,7 @@ exports.getDailyMeditation = onRequest({ secrets: [geminiKey], cors: true, maxIn
     }
 });
 
-exports.analyzeEmotion = onRequest({ secrets: [geminiKey], cors: true, maxInstances: 3 }, async (req, res) => {
+exports.analyzeEmotion = onRequest({ secrets: [geminiKey], cors: true }, async (req, res) => {
     if (aiRateLimited("analyzeEmotion", callerKey(req))) {
         return res.status(429).json({ emotion: "NEUTRAL" });
     }
@@ -2720,7 +2734,7 @@ const CHAT_MAX_CHARS = 1500;
 const CHAT_RATE_WINDOW_MS = 60_000;
 const CHAT_RATE_MAX = 12;          // per caller, per minute, per instance
 const CHAT_DAILY_GLOBAL_CAP = 300; // hard ceiling on Gemini calls per day
-const CHAT_MAX_INSTANCES = 2;
+const CHAT_MAX_INSTANCES = 5;
 
 /* App Check enforcement.
  *
@@ -2784,7 +2798,8 @@ exports.siteChat = onCall({
     cors: true,
     // Bounds worst-case compute and turns the in-memory burst limit into a real
     // ceiling (CHAT_RATE_MAX × CHAT_MAX_INSTANCES) rather than a per-instance
-    // suggestion. Two is plenty for a chat bubble on a marketing site.
+    // suggestion. Each instance takes one request at a time (see global options),
+    // so this is also the number of chats answered at once.
     maxInstances: CHAT_MAX_INSTANCES,
     enforceAppCheck: CHAT_ENFORCE_APP_CHECK,
 }, async (request) => {
@@ -3478,6 +3493,7 @@ async function sendGuestAccessEmail(toEmail) {
 }
 
 exports.forceTriggerEmail = onRequest({
+    ...BULK_MAIL,
     secrets: [emailUser, emailPass, geminiKey, youtubeApiKey, adminToken],
     timeoutSeconds: 300
 }, async (req, res) => {
@@ -3505,6 +3521,7 @@ exports.forceTriggerEmail = onRequest({
 const MEDITATION_REMINDERS_ENABLED = false;
 
 exports.sendMeditationReminders = onSchedule({
+    ...BULK_MAIL,
     schedule: "45 3 * * 1-5", // 3:45 AM UTC = 9:15 AM IST, Monday–Friday
     timeZone: "UTC",
     secrets: [emailUser, emailPass]
@@ -3675,6 +3692,7 @@ exports.testMeditationReminderEmail = onRequest({
 const DAILY_REMINDER_ENABLED = false;
 
 exports.sendDailyReminder = onSchedule({
+    ...BULK_MAIL,
     schedule: "0 * * * *", // Runs every hour
     secrets: [emailUser, emailPass, geminiKey, youtubeApiKey]
 }, async (event) => {
@@ -4083,6 +4101,7 @@ function buildWeeklyEssayHtml(essay, userId, trackEmail, blastId, latest = null,
 const WEEKLY_ESSAY_ENABLED = true;
 
 exports.sendWeeklyEssay = onSchedule({
+    ...BULK_MAIL,
     // Friday evening, US Eastern. timeZone is set so Cloud Scheduler handles the
     // EST/EDT switch itself — a fixed UTC cron would drift by an hour each spring.
     schedule: "0 18 * * 5",
@@ -4252,6 +4271,7 @@ async function runWeeklyEssay({ onlyEmail = null } = {}) {
  * double-send. Requires ?confirm=SEND so it can't fire by accident.
  */
 exports.sendWeeklyEssayNow = onRequest({
+    ...BULK_MAIL,
     secrets: [emailUser, emailPass, youtubeApiKey],
     // The default 60s is nowhere near enough: the first attempt was killed
     // mid-run before it had sent anything. 964 recipients need real headroom.
@@ -4879,6 +4899,7 @@ exports.adminUnsubscribeEmails = onRequest({ cors: true }, async (req, res) => {
  * Admin: Blast Update Email
  */
 exports.blastUpdateEmail = onCall({
+    ...BULK_MAIL,
     secrets: [emailUser, emailPass]
 }, async (request) => {
     // SECURITY: central admin gate — also enforces email_verified.
@@ -5247,7 +5268,7 @@ exports.getMusicPreview = onCall({ region: 'us-central1', memory: '512MiB' }, as
 /** What the signed-in user can do with the meditation music: { pass, owned: [trackId] }. */
 // invoker 'public': the browser must be able to reach it (it checks sign-in itself).
 // Its first deploy left it unreachable (403), and stating it re-applies the setting.
-exports.getMusicAccess = onCall({ region: 'us-central1', invoker: 'public' }, async (request) => {
+exports.getMusicAccess = onCall({ ...FAST,region: 'us-central1', invoker: 'public' }, async (request) => {
     if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in to see your music.');
     return musicAccessFor(request.auth.uid, request.auth.token);
 });
@@ -5260,6 +5281,7 @@ exports.getMusicAccess = onCall({ region: 'us-central1', invoker: 'public' }, as
  * never from the client.
  */
 exports.getSecureTrackUrl = onCall({
+    ...FAST,
     region: 'us-central1'
 }, async (request) => {
     if (!request.auth) {
@@ -6101,7 +6123,7 @@ function chirpyQuotaPause(body) {
     return { ms: Math.min(secs, 300) * 1000, why: 'Gemini per-minute limit (429)', status: 'gemini_minute_limit' };
 }
 
-exports.chirpyVoice = onRequest({ secrets: [geminiKey], cors: true, maxInstances: 3 }, async (req, res) => {
+exports.chirpyVoice = onRequest({ secrets: [geminiKey], cors: true, memory: '512MiB' }, async (req, res) => {
     const text = String((req.body && req.body.text) || '').trim();
     /* Chirpy's lines are one or two sentences. A long body is either a bug or
        somebody using the gym's voice budget as a general TTS service. */
@@ -6674,5 +6696,4 @@ exports.kidsContent = onCall({ secrets: [geminiKey], maxInstances: 5 }, async (r
 const { createMeditationCourseHandler } = require("./meditation-course/handler");
 exports.meditationCourse = onCall({
     region: 'us-central1',
-    maxInstances: 3,
 }, createMeditationCourseHandler({ db, HttpsError, isAdminRequest }));

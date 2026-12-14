@@ -9,7 +9,7 @@
 # ~40 functions un-updated. A few at a time fits, and a batch that still hits
 # the quota usually succeeds a minute or two later when old copies have gone.
 #
-# Env (all optional): BATCH_SIZE (3), RETRIES (3), RETRY_WAIT seconds (90),
+# Env (all optional): BATCH_SIZE (3), RETRIES (4), RETRY_WAIT seconds (120),
 # PROJECT (awakened-path-2026).
 set -uo pipefail
 
@@ -20,16 +20,38 @@ if [ -z "$names" ]; then
 fi
 
 batch_size="${BATCH_SIZE:-3}"
-retries="${RETRIES:-3}"
-wait_s="${RETRY_WAIT:-90}"
+retries="${RETRIES:-4}"
+wait_s="${RETRY_WAIT:-120}"
 project="${PROJECT:-awakened-path-2026}"
 
-IFS=',' read -ra all <<< "$names"
-echo "Deploying ${#all[@]} function(s) in batches of ${batch_size}: ${names}"
+# Checkout and paid-audio functions go LAST and one at a time: everything else
+# has released its CPU by then, and their old copies keep serving meanwhile.
+critical=" createRazorpayOrder verifyRazorpayPayment razorpayWebhook getPaypalConfig createPaypalOrder verifyPaypalPayment createRazorpaySubscription verifyRazorpaySubscription getSecureTrackUrl getMusicAccess "
+
+IFS=',' read -ra requested <<< "$names"
+batches=()
+group=()
+last=()
+for n in "${requested[@]}"; do
+  if [[ "$critical" == *" $n "* ]]; then
+    last+=("$n")
+  else
+    group+=("$n")
+    if [ "${#group[@]}" -ge "$batch_size" ]; then
+      batches+=("${group[*]}")
+      group=()
+    fi
+  fi
+done
+if [ "${#group[@]}" -gt 0 ]; then batches+=("${group[*]}"); fi
+batches+=("${last[@]}")
+
+echo "Deploying ${#requested[@]} function(s): ${names}"
 
 failed=()
-for ((i = 0; i < ${#all[@]}; i += batch_size)); do
-  chunk=("${all[@]:i:batch_size}")
+for batch in "${batches[@]}"; do
+  [ -z "$batch" ] && continue
+  read -ra chunk <<< "$batch"
   only=$(printf 'functions:%s,' "${chunk[@]}")
   only="${only%,}"
   ok=0
