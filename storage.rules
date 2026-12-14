@@ -25,6 +25,32 @@ service firebase.storage {
       allow read: if !(allPaths.matches('Soundscapes/[^/]+') || allPaths.matches('mp3/Music/[^/]+'));
     }
 
+    // Admin page → Audio uploads. Same people as isAdmin() in firestore.rules
+    // (keep the two lists the same), and only these two playlist folders.
+    function isAudioAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'shrutikhungar@gmail.com' ||
+          request.auth.token.email == 'simkatyal1@gmail.com' ||
+          request.auth.token.email == 'smriti.duggal@gmail.com' ||
+          request.auth.token.email == 'rashmi.purbey@gmail.com' ||
+          request.auth.token.email == 'skrmblissai@gmail.com'
+        );
+    }
+
+    match /mp3/Music/{file} {
+      allow read: if isAudioAdmin();
+      allow create, update: if isAudioAdmin() && request.resource.size < 30 * 1024 * 1024
+        && request.resource.contentType == 'audio/mpeg';
+      allow delete: if isAudioAdmin();
+    }
+    match /Playlists/Mantras/{file} {
+      allow create, update: if isAudioAdmin() && request.resource.size < 30 * 1024 * 1024
+        && request.resource.contentType == 'audio/mpeg';
+      allow delete: if isAudioAdmin();
+    }
+
     // 4. Safeguard: Deny write access to non-admins
     match /{allPaths=**} {
       allow write: if request.auth != null && request.auth.token.admin == true;

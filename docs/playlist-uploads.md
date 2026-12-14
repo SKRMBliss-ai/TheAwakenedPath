@@ -1,13 +1,16 @@
 # Adding your own MP3s to Mind Gym
 
-Upload in the Firebase console: project `awakened-path-2026` → Storage.
+Admins: open the app, then the Engagement report → **Audio** tab. Drop an MP3
+of any length; it is cut to the first 10 minutes with a fade-out and uploaded.
+You can also play and delete files there. (Needs `storage.rules` deployed.)
+The Firebase console (project `awakened-path-2026` → Storage) works too.
 The file name is the title shown in the app. MP3 or M4A.
 
 | List | Folder | File name | Who can play |
 |---|---|---|---|
 | Mantras | `Playlists/Mantras/` | `Ram Naam Jaap.mp3` | Same as other mantras in the app |
 
-Uploading paid Meditation Music this way is not available yet.
+| Meditation music | `mp3/Music/` | `playlist - Morning Flute.mp3` | Music Pass holders and members |
 Reload the app to see a new file. To remove a track, delete the file.
 
 New files appear in the Mind Gym list and on /meditation-music (signed in, with the pass).
