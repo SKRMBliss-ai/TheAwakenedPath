@@ -1098,12 +1098,12 @@ export default function KidsMindGymSales() {
         </div>
       </section>
 
-      {/* ═══ The three days ═════════════════════════════════════════════════ */}
+      {/* ═══ Live class themes ═════════════════════════════════════════════════ */}
       <section id="days" style={{ position: 'relative', zIndex: 2, padding: 'clamp(56px, 8vw, 88px) clamp(24px, 6vw, 96px)' }}>
         {sectionTitle(
           'Inside the live Zoom class',
-          'What will your child experience?',
-          'Three short, interactive sessions built around real-life situations children already recognise — short enough to hold attention, meaningful enough to start a habit.',
+          'What we explore together',
+          'Themes from the live Zoom class that is part of your membership, built around real-life situations children already recognise.',
         )}
 
         <div className="si-kids-grid-4" style={{ 
@@ -1137,7 +1137,7 @@ export default function KidsMindGymSales() {
                   fontFamily: SANS, fontSize: 11, fontWeight: 800, letterSpacing: '0.05em',
                   margin: '0 auto 16px', display: 'table',
                 }}>
-                  {d.day.replace(/^DAY (\d) – .*$/, "PART $1")}
+                  {d.day.replace(/^DAY (\d) – .*$/, "THEME $1")}
                 </div>
                 
                 <h3 style={{
