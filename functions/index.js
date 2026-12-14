@@ -3084,7 +3084,7 @@ const qrCodesBlock = ({ dark = false } = {}) => `
 const STUDIO_CHANNELS = [
     { name: 'Soulful Mind Studio', handle: '@soulfulmindstudiio' },
     { name: 'Soulful Mantras Studio', handle: '@SoulfulMantraStudio' },
-    { name: 'Soulful Music Studio', handle: '@SoulfulMusicStudiio' },
+    { name: 'Soulful Meditation Studio', handle: '@SoulfulMeditationStudio' },
 ];
 
 /**
@@ -3813,7 +3813,41 @@ function ytId(url = '') {
     return long ? long[1] : '';
 }
 
-function buildWeeklyEssayHtml(essay, userId, trackEmail, blastId, latest = null) {
+/**
+ * This week's featured videos, as published with the blog posts
+ * (scripts/weekly-blog.mjs). [] when unreadable or more than six days old.
+ */
+async function getWeeklyPicks() {
+    try {
+        const data = await httpsGetJsonWithHeaders('https://www.skrmblissai.in/blog/latest.json', { 'User-Agent': 'MindGym/1.0' });
+        const fresh = data && Date.now() - Date.parse(data.generatedAt) < 6 * 24 * 60 * 60 * 1000;
+        return fresh ? (data.items || []).filter((i) => i.videoId && i.title) : [];
+    } catch (e) {
+        console.warn('[WeeklyPicks] unavailable:', e.message);
+        return [];
+    }
+}
+
+/** One card per featured video: thumbnail, its page, its blog post, subscribe. */
+function weeklyPickCards(picks, click) {
+    const link = 'color:#8B6A1A;text-decoration:none;font-weight:600;white-space:nowrap;';
+    const pageLabel = { mind: 'The Meditation Course', mantras: 'All mantras', meditation: 'Meditation music' };
+    return picks.map((p) => `
+      <tr><td style="padding:0 48px 24px;">
+        <div style="padding:24px;background:rgba(184,151,58,0.04);border:1px solid rgba(184,151,58,0.25);border-radius:12px;">
+          <p style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#B8973A;margin:0 0 14px;font-weight:700;">New from ${escHtml(p.name)}</p>
+          <p style="font-size:20px;font-weight:600;color:#1E1912;margin:0 0 14px;line-height:1.35;">${escHtml(p.title)}</p>
+          <a href="${click(`https://www.youtube.com/watch?v=${p.videoId}`)}"><img src="https://i.ytimg.com/vi/${p.videoId}/hqdefault.jpg" alt="${escHtml(p.title)}" style="display:block;width:100%;border-radius:10px;" /></a>
+          <p style="font-size:14px;line-height:2.1;margin:14px 0 0;">
+            <a href="${click(p.page)}" style="${link}">${pageLabel[p.studio] || 'Explore'} &rarr;</a> &nbsp;&middot;&nbsp;
+            <a href="${click(p.post)}" style="${link}">Read on the blog</a> &nbsp;&middot;&nbsp;
+            <a href="${click(p.subscribe)}" style="${link}">Subscribe</a>
+          </p>
+        </div>
+      </td></tr>`).join('');
+}
+
+function buildWeeklyEssayHtml(essay, userId, trackEmail, blastId, latest = null, picks = []) {
     const click = (url) =>
         `https://us-central1-awakened-path-2026.cloudfunctions.net/emailClickTracker?blastId=${blastId}&email=${encodeURIComponent(trackEmail)}&url=${encodeURIComponent(url)}`;
 
@@ -3872,7 +3906,7 @@ function buildWeeklyEssayHtml(essay, userId, trackEmail, blastId, latest = null)
         ${points}
       </td></tr>
 
-      <tr><td style="padding:0 48px 24px;">
+      ${picks.length ? weeklyPickCards(picks, click) : `<tr><td style="padding:0 48px 24px;">
         <hr style="border:none;border-top:1px solid rgba(184,151,58,0.25);margin:0 0 22px;" />
         <div style="padding:24px;background:rgba(184,151,58,0.04);border:1px solid rgba(184,151,58,0.25);border-radius:12px;">
           <p style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#B8973A;margin:0 0 14px;font-weight:700;font-family:-apple-system,Segoe UI,Roboto,sans-serif;">This Week's Video</p>
@@ -3896,7 +3930,7 @@ function buildWeeklyEssayHtml(essay, userId, trackEmail, blastId, latest = null)
           </div>
           <p style="font-size:15px;line-height:1.7;color:#2E261C;margin:14px 0 0;font-family:Georgia,serif;">Watch on YouTube: <a href="${click(videoUrl)}" style="color:#8B6A1A;text-decoration:none;font-weight:600;">Soulful Mind Studio &#8599;</a></p>
         </div>
-      </td></tr>
+      </td></tr>`}
 
       <!-- Today's Guide -->
       <tr><td style="padding:0 48px 28px;">
@@ -4014,6 +4048,7 @@ async function runWeeklyEssay({ onlyEmail = null } = {}) {
 
     const newest = await getDailyYoutubeVideo(youtubeApiKey.value());
     const latestVideo = newest.isFallback ? null : newest;
+    const picks = await getWeeklyPicks();
 
     const transporter = getTransporter();
     try {
@@ -4069,7 +4104,7 @@ async function runWeeklyEssay({ onlyEmail = null } = {}) {
                 from: `"Sim at Mind Gym" <${emailUser.value()}>`,
                 to: emailAddr,
                 subject: essay.subject,
-                html: buildWeeklyEssayHtml(essay, userId, emailAddr, blastId, latestVideo),
+                html: buildWeeklyEssayHtml(essay, userId, emailAddr, blastId, latestVideo, picks),
             });
             sent++;
             justSent.push(emailAddr);

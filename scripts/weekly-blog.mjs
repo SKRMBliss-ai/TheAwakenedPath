@@ -1,0 +1,256 @@
+// Publishes this week's studio blog posts, with no approval step, and writes
+// public/blog/latest.json, which the Friday email reads.
+//   node scripts/weekly-blog.mjs
+// Switch off: set "enabled" to false in content/blog/config.json.
+// Words come only from the video's own title and description, the weekly essays
+// (content/blog/essays.json) and the mantra pages' data. Nothing is generated.
+// One post per studio per ISO week; a video is never featured twice.
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const at = (...p) => path.join(root, ...p);
+const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
+const write = (file, text) => { mkdirSync(path.dirname(file), { recursive: true }); writeFileSync(file, text); };
+
+if (!readJson(at('content/blog/config.json')).enabled) {
+  console.log('weekly blog is switched off (content/blog/config.json)');
+  process.exit(0);
+}
+
+const SITE = 'https://www.skrmblissai.in';
+const STUDIOS = {
+  mind: {
+    name: 'Soulful Mind Studio', handle: '@soulfulmindstudiio', channelId: 'UCrcEfgTkrmlMMVc8v4o7AYg',
+    about: 'Feelings, prayer and meditation with Sim Katyal.', author: { '@type': 'Person', name: 'Sim Katyal' },
+    links: [['/meditation-course', 'The Meditation Course'], ['/feelingsandemotioncourse', 'Feelings & Emotions course'], ['/aboutmindgym', 'Mind Gym app']],
+  },
+  mantras: {
+    name: 'Soulful Mantras Studio', handle: '@SoulfulMantraStudio', channelId: 'UCTnnd3vblEx7L04ck8cQSTw',
+    about: 'Sacred Indian mantras, with their meaning.',
+    links: [['/mantras', 'All mantras'], ['/mantras/lifetime-pass', 'Mantra Pass']],
+  },
+  meditation: {
+    name: 'Soulful Meditation Studio', handle: '@SoulfulMeditationStudio', channelId: 'UC4fWM05gXkqMz4-QCLuCcjA',
+    about: 'Meditation music for calm, sleep and deep practice.',
+    links: [['/meditation-music', 'Meditation music'], ['/meditation-course', 'The Meditation Course']],
+  },
+};
+const PAGE = { mind: '/meditation-course', mantras: '/mantras', meditation: '/meditation-music' };
+const subscribe = (s) => `https://www.youtube.com/${s.handle}?sub_confirmation=1`;
+
+const now = new Date();
+const today = now.toISOString().slice(0, 10);
+
+/** ISO week, matching isoWeekNumber in functions/index.js. */
+function isoWeek(d) {
+  const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+  const yearStart = Date.UTC(t.getUTCFullYear(), 0, 1);
+  return { year: t.getUTCFullYear(), week: Math.ceil(((t - yearStart) / 86400000 + 1) / 7) };
+}
+const { year, week } = isoWeek(now);
+const weekKey = `${year}-W${String(week).padStart(2, '0')}`;
+
+const decode = (s = '') => s.replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+
+/** Full-length uploads from the public feed, newest first. [] if unreadable. */
+async function uploads(studio) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${studio.channelId}`, { signal: AbortSignal.timeout(15000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const xml = await res.text();
+      return (xml.match(/<entry>[\s\S]*?<\/entry>/g) || [])
+        .filter((e) => !e.includes('youtube.com/shorts/'))
+        .map((e) => ({
+          id: e.match(/<yt:videoId>([^<]+)</)?.[1],
+          title: decode(e.match(/<title>([^<]*)</)?.[1]).replace(/\s+/g, ' ').trim(),
+          publishedAt: e.match(/<published>([^<]+)</)?.[1] || '',
+          description: decode(e.match(/<media:description>([\s\S]*?)<\/media:description>/)?.[1]),
+        }))
+        .filter((v) => v.id && !/#shorts/i.test(v.title))
+        .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+    } catch (e) {
+      console.warn(`${studio.name}: feed attempt ${attempt} failed: ${e.message}`);
+      await new Promise((r) => setTimeout(r, attempt * 5000));
+    }
+  }
+  return [];
+}
+
+/** The description without links, hashtags, handles, link headings or search
+ *  keywords, cut at a paragraph boundary. */
+function clean(text) {
+  const paragraphs = text.split('\n').map((l) => l.trim())
+    .filter((l) => !/https?:|www\.|@|^#|^[-=_━─•*]{3,}|also searched|:\*\*$/i.test(l))
+    .join('\n').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+  let out = '';
+  for (const p of paragraphs) {
+    if (out.length + p.length > 2000) break;
+    out += `${p}\n\n`;
+  }
+  return out.trim();
+}
+
+async function loadMantras() {
+  const out = await build({ entryPoints: [at('src/features/mantras/mantraData.ts')], bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'error' });
+  const mod = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`);
+  return mod.MANTRAS;
+}
+
+const posts = Object.keys(STUDIOS).flatMap((key) => {
+  const dir = at('content/blog', key);
+  return existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => readJson(path.join(dir, f))) : [];
+});
+const featured = new Set(posts.map((p) => p.videoId).filter(Boolean));
+const slugify = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
+
+const fresh = [];
+for (const [key, studio] of Object.entries(STUDIOS)) {
+  if (posts.some((p) => p.studio === key && p.week === weekKey)) continue;
+  const list = await uploads(studio);
+  let video = list[0];
+  if (key === 'mind') {
+    const prayer = list.find((v) => /prayer|meditation/i.test(v.title));
+    console.log(prayer ? 'mind: newest upload with "prayer" or "meditation" in its title' : 'mind: no prayer or meditation title found, using the newest upload');
+    video = prayer || video;
+  }
+  if (video && featured.has(video.id)) video = undefined;
+
+  const post = { studio: key, week: weekKey, date: today };
+  if (video) Object.assign(post, { videoId: video.id, title: video.title, uploaded: video.publishedAt, body: clean(video.description) });
+
+  if (key === 'mind') {
+    const essays = readJson(at('content/blog/essays.json'));
+    const essay = essays[week % essays.length];
+    if (video && !posts.some((p) => p.essayId === essay.id)) post.essayId = essay.id;
+  }
+  if (key === 'mantras') {
+    const mantras = await loadMantras();
+    const used = new Set(posts.map((p) => p.mantra));
+    const flat = (s) => s.toLowerCase().replace(/[^a-z]/g, '');
+    const match = video && mantras.find((m) => m.videos?.some((v) => v.id === video.id) || flat(video.title).includes(flat(m.name)));
+    const mantra = match && !used.has(match.slug) ? match : mantras.find((m) => !used.has(m.slug));
+    if (mantra) {
+      post.mantra = mantra.slug;
+      post.mantraText = { name: mantra.name, devanagari: mantra.devanagari, transliteration: mantra.transliteration, meaning: mantra.meaning, when: mantra.when };
+      if (!video) {
+        const own = mantra.videos?.find((v) => !featured.has(v.id));
+        if (own) Object.assign(post, { videoId: own.id, uploaded: '' });
+        post.title = `${mantra.name}: words and meaning`;
+        post.body = mantra.blurb;
+      }
+    }
+  }
+  if (!post.title) { console.log(`${key}: nothing new, no post`); continue; }
+
+  post.slug = `${slugify(post.title) || post.videoId.toLowerCase()}-${today}`;
+  write(at('content/blog', key, `${post.slug}.json`), `${JSON.stringify(post, null, 2)}\n`);
+  posts.push(post);
+  if (video) fresh.push(post);
+  console.log(`${key}: published ${post.slug}`);
+}
+
+// ── Pages ───────────────────────────────────────────────────────────────────
+const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const para = (t) => t.split(/\n{2,}/).filter(Boolean).map((p) => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('\n');
+const urlOf = (p) => `/blog/${p.studio}/${p.slug}`;
+const essays = readJson(at('content/blog/essays.json'));
+const thumb = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+
+function describe(p) {
+  const s = STUDIOS[p.studio];
+  const lead = (p.body || '').replace(/\s+/g, ' ').trim().slice(0, 110);
+  return `${p.title.slice(0, 80)} (${s.name}, ${p.date}). ${lead}`.trim();
+}
+
+function page({ url, title, description, image, schema, body }) {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${SITE}${url}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${SITE}${url}">
+<meta property="og:image" content="${image || `${SITE}/pwa-512x512.png`}">
+${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>` : ''}
+<style>body{margin:0;background:#F6F2EA;color:#2E261C;font:17px/1.75 Georgia,serif}main{max-width:680px;margin:0 auto;padding:24px 18px 48px}a{color:#8B6A1A}h1{font-size:28px;line-height:1.3;font-weight:normal}h2{font-size:20px}iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px}nav,footer{font-size:14px}footer{border-top:1px solid #d9cba6;margin-top:36px;padding-top:16px}</style>
+</head>
+<body><main>
+<nav><a href="/">Home</a> · <a href="/blog">Blog</a></nav>
+${body}
+<footer>
+<p>Subscribe on YouTube: ${Object.values(STUDIOS).map((s) => `<a href="${subscribe(s)}">${s.name}</a>`).join(' · ')}</p>
+</footer>
+</main></body>
+</html>
+`;
+}
+
+posts.sort((a, b) => b.date.localeCompare(a.date));
+for (const p of posts) {
+  const s = STUDIOS[p.studio];
+  const essay = essays.find((e) => e.id === p.essayId);
+  const m = p.mantraText;
+  const url = urlOf(p);
+  const body = [
+    `<p><a href="/blog/${p.studio}">${s.name}</a> · ${p.date}</p>`,
+    `<h1>${esc(p.title)}</h1>`,
+    p.videoId ? `<iframe src="https://www.youtube.com/embed/${p.videoId}" title="${esc(p.title)}" allowfullscreen loading="lazy"></iframe>\n<p><a href="https://www.youtube.com/watch?v=${p.videoId}">Watch on YouTube</a></p>` : '',
+    para(p.body || ''),
+    m ? `<h2>${esc(m.name)}</h2>\n<p lang="sa">${m.devanagari.map(esc).join('<br>')}</p>\n<p><em>${m.transliteration.map(esc).join('<br>')}</em></p>\n<p><strong>Meaning:</strong> ${esc(m.meaning)}</p>\n<p><strong>When:</strong> ${esc(m.when)}</p>\n<p><a href="/mantras/${p.mantra}">Open the ${esc(m.name)} page</a></p>` : '',
+    essay ? `<h2>${esc(essay.subject)}</h2>\n${essay.story.map((t) => para(t)).join('\n')}\n${essay.points.map((pt) => `<h2>${esc(pt.h)}</h2>\n${pt.p.map((t) => para(t)).join('\n')}`).join('\n')}\n<p>${esc(essay.practiceIntro)}</p>\n<p><em>${esc(essay.practiceQuote)}</em></p>\n<p>${esc(essay.practiceOutro)}</p>` : '',
+    `<p>${s.links.map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join(' · ')}</p>`,
+  ].filter(Boolean).join('\n');
+  const posting = {
+    '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title.slice(0, 110), datePublished: p.date,
+    author: s.author || { '@type': 'Organization', name: s.name }, mainEntityOfPage: `${SITE}${url}`,
+    ...(p.videoId && p.uploaded ? { video: { '@type': 'VideoObject', name: p.title, description: describe(p), thumbnailUrl: thumb(p.videoId), uploadDate: p.uploaded, embedUrl: `https://www.youtube.com/embed/${p.videoId}` } } : {}),
+  };
+  write(at('public/blog', p.studio, p.slug, 'index.html'), page({ url, title: `${p.title.slice(0, 70)} | ${s.name}`, description: describe(p), image: p.videoId && thumb(p.videoId), schema: posting, body }));
+}
+
+const list = (items) => `<ul>\n${items.map((p) => `<li><a href="${urlOf(p)}">${esc(p.title)}</a> <small>${p.date}</small></li>`).join('\n')}\n</ul>`;
+for (const [key, s] of Object.entries(STUDIOS)) {
+  write(at('public/blog', key, 'index.html'), page({
+    url: `/blog/${key}`, title: `${s.name} blog`, description: `${s.name} blog. ${s.about}`,
+    body: `<h1>${s.name}</h1>\n<p>${esc(s.about)}</p>\n${list(posts.filter((p) => p.studio === key))}`,
+  }));
+}
+write(at('public/blog/index.html'), page({
+  url: '/blog', title: 'Blog | Soulful Studios', description: 'Weekly posts from the Soulful Mind, Mantras and Meditation studios.',
+  body: `<h1>Blog</h1>\n${Object.entries(STUDIOS).map(([key, s]) => `<h2><a href="/blog/${key}">${s.name}</a></h2>\n${list(posts.filter((p) => p.studio === key).slice(0, 10))}`).join('\n')}`,
+}));
+
+// The email reads this. Left alone when nothing new was published, so a second
+// run in the same week does not empty it; the email ignores it once it is stale.
+const latestFile = at('public/blog/latest.json');
+if (fresh.length) {
+  const previous = existsSync(latestFile) ? readJson(latestFile) : null;
+  const kept = previous?.week === weekKey ? previous.items : [];
+  const items = fresh.map((p) => ({
+    studio: p.studio, name: STUDIOS[p.studio].name, title: p.title, videoId: p.videoId,
+    post: `${SITE}${urlOf(p)}`, page: `${SITE}${PAGE[p.studio]}`, subscribe: subscribe(STUDIOS[p.studio]),
+  }));
+  write(latestFile, `${JSON.stringify({ week: weekKey, generatedAt: now.toISOString(), items: [...kept, ...items] }, null, 2)}\n`);
+}
+
+const sitemapFile = at('public/sitemap.xml');
+const START = '  <!-- blog:start -->';
+const END = '  <!-- blog:end -->';
+const entry = (u, d) => `  <url>\n    <loc>${SITE}${u}</loc>\n    <lastmod>${d}</lastmod>\n  </url>`;
+const newest = (items) => items[0]?.date || today;
+const entries = [
+  entry('/blog', newest(posts)),
+  ...Object.keys(STUDIOS).map((k) => entry(`/blog/${k}`, newest(posts.filter((p) => p.studio === k)))),
+  ...posts.map((p) => entry(urlOf(p), p.date)),
+].join('\n');
+const sitemap = readFileSync(sitemapFile, 'utf8').replace(new RegExp(`${START}[\\s\\S]*?${END}\\r?\\n`), '');
+writeFileSync(sitemapFile, sitemap.replace('</urlset>', `${START}\n${entries}\n${END}\n</urlset>`));
