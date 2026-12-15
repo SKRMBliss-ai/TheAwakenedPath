@@ -1748,6 +1748,7 @@ export default function UntetheredApp() {
                   // Backup were retired from the rail to keep the path simple.
                   { id: 'chapters', icon: BookOpen, label: 'Journal', locked: !isAccessValid },
                   { id: 'situations', icon: Flame, label: 'Practice Room', locked: !isAccessValid },
+                  { id: 'breathe', icon: Wind, label: 'Breathe', locked: false },
                 ].map(item => {
                   const isActive = activeTab === item.id;
                   const Icon = item.icon;
@@ -2102,7 +2103,6 @@ export default function UntetheredApp() {
 
                 {[
                   { id: 'today', icon: Moon, label: 'Meditation Practice Room' },
-                  { id: 'breathe', icon: Wind, label: 'Breathe' },
                   { id: 'members', icon: Users, label: 'Members' },
                   { id: 'calendar', icon: CalendarDays, label: 'Calendar' },
                 ].map(item => {

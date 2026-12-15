@@ -201,7 +201,11 @@
   footer.site .cols { max-width:1120px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:20px; }
   footer.site h2 { font:800 10px var(--sans); letter-spacing:.2em; text-transform:uppercase; color:var(--page-accent); margin-bottom:8px; }
   footer.site a { display:flex; align-items:center; min-height:32px; color:var(--page-dim); font-size:13.5px; text-decoration:none; overflow-wrap:anywhere; }
-  .cta.away { display:none; }
+  /* the start button stays at the bottom of the screen on phones and computers */
+  main { z-index:2; }
+  main .cta { position:fixed; left:0; right:0; bottom:0; padding:14px 16px calc(env(safe-area-inset-bottom) + 12px); background:linear-gradient(transparent, var(--page) 55%); pointer-events:none; }
+  main .cta .primary { pointer-events:auto; }
+  @media (max-width:640px) { .embed main .cta { padding-right:84px; } } /* room for the app's floating guide button */
   .embed .mandala, .embed .emb, .embed header.site, .embed footer.site, .embed .about, .embed .hero { display:none; }
   .embed, .embed body { background:var(--page); } .embed main { margin:0 auto; }
   /* the timer uses the site's colours; only the full-screen session stays dark */
@@ -832,10 +836,9 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && run
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("session").classList.contains("on")) finish(false); });
 render();
 requestAnimationFrame(preview);
-// site chrome: menu, theme, and hide the fixed start button once the timer is scrolled away
+// site chrome: menu and theme
 $("burger").onclick = () => $("burger").setAttribute("aria-expanded", document.querySelector("header.site nav").classList.toggle("open"));
 $("theme").onclick = () => { const m = document.documentElement.dataset.siTheme === "dark" ? "light" : "dark"; document.documentElement.dataset.siTheme = m; try { localStorage.setItem("si-theme", m); localStorage.setItem("awakened-theme", m); } catch {} };
-if (window.IntersectionObserver) new IntersectionObserver(([e]) => document.querySelector(".cta").classList.toggle("away", !e.isIntersecting)).observe(document.querySelector("main"));
 </script>
 <script>
 // The mandala turns and grows as the page scrolls, as on the home page.
