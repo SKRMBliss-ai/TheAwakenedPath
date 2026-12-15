@@ -32,7 +32,9 @@ const app = initializeApp(firebaseConfig);
 const appCheckSiteKey = import.meta.env.VITE_APPCHECK_SITE_KEY;
 // OFF unless VITE_APPCHECK_ENABLED=true: the live key timed out ("reCAPTCHA Timeout")
 // and Google sign-in stopped opening. Turn on only after testing the key.
-if (appCheckSiteKey && import.meta.env.VITE_APPCHECK_ENABLED === 'true') {
+// `?appcheck=1` turns it on for that visit only, to test the key without
+// risking sign-in for everyone else.
+if (appCheckSiteKey && (import.meta.env.VITE_APPCHECK_ENABLED === 'true' || window.location.search.includes('appcheck=1'))) {
   initializeAppCheck(app, {
     provider: new ReCaptchaEnterpriseProvider(appCheckSiteKey),
     // Lets a returning visitor reuse an attestation instead of re-running
