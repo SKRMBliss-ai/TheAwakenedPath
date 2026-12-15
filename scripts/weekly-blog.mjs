@@ -6,6 +6,7 @@
 // (content/blog/essays.json), the mantra pages' data, the breathing page and
 // videos, and the kids' choice scenes. Nothing is generated. Nothing is repeated;
 // a day with no new, substantial source publishes nothing.
+import { pathToFileURL } from 'node:url';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -246,13 +247,45 @@ function card(p) {
 }
 const grid = (items) => `<div class="grid">\n${items.map(card).join('\n')}\n</div>`;
 
-const CSS = `:root{--bg:#F6F2EA;--card:#FFFCF6;--ink:#2E261C;--soft:#6d6253;--line:#e4d9bd;--link:#8B6A1A}
-@media(prefers-color-scheme:dark){:root{--bg:#15110c;--card:#201a12;--ink:#f1e9da;--soft:#b9ad98;--line:#3b3222;--link:#e6c57d}}
+// The site's own header and footer (SiteChrome + siteNav), rendered to plain
+// HTML here so the blog cannot drift from the rest of the website.
+async function siteChrome() {
+  const outfile = at('node_modules/.cache/blog-chrome.mjs');
+  await build({
+    stdin: {
+      resolveDir: at('src'), loader: 'tsx',
+      contents: `import { renderToStaticMarkup } from 'react-dom/server';
+import { SiteHeader, SiteFooter } from './components/site/SiteChrome';
+import { siteNav } from './components/site/siteNav';
+import { LIGHT, DARK } from './lib/siteTheme';
+const vars = Object.fromEntries(Object.entries(LIGHT).map(([k, v]) => [k, typeof v === 'string' ? 'var(--' + k + ')' : v]));
+const rules = (p) => Object.entries(p).filter(([, v]) => typeof v === 'string').map(([k, v]) => '--' + k + ':' + v).join(';');
+export const themeCss = ':root{' + rules(LIGHT) + ';--shell:rgba(244,241,234,.94);--foot:' + LIGHT.BG2 + '}[data-si-theme=dark]{' + rules(DARK) + ';--shell:rgba(21,18,15,.92);--foot:#100D0B;color-scheme:dark}';
+export const header = renderToStaticMarkup(<SiteHeader staticMarkup palette={vars as any} onToggleTheme={() => {}} links={siteNav()} cta={{ label: 'Open the app', href: '/mindgym' }} />);
+export const footer = renderToStaticMarkup(<SiteFooter palette={vars as any} />);`,
+    },
+    bundle: true, format: 'esm', platform: 'node', packages: 'external', jsx: 'automatic', outfile, logLevel: 'error',
+    plugins: [{ name: 'no-analytics', setup(b) {
+      b.onResolve({ filter: /lib\/analytics$/ }, () => ({ path: 'analytics', namespace: 'stub' }));
+      b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'export const trackNavClick = () => {}; export const trackFooterClick = () => {};' }));
+    } }],
+  });
+  return import(`${pathToFileURL(outfile).href}?v=${Date.now()}`);
+}
+const CHROME = await siteChrome();
+
+// Same stored light/dark choice as the rest of the site; then the menus.
+const THEME_BOOT = `try{document.documentElement.dataset.siTheme=localStorage.getItem('si-theme')||localStorage.getItem('awakened-theme')||'light'}catch(e){}`;
+const CHROME_JS = `(function(){var r=document.documentElement,h=document.querySelector('body>header'),t=h.querySelector('button[aria-label^="Switch to"]'),b=h.querySelector('.si-burger');
+var sun='<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/>',svg=t.querySelector('svg'),moon=svg.innerHTML;
+function paint(){var d=r.dataset.siTheme==='dark';svg.innerHTML=d?sun:moon;t.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');t.title=d?'Light mode':'Dark mode'}
+t.onclick=function(){var m=r.dataset.siTheme==='dark'?'light':'dark';r.dataset.siTheme=m;try{localStorage.setItem('si-theme',m);localStorage.setItem('awakened-theme',m)}catch(e){}paint()};paint();
+b.onclick=function(){b.setAttribute('aria-expanded',h.classList.toggle('menu-open'))};
+h.querySelectorAll('.si-nav>button').forEach(function(x){x.onclick=function(){x.parentNode.classList.toggle('open')}})})()`;
+
+const CSS = `body{margin:0}:root{--bg:var(--BG);--card:var(--CARD);--ink:var(--INK);--soft:var(--INK2);--line:var(--BORDER);--link:var(--PURPLE_STRONG)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 Georgia,serif}a{color:var(--link)}
-header,main,footer{max-width:1040px;margin:0 auto;padding-left:18px;padding-right:18px}
-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);text-decoration:none;font-size:18px}.brand img{width:36px;height:36px;object-fit:contain}
-header nav{display:flex;flex-wrap:wrap;gap:2px 14px;font:600 14px/1 system-ui,sans-serif}header nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none}
+main{max-width:1040px;margin:0 auto;padding-left:18px;padding-right:18px}
 main{padding-top:28px;padding-bottom:40px}article{max-width:700px;margin:0 auto}
 h1{font:500 clamp(30px,6vw,46px)/1.15 'Cormorant Garamond',Georgia,serif;margin:8px 0 18px}h2{font:600 24px/1.3 'Cormorant Garamond',Georgia,serif;margin:32px 0 10px}
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}.pills a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);text-decoration:none;font:600 14px system-ui,sans-serif}
@@ -264,9 +297,12 @@ h1{font:500 clamp(30px,6vw,46px)/1.15 'Cormorant Garamond',Georgia,serif;margin:
 .tag{align-self:flex-start;font:700 11px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:var(--c);color:#fff}
 .hero,iframe{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border:0;border-radius:16px}
 .share{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:700px;margin:28px auto 0;font-size:15px}.share a,.share button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 14px;border:1px solid #b8973a;border-radius:999px;background:transparent;color:inherit;font:inherit;text-decoration:none;cursor:pointer}.share [hidden]{display:none}
-footer{border-top:1px solid var(--line);padding-top:20px;padding-bottom:32px;font-size:14px}`;
-
-const NAV = [['/', 'Home'], ['/meditation-course', 'Courses'], ['/mantras', 'Mantras'], ['/meditation-music', 'Music'], ['/breathwork', 'Breathe'], ['/blog', 'Blog']];
+body>header,body>footer{font-family:'Outfit',system-ui,-apple-system,sans-serif;line-height:1.5}
+body>header{background:var(--shell)!important}body>footer{background:var(--foot)!important;margin-top:24px}
+.si-nav-row .si-nav>div{display:none;background:var(--CARD)!important}.si-nav-row .si-nav:hover>div,.si-nav-row .si-nav:focus-within>div,.si-nav-row .si-nav.open>div{display:block}
+.si-nav-row .si-nav>div a:hover{background:rgba(128,110,90,.1)}
+.si-drawer{display:none;background:var(--shell)!important}.menu-open .si-drawer{display:block}@media(min-width:1081px){.menu-open .si-drawer{display:none}}
+body>header a[href="/mindgym"]{color:var(--ON_ACCENT)!important}[data-si-theme=dark] .si-drawer a{background:rgba(255,255,255,.06)}`;
 
 function page({ url, title, description, image, schema, body, published, share }) {
   return `<!doctype html>
@@ -289,19 +325,19 @@ ${published ? `<meta property="article:published_time" content="${published}">` 
 <meta property="og:image" content="${image || `${SITE}/pwa-512x512.png`}">
 ${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>` : ''}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap">
-<style>${CSS}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Outfit:wght@400;600;700;800&display=swap">
+<script>${THEME_BOOT}</script>
+<style>${CHROME.themeCss}
+${CSS}</style>
 </head>
 <body>
-<header><a class="brand" href="/"><img src="/soulful-mind-studio-logo.webp" alt="">Soulful Studios</a><nav>${NAV.map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}</nav></header>
+${CHROME.header}
 <main>
 ${body}
 ${share ? shareBar(url, share) : ''}
 </main>
-<footer>
-<p>Subscribe on YouTube: ${Object.values(STUDIOS).map((s) => `<a href="${subscribe(s)}">${s.name}</a>`).join(' · ')}</p>
-<p><a href="/blog">Blog</a> · <a href="/about-us">About us</a> · <a href="/pricing">Pricing</a> · <a href="/policies">Policies</a></p>
-</footer>
+${CHROME.footer}
+<script>${CHROME_JS}</script>
 </body>
 </html>
 `;

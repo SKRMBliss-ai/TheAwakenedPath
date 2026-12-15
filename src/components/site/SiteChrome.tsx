@@ -40,7 +40,7 @@ export interface NavLink {
   subItems?: NavSubItem[];
 }
 
-function NavDropdown({ link, palette }: { link: NavLink; palette: Palette }) {
+function NavDropdown({ link, palette, staticMarkup }: { link: NavLink; palette: Palette; staticMarkup?: boolean }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -85,7 +85,7 @@ function NavDropdown({ link, palette }: { link: NavLink; palette: Palette }) {
         </svg>
       </button>
 
-      {open && (
+      {(open || staticMarkup) && (
         <div
           style={{
             position: 'absolute',
@@ -221,8 +221,11 @@ function ThemeToggle({ palette, onToggle }: { palette: Palette; onToggle: () => 
  * Sticky site header. `cta` is the one filled button on the right; pass null on
  * pages that already have a stronger call to action in view.
  */
-export function SiteHeader({ palette, onToggleTheme, links, cta, onLogoClick, showThemeToggle = true, brand }: {
+export function SiteHeader({ palette, onToggleTheme, links, cta, onLogoClick, showThemeToggle = true, brand, staticMarkup }: {
   brand?: SiteBrand;
+  /** For pages prerendered to plain HTML (the blog): keep the closed menus in the
+   *  markup, so the page's own CSS and script can open them. */
+  staticMarkup?: boolean;
   palette: Palette;
   onToggleTheme: () => void;
   links: NavLink[];
@@ -256,7 +259,7 @@ export function SiteHeader({ palette, onToggleTheme, links, cta, onLogoClick, sh
           <nav className="si-nav-row" style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
             {links.map((l) => (
               l.subItems && l.subItems.length > 0 ? (
-                <NavDropdown key={l.label} link={l} palette={palette} />
+                <NavDropdown key={l.label} link={l} palette={palette} staticMarkup={staticMarkup} />
               ) : (
                 <a
                   key={l.label}
@@ -317,8 +320,8 @@ export function SiteHeader({ palette, onToggleTheme, links, cta, onLogoClick, sh
         </div>
       </div>
 
-      {open && (
-        <div style={{
+      {(open || staticMarkup) && (
+        <div className="si-drawer" style={{
           borderTop: `1px solid ${palette.BORDER}`, background: shell, padding: '14px 18px 22px',
           maxHeight: 'calc(100vh - 70px)', overflowY: 'auto', WebkitOverflowScrolling: 'touch',
         }}>
