@@ -234,10 +234,14 @@ const LABEL = { mind: 'Mind', mantras: 'Mantra', breathing: 'Breathing', meditat
 const day = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const excerpt = (p) => cut((p.mantraText?.meaning || p.body || p.title).replace(/\*\*/g, '').replace(/\s+/g, ' ').trim(), 120);
 
+// Breathing posts have no video: they carry the Breath Studio's own artwork.
+const BREATH_LOGO = '/soulful-breath-studio-logo.png';
+const noVideoImage = (p) => (p.category === 'breathing' ? `${SITE}/og/breathwork.png` : `${SITE}/pwa-512x512.png`);
+
 /** One post as a picture card. */
 function card(p) {
   return `<a class="card" href="${urlOf(p)}" style="--c:${COLOR[p.studio]}">
-<span class="pic">${p.videoId ? `<img src="${thumb(p.videoId)}" alt="" loading="lazy">` : `<img class="logo" src="/soulful-mind-studio-logo.webp" alt="" loading="lazy">`}</span>
+<span class="pic"${!p.videoId && p.category === 'breathing' ? ' style="background:#141a33"' : ''}>${p.videoId ? `<img src="${thumb(p.videoId)}" alt="" loading="lazy">` : p.category === 'breathing' ? `<img class="logo" src="${BREATH_LOGO}" alt="" loading="lazy">` : `<img class="logo" src="/soulful-mind-studio-logo.webp" alt="" loading="lazy">`}</span>
 <span class="text"><span class="tag">${LABEL[p.category]}</span><strong>${esc(p.title)}</strong><span class="ex">${esc(excerpt(p))}</span><small>${day(p.date)}</small></span></a>`;
 }
 const grid = (items) => `<div class="grid">\n${items.map(card).join('\n')}\n</div>`;
@@ -327,14 +331,14 @@ for (const p of posts) {
   const more = related.length ? `<h2>More from ${s.name}</h2>\n${grid(related)}` : '';
   const article = {
     '@type': 'BlogPosting', headline: cut(p.title, 110), description: describe(p), datePublished: p.date, dateModified: p.date,
-    inLanguage: 'en', publisher: ORG, image: p.videoId ? thumb(p.videoId) : `${SITE}/pwa-512x512.png`,
+    inLanguage: 'en', publisher: ORG, image: p.videoId ? thumb(p.videoId) : noVideoImage(p),
     author: s.author || { '@type': 'Organization', name: s.name }, mainEntityOfPage: `${SITE}${url}`,
     ...(p.videoId && p.uploaded ? { video: { '@type': 'VideoObject', name: p.title, description: describe(p), thumbnailUrl: thumb(p.videoId), uploadDate: p.uploaded, embedUrl: `https://www.youtube.com/embed/${p.videoId}` } } : {}),
   };
   const graph = [article, crumbs([['Blog', '/blog'], [s.name, `/blog/${p.studio}`], [p.title, url]])];
   if (faqs.length) graph.push({ '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
   write(at('public/blog', p.studio, p.slug, 'index.html'), page({
-    share: p.title, url, title: cut(p.title, 60), description: describe(p), image: p.videoId && thumb(p.videoId), published: p.date,
+    share: p.title, url, title: cut(p.title, 60), description: describe(p), image: p.videoId ? thumb(p.videoId) : p.category === 'breathing' ? noVideoImage(p) : undefined, published: p.date,
     schema: { '@context': 'https://schema.org', '@graph': graph }, body: `<article>\n${[body, faqHtml, more].filter(Boolean).join('\n')}\n</article>`,
   }));
 }
@@ -354,7 +358,7 @@ write(at('public/blog/index.html'), page({
 
 // The newest post of each studio, for the home page.
 write(at('public/blog/recent.json'), `${JSON.stringify(Object.keys(STUDIOS).map((key) => posts.find((p) => p.studio === key)).filter(Boolean)
-  .map((p) => ({ title: p.title, url: urlOf(p), label: LABEL[p.category], color: COLOR[p.studio], date: day(p.date), excerpt: excerpt(p), image: p.videoId ? thumb(p.videoId) : '' })), null, 2)}\n`);
+  .map((p) => ({ title: p.title, url: urlOf(p), label: LABEL[p.category], color: COLOR[p.studio], date: day(p.date), excerpt: excerpt(p), image: p.videoId ? thumb(p.videoId) : p.category === 'breathing' ? BREATH_LOGO : '' })), null, 2)}\n`);
 
 write(at('public/blog/feed.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel><title>Soulful Studios blog</title><link>${SITE}/blog</link><description>Weekly posts from the Soulful Mind, Mantras and Meditation studios.</description>

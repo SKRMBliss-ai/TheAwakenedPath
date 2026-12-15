@@ -22,7 +22,7 @@ export default function LatestFromBlog({ ink, soft }: { ink: string; soft: strin
       <div style={{ display: 'grid', gap: 18, gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))' }}>
         {posts.map((p) => (
           <a key={p.url} href={p.url} style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden', borderRadius: 18, border: `1px solid ${p.color}55`, borderTop: `4px solid ${p.color}`, textDecoration: 'none', color: ink }}>
-            {p.image && <img src={p.image} alt="" loading="lazy" style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover' }} />}
+            {p.image && <img src={p.image} alt="" loading="lazy" style={{ width: '100%', aspectRatio: '16 / 9', objectFit: p.image.startsWith('/') ? 'contain' : 'cover', ...(p.image.startsWith('/') ? { background: '#141a33', padding: 16, boxSizing: 'border-box' } : {}) }} />}
             <span style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '14px 16px 18px' }}>
               <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: p.color }}>{p.label}</span>
               <strong style={{ fontSize: 17, lineHeight: 1.35 }}>{p.title}</strong>
