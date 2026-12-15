@@ -186,7 +186,7 @@ export default function MeditationCourseSales() {
         <SiteHeader palette={palette} onToggleTheme={toggleTheme} links={siteNav()} cta={{ label: 'Open the app', href: '/mindgym' }} />
       </div>
 
-      <main className="mcs-pad" style={{ position: 'relative', zIndex: 2 }}>
+      <main className="mcs-pad">
         {/* 1 · Hero: the calm loop, softly blurred, with the headline on it */}
         <section className="mcs-hero">
           <img className="mcs-bg" src={`${IMG}/ritual-objects.webp`} width={1600} height={640} alt="" aria-hidden="true" />

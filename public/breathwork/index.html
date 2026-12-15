@@ -79,7 +79,7 @@
   /* ── backdrop: the home-page mandala and drifting emojis (see src/components/site/EmojiBackdrop.tsx) ── */
   .mandala, .emb { position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; user-select:none; }
   .mandala svg { position:absolute; top:50%; left:50%; width:min(1150px,92vmax); aspect-ratio:1; transform:translate(-50%,-50%) rotate(calc(var(--p,0) * 120deg)) scale(calc(.88 + var(--p,0) * .4)); opacity:calc(.07 + var(--p,0) * .07); transition:transform .6s ease-out, opacity .6s ease-out; }
-  .emb { opacity:.2; }
+  .emb { opacity:.3; }
   .emb span { position:absolute; line-height:1; font-size:calc(clamp(58px,10vw,150px) * var(--k)); filter:blur(2.5px); transition:filter .5s ease; animation:emb-drift var(--d) ease-in-out infinite alternate; }
   @keyframes emb-drift { from { transform:translate3d(0,-14px,0) rotate(-7deg); } to { transform:translate3d(0,18px,0) rotate(7deg); } }
   @media (max-width:640px) { .emb span:nth-child(n+7) { display:none; } }

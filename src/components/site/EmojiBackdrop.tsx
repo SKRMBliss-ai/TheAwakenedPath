@@ -41,7 +41,7 @@ export default function EmojiBackdrop({ set }: { set: keyof typeof SETS }) {
     <>
       <SiteBackdrop />
       <style>{CSS}</style>
-      <div className="emb" aria-hidden="true" style={{ opacity: palette.isDark ? 0.2 : 0.16, color: palette.BROWN }}>
+      <div className="emb" aria-hidden="true" style={{ opacity: palette.isDark ? 0.3 : 0.26, color: palette.BROWN }}>
         {SPOTS.map(([x, y, k, d], i) => (
           <span key={i} style={{ left: `${x}%`, top: `${y}%`, '--k': k, '--d': `${d}s` } as React.CSSProperties}>{SETS[set][i]}</span>
         ))}
