@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, RotateCcw, Wind, X } from 'lucide-react';
 import { fmtClock, itemById, itemLabel, progressNow, roundLength, roundNoun } from '../helpers';
 import { useResults } from '../results';
-import { ResultLog } from './ResultLog';
+import { FinishScreen } from './FinishScreen';
 import { LiveCount } from './LiveCount';
 import { Relax } from './Relax';
 import { Lotus } from '../components/Lotus';
@@ -20,7 +20,7 @@ interface Props {
   go: { home: () => void; journal: () => void };
 }
 
-type Stage = 'prepare' | 'relax' | 'running' | 'finished' | 'reset' | 'result';
+type Stage = 'prepare' | 'relax' | 'running' | 'finished' | 'reset' | 'result' | 'finish';
 
 export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: Props) {
   const it = itemById(snap, itemId);
@@ -43,7 +43,7 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
   const [event, setEvent] = useState<HistoryEvent | null>(null);
   const [detail, setDetail] = useState<ItemDetail | null>(null);
   const { results, save, signedIn } = useResults();
-  const [saved, setSaved] = useState<string | null>(null);
+  const [reached, setReached] = useState<number | null>(null);
   const [live, setLive] = useState(false);
   const [aloud, setAloud] = useState(true);
   const offsetRef = useRef(clockOffset);
@@ -96,7 +96,6 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
   const nextItem = event?.unlockedId ? itemById(snap, event.unlockedId) : undefined;
 
   const begin = async () => {
-    setSaved(null);
     const res = await call('startRound');
     if (res?.snapshot.active) {
       setStartedAt(res.snapshot.active.startedAt);
@@ -112,19 +111,22 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
   };
   const doComplete = async () => {
     const res = await call('completeRound', { note });
-    if (res) { cue('good'); setEvent(res.event); setStage('result'); setNote(''); }
+    if (res) { if (isCount) setReached(0); cue('good'); setEvent(res.event); setStage('result'); setNote(''); }
   };
 
   /** Straight into the practice, with the app counting along on countdown levels if chosen. */
   const start = () => {
-    unlockAudio(); setErr(null); setSaved(null);
+    unlockAudio(); setErr(null);
     if (isCount && aloud) { setLive(true); return; }
     setStage('prepare');
     void begin();
   };
-  const leaveLive = (last: HistoryEvent | null) => {
+  /** Finishing: ask for the result once, or go straight home if there is nothing to save it to. */
+  const finish = () => { if (signedIn) setStage('finish'); else go.home(); };
+  const leaveLive = (last: HistoryEvent | null, lowest: number | null) => {
     setLive(false); setErr(null); setEvent(last);
-    setStage(last?.type === 'round' ? 'result' : last?.type === 'reset' ? 'reset' : 'prepare');
+    if (lowest != null) setReached((r) => Math.min(r ?? lowest, lowest));
+    if (last?.completedItem) setStage('result'); else if (signedIn) setStage('finish'); else go.home();
   };
 
   if (live && isCount) {
@@ -132,6 +134,14 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
       <div className="mc-appear mc-practice">
         <Soundscape />
         <LiveCount snap={snap} it={it} clockOffset={clockOffset} run={run} onExit={leaveLive} />
+      </div>
+    );
+  }
+
+  if (stage === 'finish') {
+    return (
+      <div className="mc-appear mc-practice">
+        <FinishScreen item={it} reached={reached} results={results} save={save} onDone={go.home} />
       </div>
     );
   }
@@ -183,8 +193,8 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
         <Guide id={`running-${itemId}`} text={isCount ? 'Begin your count now. When you reach the end without a slip, tap the button. If a thought pulls you away, tap the large Reset button and start again.' : 'Your session has begun. Stay with the practice. If your attention wanders, tap Reset. A bell will tell you when the time is over.'} />
       )}
       {stage === 'finished' && <Guide id={`finished-${itemId}`} text="Time is up. Be honest with yourself. If your attention stayed the whole way, count this session. If not, tap the other button. There is no failure here." />}
-      {stage === 'reset' && <Guide id="reset" text="Noticing the thought is the skill. Take one slow breath, then tap Begin again. You can also record how far you got." />}
-      {stage === 'result' && <Guide id="result" text="Well done. One more petal is open. Record how far you got, then close with one quiet breath of gratitude." />}
+      {stage === 'reset' && <Guide id="reset" text="Noticing the thought is the skill. Take one slow breath, then tap Begin again." />}
+      {stage === 'result' && <Guide id="result" text="Well done. One more petal is open. Close with one quiet breath of gratitude." />}
 
       {err && <div className="mc-error" role="alert" style={{ width: '100%', maxWidth: 440 }}>{err}</div>}
 
@@ -264,16 +274,15 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
         <>
           <div className="mc-toast" role="status" style={{ maxWidth: 460 }}>
             {strict ? (
-              <>That was a stray thought, and you noticed it. That <em>is</em> the skill. Your count returns to 0{event?.streakBefore ? `, and your best of ${Math.max(event.streakBefore, it.progress?.best ?? 0)} stays on record` : ''}. {isCount ? 'Go back to 100 and begin again.' : 'Take one slow breath, then begin again.'}</>
+              <>That was a stray thought, and you noticed it. That <em>is</em> the skill. Your count returns to 0{event?.streakBefore ? `, and your best of ${Math.max(event.streakBefore, it.progress?.best ?? 0)} stays on record` : ''}.</>
             ) : (
               <>That session is not counted, and nothing you have earned is lost. Take a slow breath and begin again when you are ready.</>
             )}
           </div>
           <div className="mc-practice__actions">
             <button className="mc-btn mc-btn--block mc-btn--xl" onClick={start} disabled={busy}>Begin again</button>
-            <button className="mc-btn mc-btn--ghost mc-btn--block" onClick={go.home}>Finish for today</button>
+            <button className="mc-btn mc-btn--ghost mc-btn--block" onClick={finish}>Finish for today</button>
           </div>
-          <ResultLog item={it} results={results} save={save} signedIn={signedIn} onSaved={setSaved} />
         </>
       )}
 
@@ -287,12 +296,10 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
               <p className="mc-p">
                 {strict ? `${need} ${unit} in a row, earned honestly.` : `${need} sessions completed.`}
                 {nextItem ? ` ${itemLabel(nextItem)} is now open: ${nextItem.title}.` : ' This is the last step currently in the course.'}
-                {saved ? ` Today's result is saved: ${saved}.` : ''}
               </p>
-              <div style={{ marginTop: 18, display: 'grid', justifyItems: 'center' }}><ResultLog item={it} results={results} save={save} signedIn={signedIn} onSaved={setSaved} /></div>
               <div className="mc-practice__actions" style={{ marginTop: 20, maxWidth: 'none' }}>
-                {nextItem && <button className="mc-btn mc-btn--block" onClick={() => go.home()}>Go to {itemLabel(nextItem)} <ArrowRight size={18} aria-hidden="true" /></button>}
-                <button className="mc-btn mc-btn--ghost mc-btn--block" onClick={go.home}>See your path</button>
+                {nextItem && <button className="mc-btn mc-btn--block" onClick={finish}>Go to {itemLabel(nextItem)} <ArrowRight size={18} aria-hidden="true" /></button>}
+                <button className="mc-btn mc-btn--ghost mc-btn--block" onClick={finish}>See your path</button>
               </div>
             </div>
           ) : (
@@ -301,14 +308,12 @@ export function PracticeView({ snap, clockOffset, itemId, loadItem, run, go }: P
               <div className="mc-toast" role="status" style={{ maxWidth: 460 }}>
                 {strict ? (isCount ? 'Round counted.' : 'Session counted.') : 'Session recorded.'} <strong>{now} / {need}</strong> {unit}{strict ? ' in a row' : ''}.{' '}
                 {need - now > 0 ? `${need - now} more to go.` : ''}
-                {saved ? ` Today's result saved: ${saved}.` : ''}
               </div>
-              <ResultLog item={it} results={results} save={save} signedIn={signedIn} onSaved={setSaved} />
               <p className="mc-small">Close with one quiet breath of gratitude.</p>
               <button type="button" className="mc-link" onClick={go.journal}>Stay a moment: write in your journal</button>
               <div className="mc-practice__actions">
                 <button className="mc-btn mc-btn--block" onClick={start} disabled={busy}>{isCount ? 'Count again from 100' : 'Another session'}</button>
-                <button className="mc-btn mc-btn--ghost mc-btn--block" onClick={go.home}>Done for today</button>
+                <button className="mc-btn mc-btn--ghost mc-btn--block" onClick={finish}>Done for today</button>
               </div>
             </>
           )}

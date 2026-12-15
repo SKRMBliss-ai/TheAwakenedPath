@@ -10,6 +10,8 @@ import type { ItemSummary } from './types';
 // (10 flawless rounds in a row, checked in the `meditationCourse` Cloud Function)
 // is unchanged and never reads these.
 
+export type Mind = 'Restless' | 'Busy' | 'Settled' | 'Still';
+
 export interface DayResult {
   id: string;
   itemId: string;
@@ -18,6 +20,8 @@ export interface DayResult {
   /** Reached the end of the count, or held the whole session. */
   full: boolean;
   note: string;
+  /** How the mind felt, if tapped. Older entries have none. */
+  mind?: Mind;
   /** Local calendar day, YYYY-MM-DD. */
   day: string;
   at: number;
@@ -63,17 +67,17 @@ export function useResults() {
     }, () => undefined);
   }, [uid]);
 
-  const save = useCallback(async (item: ItemSummary, value: number, full: boolean, note: string, alsoJournal: boolean, summary: string) => {
+  const save = useCallback(async (item: ItemSummary, value: number, full: boolean, note: string, alsoJournal: boolean, summary: string, mind?: Mind) => {
     if (!uid) throw new Error('Please sign in to save your result.');
     const now = new Date();
     await addDoc(collection(db, 'users', uid, 'meditationResults'), {
-      itemId: item.id, value, full, note: note.trim().slice(0, 280), day: dayKey(now), at: now.getTime(),
+      itemId: item.id, value, full, note: note.trim().slice(0, 280), day: dayKey(now), at: now.getTime(), ...(mind ? { mind } : {}),
     });
     if (alsoJournal) {
       // Same fields the Journal reads, with a plain note; neutral so it does not tilt the love/fear trend.
       await addDoc(collection(db, 'users', uid, 'journal'), {
         date: now.toLocaleDateString(), time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), duration: '',
-        thoughts: '', emotions: '', bodyArea: '', bodySensations: '', cognitiveDistortion: '', guidance: '', polarity: 'neutral',
+        thoughts: '', emotions: mind ?? '', bodyArea: '', bodySensations: '', cognitiveDistortion: '', guidance: '', polarity: 'neutral',
         reflections: `Meditation Course, ${item.title}: ${summary}.${note.trim() ? ' ' + note.trim() : ''}`,
         source: 'meditation-course', createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
       });

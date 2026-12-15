@@ -624,3 +624,18 @@ body.light-mode .mc-root .mc-btn.mc-btn--reset { color: var(--mc-text); backgrou
 /* Beside the rail a lesson page has no room for its own side column until the screen is wide. */
 @media (max-width: 1499px) { .mc-shell .mc-ex { grid-template-columns: minmax(0, 1fr); } .mc-shell .mc-aside { position: static; } }
 .mc-bell__pop .mc-res__inline { flex-wrap: wrap; } .mc-bell__pop .mc-res__input { flex-basis: 130px; }
+
+/* After practice: one screen, large targets, no typing */
+.mc-root .mc-finish { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; max-width: 440px; margin: 0 auto; text-align: center; }
+.mc-root .mc-finish__big { font-size: 30px; font-weight: 600; margin: 0; min-height: 40px; }
+.mc-root .mc-finish__line, .mc-root .mc-finish__ask { font-size: 18px; margin: 4px 0 0; }
+.mc-root .mc-finish__slide { display: flex; align-items: center; gap: 10px; width: 100%; }
+.mc-root .mc-finish__slide button { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(224, 172, 85, 0.5); background: transparent; color: inherit; cursor: pointer; }
+.mc-root .mc-finish__slide input { flex: 1; min-width: 0; height: 44px; accent-color: #e0ac55; }
+.mc-root .mc-finish__minds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.mc-root .mc-finish__chip { min-height: 52px; padding: 0 20px; border-radius: 999px; border: 1px solid rgba(224, 172, 85, 0.5); background: transparent; color: inherit; font: inherit; font-size: 17px; cursor: pointer; }
+.mc-root .mc-finish__chip[aria-pressed="true"] { background: #e0ac55; color: #1a1410; font-weight: 600; }
+.mc-root .mc-finish__chart { display: flex; justify-content: center; align-items: flex-end; gap: 10px; width: 100%; margin: 6px 0; padding: 0; list-style: none; }
+.mc-root .mc-finish__chart li { flex: 1; max-width: 56px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; }
+.mc-root .mc-finish__chart i { display: block; width: 100%; border-radius: 8px 8px 2px 2px; background: rgba(224, 172, 85, 0.35); }
+.mc-root .mc-finish__chart li[data-today="1"] i { background: #e0ac55; }

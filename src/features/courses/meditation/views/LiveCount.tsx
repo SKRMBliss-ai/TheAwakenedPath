@@ -24,8 +24,8 @@ export function LiveCount({ snap, it, clockOffset, run, onExit }: {
   it: ItemSummary;
   clockOffset: number;
   run: (a: ActionName, p?: { itemId?: string }) => Promise<ActionResult>;
-  /** Leave live mode. Gets the last event so the screen can show the result log or the unlock. */
-  onExit: (last: HistoryEvent | null) => void;
+  /** Leave live mode: the last event, and the lowest number reached (0 = all the way). */
+  onExit: (last: HistoryEvent | null, reached: number | null) => void;
 }) {
   const step = stepOf(it);
   const [phase, setPhase] = useState<Phase>('counting');
@@ -40,6 +40,8 @@ export function LiveCount({ snap, it, clockOffset, run, onExit }: {
   const [wait, setWait] = useState(0);
   const lastEvent = useRef<HistoryEvent | null>(null);
   const startedAt = useRef<number | null>(null);
+  const reached = useRef<number | null>(null);
+  const note = (v: number) => { reached.current = Math.min(reached.current ?? START, v); };
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
 
@@ -90,14 +92,17 @@ export function LiveCount({ snap, it, clockOffset, run, onExit }: {
     const res = await call('completeRound');
     if (!res) return;
     lastEvent.current = res.event;
+    note(0);
     cue('good');
-    if (res.event?.completedItem) { onExit(res.event); return; }
+    if (res.event?.completedItem) { onExit(res.event, 0); return; }
     setMsg(`Round ${round} counted: ${res.event?.progress ?? progressNow(it)} of ${res.event?.required ?? it.roundsRequired} in a row.`);
     setPhase('between');
   };
   const thought = async () => {
+    const at = n;
     const res = await call('reset');
     if (!res) return;
+    note(at);
     lastEvent.current = res.event;
     cue('reset');
     setMsg(`That thought was noticed, and that is the skill. Round ${round + 1} is starting.`);
@@ -105,7 +110,7 @@ export function LiveCount({ snap, it, clockOffset, run, onExit }: {
   };
   const stop = async () => {
     // Finishing is not a slip: an unfinished round is simply left, and the next one replaces it.
-    onExit(lastEvent.current);
+    onExit(lastEvent.current, reached.current ?? (started && n < START ? n : null));
   };
 
   const need = it.roundsRequired ?? 10;
