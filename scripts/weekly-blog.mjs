@@ -357,6 +357,7 @@ for (const p of posts) {
     m ? `<h2>${esc(m.name)}</h2>\n<p lang="sa">${m.devanagari.map(esc).join('<br>')}</p>\n<p><em>${m.transliteration.map(esc).join('<br>')}</em></p>\n<p><strong>Meaning:</strong> ${esc(m.meaning)}</p>\n<p><strong>When:</strong> ${esc(m.when)}</p>\n<p><a href="/mantras/${p.mantra}">Open the ${esc(m.name)} page</a></p>` : '',
     essay ? `<h2>${esc(essay.subject)}</h2>\n${essay.story.map((t) => para(t)).join('\n')}\n${essay.points.map((pt) => `<h2>${esc(pt.h)}</h2>\n${pt.p.map((t) => para(t)).join('\n')}`).join('\n')}\n<p>${esc(essay.practiceIntro)}</p>\n<p><em>${esc(essay.practiceQuote)}</em></p>\n<p>${esc(essay.practiceOutro)}</p>` : '',
     `<p>${(p.category === 'breathing' ? [['/breathwork', 'Open the breathing timer']] : s.links).map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join(' · ')}</p>`,
+    p.category !== 'breathing' && p.category !== 'kids' ? '<p>Take a few minutes to breathe with our free guided breathing timer. No sign-up needed. <a href="/breathwork">Open the breathing timer</a></p>' : '',
     // Wording taken from the kids page's own description.
     p.studio === 'mind' && p.category !== 'breathing' ? '<p>Kids Mind Gym helps children ages 3 to 12 practise noticing feelings, calming down and making kind choices through games, stories and a daily diary. <a href="/tiny-kids-transformations">See Kids Mind Gym</a></p>' : '',
   ].filter(Boolean).join('\n');

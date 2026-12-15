@@ -188,7 +188,7 @@
     #burger { display:block; } header.site nav { display:none; order:1; width:100%; margin:0; flex-direction:column; align-items:stretch; } header.site nav.open { display:flex; max-height:70vh; overflow:auto; }
     header.site details div { position:static; border:0; background:none; padding:0 0 0 14px; }
   }
-  main { margin-top:14px; margin-bottom:14px; padding-bottom:calc(env(safe-area-inset-bottom) + 96px); background:#080c1b; color:var(--ink); border-radius:28px; }
+  main { padding-top:14px; padding-bottom:calc(env(safe-area-inset-bottom) + 96px); color:var(--ink); }
   @media (min-width:960px) { main { padding-bottom:40px; } }
   main, .about, footer.site { position:relative; z-index:1; }
   .about { max-width:1180px; margin:0 auto; padding:0 16px 32px; }
@@ -203,7 +203,16 @@
   footer.site a { display:flex; align-items:center; min-height:32px; color:var(--page-dim); font-size:13.5px; text-decoration:none; overflow-wrap:anywhere; }
   .cta.away { display:none; }
   .embed .mandala, .embed .emb, .embed header.site, .embed footer.site, .embed .about, .embed .hero { display:none; }
-  .embed, .embed body { background:#080c1b; } .embed main { margin:0 auto; border-radius:0; }
+  .embed, .embed body { background:var(--page); } .embed main { margin:0 auto; }
+  /* the timer uses the site's colours; only the full-screen session stays dark */
+  :root { --bg:var(--page); --panel:var(--page-card); --panel2:var(--page); --lav:var(--page-accent); --glow:var(--page-accent); --champ:#7A5F44; --mint:#2F7460; --ink:var(--page-ink); --dim:var(--page-dim); --line:var(--page-line); }
+  :root[data-si-theme="dark"] { --champ:#C9AE8E; --mint:#91d8c2; }
+  #session { --bg:#080c1b; --panel:#151c33; --panel2:#1a2340; --lav:#bda7f5; --glow:#9885df; --champ:#e9bd7e; --mint:#91d8c2; --ink:#e7eaf3; --dim:#a9b2cc; --line:#2b3457; color:var(--ink); }
+  body { background:var(--page); }
+  main button[aria-pressed="true"] { background:color-mix(in srgb, var(--page-accent) 14%, var(--page-card)); box-shadow:0 0 0 1px var(--lav) inset; }
+  main .seg button[aria-pressed="true"], main .grid button[aria-pressed="true"]::after { background:var(--page-accent); color:var(--on-accent); }
+  main .primary { background:var(--page-accent); color:var(--on-accent); box-shadow:0 10px 30px rgba(0,0,0,.18); }
+  .shape .dot { fill:var(--page-ink); }
 </style>
 </head>
 <body>
