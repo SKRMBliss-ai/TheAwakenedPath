@@ -12,6 +12,9 @@
 <meta property="og:description" content="Even breathing, box breathing, long exhale and your own rhythm, with animations.">
 <meta property="og:url" content="https://www.skrmblissai.in/breathwork">
 <meta property="og:image" content="https://www.skrmblissai.in/og/breathwork.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Guided breathing timer: circle, square and triangle breathing rhythms">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://www.skrmblissai.in/og/breathwork.png">
 <link rel="icon" href="/favicon.ico">
@@ -19,6 +22,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Manrope:wght@300;400;600;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Breathing timer", "url": "https://www.skrmblissai.in/breathwork", "description": "Free guided breathing timer with animated rhythms: box breathing, long exhale, triangle, calming sigh and your own counts. No sign-up.", "applicationCategory": "HealthApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "Soulful Mind Studio", "url": "https://www.skrmblissai.in"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I do box breathing?", "acceptedAnswer": {"@type": "Answer", "text": "Breathe in through your nose for 4 seconds, hold for 4, breathe out for 4 and pause for 4. Repeat for a few minutes. Shorten the counts if any part feels uneasy."}}, {"@type": "Question", "name": "What is a calming sigh?", "acceptedAnswer": {"@type": "Answer", "text": "Take one breath in through your nose, add a second small sip of air, then let one long, slow breath out."}}, {"@type": "Question", "name": "Why make the exhale longer than the inhale?", "acceptedAnswer": {"@type": "Answer", "text": "Breathing out for longer than you breathe in is a simple way many people use to slow down and feel more settled."}}, {"@type": "Question", "name": "How long should I practise?", "acceptedAnswer": {"@type": "Answer", "text": "Start with 1 to 3 minutes. Stay longer only if it feels comfortable."}}, {"@type": "Question", "name": "Is this breathing timer free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It runs in your browser with no sign-up."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.skrmblissai.in/"}, {"@type": "ListItem", "position": 2, "name": "Breathing timer", "item": "https://www.skrmblissai.in/breathwork"}]}</script>
 <style>
   :root { --bg:#080c1b; --panel:#151c33; --panel2:#1a2340; --lav:#bda7f5; --glow:#9885df; --champ:#e9bd7e; --mint:#91d8c2; --ink:#e7eaf3; --dim:#a9b2cc; --line:#2b3457;
           --serif:"Cormorant Garamond","Iowan Old Style",Palatino,Georgia,serif; --sans:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
@@ -106,7 +110,18 @@
   .shape { display:block; width:84px; height:84px; margin:0 auto 6px; fill:none; stroke-width:4.5; stroke-linecap:round; stroke-linejoin:round; overflow:visible; }
   .shape .k0, .shape .k1 { stroke:var(--lav); } .shape .k2 { stroke:var(--champ); } .shape .k3 { stroke:var(--mint); } .shape .k4 { stroke:#6b76a8; }
   .shape .disc { fill:var(--lav); opacity:.22; stroke:none; } .shape .dot { fill:#fff; stroke:none; }
-  .about { grid-column:1 / -1; display:grid; gap:14px; } .about h3 { font-size:16px; color:var(--ink); margin:12px 0 2px; } .about p { color:var(--dim); font-size:14.5px; max-width:70ch; } .about a { color:var(--lav); display:inline-block; padding:4px 0; }
+  .about { grid-column:1 / -1; min-width:0; } .about h2 { margin:14px 0 12px; }
+  .techs, .faqs { display:grid; gap:10px; grid-template-columns:minmax(0,1fr); align-items:start; }
+  .tech { display:grid; grid-template-columns:52px minmax(0,1fr) auto; gap:12px; align-items:center; align-self:stretch; background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:14px; }
+  .tech .shape { width:52px; height:52px; margin:0; stroke-width:5; }
+  .tech h3 { font-size:15.5px; color:var(--ink); margin:0; } .tech p { font-size:14px; line-height:1.45; color:#c3cbe2; } .tech .counts { color:var(--champ); font-weight:600; font-size:13px; margin:2px 0; }
+  .tech a { display:flex; align-items:center; justify-content:center; min-width:52px; min-height:44px; border-radius:99px; border:1px solid var(--lav); color:var(--ink); font-weight:700; font-size:14px; text-decoration:none; }
+  .tech a:hover { background:#2a2a55; } .about a:focus-visible { outline:3px solid var(--lav); outline-offset:2px; }
+  .faqs details { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:2px 16px; } .faqs summary { gap:10px; justify-content:space-between; list-style:none; } .faqs summary::-webkit-details-marker { display:none; }
+  .faqs summary::after { content:"+"; color:var(--lav); font-size:22px; font-weight:300; } .faqs details[open] summary::after { content:"−"; } .faqs h3 { font-size:15px; color:var(--ink); margin:0; } .faqs p { color:#c3cbe2; }
+  .safe { color:var(--dim); font-size:13.5px; margin-top:14px; } .more { display:flex; flex-wrap:wrap; gap:4px 18px; margin-top:6px; } .more a { color:var(--lav); font-size:14px; display:flex; align-items:center; min-height:44px; }
+  @media (min-width:700px) { .techs, .faqs { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (min-width:1060px) { .techs { grid-template-columns:repeat(3,minmax(0,1fr)); } }
   @media (prefers-reduced-motion:reduce) { .shape .dot { display:none; } }
   .fold { display:flex; align-items:center; justify-content:space-between; width:100%; background:none; border:0; padding:0; min-height:44px; font:600 23px var(--serif); text-align:left; }
   .fold::after { content:"+"; font:300 28px var(--sans); color:var(--lav); transition:transform .3s; } .fold[aria-expanded="true"]::after { transform:rotate(45deg); }
@@ -161,26 +176,28 @@
     <div class="cta"><button class="primary" id="start" type="button">Begin Your Breath</button></div>
   </div>
   <section class="about" aria-labelledby="h-how">
-    <div class="card"><h2 id="h-how">How to practise each rhythm</h2>
-      <h3>Even breathing (5 in, 5 out)</h3><p>Breathe in and out for the same count. A plain, steady rhythm that is a good place to begin. <a href="?p=even">Try even breathing</a></p>
-      <h3>Easy calm (4 in, 4 out)</h3><p>A shorter version of even breathing, for when 5 seconds feels long. <a href="?p=calm">Try easy calm</a></p>
-      <h3>Long exhale (4 in, 6 out)</h3><p>Let the breath out last longer than the breath in. Often chosen for winding down. <a href="?p=long">Try long exhale</a></p>
-      <h3>Slow and deep (6 in, 6 out)</h3><p>An unhurried even rhythm of five breaths a minute. Keep it gentle, not forced. <a href="?p=deep">Try slow and deep</a></p>
-      <h3>Box breathing (4, 4, 4, 4)</h3><p>In, hold, out and pause, each for 4 seconds. Picture walking round the four sides of a square. <a href="?p=box4">Try box breathing</a></p>
-      <h3>Box five (5, 5, 5, 5)</h3><p>The same square with longer sides. Try it once 4 seconds feels easy. <a href="?p=box5">Try box five</a></p>
-      <h3>Triangle breathing (4 in, 4 hold, 4 out)</h3><p>Three equal parts, with no pause after the breath out. <a href="?p=tri">Try triangle breathing</a></p>
-      <h3>Calming sigh (3 in, 1 sip, 6 out)</h3><p>Two breaths in through the nose, then one long release. <a href="?p=sigh">Try calming sigh</a></p>
-      <h3>4-4-6 (4 in, 4 hold, 6 out)</h3><p>Breathe in, hold, then let a longer breath go. <a href="?p=relax">Try 4-4-6</a></p>
+    <h2 id="h-how">How to practise each rhythm</h2>
+    <div class="techs">
+      <article class="tech"><svg class="shape" viewBox="0 0 64 64" aria-hidden="true"><polyline class="k0" points="32,58 28.6,57.8 25.3,57.1 22.1,56 19,54.5 16.2,52.6 13.6,50.4 11.4,47.8 9.5,45 8,41.9 6.9,38.7 6.2,35.4 6,32 6.2,28.6 6.9,25.3 8,22.1 9.5,19 11.4,16.2 13.6,13.6 16.2,11.4 19,9.5 22.1,8 25.3,6.9 28.6,6.2 32,6"/><polyline class="k3" points="32,6 35.4,6.2 38.7,6.9 41.9,8 45,9.5 47.8,11.4 50.4,13.6 52.6,16.2 54.5,19 56,22.1 57.1,25.3 57.8,28.6 58,32 57.8,35.4 57.1,38.7 56,41.9 54.5,45 52.6,47.8 50.4,50.4 47.8,52.6 45,54.5 41.9,56 38.7,57.1 35.4,57.8 32,58"/></svg><div><h3>Even breathing</h3><p class="counts">In 5 · Out 5</p><p>A plain, steady rhythm and a good place to begin.</p></div><a href="?p=even" aria-label="Try Even breathing">Try</a></article>
+      <article class="tech"><svg class="shape" viewBox="0 0 64 64" aria-hidden="true"><polyline class="k0" points="32,58 28.6,57.8 25.3,57.1 22.1,56 19,54.5 16.2,52.6 13.6,50.4 11.4,47.8 9.5,45 8,41.9 6.9,38.7 6.2,35.4 6,32 6.2,28.6 6.9,25.3 8,22.1 9.5,19 11.4,16.2 13.6,13.6 16.2,11.4 19,9.5 22.1,8 25.3,6.9 28.6,6.2 32,6"/><polyline class="k3" points="32,6 35.4,6.2 38.7,6.9 41.9,8 45,9.5 47.8,11.4 50.4,13.6 52.6,16.2 54.5,19 56,22.1 57.1,25.3 57.8,28.6 58,32 57.8,35.4 57.1,38.7 56,41.9 54.5,45 52.6,47.8 50.4,50.4 47.8,52.6 45,54.5 41.9,56 38.7,57.1 35.4,57.8 32,58"/></svg><div><h3>Easy calm</h3><p class="counts">In 4 · Out 4</p><p>A shorter version, for when 5 seconds feels long.</p></div><a href="?p=calm" aria-label="Try Easy calm">Try</a></article>
+      <article class="tech"><svg class="shape" viewBox="0 0 64 64" aria-hidden="true"><polyline class="k0" points="32,58 29.3,57.9 26.6,57.4 24,56.7 21.4,55.8 19,54.5 16.7,53 14.6,51.3 12.7,49.4 11,47.3 9.5,45 8.2,42.6 7.3,40 6.6,37.4 6.1,34.7 6,32 6.1,29.3 6.6,26.6 7.3,24 8.2,21.4 9.5,19 11,16.7 12.7,14.6 14.6,12.7 16.7,11"/><polyline class="k3" points="16.7,11 20.2,8.8 24,7.3 27.9,6.3 32,6 36.1,6.3 40,7.3 43.8,8.8 47.3,11 50.4,13.6 53,16.7 55.2,20.2 56.7,24 57.7,27.9 58,32 57.7,36.1 56.7,40 55.2,43.8 53,47.3 50.4,50.4 47.3,53 43.8,55.2 40,56.7 36.1,57.7 32,58"/></svg><div><h3>Long exhale</h3><p class="counts">In 4 · Out 6</p><p>The breath out lasts longer. Often chosen for winding down.</p></div><a href="?p=long" aria-label="Try Long exhale">Try</a></article>
+      <article class="tech"><svg class="shape" viewBox="0 0 64 64" aria-hidden="true"><polyline class="k0" points="32,58 28.6,57.8 25.3,57.1 22.1,56 19,54.5 16.2,52.6 13.6,50.4 11.4,47.8 9.5,45 8,41.9 6.9,38.7 6.2,35.4 6,32 6.2,28.6 6.9,25.3 8,22.1 9.5,19 11.4,16.2 13.6,13.6 16.2,11.4 19,9.5 22.1,8 25.3,6.9 28.6,6.2 32,6"/><polyline class="k3" points="32,6 35.4,6.2 38.7,6.9 41.9,8 45,9.5 47.8,11.4 50.4,13.6 52.6,16.2 54.5,19 56,22.1 57.1,25.3 57.8,28.6 58,32 57.8,35.4 57.1,38.7 56,41.9 54.5,45 52.6,47.8 50.4,50.4 47.8,52.6 45,54.5 41.9,56 38.7,57.1 35.4,57.8 32,58"/></svg><div><h3>Slow and deep</h3><p class="counts">In 6 · Out 6</p><p>Five unhurried breaths a minute. Keep it gentle.</p></div><a href="?p=deep" aria-label="Try Slow and deep">Try</a></article>
+      <article class="tech"><svg class="shape" viewBox="0 0 64 64" aria-hidden="true"><polyline class="k0" points="8,56 8,8"/><polyline class="k2" points="8,8 56,8"/><polyline class="k3" points="56,8 56,56"/><polyline class="k4" points="56,56 8,56"/></svg><div><h3>Box breathing</h3><p class="counts">In 4 · Hold 4 · Out 4 · Pause 4</p><p>Four equal sides, like walking round a square.</p></div><a href="?p=box4" aria-label="Try Box breathing">Try</a></article>
+      <article class="tech"><svg class="shape" viewBox="0 0 64 64" aria-hidden="true"><polyline class="k0" points="8,56 8,8"/><polyline class="k2" points="8,8 56,8"/><polyline class="k3" points="56,8 56,56"/><polyline class="k4" points="56,56 8,56"/></svg><div><h3>Box five</h3><p class="counts">In 5 · Hold 5 · Out 5 · Pause 5</p><p>The same square with longer sides, once 4 feels easy.</p></div><a href="?p=box5" aria-label="Try Box five">Try</a></article>
+      <article class="tech"><svg class="shape" viewBox="0 0 64 64" aria-hidden="true"><polyline class="k0" points="6,54 32,8"/><polyline class="k2" points="32,8 58,54"/><polyline class="k3" points="58,54 6,54"/></svg><div><h3>Triangle breathing</h3><p class="counts">In 4 · Hold 4 · Out 4</p><p>Three equal parts, with no pause after the breath out.</p></div><a href="?p=tri" aria-label="Try Triangle breathing">Try</a></article>
+      <article class="tech"><svg class="shape" viewBox="0 0 64 64" aria-hidden="true"><polyline class="k0" points="4,56 20.8,24"/><polyline class="k1" points="20.8,24 23.6,24 26.4,8"/><polyline class="k3" points="26.4,8 60,56"/></svg><div><h3>Calming sigh</h3><p class="counts">In 3 · Sip 1 · Out 6</p><p>Two breaths in through the nose, then one long release.</p></div><a href="?p=sigh" aria-label="Try Calming sigh">Try</a></article>
+      <article class="tech"><svg class="shape" viewBox="0 0 64 64" aria-hidden="true"><polyline class="k0" points="6,54 32,8"/><polyline class="k2" points="32,8 58,54"/><polyline class="k3" points="58,54 6,54"/></svg><div><h3>4-4-6 breathing</h3><p class="counts">In 4 · Hold 4 · Out 6</p><p>Breathe in, hold, then let a longer breath go.</p></div><a href="?p=relax" aria-label="Try 4-4-6 breathing">Try</a></article>
     </div>
-    <div class="card"><h2>Common questions</h2>
-      <h3>How do I do box breathing?</h3><p>Breathe in through your nose for 4 seconds, hold for 4, breathe out for 4 and pause for 4. Repeat for a few minutes. Shorten the counts if any part feels uneasy.</p>
-      <h3>What is a calming sigh?</h3><p>Take one breath in through your nose, add a second small sip of air, then let one long, slow breath out.</p>
-      <h3>Why make the exhale longer than the inhale?</h3><p>Breathing out for longer than you breathe in is a simple way many people use to slow down and feel more settled.</p>
-      <h3>How long should I practise?</h3><p>Start with 1 to 3 minutes. Stay longer only if it feels comfortable.</p>
-      <h3>Is this breathing timer free?</h3><p>Yes. It runs in your browser with no sign-up.</p>
-      <p>Never practise while driving, or in or near water. Stop if you feel dizzy or unwell.</p>
-      <p><a href="/guided-meditation">Guided meditations</a> · <a href="/mindgym">Practise in Mind Gym</a> · <a href="/guides/meditation-for-beginners">Meditation for beginners</a> · <a href="/">Soulful Mind Studio</a></p>
+    <h2>Common questions</h2>
+    <div class="faqs">
+      <details><summary><h3>How do I do box breathing?</h3></summary><p>Breathe in through your nose for 4 seconds, hold for 4, breathe out for 4 and pause for 4. Repeat for a few minutes. Shorten the counts if any part feels uneasy.</p></details>
+      <details><summary><h3>What is a calming sigh?</h3></summary><p>Take one breath in through your nose, add a second small sip of air, then let one long, slow breath out.</p></details>
+      <details><summary><h3>Why make the exhale longer than the inhale?</h3></summary><p>Breathing out for longer than you breathe in is a simple way many people use to slow down and feel more settled.</p></details>
+      <details><summary><h3>How long should I practise?</h3></summary><p>Start with 1 to 3 minutes. Stay longer only if it feels comfortable.</p></details>
+      <details><summary><h3>Is this breathing timer free?</h3></summary><p>Yes. It runs in your browser with no sign-up.</p></details>
     </div>
+    <p class="safe">Never practise while driving, or in or near water. Stop if you feel dizzy or unwell.</p>
+    <p class="more"><a href="/guided-meditation">Guided meditations</a><a href="/mindgym">Practise in Mind Gym</a><a href="/guides/meditation-for-beginners">Meditation for beginners</a><a href="/">Soulful Mind Studio</a></p>
   </section>
 </main>
 <section id="session" aria-label="Breathing session">
