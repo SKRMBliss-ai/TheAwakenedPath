@@ -302,7 +302,7 @@ body>header{background:var(--shell)!important}body>footer{background:var(--foot)
 .si-nav-row .si-nav>div{display:none;background:var(--CARD)!important}.si-nav-row .si-nav:hover>div,.si-nav-row .si-nav:focus-within>div,.si-nav-row .si-nav.open>div{display:block}
 .si-nav-row .si-nav>div a:hover{background:rgba(128,110,90,.1)}
 .si-drawer{display:none;background:var(--shell)!important}.menu-open .si-drawer{display:block}@media(min-width:1081px){.menu-open .si-drawer{display:none}}
-body>header a[href="/mindgym"]{color:var(--ON_ACCENT)!important}[data-si-theme=dark] .si-drawer a{background:rgba(255,255,255,.06)}`;
+body>header a[href="/mindgym"]{color:var(--ON_ACCENT)!important}[data-si-theme=dark] .si-drawer div a{background:rgba(255,255,255,.06)}`;
 
 function page({ url, title, description, image, schema, body, published, share }) {
   return `<!doctype html>
