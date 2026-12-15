@@ -39,6 +39,7 @@ export function siteNav({ home = false }: { home?: boolean } = {}): NavLink[] {
       subItems: [
         { label: 'Free guides', sub: 'Articles and tools', href: `${base}#tools` },
         { label: 'Blog', sub: 'Weekly posts', href: '/blog' },
+        { label: 'Breathing timer', sub: 'Free, no sign-up', href: '/breathwork' },
         { label: 'Videos', sub: 'Watch on YouTube', href: `${base}#videos` },
         { label: 'About us', sub: 'Our story', href: '/about-us' },
       ],
