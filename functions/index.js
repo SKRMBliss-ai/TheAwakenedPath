@@ -769,6 +769,7 @@ function httpsGetJsonWithHeaders(url, headers) {
         const https = require('https');
         const req = https.get(url, { headers: headers || {} }, (res) => {
             let raw = '';
+            res.setEncoding('utf8'); // Hindi titles must not be split mid-character
             res.on('data', (c) => { raw += c; });
             res.on('end', () => {
                 if (res.statusCode < 200 || res.statusCode >= 300) {
@@ -1147,6 +1148,7 @@ exports.getWisdomVideos = onRequest({ secrets: [youtubeApiKey], cors: true }, as
                 const xml = await new Promise((resolve, reject) => {
                     require('https').get(`https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(playlistId)}`, { headers: { 'User-Agent': 'MindGym/1.0' } }, (r) => {
                         let raw = '';
+                        r.setEncoding('utf8');
                         r.on('data', (c) => { raw += c; });
                         r.on('end', () => (r.statusCode === 200 ? resolve(raw) : reject(new Error(`HTTP ${r.statusCode}`))));
                     }).on('error', reject);
