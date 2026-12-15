@@ -54,6 +54,7 @@ const MeditationCourse = lazy(() => import('./features/courses/MeditationCourse'
 const Journal = lazy(() => import('./features/journal/components/Journal'));
 import { BreathworkCard } from './features/breath/components/BreathworkCard';
 const BreathPractice = lazy(() => import('./features/breath/components/BreathPractice').then(m => ({ default: m.BreathPractice })));
+const BreathTimer = lazy(() => import('./features/breath/components/BreathTimer'));
 const MasterPranayamApp = lazy(() => import('./components/domain/pranayam/MasterPranayamApp').then(m => ({ default: m.MasterPranayamApp })));
 const StatsDashboard = lazy(() => import('./features/stats/StatsDashboard'));
 const SituationalPractices = lazy(() => import('./features/practices/SituationalPractices').then(m => ({ default: m.SituationalPractices })));
@@ -625,8 +626,10 @@ export default function UntetheredApp() {
 
   // ── Persisted navigation state — app resumes exactly where user left off ──
   const [activeTab, setActiveTab] = usePersistedState<string>('awakened-tab', 'start',
-    // These two tabs leave for /pricing. Restoring one would send the person back there on every visit.
-    (tab) => tab !== 'paywall' && tab !== 'breathe');
+    // This tab leaves for /pricing. Restoring it would send the person back there on every visit.
+    (tab) => tab !== 'paywall');
+  /** Members can switch from the free timer to the guided pranayama sessions. */
+  const [showPranayama, setShowPranayama] = useState(false);
   /** Bumped when "Start" is tapped, so the gym returns to its front door even if it is already open. */
   const [startKey, setStartKey] = useState(0);
   // Once someone has chosen the adult path, Start / Today opens their daily practice, not the chooser.
@@ -787,9 +790,7 @@ export default function UntetheredApp() {
   // paywall tab now hands off there (signed-in users keep their account).
   useEffect(() => {
     if (activeTab === 'paywall') window.location.href = '/pricing';
-    // Breathe is an Extra tool: paid members only (basic and signed-out go to pricing).
-    if (activeTab === 'breathe' && !loading && !isPremiumUser) window.location.href = '/pricing?select=membership_monthly';
-  }, [activeTab, loading, isPremiumUser]);
+  }, [activeTab]);
 
   // ?tab=music | ?tab=mantras | ?tab=guided — the home page's "Meditation Music" card opens
   // the Sacred Sounds library directly. Both tabs are free to open.
@@ -2097,6 +2098,7 @@ export default function UntetheredApp() {
 
                 {[
                   { id: 'today', icon: Moon, label: 'Meditation Practice Room' },
+                  { id: 'breathe', icon: Wind, label: 'Breathe' },
                   { id: 'members', icon: Users, label: 'Members' },
                   { id: 'calendar', icon: CalendarDays, label: 'Calendar' },
                 ].map(item => {
@@ -2141,18 +2143,10 @@ export default function UntetheredApp() {
           {/* ── Extra tools ── */}
           <div className="pt-1 pb-0.5">
             <div className="w-full flex items-center gap-3 px-4 py-[0.5vh]">
-              <Wind size={14} strokeWidth={1.5} className={cn("flex-shrink-0", activeTab === 'breathe' ? "text-[var(--accent-primary)]" : "text-[var(--text-muted)]")} />
+              <CheckSquare size={14} strokeWidth={1.5} className="flex-shrink-0 text-[var(--text-muted)]" />
               <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--text-muted)] flex-1 text-left">Extra tools</span>
             </div>
             <div className="space-y-0.5 ml-2 pl-5 border-l border-[var(--border-subtle)]/40 mt-0.5">
-              <button onClick={() => (isPremiumUser ? onNavigate('breathe') : window.location.assign('/pricing?select=membership_monthly'))}
-                className={cn("w-full flex items-center gap-2 px-3 py-[min(6px,0.8vh)] rounded-xl transition-all duration-300 group relative text-left",
-                  activeTab === 'breathe' ? "bg-[var(--bg-surface)]" : "hover:bg-[var(--bg-surface)]/40")}>
-                <Wind size={14} strokeWidth={activeTab === 'breathe' ? 2.5 : 1.5} className={cn("flex-shrink-0", activeTab === 'breathe' ? "text-[var(--accent-primary)]" : "text-[var(--text-muted)]")} />
-                <span className={cn("text-[12px] tracking-[0.12em] font-sans flex-1 whitespace-nowrap",
-                  activeTab === 'breathe' ? "text-[var(--text-primary)] font-bold" : "text-[var(--text-secondary)] font-medium group-hover:text-[var(--text-primary)]")}>Breathe</span>
-                {!isPremiumUser && <Lock size={9} className="text-[var(--text-muted)] opacity-60 flex-shrink-0" />}
-              </button>
               {/* Habit Tracker lives on its own site, so it stays an external link */}
               <a href={isPremiumUser ? 'https://www.skrmblissai.in/habitquest2026' : '/pricing?select=membership_monthly'}
                 {...(isPremiumUser ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
@@ -2505,10 +2499,21 @@ export default function UntetheredApp() {
             {activeTab === 'breathe' && (
               <motion.div key="breathe-screen" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
                 <Suspense fallback={<TabFallback />}>
-                  <MasterPranayamApp
-                    onBack={() => setActiveTab('home')}
-                    onComplete={() => setActiveTab('home')}
-                  />
+                  {showPranayama && isPremiumUser ? (
+                    <MasterPranayamApp
+                      onBack={() => setShowPranayama(false)}
+                      onComplete={() => setShowPranayama(false)}
+                    />
+                  ) : (
+                    <>
+                      <BreathTimer uid={currentUser?.uid} />
+                      {isPremiumUser && (
+                        <button onClick={() => setShowPranayama(true)} className="mx-auto mt-3 block min-h-[44px] rounded-full border border-[var(--border-subtle)] px-5 text-sm font-semibold text-[var(--text-primary)]">
+                          Guided pranayama sessions
+                        </button>
+                      )}
+                    </>
+                  )}
                 </Suspense>
               </motion.div>
             )}
@@ -2591,7 +2596,7 @@ export default function UntetheredApp() {
 
             {activeTab === 'home' && (
               <>
-                <BreathworkCard onStart={() => { if (isPremiumUser) setActiveTab('breathe'); else window.location.href = '/breathwork'; }} />
+                <BreathworkCard onStart={() => setActiveTab('breathe')} />
                 {/* ── Greeting + breathing hero — the calm welcome comes first ── */}
                 <div className="lg:hidden">
                   <MobileDashboard
