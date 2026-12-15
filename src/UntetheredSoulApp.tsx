@@ -47,6 +47,7 @@ import { AuraDot } from './features/journal/components/VibrationAura';
 // split into separate chunks and fetched only when their tab is opened. This
 // keeps the initial mobile payload small on slow networks.
 const MeditationFeature = lazy(() => import('./features/meditation/MeditationFeature').then(m => ({ default: m.MeditationFeature })));
+const CourseList = lazy(() => import('./features/courses/CourseList').then(m => ({ default: m.CourseList })));
 const CoursesHub = lazy(() => import('./features/courses/CoursesHub').then(m => ({ default: m.CoursesHub })));
 const WisdomUntetheredCourse = lazy(() => import('./features/courses/WisdomUntetheredCourse').then(m => ({ default: m.WisdomUntetheredCourse })));
 const EmotionFeelingsCourseView = lazy(() => import('./features/courses/EmotionFeelingsCourseView').then(m => ({ default: m.EmotionFeelingsCourseView })));
@@ -558,11 +559,14 @@ const COMMUNITY_OPEN = false;
 
 const FREE_TABS = [
   'start', 'home', 'profile', 'paywall', 'music', 'mantras', 'guided', 'wisdom_sim', 'breathe', 'wisdom_untethered',
-  'intelligence', 'learn', 'chapters', 'situations', 'meditation',
+  'courses', 'intelligence', 'learn', 'chapters', 'situations', 'meditation',
   'members', 'calendar', 'today', 'mybest',
   // The Meditation Course page itself is reachable by everyone so unpaid visitors
   // see the locked outline and upgrade prompt; the lessons are gated inside it.
   'meditation-course',
+  // Same for Feelings & Emotions: it locks its own lessons, and someone who
+  // bought only this course (no membership) must be able to open it.
+  'emotion-course',
 ];
 
 /** The membership tabs, and the one account that may preview them. */
@@ -2582,7 +2586,7 @@ export default function UntetheredApp() {
                         explore={[
                           { icon: Sun, title: 'Dashboard', sub: 'Today at a glance', onClick: () => onNavigate('home') },
                           { icon: Flame, title: 'Practice', sub: 'Journal, breath and practice room', onClick: () => { setPracticeOpen(true); onNavigate('situations'); } },
-                          { icon: GraduationCap, title: 'Courses', sub: 'Go deeper, step by step', onClick: () => { setLearnOpen(true); onNavigate('intelligence'); } },
+                          { icon: GraduationCap, title: 'Courses', sub: 'Go deeper, step by step', onClick: () => { setLearnOpen(true); onNavigate('courses'); } },
                           { icon: Users, title: 'Community', sub: 'Coming soon', onClick: () => { /* Community is coming soon */ } },
                         ]}
                       />
@@ -2711,6 +2715,14 @@ export default function UntetheredApp() {
                     isAccessValid={isAccessValid}
                     onUpgrade={() => setActiveTab('paywall')}
                   />
+                </Suspense>
+              </motion.div>
+            )}
+
+            {activeTab === 'courses' && (
+              <motion.div key="courses" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -15 }}>
+                <Suspense fallback={<TabFallback />}>
+                  <CourseList onOpen={(id) => onNavigate(id)} />
                 </Suspense>
               </motion.div>
             )}
@@ -3184,13 +3196,14 @@ export default function UntetheredApp() {
             // Five calm places, one job each. "Today" holds the daily practice
             // (the old Home dashboard and the Practice room are folded into it).
             { id: 'start', icon: Sparkles, label: 'Today' },
-            // Courses is the hub (CoursesHub renders on the 'intelligence' tab).
-            { id: 'intelligence', icon: GraduationCap, label: 'Courses' },
+            // Courses lists every course (CourseList).
+            { id: 'courses', icon: GraduationCap, label: 'Courses' },
             { id: 'music', icon: Headphones, label: 'Sounds' },
             { id: 'chapters', icon: BookOpen, label: 'Journal' },
             { id: 'profile', icon: User, label: 'You' },
           ].map(({ id, icon: Icon, label }) => {
-            const active = activeTab === id || (id === 'music' && activeTab === 'mantras');
+            const active = activeTab === id || (id === 'music' && activeTab === 'mantras')
+              || (id === 'courses' && ['intelligence', 'emotion-course', 'meditation-course', 'videos'].includes(activeTab));
             return (
               <button
                 key={id}
