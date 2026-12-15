@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { VoiceService } from '../../../../services/voiceService';
+import { playGuide, stopGuide } from '../guideVoice';
 
 // The spoken guide: says what is expected on a screen the first time a person
 // sees it, and again whenever they ask. Turning it off stops the automatic
@@ -18,7 +19,7 @@ export function Guide({ id, text }: { id: string; text: string }) {
   const speak = useCallback(() => {
     if (!VoiceService.isEnabled) VoiceService.setEnabled(true);
     setSpeaking(true);
-    void VoiceService.speak(text, { onEnd: () => setSpeaking(false) });
+    void playGuide(text, () => setSpeaking(false));
   }, [text]);
 
   useEffect(() => {
@@ -27,14 +28,14 @@ export function Guide({ id, text }: { id: string; text: string }) {
     const quiet = get(OFF) === '1' || get('voice-guidance-enabled') === 'false' || get('mg-voice') === 'off';
     // A short pause lets the screen settle, and means a screen passed straight through stays silent.
     const t = quiet || VoiceService.hasHeardScreen(key) ? null : setTimeout(() => { VoiceService.markScreenHeard(key); speak(); }, 700);
-    return () => { if (t) clearTimeout(t); VoiceService.stop(); setSpeaking(false); };
+    return () => { if (t) clearTimeout(t); stopGuide(); setSpeaking(false); };
   }, [id, speak]);
 
   return (
     <button
       type="button" className="mc-guide" aria-pressed={speaking}
       onClick={() => {
-        if (speaking) { put(OFF, '1'); VoiceService.stop(); setSpeaking(false); }
+        if (speaking) { put(OFF, '1'); stopGuide(); setSpeaking(false); }
         else { put(OFF, null); speak(); }
       }}
     >
