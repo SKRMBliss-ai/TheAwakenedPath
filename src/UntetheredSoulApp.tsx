@@ -1748,7 +1748,6 @@ export default function UntetheredApp() {
                   // Backup were retired from the rail to keep the path simple.
                   { id: 'chapters', icon: BookOpen, label: 'Journal', locked: !isAccessValid },
                   { id: 'situations', icon: Flame, label: 'Practice Room', locked: !isAccessValid },
-                  { id: 'breathe', icon: Wind, label: 'Breathe', locked: false },
                 ].map(item => {
                   const isActive = activeTab === item.id;
                   const Icon = item.icon;
@@ -2151,6 +2150,11 @@ export default function UntetheredApp() {
               <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--text-muted)] flex-1 text-left">Extra tools</span>
             </div>
             <div className="space-y-0.5 ml-2 pl-5 border-l border-[var(--border-subtle)]/40 mt-0.5">
+              <button type="button" onClick={() => onNavigate('breathe')} aria-current={activeTab === 'breathe' ? 'page' : undefined}
+                className={cn("w-full flex items-center gap-2 px-3 py-[min(6px,0.8vh)] rounded-xl transition-all hover:bg-[var(--bg-surface)]/40 group", activeTab === 'breathe' && "bg-[var(--bg-surface)]")}>
+                <Wind size={14} strokeWidth={1.5} className="flex-shrink-0 text-[var(--text-muted)]" />
+                <span className="text-[12px] tracking-[0.12em] font-sans font-medium flex-1 text-left whitespace-nowrap text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">Breathwork</span>
+              </button>
               {/* Habit Tracker lives on its own site, so it stays an external link */}
               <a href={isPremiumUser ? 'https://www.skrmblissai.in/habitquest2026' : '/pricing?select=membership_monthly'}
                 {...(isPremiumUser ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
@@ -2758,7 +2762,7 @@ export default function UntetheredApp() {
                   {([['music', 'Meditation Music'], ['mantras', 'Mantras']] as const).map(([id, label]) => (
                     <button key={id} type="button" role="tab" aria-selected={activeTab === id}
                       onClick={() => setActiveTab(id)}
-                      className={cn('flex-1 sm:flex-none min-h-[44px] px-5 rounded-full text-sm font-semibold transition-colors',
+                      className={cn('flex-1 sm:flex-none min-h-[48px] px-5 rounded-full text-base font-semibold transition-colors',
                         activeTab === id ? 'bg-[var(--accent-primary)] text-[var(--on-accent,#fff)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]')}>
                       {label}
                     </button>
@@ -2776,7 +2780,7 @@ export default function UntetheredApp() {
                   {([['music', 'Meditation Music'], ['mantras', 'Mantras']] as const).map(([id, label]) => (
                     <button key={id} type="button" role="tab" aria-selected={activeTab === id}
                       onClick={() => setActiveTab(id)}
-                      className={cn('flex-1 sm:flex-none min-h-[44px] px-5 rounded-full text-sm font-semibold transition-colors',
+                      className={cn('flex-1 sm:flex-none min-h-[48px] px-5 rounded-full text-base font-semibold transition-colors',
                         activeTab === id ? 'bg-[var(--accent-primary)] text-[var(--on-accent,#fff)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]')}>
                       {label}
                     </button>
@@ -3055,6 +3059,21 @@ export default function UntetheredApp() {
                     )}
                   </div>
                 </header>
+
+                {/* The phone's "Extra tools": the side menu's two tools, one tap from You. */}
+                <section aria-labelledby="more-tools" className="lg:hidden">
+                  <h2 id="more-tools" className="font-serif text-2xl text-[var(--text-primary)] mb-3">More tools</h2>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button type="button" onClick={() => onNavigate('breathe')} className="flex min-h-[64px] items-center justify-center gap-2 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 text-base font-semibold text-[var(--text-primary)]">
+                      <Wind size={18} aria-hidden="true" /> Breathwork
+                    </button>
+                    <a href={isPremiumUser ? 'https://www.skrmblissai.in/habitquest2026' : '/pricing?select=membership_monthly'}
+                      {...(isPremiumUser ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                      className="flex min-h-[64px] items-center justify-center gap-2 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 text-base font-semibold text-[var(--text-primary)]">
+                      <CheckSquare size={18} aria-hidden="true" /> Habit Tracker {!isPremiumUser && <Lock size={12} aria-hidden="true" />}
+                    </a>
+                  </div>
+                </section>
 
                 {/* Stats & badges live on the Progress tab to avoid duplication.
                     Profile is your account + settings only. */}

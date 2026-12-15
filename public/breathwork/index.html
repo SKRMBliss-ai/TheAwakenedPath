@@ -216,6 +216,20 @@
   main button[aria-pressed="true"] { background:color-mix(in srgb, var(--page-accent) 14%, var(--page-card)); box-shadow:0 0 0 1px var(--lav) inset; }
   main .seg button[aria-pressed="true"], main .grid button[aria-pressed="true"]::after { background:var(--page-accent); color:var(--on-accent); }
   main .primary { background:var(--page-accent); color:var(--on-accent); box-shadow:0 10px 30px rgba(0,0,0,.18); }
+  /* Inside Mind Gym: one column, one Begin button, everything else folded away. The app frame grows to fit. */
+  .embed, .embed body { min-height:0; height:auto; overflow:hidden; }
+  .embed main { display:flex; flex-direction:column; gap:12px; max-width:720px; padding:0 2px 8px; }
+  .embed main .left, .embed main .right { display:contents; }
+  .embed main .card { margin:0; }
+  .embed main .summary { order:-1; }
+  .embed main .cta { position:static; padding:0; background:none; pointer-events:auto; margin-top:16px; }
+  .embed main .cta .primary { width:100%; min-height:56px; font-size:18px; }
+  .embed main .more-box > summary { min-height:56px; display:flex; align-items:center; justify-content:space-between; font-size:18px; font-weight:600; cursor:pointer; list-style:none; }
+  .embed main .more-box > summary::after { content:"+"; font-size:24px; }
+  .embed main .more-box[open] > summary::after { content:"–"; }
+  .embed main .more-box .card { border:0; padding:8px 0 0; background:none; box-shadow:none; }
+  .embed main p, .embed main button, .embed main .tag, .embed main #info { font-size:max(16px,1em); }
+  .embed main button { min-height:48px; }
   .shape .dot { fill:var(--page-ink); }
 </style>
 </head>
@@ -846,6 +860,25 @@ $("theme").onclick = () => { const m = document.documentElement.dataset.siTheme 
   var m = document.querySelector(".mandala"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function turn() { m.style.setProperty("--p", still ? 1 : Math.min(1, scrollY / Math.max(1, document.body.scrollHeight - innerHeight))); }
   addEventListener("scroll", turn, { passive: true }); turn();
+})();
+</script>
+<script>
+// Inside Mind Gym only: put Begin beside the chosen practice and fold away the choices.
+if (document.documentElement.classList.contains("embed")) (function () {
+  var $q = function (s) { return document.querySelector(s); };
+  var summary = $q("main .summary"), cta = $q("main .cta");
+  summary.appendChild(cta);
+  function box(title, nodes) {
+    var d = document.createElement("details"), s = document.createElement("summary");
+    d.className = "card more-box"; s.textContent = title; d.appendChild(s);
+    nodes.forEach(function (n) { d.appendChild(n); });
+    $q("main .right").appendChild(d);
+  }
+  var rhythms = $q("#presets").closest("section");
+  box("Other rhythms", [rhythms]);
+  box("Settings", [$q("#fold").closest("section"), $q("#mins").closest("section")]);
+  box("Practise safely", Array.prototype.slice.call(document.querySelectorAll("main .left > details > p")));
+  var old = $q("main .left > details"); if (old) old.remove();
 })();
 </script>
 </body>

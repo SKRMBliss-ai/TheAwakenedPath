@@ -4,32 +4,41 @@ import { db } from '../../../firebase';
 import { todayKey } from '../../practice-path/dailyRhythm';
 
 /**
- * The /breathwork timer inside Mind Gym. It is the same page (embed mode, no
- * site header or footer), so there is only one timer to maintain. A finished
- * session is logged like other practice: a `journey` entry (counts towards the
- * app streak) and today's `breath` tick.
+ * The /breathwork timer inside Mind Gym. It is the same page in embed mode, so
+ * there is only one timer to maintain. The frame grows to fit its content (the
+ * app scrolls, never the frame) and covers the screen while a session runs. A
+ * finished session is logged like other practice: a `journey` entry (counts
+ * towards the app streak) and today's `breath` tick.
  */
 export default function BreathTimer({ uid }: { uid?: string | null }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(520);
+  const [running, setRunning] = useState(false);
+  const watchers = useRef<(() => void)[]>([]);
 
-  // Fill the screen down to the phone's bottom navigation, so the timer's
-  // start button sits just above it and never behind it.
+  const stopWatching = () => { watchers.current.forEach((stop) => stop()); watchers.current = []; };
+  useEffect(() => stopWatching, []);
+
+  // Same origin, so the app can watch the page's size and whether a session is on.
+  const onLoad = () => {
+    stopWatching();
+    const inner = frame.current?.contentDocument;
+    const main = inner?.querySelector('main');
+    const session = inner?.getElementById('session');
+    if (!main || !session) return;
+    const size = new ResizeObserver(() => setHeight(Math.ceil(main.getBoundingClientRect().height) + 8));
+    size.observe(main);
+    const state = new MutationObserver(() => setRunning(session.classList.contains('on')));
+    state.observe(session, { attributes: true, attributeFilter: ['class'] });
+    watchers.current = [() => size.disconnect(), () => state.disconnect()];
+  };
+
+  // The app's own bars must not sit on top of a running session.
   useEffect(() => {
-    const fit = () => {
-      const el = frame.current;
-      if (!el) return;
-      const nav = document.querySelector<HTMLElement>('[data-bottom-nav]')?.offsetHeight ?? 0;
-      // offsetTop-style measure that ignores the tab's entry animation and scrolling.
-      let top = 0;
-      for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) top += n.offsetTop;
-      setHeight(Math.max(360, window.innerHeight - top - nav - 8));
-    };
-    fit();
-    const later = window.setTimeout(fit, 400);
-    window.addEventListener('resize', fit);
-    return () => { window.clearTimeout(later); window.removeEventListener('resize', fit); };
-  }, []);
+    if (!running) return;
+    document.body.classList.add('breath-session');
+    return () => document.body.classList.remove('breath-session');
+  }, [running]);
 
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
@@ -44,5 +53,9 @@ export default function BreathTimer({ uid }: { uid?: string | null }) {
     return () => window.removeEventListener('message', onMessage);
   }, [uid]);
 
-  return <iframe ref={frame} src="/breathwork?embed=1" title="Guided breathing timer" allow="screen-wake-lock" className="block w-full rounded-2xl border-0" style={{ height }} />;
+  return (
+    <iframe ref={frame} onLoad={onLoad} src="/breathwork?embed=1" title="Guided breathing timer" allow="screen-wake-lock" scrolling="no"
+      className={running ? 'fixed inset-0 z-[200] block h-[100dvh] w-full border-0' : 'mx-auto block w-full max-w-3xl border-0'}
+      style={running ? undefined : { height }} />
+  );
 }
