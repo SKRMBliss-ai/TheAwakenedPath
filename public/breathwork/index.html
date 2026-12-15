@@ -738,10 +738,12 @@ function at(t) {
   return { i:0, p:phases[0], u:0, fill:0, phases };
 }
 function cue(p) {
-  if (S.guides.Tone && audio) { const o = audio.createOscillator(), v = audio.createGain(), n = audio.currentTime;
-    o.frequency.value = { in:396, sip:440, hold:352, out:297, rest:264 }[p.key];
-    v.gain.setValueAtTime(0, n); v.gain.linearRampToValueAtTime(.16, n + .12); v.gain.exponentialRampToValueAtTime(.001, n + 1.4);
-    o.connect(v).connect(audio.destination); o.start(); o.stop(n + 1.5); }
+  if (S.guides.Tone && audio) { const n = audio.currentTime;   // soft wind chime: high notes, slow fade
+    ({ in:[784, 1046], sip:[1175], hold:[880], out:[659, 523], rest:[587] }[p.key] || []).forEach((f, i) => {
+      const o = audio.createOscillator(), v = audio.createGain(), t = n + i * .35;
+      o.frequency.value = f;
+      v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.07, t + .02); v.gain.exponentialRampToValueAtTime(.0001, t + 3);
+      o.connect(v).connect(audio.destination); o.start(t); o.stop(t + 3.1); }); }
   if (S.guides.Voice && window.speechSynthesis) { speechSynthesis.cancel(); const s = new SpeechSynthesisUtterance(p.label); s.rate = .85; speechSynthesis.speak(s); }
   if (S.guides.Vibrate && navigator.vibrate) navigator.vibrate(p.key === "in" ? 90 : p.key === "out" ? [50, 80, 50] : 30);
 }
