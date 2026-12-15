@@ -24,6 +24,7 @@ import {
   MANTRA_WHATSAPP_GROUP, MANTRA_PASS_ID, MUSIC_PASS_PRICE, MANTRA_PASS_OPEN, MANTRA_PASS_REFUND_DAYS, MANTRA_CURRENCY,
   passPrice, singlePrice, singleId, soldSingly, findMantra, thumb, waLink, getMantraAudioUrl, type Mantra, type Moment,
 } from './mantraData';
+import EmojiBackdrop from '../../components/site/EmojiBackdrop';
 import LightScene from '../meditation/LightScene';
 import MoodMoments, { type Mood } from '../meditation/MoodMoments';
 import { SACRED_TRACKS } from '../music/musicData';
@@ -1830,7 +1831,7 @@ function MusicHub() {
 
 /** `view` picks the pass pages; otherwise `slug` undefined → the library hub.
  *  An unknown slug returns null so the router can 404. */
-export default function MantraStudio({ slug, view }: { slug?: string; view?: 'pass' | 'order' | 'music' | 'musichub' }) {
+function studioPage({ slug, view }: { slug?: string; view?: 'pass' | 'order' | 'music' | 'musichub' }) {
   if (view === 'musichub') return <MusicHub />;
   if (view === 'music') return <MusicPassSales />;
   if (view === 'pass') return <MantraPassSales />;
@@ -1838,4 +1839,14 @@ export default function MantraStudio({ slug, view }: { slug?: string; view?: 'pa
   if (!slug) return <MantraHub />;
   const m = findMantra(slug);
   return m ? <MantraDetail m={m} /> : null;
+}
+
+export default function MantraStudio(props: Parameters<typeof studioPage>[0]) {
+  const music = props.view === 'music' || props.view === 'musichub';
+  return (
+    <>
+      <EmojiBackdrop set={music ? 'music' : 'mantra'} />
+      {studioPage(props)}
+    </>
+  );
 }

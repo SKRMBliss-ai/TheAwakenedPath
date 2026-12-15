@@ -4,7 +4,7 @@ import { usePageSeo } from '../../lib/seo';
 import { useSiteTheme } from '../../lib/siteTheme';
 import { SiteHeader, SiteFooter } from '../../components/site/SiteChrome';
 import { siteNav } from '../../components/site/siteNav';
-import SiteBackdrop from '../../components/site/SiteBackdrop';
+import EmojiBackdrop from '../../components/site/EmojiBackdrop';
 import { usePageView } from '../../lib/analytics';
 import { BootcampWeek, DayStrip, FocusPicture, Ladder, TryRound, VISUALS_CSS } from './MeditationCourseVisuals';
 import { INTRO_VIDEO_ID } from '../courses/meditation/components/IntroVideo';
@@ -150,7 +150,7 @@ export default function MeditationCourseSales() {
   return (
     <div style={{ background: pageBg, color: ink, fontFamily: SANS, minHeight: '100vh', position: 'relative', overflowX: 'hidden',
       ...({ '--ink': ink, '--sub': inkSub, '--card': cardBg, '--solid': isDark ? '#17121f' : '#FFFFFF', '--line': borderC, '--face': isDark ? cardBg : MAUVE, '--face-ink': isDark ? accent : '#241E24', '--accent': accent, '--on-accent': isDark ? '#1a1410' : '#fff' } as React.CSSProperties) }}>
-      <SiteBackdrop />
+      <EmojiBackdrop set="meditation" />
       <style>{`
         .mcs-cta:hover { filter: brightness(1.08); transform: translateY(-1px); }
         .mcs-btn { transition: filter .2s, transform .2s; }
