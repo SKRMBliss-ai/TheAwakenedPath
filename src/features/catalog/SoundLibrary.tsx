@@ -10,8 +10,8 @@
 // signed-in account), so the unlock shows up without leaving the app.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Play, Pause, SkipBack, SkipForward, Repeat, Repeat1, Lock, ListMusic, Loader2, X, Check, Download, Search } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Play, Pause, SkipBack, SkipForward, Repeat, Repeat1, Lock, Loader2, X, Download, Search, SlidersHorizontal } from 'lucide-react';
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '../../firebase';
 import { cn } from '../../lib/utils';
@@ -19,7 +19,6 @@ import { setLibraryOpen } from '../../lib/libraryOpen';
 import { VoiceService, useVoiceStatus } from '../../services/voiceService';
 import { useAuth } from '../auth/AuthContext';
 import { track as trackEvent } from '../../lib/analytics';
-import { studio } from '../../config/studios';
 import { pricingHref, UPGRADE, owns, priceOf, product, wasOf } from './catalog';
 import { useSadhana, isAarti, sankalpProgress, repsOn, dateKey } from '../mantras/sadhana/sadhanaStore';
 import { downloadAudio } from '../mantras/mantraDownload';
@@ -53,14 +52,17 @@ export interface Playlist {
   group?: string;
 }
 
-export function SoundLibrary({ kind, title, kicker, description, cover, tracks, playlists, previewAsGuest = false, previewAsOwner = false }: {
+export function SoundLibrary({ kind, title, description, cover, tracks, playlists, mainGroup, after, previewAsGuest = false, previewAsOwner = false }: {
   /** DEV preview only: show the owner view. */
   previewAsOwner?: boolean;
   /** DEV preview only: show the signed-out view. */
   previewAsGuest?: boolean;
   kind: 'mantras' | 'sacred_sounds';
   title: string;
-  kicker: string;
+  /** The one filter row shown up front; the rest sit behind "More filters". */
+  mainGroup: string;
+  /** Shown below the library. */
+  after?: ReactNode;
   description: string;
   cover: string;
   tracks: LibraryTrack[];
@@ -102,7 +104,6 @@ export function SoundLibrary({ kind, title, kicker, description, cover, tracks, 
     playlists.filter((p) => p.trackIds.length).forEach((p) => { const g = p.group || 'Playlists'; m.set(g, [...(m.get(g) ?? []), p]); });
     return Array.from(m.entries());
   }, [playlists]);
-  const flatPlaylists = useMemo(() => playlists.filter((p) => p.trackIds.length > 0), [playlists]);
   const activeLists = playlists.filter((p) => sel[groupOf(p)] === p.id);
   const baseIds = activeLists.reduce((ids, l) => ids.filter((id) => l.trackIds.includes(id)), tracks.map((t) => t.id));
   const countFor = (p: Playlist) => tracks.filter((t) => p.trackIds.includes(t.id)
@@ -152,9 +153,9 @@ export function SoundLibrary({ kind, title, kicker, description, cover, tracks, 
   // The tab says what this screen is, not the app around it.
   useEffect(() => {
     const prev = document.title;
-    document.title = `${title} · ${kicker}`;
+    document.title = `${title} · Sounds`;
     return () => { document.title = prev; };
-  }, [title, kicker]);
+  }, [title]);
   const tools = isMantras && unlocked; // practice tools are for owners
   const sadhana = useSadhana(user?.uid ?? '');
 
@@ -237,6 +238,14 @@ export function SoundLibrary({ kind, title, kicker, description, cover, tracks, 
     void playTrack(t, null);
   };
 
+  const [moreFilters, setMoreFilters] = useState(false);
+  // The one main button: owners play the list, everyone else starts a free track.
+  const playMain = () => {
+    if (unlocked) { playAll(); return; }
+    const free = rows.find((r) => !isLocked(r.id)) ?? tracks.find((r) => !isLocked(r.id));
+    if (free) onRow(free);
+  };
+
   const playAll = () => {
     if (!unlocked) { goPricing(); return; }
     const q = rows.map((r) => r.id);
@@ -304,56 +313,50 @@ export function SoundLibrary({ kind, title, kicker, description, cover, tracks, 
 
   const pct = progress.duration ? Math.min(100, (progress.currentTime / progress.duration) * 100) : 0;
   const up = UPGRADE[kind];
+  const chip = (on: boolean) => cn('inline-flex items-center gap-1.5 min-h-[48px] px-4 rounded-full text-base font-semibold border transition-colors',
+    on ? 'bg-[var(--accent-primary)] text-[var(--bg-color)] border-transparent'
+      : 'bg-[var(--bg-color)] text-[var(--text-primary)] border-[color-mix(in_srgb,var(--text-muted)_55%,transparent)]');
+  const chipFor = (p: Playlist) => {
+    const g = groupOf(p);
+    const on = sel[g] === p.id;
+    const n = countFor(p);
+    if (n === 0 && !on) return null;
+    return (
+      <button key={p.id} type="button" aria-pressed={on} onClick={() => setSel((s) => ({ ...s, [g]: on ? '' : p.id }))} className={chip(on)}>
+        {p.name} <span className="text-sm opacity-70">{n}</span>
+      </button>
+    );
+  };
 
   return (
     <div ref={pageRef} className="relative max-w-5xl mx-auto px-3 sm:px-4 md:px-8 pt-3 sm:pt-6 pb-28" style={{ paddingBottom: 112 + Math.max(0, (barBox?.bottom ?? 12) - 12) }}>
-      {/* Header: a soft mauve hero card — compact on mobile */}
-      <header className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[var(--border-subtle)] p-3.5 sm:p-8 mb-3 sm:mb-6"
-        style={{ background: 'linear-gradient(135deg, color-mix(in srgb, #8FB0B7 22%, var(--bg-surface)) 0%, var(--bg-surface) 62%)' }}>
-        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 w-72 h-72 rounded-full"
-          style={{ background: 'radial-gradient(circle, rgba(233,201,138,.28) 0%, rgba(233,201,138,0) 70%)' }} />
-        <div className="relative flex flex-col sm:flex-row gap-3 sm:gap-8 sm:items-center">
-          <img src={cover} alt="" className="hidden sm:block w-28 h-28 sm:w-40 sm:h-40 rounded-2xl object-contain p-2 flex-shrink-0 self-start sm:self-center" />
-          <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--text-muted)] mb-1 sm:mb-2">{kicker}</p>
-            <h1 className="font-serif text-3xl sm:text-4xl md:text-6xl text-[var(--text-primary)] leading-none mb-2 sm:mb-3">{title}</h1>
-            <p className="hidden sm:block text-[15px] text-[var(--text-secondary)] max-w-xl mb-5 leading-relaxed">{description}</p>
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-              <button onClick={playAll} className="inline-flex items-center gap-1.5 sm:gap-2 h-9 sm:h-12 px-4 sm:px-7 rounded-full bg-[var(--accent-primary)] text-[var(--bg-color)] font-bold text-xs sm:text-sm shadow-md">
-                {unlocked ? <Play size={14} fill="currentColor" /> : <Lock size={14} />} Play {listName}
-              </button>
-              <span className="inline-flex items-center h-7 sm:h-8 px-2.5 sm:px-3 rounded-full bg-[var(--bg-color)]/60 border border-[var(--border-subtle)] text-[11px] sm:text-xs font-bold text-[var(--text-secondary)]">
-                {tracks.length} {isMantras ? 'mantras' : 'tracks'}
-              </span>
-              <a href={studio(isMantras ? 'mantra' : 'meditation').url} target="_blank" rel="noopener noreferrer"
-                aria-label={`${studio(isMantras ? 'mantra' : 'meditation').name} on YouTube`}
-                className="inline-flex items-center h-7 sm:h-8 px-2.5 sm:px-3 rounded-full bg-[var(--bg-color)]/60 border border-[var(--border-subtle)] text-[11px] sm:text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
-                {studio(isMantras ? 'mantra' : 'meditation').handle} on YouTube
-              </a>
-              {unlocked ? (
-                <span className="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-[var(--bg-color)]/60 border border-[var(--border-subtle)] text-xs font-bold text-[var(--accent-primary)]">
-                  <Check size={13} /> {isMantras ? 'Loop, playlists and practice tools' : 'Loop and playlists'}
-                </span>
-              ) : (
-                <button onClick={goPricing} className="h-9 sm:h-12 px-4 sm:px-5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-color)]/60 text-xs sm:text-sm font-bold text-[var(--text-primary)] hover:bg-[var(--bg-surface)]">
-                  Unlock · {priceOf(up.single)}
-                </button>
-              )}
-            </div>
-          </div>
+      {/* Header: a title and one Play button, so the list starts on the first screen. */}
+      <header className="flex flex-wrap items-center gap-x-6 gap-y-3 mb-4">
+        <div className="min-w-0 flex-1">
+          <h1 className="font-serif text-3xl sm:text-4xl text-[var(--text-primary)] leading-tight">{title}</h1>
+          <p className="text-base text-[var(--text-secondary)]">{description}</p>
+        </div>
+        <div className="flex w-full sm:w-auto flex-wrap items-center gap-3">
+          <button onClick={playMain} className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 min-h-[52px] px-8 rounded-full bg-[var(--accent-primary)] text-[var(--bg-color)] font-bold text-base shadow-md">
+            <Play size={18} fill="currentColor" /> {unlocked ? (activeLists.length ? `Play ${listName}` : 'Play all') : 'Play free'}
+          </button>
+          {!unlocked && (
+            <button onClick={goPricing} className="inline-flex items-center justify-center gap-2 min-h-[52px] px-5 rounded-full border border-[var(--border-default)] text-base font-bold text-[var(--text-primary)]">
+              <Lock size={15} /> Unlock · {priceOf(up.single)}
+            </button>
+          )}
         </div>
       </header>
 
       {tools && (
-        <div className="flex gap-1.5 sm:gap-2 mb-2.5 sm:mb-5" role="tablist" aria-label="Mantras sections">
+        <div className="flex flex-wrap gap-2 mb-3" role="tablist" aria-label="Mantras sections">
           {([['library', 'Library'], ['puja', 'Puja sequences'], ['sankalp', 'My sadhana']] as const).map(([id, label]) => (
             <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
-              className={cn('h-8 sm:h-9 px-3 sm:px-4 rounded-full text-xs sm:text-[13px] font-bold border transition-colors',
+              className={cn('min-h-[48px] px-4 rounded-full text-base font-bold border transition-colors',
                 tab === id ? 'bg-[var(--accent-primary)] text-[var(--bg-color)] border-transparent' : 'bg-[var(--bg-color)] text-[var(--text-primary)] border-[color-mix(in_srgb,var(--text-muted)_55%,transparent)]')}>{label}</button>
           ))}
         </div>
       )}
-      {isMantras && !unlocked && <PracticeTeaser onUnlock={goPricing} price={priceOf(up.single)} />}
       {tools && tab === 'puja' && <PujaTab sequences={pujas} repeats={pujaRepeats} onRepeats={setPujaRepeats} onBegin={beginPuja} active={pujaActive} />}
       {tools && tab === 'sankalp' && (
         <SankalpTab state={sadhana.state} progress={sankalpInfo} mantraOptions={mantraOptions} titleOf={titleOf}
@@ -370,91 +373,37 @@ export function SoundLibrary({ kind, title, kicker, description, cover, tracks, 
         {tracks.length > 12 && (
           <div className="relative mb-2 sm:mb-3">
             <Search size={15} aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
-            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label={`Search ${title}`} placeholder={`Search ${title.toLowerCase()}, e.g. Ganesha or Navratri`}
-              className="w-full h-9 sm:h-11 rounded-full pl-9 sm:pl-11 pr-4 text-xs sm:text-sm bg-[var(--bg-color)] text-[var(--text-primary)] border border-[color-mix(in_srgb,var(--text-muted)_45%,transparent)] outline-none focus:border-[var(--accent-primary)]" />
+            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label={`Search ${title}`} placeholder="Search, e.g. Ganesha"
+              className="w-full h-12 rounded-full pl-11 pr-4 text-base bg-[var(--bg-color)] text-[var(--text-primary)] border border-[color-mix(in_srgb,var(--text-muted)_45%,transparent)] outline-none focus:border-[var(--accent-primary)]" />
           </div>
         )}
 
-        {/* Filters — Single clean row on mobile, full grouped rows on desktop */}
+        {/* Filters: one short row of big chips; everything else is behind "More filters". */}
         <div className="mb-3" role="group" aria-label="Filter the list">
-          {/* Mobile: 1 single horizontal scrolling row */}
-          <div className="sm:hidden">
-            <div
-              style={{
-                maskImage: 'linear-gradient(to right, #000 calc(100% - 24px), transparent)',
-                WebkitMaskImage: 'linear-gradient(to right, #000 calc(100% - 24px), transparent)',
-              }}
-              className="flex gap-1.5 overflow-x-auto py-0.5 pr-6 min-w-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
-              <button
-                type="button"
-                aria-pressed={activeLists.length === 0}
-                onClick={() => setSel({})}
-                className={cn(
-                  'flex-shrink-0 h-7 px-3 rounded-full text-[11px] font-semibold whitespace-nowrap border transition-colors',
-                  activeLists.length === 0
-                    ? 'bg-[var(--accent-primary)] text-[var(--bg-color)] border-transparent shadow-xs'
-                    : 'bg-[var(--bg-color)] text-[var(--text-primary)] border-[color-mix(in_srgb,var(--text-muted)_50%,transparent)]'
-                )}
-              >
-                All
+          <div className="flex flex-wrap gap-2">
+            <button type="button" aria-pressed={activeLists.length === 0} onClick={() => setSel({})} className={chip(activeLists.length === 0)}>All</button>
+            {groups.filter(([g]) => g === mainGroup).flatMap(([, items]) => items).map(chipFor)}
+            {groups.some(([g]) => g !== mainGroup) && (
+              <button type="button" aria-expanded={moreFilters} aria-controls="more-filters" onClick={() => setMoreFilters((v) => !v)} className={chip(false)}>
+                <SlidersHorizontal size={16} aria-hidden="true" /> {moreFilters ? 'Fewer filters' : 'More filters'}
               </button>
-              {flatPlaylists.map((p) => {
-                const g = groupOf(p);
-                const on = (sel[g] ?? '') === p.id;
-                const n = countFor(p);
-                if (n === 0 && !on) return null;
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => setSel((s) => ({ ...s, [g]: on ? '' : p.id }))}
-                    className={cn(
-                      'flex-shrink-0 h-7 px-2.5 rounded-full text-[11px] font-semibold whitespace-nowrap border transition-colors',
-                      on
-                        ? 'bg-[var(--accent-primary)] text-[var(--bg-color)] border-transparent shadow-xs'
-                        : 'bg-[var(--bg-color)] text-[var(--text-primary)] border-[color-mix(in_srgb,var(--text-muted)_50%,transparent)] hover:border-[var(--text-muted)]'
-                    )}
-                  >
-                    {p.name}
-                    {n !== null && <span className="opacity-55 ml-1 text-[10px]">{n}</span>}
-                  </button>
-                );
-              })}
-            </div>
+            )}
           </div>
-
-          {/* Desktop: Grouped rows (TYPE, WHEN, DEITY) */}
-          <div className="hidden sm:block space-y-1.5">
-            {groups.map(([g, items]) => (
-              <div key={g} className="flex items-center gap-2">
-                <span className="w-11 flex-shrink-0 text-[9px] font-black uppercase tracking-[0.14em] text-[var(--text-muted)]">{g}</span>
-                <div style={{ maskImage: 'linear-gradient(to right, #000 calc(100% - 24px), transparent)', WebkitMaskImage: 'linear-gradient(to right, #000 calc(100% - 24px), transparent)' }}
-                  className="flex gap-1.5 overflow-x-auto py-0.5 pr-6 min-w-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  {[{ id: '', name: 'All' } as { id: string; name: string }, ...items].map((p) => {
-                    const on = (sel[g] ?? '') === p.id;
-                    const full = p.id ? items.find((x) => x.id === p.id)! : null;
-                    const n = full ? countFor(full) : null;
-                    if (full && n === 0 && !on) return null;
-                    return (
-                      <button key={p.id || 'all'} type="button" aria-pressed={on} onClick={() => setSel((s) => ({ ...s, [g]: on ? '' : p.id }))}
-                        className={cn('flex-shrink-0 h-7 px-2.5 rounded-full text-[11px] font-semibold whitespace-nowrap border transition-colors',
-                          on ? 'bg-[var(--accent-primary)] text-[var(--bg-color)] border-transparent shadow-xs'
-                            : 'bg-[var(--bg-color)] text-[var(--text-primary)] border-[color-mix(in_srgb,var(--text-muted)_50%,transparent)] hover:border-[var(--text-muted)]')}>
-                        {p.name}{n !== null && <span className="opacity-55 ml-1 text-[10px]">{n}</span>}
-                      </button>
-                    );
-                  })}
+          {moreFilters && (
+            <div id="more-filters" className="mt-3 space-y-3">
+              {groups.filter(([g]) => g !== mainGroup).map(([g, items]) => (
+                <div key={g}>
+                  <p className="mb-1.5 text-base font-bold text-[var(--text-primary)]">{g === 'Deity' ? 'By deity' : g === 'Type' ? 'By type' : g}</p>
+                  <div className="flex flex-wrap gap-2">{items.map(chipFor)}</div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
 
           {activeLists.length > 0 && (
             <div className="flex items-center justify-between gap-3 pt-1">
-              <p className="text-xs text-[var(--text-secondary)] flex items-center gap-1.5 min-w-0"><ListMusic size={14} className="flex-shrink-0" /> <span className="truncate">{rows.length} {rows.length === 1 ? 'result' : 'results'} for {listName}</span></p>
-              <button type="button" onClick={() => setSel({})} className="text-xs font-bold underline text-[var(--text-secondary)] flex-shrink-0">Clear filters</button>
+              <p className="text-base text-[var(--text-secondary)] min-w-0 truncate">{rows.length} {rows.length === 1 ? 'result' : 'results'} for {listName}</p>
+              <button type="button" onClick={() => setSel({})} className="min-h-[48px] text-base font-bold underline text-[var(--text-primary)] flex-shrink-0">Clear</button>
             </div>
           )}
         </div>
@@ -462,7 +411,7 @@ export function SoundLibrary({ kind, title, kicker, description, cover, tracks, 
         {/* Tracks */}
         {/* minmax(0,1fr): without it the column grows to the untruncated text width and rows run off small screens. */}
         <ol className="grid gap-2.5 grid-cols-[minmax(0,1fr)] md:grid-cols-[repeat(2,minmax(0,1fr))]">
-          {rows.length === 0 && <li className="md:col-span-2 rounded-2xl border border-[var(--border-subtle)] px-4 py-8 text-center text-sm text-[var(--text-muted)]">No match. Try a deity or festival name.</li>}
+          {rows.length === 0 && <li className="md:col-span-2 rounded-2xl border border-[var(--border-subtle)] px-4 py-8 text-center text-base text-[var(--text-secondary)]">No match. Try a deity or festival name.</li>}
           {rows.map((t) => {
             const active = isMine && trackId === t.id;
             const locked = isLocked(t.id);
@@ -476,17 +425,17 @@ export function SoundLibrary({ kind, title, kicker, description, cover, tracks, 
                   <img src={t.cover} alt="" loading="lazy" className="w-16 h-16 rounded-xl object-cover flex-shrink-0 bg-[var(--bg-color)]"
                     onError={(e) => { if (e.currentTarget.src !== new URL(cover, location.href).href) e.currentTarget.src = cover; }} />
                   <span className="min-w-0 flex-1">
-                    <span className={cn('block truncate text-[15px] font-semibold', active ? 'text-[var(--accent-primary)]' : 'text-[var(--text-primary)]')}>{t.title}</span>
-                    <span className="block truncate text-xs text-[var(--text-muted)] mt-0.5">{t.subtitle}</span>
-                    <span className="flex items-center gap-2 mt-1.5 text-[11px] text-[var(--text-muted)]">
-                      {!unlocked && !locked && <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-[var(--accent-primary)]/15 text-[var(--accent-primary)]">Free</span>}
+                    <span className={cn('block line-clamp-2 text-base font-semibold leading-snug', active ? 'text-[var(--accent-primary)]' : 'text-[var(--text-primary)]')}>{t.title}</span>
+                    <span className="block truncate text-base text-[var(--text-secondary)]">{t.subtitle}</span>
+                    <span className="flex items-center gap-2 mt-0.5 text-sm text-[var(--text-secondary)]">
+                      {!unlocked && !locked && <span className="text-sm font-bold px-2 rounded-full bg-[var(--accent-primary)]/15 text-[var(--accent-primary)]">Free</span>}
                       {locked && <span className="inline-flex items-center gap-1"><Lock size={11} /> Pass</span>}
                       {t.duration && <span>{t.duration}</span>}
                     </span>
                   </span>
-                  <span className={cn('w-11 h-11 rounded-full grid place-items-center flex-shrink-0 border transition-colors',
+                  <span className={cn('w-12 h-12 rounded-full grid place-items-center flex-shrink-0 border transition-colors',
                     active ? 'bg-[var(--accent-primary)] text-[var(--bg-color)] border-transparent' : 'border-[color-mix(in_srgb,var(--text-muted)_55%,transparent)] text-[var(--text-primary)] group-hover:bg-[var(--accent-primary)] group-hover:text-[var(--bg-color)] group-hover:border-transparent',
-                    mine && 'mr-11')}>
+                    mine && 'mr-14')}>
                     {loadingId === t.id ? <Loader2 size={16} className="animate-spin" />
                       : locked ? <Lock size={15} />
                         : active && playing ? <span className="flex items-end justify-center gap-[2px] h-4" aria-label="Playing">{[0, 1, 2].map((b) => <span key={b} className="w-[3px] rounded-sm bg-current sl-eq" style={{ animationDelay: `${b * 0.18}s` }} />)}</span>
@@ -495,7 +444,7 @@ export function SoundLibrary({ kind, title, kicker, description, cover, tracks, 
                 </button>
                 {mine && (
                   <button type="button" onClick={() => void saveFile(t)} aria-label={`Download ${t.title}`} title="Download your mp3"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 grid place-items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-color)] text-[var(--text-secondary)] hover:text-[var(--accent-primary)]">
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-12 h-12 grid place-items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-color)] text-[var(--text-secondary)] hover:text-[var(--accent-primary)]">
                     {saving === t.id ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
                   </button>
                 )}
@@ -505,10 +454,12 @@ export function SoundLibrary({ kind, title, kicker, description, cover, tracks, 
         </ol>
       </>)}
       {!unlocked && (
-        <p className="text-xs text-[var(--text-muted)] mt-3">
-          The first {FREE_TRACKS} tracks are free to listen to. <button onClick={goPricing} className="underline font-semibold text-[var(--text-secondary)]">Unlock</button> every track, loop any of them, and play whole playlists back to back.
+        <p className="text-base text-[var(--text-secondary)] mt-4">
+          The first {FREE_TRACKS} tracks are free to listen to. <button onClick={goPricing} className="py-3 underline font-semibold text-[var(--text-primary)]">Unlock</button> every track, loop any of them, and play whole playlists back to back.
         </p>
       )}
+      {isMantras && !unlocked && <div className="mt-4"><PracticeTeaser onUnlock={goPricing} price={priceOf(up.single)} /></div>}
+      {(!tools || tab === 'library') && after}
 
       {/* Now playing */}
       {current && isMine && (

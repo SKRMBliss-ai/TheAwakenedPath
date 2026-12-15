@@ -1,23 +1,20 @@
 // The two in-app libraries: Mantras (Soulful Mantra Studio) and Sacred Sounds
 // (meditation music). Both are SoundLibrary with their own tracks and playlists.
 
-import { useMemo, useState } from 'react';
-import { PlaylistVideos } from '../videos/PlaylistVideos';
-import { MANTRA_PLAYLIST_ID } from '../../config/studios';
+import { useMemo } from 'react';
+import { MANTRA_PLAYLIST_ID, MEDITATION_PLAYLIST_ID } from '../../config/studios';
 import { SoundLibrary, type LibraryTrack, type Playlist } from './SoundLibrary';
 import { MANTRAS, MOMENTS, DEITIES, getMantraAudioUrl, thumb } from '../mantras/mantraData';
 import { isAarti } from '../mantras/sadhana/sadhanaStore';
 import { SACRED_TRACKS } from '../music/musicData';
 import { VoiceService } from '../../services/voiceService';
 import { useTheme } from '../../theme/ThemeSystem';
-import { LatestFromStudio, useUploads, useMusicUploads } from './studioExtras';
-import MeditationPlaylist from '../music/PlaylistVideos';
+import { StudioVideoRow, useUploads, useMusicUploads } from './studioExtras';
 
 const MANTRA_FALLBACK_COVER = '/marketing/mantras/bowl-lotus.webp';
 
 export function MantraLibrary({ previewAsGuest = false, previewAsOwner = false }: { previewAsGuest?: boolean; previewAsOwner?: boolean } = {}) {
   const uploads = useUploads('Playlists/Mantras');
-  const [latestIds, setLatestIds] = useState<string[]>([]);
   const tracks: LibraryTrack[] = useMemo(() => [...MANTRAS.map((m) => ({
     id: `mantra:${m.slug}`,
     title: m.name,
@@ -44,13 +41,10 @@ export function MantraLibrary({ previewAsGuest = false, previewAsOwner = false }
   ], [uploads]);
 
   return (
-    <>
-      <LatestFromStudio channel="mantra" onShown={setLatestIds} />
-      <PlaylistVideos playlistId={MANTRA_PLAYLIST_ID} heading="Soothing Mantra Chants" exclude={latestIds} />
-      <SoundLibrary previewAsGuest={previewAsGuest} previewAsOwner={previewAsOwner} kind="mantras" kicker="Sounds" title="Mantras"
-        description="Sacred chants by time of day, by deity and for every festival. Tap a chant to listen."
-        cover="/marketing/mantras/emblem-sunburst.webp" tracks={tracks} playlists={playlists} />
-    </>
+    <SoundLibrary previewAsGuest={previewAsGuest} previewAsOwner={previewAsOwner} kind="mantras" title="Mantras"
+      description="Sacred chants for your day. Tap one to listen."
+      cover="/marketing/mantras/emblem-sunburst.webp" tracks={tracks} playlists={playlists} mainGroup="When"
+      after={<StudioVideoRow channel="mantra" playlistId={MANTRA_PLAYLIST_ID} />} />
   );
 }
 
@@ -89,13 +83,9 @@ export function SacredSoundsLibrary({ previewAsGuest = false }: { previewAsGuest
   }, [uploads]);
 
   return (
-    <>
-      <LatestFromStudio channel="meditation" />
-      <SoundLibrary previewAsGuest={previewAsGuest} kind="sacred_sounds" kicker="Sounds" title="Meditation Music"
-        description="Meditation music for calm, sleep and deep practice. Tap a track to listen."
-        cover={fallback} tracks={tracks} playlists={playlists} />
-      {/* Below the tracks, so the list stays first. Padding clears the player bar. */}
-      <div className="pb-32 text-[var(--text-primary)]"><MeditationPlaylist /></div>
-    </>
+    <SoundLibrary previewAsGuest={previewAsGuest} kind="sacred_sounds" title="Meditation Music"
+      description="Calm music for rest, sleep and practice. Tap a track to listen."
+      cover={fallback} tracks={tracks} playlists={playlists} mainGroup="Mood"
+      after={<StudioVideoRow channel="meditation" playlistId={MEDITATION_PLAYLIST_ID} />} />
   );
 }

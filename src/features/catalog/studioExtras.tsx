@@ -1,5 +1,6 @@
 // Two automatic additions to the Mind Gym listening lists:
-//  - LatestFromStudio: the channel's newest videos in the official YouTube player.
+//  - StudioVideoRow: the channel's newest videos and its playlist, as one small
+//    sideways row in the official YouTube player, below the library.
 //  - useUploads / useMusicUploads: MP3s the owner drops into Firebase Storage
 //    (see docs/playlist-uploads.md). The file name is the title.
 import { useEffect, useState } from 'react';
@@ -8,59 +9,65 @@ import { getDownloadURL, getStorage, listAll, ref } from 'firebase/storage';
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '../../firebase';
 import { useAuth } from '../auth/AuthContext';
+import { studio } from '../../config/studios';
 
 interface Video { id: string; title: string }
 
-export function LatestFromStudio({ channel, onShown }: {
-  channel: 'mantra' | 'meditation';
-  /** Told which videos are listed, so the page can avoid repeating them. */
-  onShown?: (ids: string[]) => void;
-}) {
+const getVideos = (url: string): Promise<Video[]> => fetch(url)
+  .then((r) => r.json())
+  .then((d: { videos?: Video[] }) => (Array.isArray(d?.videos) ? d.videos : []))
+  .catch(() => []); // the library above works without this row
+
+export function StudioVideoRow({ channel, playlistId }: { channel: 'mantra' | 'meditation'; playlistId: string }) {
   const [videos, setVideos] = useState<Video[]>([]);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState<Video | null>(null);
 
   useEffect(() => {
     let live = true;
-    fetch(`/api/latest-videos?channel=${channel}`)
-      .then((r) => r.json())
-      .then((data: { videos?: Video[] }) => {
-        const latest = (data.videos ?? []).slice(0, 4);
-        if (live) { setVideos(latest); onShown?.(latest.map((v) => v.id)); }
-      })
-      .catch(() => { /* the list below works without this block */ });
+    Promise.all([
+      getVideos(`/api/latest-videos?channel=${channel}`),
+      getVideos(`/api/guided-videos?only=1&playlistId=${encodeURIComponent(playlistId)}`),
+    ]).then(([latest, list]) => {
+      const all = [...latest.slice(0, 4), ...list];
+      if (live) setVideos(all.filter((v, i) => all.findIndex((x) => x.id === v.id) === i));
+    });
     return () => { live = false; };
-  }, [channel]);
+  }, [channel, playlistId]);
 
-  const current = videos.find((v) => v.id === selected) ?? videos[0];
-  if (!current) return null;
+  const linkClass = 'inline-flex min-h-[48px] items-center text-base font-semibold underline text-[var(--text-primary)]';
   return (
-    <section aria-label="Latest from the studio" className="mx-auto w-full max-w-3xl px-4 pt-4">
-      <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--text-muted)]">New on YouTube</p>
-      <div className="relative aspect-video overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-black/5">
-        {playing ? (
-          <iframe key={current.id} className="absolute inset-0 h-full w-full" title={current.title}
-            src={`https://www.youtube.com/embed/${current.id}?autoplay=1&rel=0`}
+    <section aria-labelledby="studio-videos" className="mt-10">
+      <h2 id="studio-videos" className="font-serif text-2xl text-[var(--text-primary)] mb-3">New on YouTube</h2>
+      {playing && (
+        <div className="relative mb-3 aspect-video w-full max-w-2xl overflow-hidden rounded-2xl bg-black">
+          <iframe key={playing.id} className="absolute inset-0 h-full w-full" title={playing.title}
+            src={`https://www.youtube-nocookie.com/embed/${playing.id}?autoplay=1&rel=0`}
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
-        ) : (
-          <button type="button" onClick={() => setPlaying(true)} aria-label={`Play ${current.title}`} className="absolute inset-0">
-            <img src={`https://i.ytimg.com/vi/${current.id}/hqdefault.jpg`} alt="" className="h-full w-full object-cover" />
-            <span className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 shadow-lg">
-              <Play size={22} className="ml-1 text-[#2b2a2e]" fill="currentColor" />
-            </span>
-          </button>
-        )}
+        </div>
+      )}
+      {videos.length > 0 && (
+        <ul className="flex gap-3 overflow-x-auto snap-x pb-2">
+          {videos.map((v) => (
+            <li key={v.id} className="w-60 flex-shrink-0 snap-start">
+              <button type="button" onClick={() => setPlaying(v)} aria-label={`Play ${v.title}`} aria-current={playing?.id === v.id}
+                className="block w-full text-left">
+                <span className="relative block aspect-video overflow-hidden rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+                  {/* mqdefault exists for every video and is already 16:9 */}
+                  <img src={`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  <span className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 shadow-lg">
+                    <Play size={18} className="ml-0.5 text-[#2b2a2e]" fill="currentColor" />
+                  </span>
+                </span>
+                <span className="mt-2 line-clamp-2 text-base leading-snug text-[var(--text-primary)]">{v.title.replace(/\uFFFD+/g, '')}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="flex flex-wrap gap-x-6">
+        <a className={linkClass} href={studio(channel).url} target="_blank" rel="noopener noreferrer">{studio(channel).name} on YouTube</a>
+        <a className={linkClass} href={`https://www.youtube.com/playlist?list=${playlistId}`} target="_blank" rel="noopener noreferrer">Whole playlist</a>
       </div>
-      <ul className="mt-2">
-        {videos.map((v) => (
-          <li key={v.id}>
-            <button type="button" onClick={() => { setSelected(v.id); setPlaying(true); }} aria-current={v.id === current.id}
-              className={`min-h-[40px] w-full truncate text-left text-[13px] ${v.id === current.id ? 'font-semibold text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}>
-              {v.title}
-            </button>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
