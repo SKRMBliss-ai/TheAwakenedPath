@@ -276,3 +276,11 @@ body.dark-mode .md-daily.md-quick{--d1:#17152B;--d2:#4A3150;--sun:#F2A58E;--hill
 /* Home has one clear button (Start today). Everything else is a quiet text link. */
 .md-daily .screen.home .ghost{border:0;background:none;min-height:44px;font-size:14px}
 .md-daily .screen.home .today .own{font-weight:500;text-decoration:underline;text-underline-offset:4px}
+
+/* Today's quiet "More" fold and voice switch */
+.md-daily .screen.home .more>summary{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;font-size:16px;font-weight:600;color:var(--mist);cursor:pointer;list-style:none}
+.md-daily .screen.home .more>summary::-webkit-details-marker{display:none}
+.md-daily .screen.home .more>summary::after{content:'▾'}
+.md-daily .screen.home .more[open]>summary::after{content:'▴'}
+.md-daily .screen.home .more>*+*{margin-top:12px}
+.md-daily .screen.home .ghost.voice{font-size:16px;min-height:48px}

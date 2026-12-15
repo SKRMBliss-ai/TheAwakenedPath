@@ -239,6 +239,8 @@ export function SoundLibrary({ kind, title, description, cover, tracks, playlist
   };
 
   const [moreFilters, setMoreFilters] = useState(false);
+  const [showFind, setShowFind] = useState(false);
+  const [showTools, setShowTools] = useState(false);
   // The one main button: owners play the list, everyone else starts a free track.
   const playMain = () => {
     if (unlocked) { playAll(); return; }
@@ -348,7 +350,19 @@ export function SoundLibrary({ kind, title, description, cover, tracks, playlist
         </div>
       </header>
 
-      {tools && (
+      {isMantras && (
+        <div className="flex gap-2 mb-3">
+          <button type="button" aria-expanded={showFind} onClick={() => setShowFind((v) => !v)} className={cn(chip(showFind), 'flex-1 sm:flex-none justify-center')}>
+            <Search size={16} aria-hidden="true" /> Find
+          </button>
+          {tools && (
+            <button type="button" aria-expanded={showTools} onClick={() => { setShowTools((v) => !v); setTab('library'); }} className={cn(chip(showTools), 'flex-1 sm:flex-none justify-center')}>
+              <SlidersHorizontal size={16} aria-hidden="true" /> Chant tools
+            </button>
+          )}
+        </div>
+      )}
+      {tools && showTools && (
         <div className="flex flex-wrap gap-2 mb-3" role="tablist" aria-label="Mantras sections">
           {([['library', 'Library'], ['puja', 'Puja sequences'], ['sankalp', 'My sadhana']] as const).map(([id, label]) => (
             <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
@@ -362,7 +376,7 @@ export function SoundLibrary({ kind, title, description, cover, tracks, playlist
         <SankalpTab state={sadhana.state} progress={sankalpInfo} mantraOptions={mantraOptions} titleOf={titleOf}
           onStart={(slug, days, daily) => sadhana.start(slug, days, daily)} onEnd={sadhana.end} onChant={chantNow} />
       )}
-      {tools && tab === 'library' && !isAartiActive && (
+      {tools && showTools && tab === 'library' && !isAartiActive && (
         <MalaDeck perPlay={counterSlug ? chantsPer(counterSlug) : 0} title={counterTrack?.title ?? null} todayReps={counterSlug ? repsOn(sadhana.state, dateKey(), counterSlug) : 0}
           malaTarget={sadhana.state.malaTarget} playing={playing} hasTrack={!!counterSlug}
           onTarget={sadhana.setMalaTarget} onTap={() => counterSlug && countOne(counterSlug)} onClear={() => counterSlug && sadhana.clearToday(counterSlug)}
@@ -370,7 +384,7 @@ export function SoundLibrary({ kind, title, description, cover, tracks, playlist
       )}
 
       {(!tools || tab === 'library') && (<>
-        {tracks.length > 12 && (
+        {(!isMantras || showFind) && tracks.length > 12 && (
           <div className="relative mb-2 sm:mb-3">
             <Search size={15} aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
             <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label={`Search ${title}`} placeholder="Search, e.g. Ganesha"
@@ -379,8 +393,8 @@ export function SoundLibrary({ kind, title, description, cover, tracks, playlist
         )}
 
         {/* Filters: one short row of big chips; everything else is behind "More filters". */}
-        <div className="mb-3" role="group" aria-label="Filter the list">
-          <div className="flex flex-wrap gap-2">
+        {(!isMantras || showFind || activeLists.length > 0) && <div className="mb-3" role="group" aria-label="Filter the list">
+          {(!isMantras || showFind) && <div className="flex flex-wrap gap-2">
             <button type="button" aria-pressed={activeLists.length === 0} onClick={() => setSel({})} className={chip(activeLists.length === 0)}>All</button>
             {groups.filter(([g]) => g === mainGroup).flatMap(([, items]) => items).map(chipFor)}
             {groups.some(([g]) => g !== mainGroup) && (
@@ -388,8 +402,8 @@ export function SoundLibrary({ kind, title, description, cover, tracks, playlist
                 <SlidersHorizontal size={16} aria-hidden="true" /> {moreFilters ? 'Fewer filters' : 'More filters'}
               </button>
             )}
-          </div>
-          {moreFilters && (
+          </div>}
+          {moreFilters && (!isMantras || showFind) && (
             <div id="more-filters" className="mt-3 space-y-3">
               {groups.filter(([g]) => g !== mainGroup).map(([g, items]) => (
                 <div key={g}>
@@ -406,7 +420,7 @@ export function SoundLibrary({ kind, title, description, cover, tracks, playlist
               <button type="button" onClick={() => setSel({})} className="min-h-[48px] text-base font-bold underline text-[var(--text-primary)] flex-shrink-0">Clear</button>
             </div>
           )}
-        </div>
+        </div>}
         <style>{`@keyframes sl-eq { 0%,100% { height: 4px } 50% { height: 14px } } .sl-eq { height: 4px; animation: sl-eq .9s ease-in-out infinite; } @media (prefers-reduced-motion: reduce) { .sl-eq { animation: none; height: 10px; } }`}</style>
         {/* Tracks */}
         {/* minmax(0,1fr): without it the column grows to the untruncated text width and rows run off small screens. */}

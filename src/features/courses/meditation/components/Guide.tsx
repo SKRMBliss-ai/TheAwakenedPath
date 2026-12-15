@@ -24,7 +24,7 @@ export function Guide({ id, text }: { id: string; text: string }) {
   useEffect(() => {
     const key = `mc:${id}`;
     // Someone who has switched voice off anywhere in the app is left in quiet.
-    const quiet = get(OFF) === '1' || get('voice-guidance-enabled') === 'false';
+    const quiet = get(OFF) === '1' || get('voice-guidance-enabled') === 'false' || get('mg-voice') === 'off';
     // A short pause lets the screen settle, and means a screen passed straight through stays silent.
     const t = quiet || VoiceService.hasHeardScreen(key) ? null : setTimeout(() => { VoiceService.markScreenHeard(key); speak(); }, 700);
     return () => { if (t) clearTimeout(t); VoiceService.stop(); setSpeaking(false); };

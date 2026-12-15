@@ -230,6 +230,7 @@
   .embed main .more-box .card { border:0; padding:8px 0 0; background:none; box-shadow:none; }
   .embed main p, .embed main button, .embed main .tag, .embed main #info { font-size:max(16px,1em); }
   .embed main button { min-height:48px; }
+  .embed main .voice-toggle { margin-top:10px; background:none; border:0; color:var(--page-dim); text-decoration:underline; text-underline-offset:4px; }
   .shape .dot { fill:var(--page-ink); }
 </style>
 </head>
@@ -874,6 +875,33 @@ if (document.documentElement.classList.contains("embed")) (function () {
     nodes.forEach(function (n) { d.appendChild(n); });
     $q("main .right").appendChild(d);
   }
+  // Gentle spoken cues at the start, halfway and the end. No counting.
+  var KEY = "mg-voice", halfway = 0;
+  function on() { try { var v = localStorage.getItem(KEY); return v ? v === "on" : localStorage.getItem("voice-guidance-enabled") !== "false"; } catch (e) { return true; } }
+  function say(text) {
+    if (!on() || !window.speechSynthesis) return;
+    var u = new SpeechSynthesisUtterance(text); u.rate = .8; u.volume = .85;
+    var soft = speechSynthesis.getVoices().filter(function (v) { return /^en/i.test(v.lang) && /samantha|female|serena|moira|karen|aria|jenny|sonia|zira/i.test(v.name); })[0];
+    if (soft) u.voice = soft;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }
+  var voice = document.createElement("button"); voice.type = "button"; voice.className = "voice-toggle";
+  function label() { voice.textContent = on() ? "Voice on" : "Voice off"; voice.setAttribute("aria-pressed", String(on())); }
+  voice.onclick = function () { var next = !on(); try { localStorage.setItem(KEY, next ? "on" : "off"); } catch (e) {} label(); if (next) say("Voice on."); else window.speechSynthesis && speechSynthesis.cancel(); };
+  label(); summary.appendChild(voice);
+  var session = $q("#session"), word = $q("#word"), running = false;
+  new MutationObserver(function () {
+    var now = session.classList.contains("on");
+    if (now === running) return;
+    running = now; clearTimeout(halfway);
+    if (now) {
+      say("Get comfortable. Breathe gently, at your own ease.");
+      // The per-breath "Voice" guide in Settings already speaks; do not talk over it.
+      halfway = setTimeout(function () { var btn = [].filter.call(document.querySelectorAll("#guides button"), function (b) { return b.textContent.trim() === "Voice" && b.getAttribute("aria-pressed") === "true"; })[0]; if (!btn && !document.getElementById("pause").textContent.match(/Resume/)) say("Halfway. Let your shoulders soften."); }, 3000 + (parseInt((document.querySelector('#mins [aria-pressed="true"]') || {}).textContent, 10) || 3) * 30000);
+    }
+  }).observe(session, { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(function () { if (word.textContent === "Well done") { clearTimeout(halfway); say("Well done. Let your breath return to normal."); } }).observe(word, { childList: true });
+
   var rhythms = $q("#presets").closest("section");
   box("Other rhythms", [rhythms]);
   box("Settings", [$q("#fold").closest("section"), $q("#mins").closest("section")]);

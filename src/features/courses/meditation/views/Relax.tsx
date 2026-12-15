@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Volume2, VolumeX } from 'lucide-react';
 import { cue, setSoundOn, soundOn, unlockAudio } from '../cues';
+import { say, setVoiceOn, voiceOn } from '../../../../lib/voiceCue';
 
 // Guided relaxation before a practice: the course's 5-5-5-5 breathing, then the
 // white light sphere from the feet to the crown. A soft bell marks each change.
@@ -35,12 +36,19 @@ export function Relax({ onDone }: { onDone: () => void }) {
   const done = useRef(onDone);
   useEffect(() => { done.current = onDone; }, [onDone]);
 
+  const [voice, setVoice] = useState(voiceOn);
+  useEffect(() => {
+    if (i === 0) say('Sit comfortably. We will breathe together, gently.');
+    else if (i === SCAN_START) say('Now let the light move slowly up from your feet.');
+  }, [i]);
+  const finish = () => { say('You are ready. Begin when you like.'); done.current(); };
+
   const step = STEPS[i];
   useEffect(() => {
     cue('step');
     const t = setTimeout(() => {
       if (i + 1 < STEPS.length) setI(i + 1);
-      else done.current();
+      else { say('You are ready. Stay just as you are.'); done.current(); }
     }, step.sec * 1000);
     return () => clearTimeout(t);
   }, [i, step]);
@@ -54,9 +62,12 @@ export function Relax({ onDone }: { onDone: () => void }) {
       <p className="mc-practice__msg">{step.hint}</p>
       <div className="mc-practice__actions">
         {breathing && <button type="button" className="mc-btn mc-btn--ghost mc-btn--block" onClick={() => setI(SCAN_START)}>Skip to body scan</button>}
-        <button type="button" className="mc-btn mc-btn--block" onClick={onDone}>Start practice now <ArrowRight size={18} aria-hidden="true" /></button>
+        <button type="button" className="mc-btn mc-btn--block" onClick={finish}>Start practice now <ArrowRight size={18} aria-hidden="true" /></button>
+        <button type="button" className="mc-btn mc-btn--ghost mc-btn--block" onClick={() => { setVoiceOn(!voice); setVoice(!voice); if (!voice) say('Voice on.'); }} aria-pressed={voice}>
+          {voice ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />} {voice ? 'Voice on' : 'Voice off'}
+        </button>
         <button type="button" className="mc-btn mc-btn--ghost mc-btn--block" onClick={() => { unlockAudio(); setSoundOn(!sound); setSound(!sound); }} aria-pressed={sound}>
-          {sound ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />} {sound ? 'Sound on' : 'Sound off'}
+          {sound ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />} {sound ? 'Bell on' : 'Bell off'}
         </button>
       </div>
     </div>

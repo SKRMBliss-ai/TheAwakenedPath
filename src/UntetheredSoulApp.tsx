@@ -48,6 +48,7 @@ import { AuraDot } from './features/journal/components/VibrationAura';
 // keeps the initial mobile payload small on slow networks.
 const MeditationFeature = lazy(() => import('./features/meditation/MeditationFeature').then(m => ({ default: m.MeditationFeature })));
 const CourseList = lazy(() => import('./features/courses/CourseList').then(m => ({ default: m.CourseList })));
+import { rememberCourse } from './features/courses/CourseList';
 const CoursesHub = lazy(() => import('./features/courses/CoursesHub').then(m => ({ default: m.CoursesHub })));
 const WisdomUntetheredCourse = lazy(() => import('./features/courses/WisdomUntetheredCourse').then(m => ({ default: m.WisdomUntetheredCourse })));
 const EmotionFeelingsCourseView = lazy(() => import('./features/courses/EmotionFeelingsCourseView').then(m => ({ default: m.EmotionFeelingsCourseView })));
@@ -840,6 +841,8 @@ export default function UntetheredApp() {
     return () => clearTimeout(timeout);
   }, [loading, isAccessValid, currentUser]);
 
+  const [menuMore, setMenuMore] = useState(false);
+  useEffect(() => { rememberCourse(activeTab); }, [activeTab]);
   const onNavigate = (id: string, questionId?: string, view?: string) => {
     // Engagement Report renders as a full-screen overlay controlled by its own
     // isReportOpen flag, separate from activeTab. Without this, clicking any
@@ -1651,38 +1654,26 @@ export default function UntetheredApp() {
         {/* ── Scrollable nav ── */}
         <nav className="flex-1 overflow-y-auto px-4 pb-2 space-y-[0.5vh] no-scrollbar flex flex-col min-h-0">
 
-          {/* Start here — the situation practice gym, the front door of the journey */}
-          {(() => {
-            const isActive = activeTab === 'start';
-            return (
-              <button
-                key="start"
-                onClick={() => { setStartKey((k) => k + 1); setStartMode(null); onNavigate('start'); }}
-                aria-current={isActive ? 'page' : undefined}
-                className={cn(
-                  "w-full flex items-center gap-3 px-4 py-[min(8px,1vh)] rounded-2xl transition-all duration-300 group relative",
-                  isActive ? "bg-[var(--bg-surface)]" : "hover:bg-[var(--bg-surface)]/50"
-                )}
-              >
-                {isActive && (
-                  <div className="absolute left-0 top-2.5 bottom-2.5 w-0.5 rounded-full bg-[var(--accent-primary)]" />
-                )}
-                <Sparkles
-                  size={16}
-                  strokeWidth={isActive ? 2.5 : 1.5}
-                  className={isActive ? "text-[var(--accent-primary)]" : "text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]"}
-                />
-                <span className={cn(
-                  "text-[12px] uppercase tracking-[0.18em] font-sans transition-colors flex-1 text-left",
-                  isActive ? "text-[var(--text-primary)] font-bold" : "text-[var(--text-secondary)] font-medium group-hover:text-[var(--text-primary)]"
-                )}>
-                  Start Here
-                </span>
-                {isActive && <div className="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)] shadow-[0_0_8px_var(--accent-primary)]" />}
-              </button>
-            );
-          })()}
-
+          {/* Four places first; every other item is one tap further, under More. */}
+          {[
+            { id: 'start', icon: Sparkles, label: 'Today', on: activeTab === 'start' },
+            { id: 'courses', icon: GraduationCap, label: 'Courses', on: ['courses', 'intelligence', 'emotion-course', 'meditation-course', 'videos', 'wisdom_untethered'].includes(activeTab) },
+            { id: 'music', icon: Headphones, label: 'Sounds', on: activeTab === 'music' || activeTab === 'mantras' },
+            { id: 'chapters', icon: BookOpen, label: 'Journal', on: activeTab === 'chapters' },
+          ].map(({ id, icon: Icon, label, on }) => (
+            <button key={id} type="button" aria-current={on ? 'page' : undefined}
+              onClick={() => { if (id === 'start') { setStartKey((k) => k + 1); setStartMode(null); } onNavigate(id); }}
+              className={cn('w-full flex-shrink-0 flex items-center gap-3 px-4 min-h-[48px] rounded-2xl text-left text-base',
+                on ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] font-bold' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]/50')}>
+              <Icon size={20} className={on ? 'text-[var(--accent-primary)]' : 'text-[var(--text-muted)]'} /> {label}
+            </button>
+          ))}
+          <button type="button" aria-expanded={menuMore} onClick={() => setMenuMore((v) => !v)}
+            className="w-full flex-shrink-0 flex items-center gap-3 px-4 min-h-[48px] rounded-2xl text-left text-base text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]/50">
+            <Menu size={20} className="text-[var(--text-muted)]" /> <span className="flex-1">More</span>
+            <ChevronRight size={16} className="text-[var(--text-muted)] transition-transform" style={{ transform: menuMore ? 'rotate(90deg)' : undefined }} />
+          </button>
+          {menuMore && (<>
           {/* Dashboard */}
           {(() => {
             const isActive = activeTab === 'home';
@@ -2197,6 +2188,7 @@ export default function UntetheredApp() {
               </button>
             )}
           </div>
+          </>)}
         </nav>
 
         {/* --- Sidebar Footer --- */}

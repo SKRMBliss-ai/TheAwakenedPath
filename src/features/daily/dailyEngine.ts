@@ -25,6 +25,7 @@ import { REST_DAYS, runLength, reminderIcs, googleCalendarUrl, weekReport, winSo
 import { CALM } from './calm';
 import { isCrisis } from './safety';
 import { SORT_SETS, STREAM_SETS, REFRAMES, MISSION_LIST, turn } from './content';
+import { say, hush, voiceOn, setVoiceOn } from '../../lib/voiceCue';
 
 export interface DailyOptions {
   guide?: (input: any) => Promise<any>;
@@ -167,8 +168,10 @@ function report(){const names=Object.fromEntries(Object.keys(PLANS).map(k=>[k,PL
  card('What set things off',r.patterns.map(p=>p[0]+': '+times(p[1])).concat(r.topics.map(t=>'“'+t+'”')));
  card('What helped',r.helped.map(p=>p.name+': up '+p.change+' on average ('+times(p.times)+')').concat(r.missions?['You tried your real-life mission '+times(r.missions)+'.']:[]));
  s.append(h('<p class="note">Made on this device from your own entries. It is not a diagnosis.</p>'),h('<div class="spacer"></div>'),back);app.innerHTML='';app.appendChild(s);scrollTo(0,0)}
-function startToday(){const p=pickPlan();run=newRun({mode:'today',plan:p.key,steps:['before',...p.steps,'mission','after']});go()}
+function startToday(){say('Settle in. There is no rush.');const p=pickPlan();run=newRun({mode:'today',plan:p.key,steps:['before',...p.steps,'mission','after']});go()}
+const STEP_CUES={breathe:'Breathe slowly. Let your shoulders soften.',share:'Take your time. Any words are fine.',reframe:'Now speak to yourself as you would to a good friend.',rewrite:'Now speak to yourself as you would to a good friend.',mission:'Nearly done. Choose one small thing to carry with you.',after:'Notice how you feel now.'};
 function go(){if(MIC.on&&DICT)DICT.stop();const id=run.steps[run.i];app.innerHTML='';app.appendChild(SCREENS[id]());scrollTo(0,0);
+ if(STEP_CUES[id])say(STEP_CUES[id]);
  /* keyboard and screen-reader users land on the new step's heading */
  const head=app.querySelector('h2');if(head){head.tabIndex=-1;head.focus({preventScroll:true})}}
 function next(){run.i++;if(run.i>=run.steps.length){if(run.only){toast(run.only==='breathe'?'Nicely done. Come back any time.':'Lighter already.');home()}else if(run.mode==='quick')quickDone();else finish()}else go()}
@@ -349,7 +352,7 @@ function skyEl(igniteLast){const n=S.stars.length,ch=Math.max(0,Math.floor((n-1)
   svg+=done?'<g class="star-on'+(isNew?' ignite':'')+'"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="8" fill="#C25B3F"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="#FFFFFF"/></g>'
    :(k===inCh?'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7" fill="#FFFFFF" stroke="#C25B3F" stroke-width="2.5"/>':'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="#FFFFFF" opacity=".85"/>')});
  svg+='</svg>';return h('<div class="skycard"><span class="tag">'+(n?'Your path \u00b7 day '+n:'Your path')+'</span>'+svg+'<span class="tag2">'+ASCENTS[ch%4]+(n?' · step '+inCh+' of 7':'')+'</span></div>')}
-function finish(){const first=S.lastDone!==dayKey();S.rep=rep()+1;if(first){S.stars.push(run.weather||'clear');S.days=S.days.concat(dayKey()).slice(-400);S.lastDone=dayKey()}
+function finish(){say('Well done. Carry this calm into your day.');const first=S.lastDone!==dayKey();S.rep=rep()+1;if(first){S.stars.push(run.weather||'clear');S.days=S.days.concat(dayKey()).slice(-400);S.lastDone=dayKey()}
  remember({date:dayKey(),weather:run.weather,topic:run.mode==='personal'?run.topic.slice(0,70):'',pattern:run.guide?run.guide.pattern.name:'',rewrite:run.reframe||'',mission:run.mission||'',feeling:run.followUp||'',plan:run.plan,before:run.before,after:run.after});save();
  const s=h('<section class="screen"></section>');const n=S.stars.length,inCh=n-Math.floor((n-1)/7)*7;
  s.appendChild(h('<div style="text-align:center;padding-top:10px"><p class="eyebrow">Session complete</p><h1 style="margin-top:6px">'+(inCh===7?'You reached the top of '+ASCENTS[Math.floor((n-1)/7)%4]+'.':'One step higher.')+'</h1></div>'));
@@ -373,7 +376,7 @@ function helpNow(){stopCalm();run=null;const s=h('<section class="screen"></sect
  s.appendChild(h('<div><p class="eyebrow">Right now</p><h2>What’s happening?</h2></div>'));
  Object.keys(CALM).forEach(k=>{const b=h('<button class="opt"></button>');b.textContent=CALM[k].name;b.onclick=()=>calm(k);s.appendChild(b)});
  const back=h('<button class="ghost">Back</button>');back.onclick=home;s.append(h(HELP),h('<p class="note">New chest pain or trouble breathing needs a doctor, not a breathing exercise. Call <a href="tel:112">112</a>.</p>'),back);app.innerHTML='';app.appendChild(s);scrollTo(0,0)}
-function calm(key){const steps=CALM[key].steps;let i=0,t=0,left=steps.reduce((a,x)=>a+x[0],0);
+function calm(key){say('I am here with you. Just follow the circle.');const steps=CALM[key].steps;let i=0,t=0,left=steps.reduce((a,x)=>a+x[0],0);
  const s=h('<section class="screen"><div><p class="eyebrow"></p><h2 aria-live="polite"></h2></div><div class="orbwrap"><div class="orb"><b></b></div></div><p class="phase"></p><div class="spacer"></div><button class="ghost">Stop</button></section>');
  s.querySelector('.eyebrow').textContent=CALM[key].name;const title=s.querySelector('h2'),orb=s.querySelector('.orb'),num=orb.querySelector('b'),phase=s.querySelector('.phase');
  s.querySelector('button').onclick=()=>{stopCalm();helpNow()};app.innerHTML='';app.appendChild(s);scrollTo(0,0);
@@ -382,7 +385,7 @@ function calm(key){const steps=CALM[key].steps;let i=0,t=0,left=steps.reduce((a,
   const c=t%(4+out),inb=c<4;phase.textContent=inb?'Breathe in':'Breathe out';orb.style.transitionDuration=(inb?4:out)+'s';orb.style.transform=inb?'scale(1)':'scale(.62)';if(c===0)tone(392,3.8,'sine',.03);if(c===4)tone(294,out-.2,'sine',.03)};
  draw();calmT=setInterval(()=>{if(!s.isConnected){stopCalm();return}left--;t++;if(t>=steps[i][0]){i++;t=0}if(i>=steps.length){stopCalm();calmDone();return}draw()},1000)}
 function calmDone(){const s=h('<section class="screen"><div><p class="eyebrow">Two minutes done</p><h2>You stayed with it.</h2><p class="lede">If it’s still strong, go again, or call someone you trust.</p></div></section>');
- const again=h('<button class="ghost">Another two minutes</button>');again.onclick=helpNow;const back=h('<button class="cta">Done</button>');back.onclick=home;s.append(again,h('<div class="spacer"></div>'),back);app.innerHTML='';app.appendChild(s);chime()}
+ const again=h('<button class="ghost">Another two minutes</button>');again.onclick=helpNow;const back=h('<button class="cta">Done</button>');back.onclick=home;s.append(again,h('<div class="spacer"></div>'),back);app.innerHTML='';app.appendChild(s);chime();say('You stayed with it. Well done.')}
 
 /* ---------- quick taster (no account) ---------- */
 function quickStart(topic){if(fallbackGuide(topic,'').crisis){crisisScreen();return}
@@ -423,26 +426,32 @@ function quickDone(){const s=h('<section class="screen"></section>');
 
 /* ---------- home ---------- */
 const greet=()=>{const hr=new Date().getHours();return hr<12?'Good morning':hr<18?'Good afternoon':'Good evening'};
-function home(){if(opts.quick){if(MIC.on&&DICT)DICT.stop();quickHome();return}run=null;const done=S.lastDone===dayKey();const s=h('<section class="screen"></section>');
+function home(){hush();if(opts.quick){if(MIC.on&&DICT)DICT.stop();quickHome();return}run=null;const done=S.lastDone===dayKey();const s=h('<section class="screen"></section>');
  const top=h('<div class="top">'+(opts.onBack?'<button class="backlink" type="button">‹ All options</button>':'<span class="brand">Mind <b>Gym</b></span>')+'<div class="spacer"></div><button class="iconbtn" aria-label="Sound on or off">'+(soundOn?ICON.sound:ICON.mute)+'</button></div>');
  if(opts.onBack)top.firstChild.onclick=opts.onBack;
  top.lastChild.onclick=e=>{setSound(!soundOn);e.currentTarget.innerHTML=soundOn?ICON.sound:ICON.mute;if(soundOn)chime()};if(!opts.hostControls)s.appendChild(top);
  s.appendChild(h('<div><h1>'+greet()+'.</h1><p class="lede">'+(done?'You’ve trained today. Well done.':S.days.length?'A few minutes, one step up.':'A few minutes a day to train your mind.')+'</p></div>'));
- if(S.mission&&S.missionDay&&S.missionDay!==dayKey()&&!S.missionTried[S.missionDay]){const f=h('<div class="mission"><p class="eyebrow">Did you try this?</p><p style="font-size:16px"></p><div class="pair"><button class="opt" style="text-align:center">I tried it</button><button class="opt" style="text-align:center">Not yet</button></div></div>');f.children[1].textContent=S.mission;
-  f.querySelectorAll('button').forEach((b,k)=>b.onclick=()=>{S.missionTried[S.missionDay]=k===0?'yes':'no';save();toast(k===0?'That’s the real training. Well done.':'No problem. It’ll come round again.');k===0?twinkle():soft();home()});s.appendChild(f)}
- else if(done&&S.mission&&S.missionDay===dayKey()){const m=h('<div class="mission"><p class="eyebrow">Carry this into your day</p><p style="font-size:16px"></p></div>');m.lastChild.textContent=S.mission;s.appendChild(m)}
  const plan=pickPlan();
- const t=h('<div class="today"><p class="eyebrow">'+(done?'Done for today':'Today’s session · 3–5 min')+'</p><h2>'+(done?'Come back tomorrow':esc(plan.name))+'</h2><p class="muted" style="font-size:15px">'+(done?'Or practise again if you’d like to.':esc(plan.why))+'</p><button class="cta">'+(done?'Practise again':ICON.play+' Start today')+'</button><button class="ghost own">Something on your mind? Tell your guide</button></div>');
- t.querySelector('.cta').onclick=()=>{chime();startToday()};t.querySelector('.own').onclick=()=>{chime();startRun()};s.appendChild(t);
- s.appendChild(helpButton());s.appendChild(progressEl(done));
- if(S.history.length){const w=h('<button class="ghost">See your week</button>');w.onclick=report;s.appendChild(w)}
- s.appendChild(reminderEl());
- if(opts.onMore){const m=h('<button class="ghost">More practices</button>');m.onclick=opts.onMore;s.appendChild(m)}
- s.appendChild(h('<p class="note" style="text-align:center;padding-top:6px">Mind practice, not therapy. Your history stays on this device.</p>'));
+ const t=h('<div class="today"><p class="eyebrow">'+(done?'Done for today':'Today’s session · 3–5 min')+'</p><h2>'+(done?'Come back tomorrow':esc(plan.name))+'</h2><p class="muted" style="font-size:16px">'+(done?'Or practise again if you’d like to.':esc(plan.why))+'</p><button class="cta">'+(done?'Practise again':ICON.play+' Start')+'</button><button class="ghost voice" type="button"></button></div>');
+ t.querySelector('.cta').onclick=()=>{chime();startToday()};
+ const vb=t.querySelector('.voice');const vl=()=>{const on=voiceOn();vb.innerHTML=(on?ICON.sound:ICON.mute)+' Voice '+(on?'on':'off');vb.setAttribute('aria-pressed',String(on))};
+ vb.onclick=()=>{setVoiceOn(!voiceOn());vl();say('Voice on.')};vl();s.appendChild(t);
+ s.appendChild(progressEl(done));
+ s.appendChild(helpButton());
+ const more=h('<details class="more"><summary>More</summary></details>');
+ const own=h('<button class="ghost own" type="button">Something on your mind? Tell your guide</button>');own.onclick=()=>{chime();startRun()};more.appendChild(own);
+ if(S.mission&&S.missionDay&&S.missionDay!==dayKey()&&!S.missionTried[S.missionDay]){const f=h('<div class="mission"><p class="eyebrow">Did you try this?</p><p style="font-size:16px"></p><div class="pair"><button class="opt" style="text-align:center">I tried it</button><button class="opt" style="text-align:center">Not yet</button></div></div>');f.children[1].textContent=S.mission;
+  f.querySelectorAll('button').forEach((b,k)=>b.onclick=()=>{S.missionTried[S.missionDay]=k===0?'yes':'no';save();toast(k===0?'That’s the real training. Well done.':'No problem. It’ll come round again.');k===0?twinkle():soft();home()});more.appendChild(f)}
+ else if(done&&S.mission&&S.missionDay===dayKey()){const m=h('<div class="mission"><p class="eyebrow">Carry this into your day</p><p style="font-size:16px"></p></div>');m.lastChild.textContent=S.mission;more.appendChild(m)}
+ if(S.history.length){const w=h('<button class="ghost">See your week</button>');w.onclick=report;more.appendChild(w)}
+ more.appendChild(reminderEl());
+ if(opts.onMore){const m=h('<button class="ghost">More practices</button>');m.onclick=opts.onMore;more.appendChild(m)}
+ more.appendChild(h('<p class="note" style="text-align:center;padding-top:6px">Mind practice, not therapy. Your history stays on this device.</p>'));
+ s.appendChild(more);
  s.classList.add('home');app.innerHTML='';app.appendChild(s);scrollTo(0,0)}
 home();
 let shownDay=dayKey();
 const onWake=()=>{if(document.visibilityState!=='visible'||shownDay===dayKey())return;shownDay=dayKey();if(!run&&app.querySelector('.screen.home'))home()};
 document.addEventListener('visibilitychange',onWake);
-return()=>{document.removeEventListener('visibilitychange',onWake);stopCalm();window.removeEventListener('mg-daily-sound',onSoundEvt);if(MIC.on&&DICT)DICT.stop();clearTimeout(toastT);root.innerHTML=''};
+return()=>{hush();document.removeEventListener('visibilitychange',onWake);stopCalm();window.removeEventListener('mg-daily-sound',onSoundEvt);if(MIC.on&&DICT)DICT.stop();clearTimeout(toastT);root.innerHTML=''};
 }
