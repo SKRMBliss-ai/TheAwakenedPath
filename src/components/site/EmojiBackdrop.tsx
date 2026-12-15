@@ -23,6 +23,8 @@ const SPOTS: [number, number, number, number][] = [
 ];
 
 const CSS = `
+  /* Text and cards sit above the backdrop, so it never washes over them. In a layer, so any utility class still wins. */
+  @layer base { :where(h1, h2, h3, h4, p, ul, ol, figure, article, details, form, nav, a, button, div[style*="border-radius"], div[class*="card"]) { position: relative; z-index: 1; } }
   .emb { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; user-select: none; }
   .emb span { position: absolute; line-height: 1; font-size: calc(clamp(58px, 10vw, 150px) * var(--k)); filter: blur(2.5px); transition: filter .5s ease;
     animation: emb-drift var(--d) ease-in-out infinite alternate; }
