@@ -10,9 +10,9 @@ import { useSiteTheme } from '../../lib/siteTheme';
  * public/breathwork/index.html carries its own plain-HTML copy of this.
  */
 const SETS = {
-  meditation: ['🧘', '🌸', '🌿', '✨', '🧘‍♀️', '🌙', '🧠', '🕯️', '☀️'],
+  meditation: ['🧘', '🧘', '🌿', '✨', '🧘‍♀️', '🌙', '🧠', '🕯️', '☀️'],
   music: ['🎵', '🎧', '🌙', '🎶', '☁️', '🪕', '⭐', '🌊', '🎼'],
-  mantra: ['ॐ', '📿', '🪔', '🌺', '🔔', 'ॐ', '🙏', '🌸', '🐚'],
+  mantra: ['ॐ', '📿', '🪔', '🌺', '🔔', 'ॐ', '🙏', '🧘', '🐚'],
 };
 
 // left %, top %, size multiplier, seconds per drift. Kept towards the edges so the
