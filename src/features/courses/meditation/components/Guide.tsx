@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { VoiceService } from '../../../../services/voiceService';
-import { playGuide, stopGuide } from '../guideVoice';
+import { playGuide, stopGuide } from '../../../../lib/guideVoice';
 
 // The spoken guide: says what is expected on a screen the first time a person
 // sees it, and again whenever they ask. Turning it off stops the automatic

@@ -744,7 +744,8 @@ function cue(p) {
       o.frequency.value = f;
       v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.07, t + .02); v.gain.exponentialRampToValueAtTime(.0001, t + 3);
       o.connect(v).connect(audio.destination); o.start(t); o.stop(t + 3.1); }); }
-  if (S.guides.Voice && window.speechSynthesis) { speechSynthesis.cancel(); const s = new SpeechSynthesisUtterance(p.label); s.rate = .85; speechSynthesis.speak(s); }
+  if (S.guides.Voice && window.guideSay) window.guideSay(p.label);
+  else if (S.guides.Voice && window.speechSynthesis) { speechSynthesis.cancel(); const s = new SpeechSynthesisUtterance(p.label); s.rate = .85; speechSynthesis.speak(s); }
   if (S.guides.Vibrate && navigator.vibrate) navigator.vibrate(p.key === "in" ? 90 : p.key === "out" ? [50, 80, 50] : 30);
 }
 const HINT = { in:"through your nose", sip:"one small extra sip", hold:"soft, skip if uneasy", out:"slowly, no pushing", rest:"or breathe normally" };
@@ -880,22 +881,42 @@ if (document.documentElement.classList.contains("embed")) (function () {
   // Gentle spoken cues at the start, halfway and the end. No counting.
   var KEY = "mg-voice", halfway = 0;
   function on() { try { var v = localStorage.getItem(KEY); return v ? v === "on" : localStorage.getItem("voice-guidance-enabled") !== "false"; } catch (e) { return true; } }
-  function say(text) {
-    if (!on() || !window.speechSynthesis) return;
-    var u = new SpeechSynthesisUtterance(text); u.rate = .8; u.volume = .85;
-    var soft = speechSynthesis.getVoices().filter(function (v) { return /^en/i.test(v.lang) && /samantha|female|serena|moira|karen|aria|jenny|sonia|zira/i.test(v.name); })[0];
-    if (soft) u.voice = soft;
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  // The app's guide voice (same as the course). The server keeps each line once recorded.
+  var saved = {}, player = new Audio(), turn = 0;
+  var SILENCE = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==";
+  function line(text) {
+    return saved[text] || (saved[text] = fetch("/api/chirpy-voice", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text, voice: "Enceladus", character: "guide" }) })
+      .then(function (r) { if (!r.ok || !/^audio/.test(r.headers.get("content-type") || "")) throw new Error("voice " + r.status); return r.blob(); })
+      .then(function (b) { return URL.createObjectURL(b); })
+      .catch(function (e) { delete saved[text]; throw e; }));
   }
+  function phone(text) { if (!window.speechSynthesis) return; var u = new SpeechSynthesisUtterance(text); u.rate = .8; u.volume = .85; speechSynthesis.speak(u); }
+  function hush() { turn += 1; player.pause(); window.speechSynthesis && speechSynthesis.cancel(); }
+  function speak(text) {
+    hush(); var mine = turn;
+    line(text).then(function (url) { if (mine !== turn) return; player.src = url; return player.play(); })
+      .catch(function () { if (mine === turn) phone(text); });
+  }
+  function say(text) { if (on()) speak(text); }
+  window.guideSay = speak; window.guideStop = hush;
+  // Phones only let sound start from a tap: open the player and fetch the lines then.
+  $q("#start").addEventListener("click", function () {
+    player.src = SILENCE; var p = player.play(); p && p.catch(function () {});
+    var lines = [];
+    if (on()) lines = ["Get comfortable. Breathe gently, at your own ease.", "Halfway. Let your shoulders soften.", "Well done. Let your breath return to normal."];
+    if ([].some.call(document.querySelectorAll("#guides button"), function (b) { return b.textContent.trim() === "Voice" && b.getAttribute("aria-pressed") === "true"; })) lines = lines.concat(["Breathe in", "Sip more", "Hold", "Breathe out", "Pause"]);
+    lines.forEach(function (t) { line(t).catch(function () {}); });
+  }, true);
   var voice = document.createElement("button"); voice.type = "button"; voice.className = "voice-toggle";
   function label() { voice.textContent = on() ? "Voice on" : "Voice off"; voice.setAttribute("aria-pressed", String(on())); }
-  voice.onclick = function () { var next = !on(); try { localStorage.setItem(KEY, next ? "on" : "off"); } catch (e) {} label(); if (next) say("Voice on."); else window.speechSynthesis && speechSynthesis.cancel(); };
+  voice.onclick = function () { var next = !on(); try { localStorage.setItem(KEY, next ? "on" : "off"); } catch (e) {} label(); if (next) say("Voice on."); else hush(); };
   label(); summary.appendChild(voice);
   var session = $q("#session"), word = $q("#word"), running = false;
   new MutationObserver(function () {
     var now = session.classList.contains("on");
     if (now === running) return;
     running = now; clearTimeout(halfway);
+    if (!now) hush();
     if (now) {
       say("Get comfortable. Breathe gently, at your own ease.");
       // The per-breath "Voice" guide in Settings already speaks; do not talk over it.

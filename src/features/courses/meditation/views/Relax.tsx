@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Volume2, VolumeX } from 'lucide-react';
 import { cue, setSoundOn, soundOn, unlockAudio } from '../cues';
 import { setVoiceOn, voiceOn } from '../../../../lib/voiceCue';
-import { playGuide, stopGuide } from '../guideVoice';
+import { playGuide, stopGuide } from '../../../../lib/guideVoice';
 
 // Guided relaxation before a practice: the course's 5-5-5-5 breathing, then the
 // white light sphere from the feet to the crown. A soft bell marks each change.

@@ -1,12 +1,14 @@
-// The course's spoken guide: the directed "breathy guide" voice the owner chose.
+// The app's spoken guide (course, Today, breathing cues): the directed "breathy guide" voice the owner chose.
 // The server records each line once and serves the saved recording after that.
-import { VoiceService } from '../../../services/voiceService';
+import { VoiceService } from '../services/voiceService';
 
 const VOICE = 'Enceladus';
 const SILENCE = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==';
 const saved = new Map<string, Promise<string>>();
 let player: HTMLAudioElement | null = null;
 let turn = 0;
+/** Set while the app's voice service is reading for us, so stopping never cuts off someone's music. */
+let usingService = false;
 
 const audio = () => (player ??= new Audio());
 
@@ -50,10 +52,12 @@ function fetchLine(text: string): Promise<string> {
 export function stopGuide() {
   turn += 1;
   player?.pause();
-  VoiceService.stop();
+  if (usingService) VoiceService.stop();
+  usingService = false;
 }
 
-export async function playGuide(text: string, onEnd?: () => void) {
+/** `fallback` reads what is left if the recording cannot be fetched or played. */
+export async function playGuide(text: string, onEnd?: () => void, fallback?: (rest: string) => void) {
   stopGuide();
   const mine = turn;
   const lines = chunks(text);
@@ -72,6 +76,10 @@ export async function playGuide(text: string, onEnd?: () => void) {
     onEnd?.();
   } catch {
     // Offline or over the day's allowance: the same voice name, read plainly.
-    if (mine === turn) void VoiceService.speak(lines.slice(at).join(' '), { voice: `en-US-Chirp3-HD-${VOICE}`, onEnd });
+    if (mine !== turn) return;
+    const rest = lines.slice(at).join(' ');
+    if (fallback) { fallback(rest); return; }
+    usingService = true;
+    void VoiceService.speak(rest, { voice: `en-US-Chirp3-HD-${VOICE}`, onEnd });
   }
 }
