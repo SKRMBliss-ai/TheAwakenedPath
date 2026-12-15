@@ -2796,6 +2796,9 @@ function chatRateLimited(key) {
 exports.siteChat = onCall({
     secrets: [geminiKey],
     cors: true,
+    // Anonymous visitors use the chat bubble. Stated outright because a failed
+    // first deploy left the service without public access.
+    invoker: 'public',
     // Bounds worst-case compute and turns the in-memory burst limit into a real
     // ceiling (CHAT_RATE_MAX × CHAT_MAX_INSTANCES) rather than a per-instance
     // suggestion. Each instance takes one request at a time (see global options),
