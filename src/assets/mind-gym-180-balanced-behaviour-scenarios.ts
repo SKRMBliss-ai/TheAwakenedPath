@@ -1,5 +1,5 @@
 // Mind Gym — Balanced Behaviour Practice Library
-// 180 scenarios total: 30 in each of six child-facing behaviour pillars.
+// 210 scenarios total: 35 in each of six child-facing behaviour pillars.
 //
 // Includes:
 // - 8 scenarios supplied by the product team
@@ -7851,6 +7851,1416 @@ export const CATEGORISED_SCENARIOS: PillarScenario[] = [
       }
     ],
     "pillar": "MakeGoodChoices"
+  },
+  {
+    "id": "kind-crayon-grab",
+    "behaviour": "kind",
+    "world": "Kindness Garden",
+    "title": "My colour!",
+    "setup": "Someone grabbed the blue crayon you were using. You really want it back right now. What do you do?",
+    "reactions": [
+      {
+        "who": "sunny",
+        "line": "Oh no, that's your colour!"
+      },
+      {
+        "who": "fizz",
+        "line": "Snatch it back!"
+      },
+      {
+        "who": "pip",
+        "line": "They might not have seen you using it."
+      },
+      {
+        "who": "willow",
+        "line": "Asking nicely can work wonders."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "✊",
+        "label": "Grab it back",
+        "points": 5,
+        "response": "Grabbing makes the tug-of-war bigger. Willow asks: could you try asking instead?"
+      },
+      {
+        "emoji": "🙋",
+        "label": "Ask nicely: 'Can I have it when you're done?'",
+        "points": 15,
+        "response": "Sunny cheers: 'Asking nicely works wonders!' They say, 'Sure, after I finish my star.'",
+        "best": true
+      },
+      {
+        "emoji": "😤",
+        "label": "Stomp off and sulk",
+        "points": 5,
+        "response": "Stomping off feels lonely. Sage says a friendly word could make things better."
+      }
+    ],
+    "pillar": "BeKind"
+  },
+  {
+    "id": "kind-new-at-lunch",
+    "behaviour": "kind",
+    "world": "Kindness Garden",
+    "title": "Sitting alone",
+    "setup": "A new child in your class is sitting by themselves at lunch. There's a free seat right next to you. What do you do?",
+    "reactions": [
+      {
+        "who": "sunny",
+        "line": "They look a bit lonely."
+      },
+      {
+        "who": "coco",
+        "line": "New places feel big at first!"
+      },
+      {
+        "who": "fizz",
+        "line": "Maybe they don't want to talk."
+      },
+      {
+        "who": "sage",
+        "line": "One friendly hello can change a whole day."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🙈",
+        "label": "Look the other way",
+        "points": 5,
+        "response": "Looking away keeps the seat empty. Coco wonders how it feels to be new."
+      },
+      {
+        "emoji": "👋",
+        "label": "Say hi, ask their name, and invite them to sit",
+        "points": 15,
+        "response": "Sunny beams: 'You just made a new friend!' Lunch feels warmer for both of you.",
+        "best": true
+      },
+      {
+        "emoji": "🗣️",
+        "label": "Whisper to your friend about them",
+        "points": 5,
+        "response": "Whispering makes them feel even more left out. Pip sighs: 'Let's try again.'"
+      }
+    ],
+    "pillar": "BeKind"
+  },
+  {
+    "id": "kind-friend-quiet",
+    "behaviour": "kind",
+    "world": "Kindness Garden",
+    "title": "Not like usual",
+    "setup": "Your friend has been quiet and sad all day, and they didn't want to play at break. What could you do?",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "They might be carrying something heavy."
+      },
+      {
+        "who": "sunny",
+        "line": "A kind question can open the door."
+      },
+      {
+        "who": "lull",
+        "line": "Sometimes people just need company."
+      },
+      {
+        "who": "ember",
+        "line": "Why won't they just cheer up?"
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🙂",
+        "label": "Tell them to cheer up",
+        "points": 5,
+        "response": "Telling them to cheer up can make them feel unheard. Ember sighs, 'Maybe they need more than that.'"
+      },
+      {
+        "emoji": "💬",
+        "label": "Ask gently, 'Are you okay? I'm here if you want to talk.'",
+        "points": 15,
+        "response": "Willow smiles: 'Listening is a kind gift.' Your friend starts to open up a little.",
+        "best": true
+      },
+      {
+        "emoji": "🏃",
+        "label": "Go play and leave them alone",
+        "points": 5,
+        "response": "Lull says: 'Being left alone can feel sad too.'"
+      }
+    ],
+    "pillar": "BeKind"
+  },
+  {
+    "id": "kind-sore-loser",
+    "behaviour": "kind",
+    "world": "Kindness Garden",
+    "title": "Game over, not happy",
+    "setup": "You won the board game and your friend knocked the board over and stomped off. What do you do?",
+    "reactions": [
+      {
+        "who": "fizz",
+        "line": "That was not fun!"
+      },
+      {
+        "who": "pip",
+        "line": "They're really upset."
+      },
+      {
+        "who": "sunny",
+        "line": "Losing is hard for everyone."
+      },
+      {
+        "who": "coco",
+        "line": "A good game can always be played again."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "😆",
+        "label": "Laugh at them",
+        "points": 5,
+        "response": "Laughing makes the hurt grow. Fizz gasps, 'Ouch, that stings!'"
+      },
+      {
+        "emoji": "🤝",
+        "label": "Say, 'Good game! Want a rematch later?'",
+        "points": 15,
+        "response": "Sunny high-fives the air: 'That's a good sport!' Your friend comes back to play.",
+        "best": true
+      },
+      {
+        "emoji": "🚪",
+        "label": "Walk off and say nothing",
+        "points": 5,
+        "response": "Walking off makes the board stay in pieces. Coco shrugs: 'Maybe it's time to try again.'"
+      }
+    ],
+    "pillar": "BeKind"
+  },
+  {
+    "id": "kind-mean-comment",
+    "behaviour": "kind",
+    "world": "Kindness Garden",
+    "title": "A mean comment",
+    "setup": "Someone posts a mean comment about your friend in a group chat. Lots of people are laughing. What do you do?",
+    "reactions": [
+      {
+        "who": "ember",
+        "line": "That's totally unfair!"
+      },
+      {
+        "who": "fizz",
+        "line": "Maybe I should join in?"
+      },
+      {
+        "who": "sage",
+        "line": "Words online can hurt just as much."
+      },
+      {
+        "who": "willow",
+        "line": "You don't have to fix it alone."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "💢",
+        "label": "Reply with something meaner",
+        "points": 5,
+        "response": "Meaner words make the hurt bigger. Ember says, 'Let's not add fuel to it.'"
+      },
+      {
+        "emoji": "🛑",
+        "label": "Tell a grown-up you trust and report the comment",
+        "points": 15,
+        "response": "Sage nods: 'Telling a trusted adult is brave and right.' Your friend gets help.",
+        "best": true
+      },
+      {
+        "emoji": "😂",
+        "label": "Laugh along so you fit in",
+        "points": 5,
+        "response": "Laughing along hurts your friend. Willow says, 'Being kind takes courage.'"
+      }
+    ],
+    "pillar": "BeKind"
+  },
+  {
+    "id": "truth-forgot-homework",
+    "behaviour": "truth",
+    "world": "Truth & Trust HQ",
+    "title": "Forgotten homework",
+    "setup": "Your teacher asks who forgot their homework. You left it at home by mistake. What do you say?",
+    "reactions": [
+      {
+        "who": "ember",
+        "line": "I don't want to get in trouble!"
+      },
+      {
+        "who": "fizz",
+        "line": "Maybe I'll say I forgot something else."
+      },
+      {
+        "who": "willow",
+        "line": "Owning it can feel better than hiding it."
+      },
+      {
+        "who": "sunny",
+        "line": "Honest mistakes can be fixed."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🙊",
+        "label": "Say your sister took it",
+        "points": 5,
+        "response": "That wouldn't be fair to your sister, and the worry stays stuck. Ember frowns."
+      },
+      {
+        "emoji": "🙋",
+        "label": "'I forgot it, I'm sorry. I'll bring it in tomorrow.'",
+        "points": 15,
+        "response": "Sunny cheers: 'Owning a mistake takes real courage!' Your teacher nods and smiles.",
+        "best": true
+      },
+      {
+        "emoji": "🐶",
+        "label": "Say the dog ate it",
+        "points": 5,
+        "response": "The story gets tangled quickly. Willow says, 'Let's tell the truth instead.'"
+      }
+    ],
+    "pillar": "TellTheTruth"
+  },
+  {
+    "id": "truth-torn-page",
+    "behaviour": "truth",
+    "world": "Truth & Trust HQ",
+    "title": "Oops, a torn page",
+    "setup": "While playing, you tore a page of your friend's book by accident. Your friend hasn't noticed yet. What do you do?",
+    "reactions": [
+      {
+        "who": "pip",
+        "line": "Oh no, a page!"
+      },
+      {
+        "who": "fizz",
+        "line": "They might be cross."
+      },
+      {
+        "who": "sunny",
+        "line": "Telling them helps you both."
+      },
+      {
+        "who": "coco",
+        "line": "Maybe we can fix it together."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🎒",
+        "label": "Hide the book at the bottom of your bag",
+        "points": 5,
+        "response": "Hiding it makes the worry grow. Pip says, 'Tell them, and help fix it.'"
+      },
+      {
+        "emoji": "🙋",
+        "label": "Tell them and offer to help fix it",
+        "points": 15,
+        "response": "Sunny beams: 'Telling the truth and helping is brilliant!' Your friend smiles.",
+        "best": true
+      },
+      {
+        "emoji": "🧻",
+        "label": "Say it was already torn",
+        "points": 5,
+        "response": "Pretending makes the book stay sad. Coco says, 'Let's be honest.'"
+      }
+    ],
+    "pillar": "TellTheTruth"
+  },
+  {
+    "id": "truth-test-eyes",
+    "behaviour": "truth",
+    "world": "Truth & Trust HQ",
+    "title": "Eyes on the paper",
+    "setup": "During a test you can't remember an answer. Your friend's paper is right next to you. What do you do?",
+    "reactions": [
+      {
+        "who": "ember",
+        "line": "I really want to get it right!"
+      },
+      {
+        "who": "fizz",
+        "line": "Just a quick peek, nobody will see."
+      },
+      {
+        "who": "sage",
+        "line": "Your own answer is worth more than a lucky guess."
+      },
+      {
+        "who": "willow",
+        "line": "Being honest can feel scary, but it's brave."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "👀",
+        "label": "Take a quick peek at their answer",
+        "points": 5,
+        "response": "A peek can turn into a habit, and it doesn't show what you know. Fizz gulps."
+      },
+      {
+        "emoji": "📝",
+        "label": "Keep your eyes on your own paper and tell your teacher you're stuck",
+        "points": 15,
+        "response": "Sage nods: 'Honesty shows the teacher what you really understand.' You feel steadier.",
+        "best": true
+      },
+      {
+        "emoji": "🤞",
+        "label": "Glance and hope nobody saw",
+        "points": 5,
+        "response": "Hoping nobody noticed keeps the worry going. Willow says, 'It's okay to ask for help.'"
+      }
+    ],
+    "pillar": "TellTheTruth"
+  },
+  {
+    "id": "truth-broken-promise",
+    "behaviour": "truth",
+    "world": "Truth & Trust HQ",
+    "title": "I forgot to call",
+    "setup": "You promised to call your friend back after dinner, but you completely forgot. Now it's late. What do you do?",
+    "reactions": [
+      {
+        "who": "pip",
+        "line": "Oops, they might be waiting!"
+      },
+      {
+        "who": "ember",
+        "line": "I don't want them to be mad."
+      },
+      {
+        "who": "sunny",
+        "line": "A simple sorry goes a long way."
+      },
+      {
+        "who": "lull",
+        "line": "Being honest can help trust grow."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🤥",
+        "label": "Make up a busy excuse",
+        "points": 5,
+        "response": "An excuse can feel safer, but trust gets harder to rebuild. Lull sighs softly."
+      },
+      {
+        "emoji": "📞",
+        "label": "Call now: 'I forgot, I'm sorry. Can I call you tomorrow instead?'",
+        "points": 15,
+        "response": "Sunny cheers: 'Owning a mix-up keeps friendships strong!' Your friend says, 'Thanks for telling me.'",
+        "best": true
+      },
+      {
+        "emoji": "🫥",
+        "label": "Pretend you never promised anything",
+        "points": 5,
+        "response": "Pretending hides the truth, and your friend keeps waiting. Pip says, 'Let's be honest.'"
+      }
+    ],
+    "pillar": "TellTheTruth"
+  },
+  {
+    "id": "truth-drawing-opinion",
+    "behaviour": "truth",
+    "world": "Truth & Trust HQ",
+    "title": "What do you think?",
+    "setup": "Your friend asks, 'Do you like my drawing?' You don't love it, but you can see they worked really hard on it. What do you say?",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "You can be honest and kind at the same time."
+      },
+      {
+        "who": "fizz",
+        "line": "But I don't want to hurt their feelings!"
+      },
+      {
+        "who": "sunny",
+        "line": "Pick something true that you do like."
+      },
+      {
+        "who": "sage",
+        "line": "Real kindness notices real effort."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🤩",
+        "label": "'It's the best drawing ever!' even if you don't mean it",
+        "points": 5,
+        "response": "That's not quite true, and your friend may not believe you. Fizz wonders what to do."
+      },
+      {
+        "emoji": "🌈",
+        "label": "'I love how bright your colours are!'",
+        "points": 15,
+        "response": "Sunny beams: 'Something true and kind, perfect!' Your friend smiles and keeps drawing.",
+        "best": true
+      },
+      {
+        "emoji": "🤐",
+        "label": "Say 'It's okay' and quickly walk away",
+        "points": 5,
+        "response": "Walking away can leave your friend guessing. Sage says, 'A little honesty goes a long way.'"
+      }
+    ],
+    "pillar": "TellTheTruth"
+  },
+  {
+    "id": "choices-game-bedtime",
+    "behaviour": "choices",
+    "world": "Good Choices Room",
+    "title": "One more level?",
+    "setup": "It's bedtime, but you're in the middle of a game and you really want to finish the level. What do you do?",
+    "reactions": [
+      {
+        "who": "sunny",
+        "line": "It's hard to stop when you're in the middle!"
+      },
+      {
+        "who": "fizz",
+        "line": "Just one more try!"
+      },
+      {
+        "who": "lull",
+        "line": "Sleep helps your body and your brain."
+      },
+      {
+        "who": "sage",
+        "line": "Making a plan can help you stop."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🙈",
+        "label": "Keep playing in secret under the blanket",
+        "points": 5,
+        "response": "Hiding it makes it harder to rest well. Lull sighs, 'Sleep is important.'"
+      },
+      {
+        "emoji": "🛑",
+        "label": "Pause the game and tell a grown-up you need a minute to finish",
+        "points": 15,
+        "response": "Sage nods: 'Asking for a plan is a great choice.' You settle down to rest.",
+        "best": true
+      },
+      {
+        "emoji": "😠",
+        "label": "Shout that it's not fair",
+        "points": 5,
+        "response": "Shouting can make everyone grumpy. Sunny says, 'Let's calm down and try again.'"
+      }
+    ],
+    "pillar": "MakeGoodChoices"
+  },
+  {
+    "id": "choices-after-dinner-snack",
+    "behaviour": "choices",
+    "world": "Good Choices Room",
+    "title": "Before dinner",
+    "setup": "Dinner is nearly ready and you really want a third biscuit. What do you do?",
+    "reactions": [
+      {
+        "who": "pip",
+        "line": "Biscuits are yummy!"
+      },
+      {
+        "who": "sunny",
+        "line": "Dinner will be ready soon."
+      },
+      {
+        "who": "willow",
+        "line": "Asking is a good choice."
+      },
+      {
+        "who": "coco",
+        "line": "Maybe there's a snack after dinner?"
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🫣",
+        "label": "Sneak one when nobody is looking",
+        "points": 5,
+        "response": "Sneaking can make you feel worried inside. Willow says, 'Let's ask instead.'"
+      },
+      {
+        "emoji": "🙋",
+        "label": "Ask: 'Can I have one after dinner, please?'",
+        "points": 15,
+        "response": "Sunny cheers: 'Asking politely is a great choice!' Coco smiles.",
+        "best": true
+      },
+      {
+        "emoji": "🙄",
+        "label": "Have it and say nothing",
+        "points": 5,
+        "response": "Keeping it secret makes the worry grow. Pip says, 'Telling is easier.'"
+      }
+    ],
+    "pillar": "MakeGoodChoices"
+  },
+  {
+    "id": "choices-rude-word",
+    "behaviour": "choices",
+    "world": "Good Choices Room",
+    "title": "Rude word",
+    "setup": "A friend says a rude word about someone in your group, and a few people laugh. What do you do?",
+    "reactions": [
+      {
+        "who": "fizz",
+        "line": "Hmm, that was funny?"
+      },
+      {
+        "who": "ember",
+        "line": "That's not nice at all."
+      },
+      {
+        "who": "sage",
+        "line": "Words can hurt people who aren't in the room."
+      },
+      {
+        "who": "sunny",
+        "line": "You can choose what happens next."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "😆",
+        "label": "Laugh and repeat it",
+        "points": 5,
+        "response": "Repeating the word spreads the hurt. Ember says, 'Let's not do that.'"
+      },
+      {
+        "emoji": "🗣️",
+        "label": "Say 'That's not nice. Let's talk about something else.'",
+        "points": 15,
+        "response": "Sage nods: 'Speaking up is a strong choice.' The group moves on.",
+        "best": true
+      },
+      {
+        "emoji": "🤐",
+        "label": "Join in quietly",
+        "points": 5,
+        "response": "Joining in makes the hurt bigger. Sunny says, 'You can still choose a better way.'"
+      }
+    ],
+    "pillar": "MakeGoodChoices"
+  },
+  {
+    "id": "choices-study-first",
+    "behaviour": "choices",
+    "world": "Good Choices Room",
+    "title": "Study or scroll",
+    "setup": "You planned to study tonight, but a video is calling your name. What do you do?",
+    "reactions": [
+      {
+        "who": "ember",
+        "line": "The video looks SO good!"
+      },
+      {
+        "who": "fizz",
+        "line": "Just a little peek, then study."
+      },
+      {
+        "who": "sage",
+        "line": "A small plan can help you start."
+      },
+      {
+        "who": "willow",
+        "line": "You can choose your next step."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "📱",
+        "label": "Watch the video now and study tomorrow",
+        "points": 5,
+        "response": "Tomorrow can get busy too. Ember sighs, 'It's hard to switch off.'"
+      },
+      {
+        "emoji": "⏲️",
+        "label": "Set a 20-minute timer for study first, then watch the video",
+        "points": 15,
+        "response": "Sage smiles: 'A timer makes the plan clear!' Willow cheers you on.",
+        "best": true
+      },
+      {
+        "emoji": "🙈",
+        "label": "Watch it and pretend you studied",
+        "points": 5,
+        "response": "Pretending can make you feel stuck later. Fizz says, 'A small start helps.'"
+      }
+    ],
+    "pillar": "MakeGoodChoices"
+  },
+  {
+    "id": "choices-stranger-secret",
+    "behaviour": "choices",
+    "world": "Good Choices Room",
+    "title": "Keep it secret?",
+    "setup": "Someone you don't know online asks you to keep a secret from your family. What do you do?",
+    "reactions": [
+      {
+        "who": "ember",
+        "line": "Secrets from family feel wrong."
+      },
+      {
+        "who": "fizz",
+        "line": "But they seem so friendly!"
+      },
+      {
+        "who": "sage",
+        "line": "A trusted adult can help you decide."
+      },
+      {
+        "who": "lull",
+        "line": "Your feelings matter here."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "💬",
+        "label": "Keep chatting and keep the secret",
+        "points": 5,
+        "response": "A secret like this can feel heavy. Lull says, 'Your feelings are important.'"
+      },
+      {
+        "emoji": "🛑",
+        "label": "Stop replying and tell a grown-up you trust",
+        "points": 15,
+        "response": "Sage nods: 'Telling a grown-up keeps you safe.' You feel lighter.",
+        "best": true
+      },
+      {
+        "emoji": "📍",
+        "label": "Share your address so they can help",
+        "points": 5,
+        "response": "Sharing private details isn't safe. Ember says, 'Let's tell a grown-up first.'"
+      }
+    ],
+    "pillar": "MakeGoodChoices"
+  },
+  {
+    "id": "include-team-pick",
+    "behaviour": "include",
+    "world": "Everyone Belongs World",
+    "title": "Last one picked",
+    "setup": "At break, two friends are picking teams, and you're the last one left. What do you do?",
+    "reactions": [
+      {
+        "who": "pip",
+        "line": "Oh no, I'm last again."
+      },
+      {
+        "who": "sunny",
+        "line": "Being left out feels yucky."
+      },
+      {
+        "who": "coco",
+        "line": "Maybe there's a way to join in."
+      },
+      {
+        "who": "willow",
+        "line": "Asking can open the door."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "😤",
+        "label": "Walk away and sulk",
+        "points": 5,
+        "response": "Walking away feels lonely. Pip says, 'Maybe try asking.'"
+      },
+      {
+        "emoji": "🙋",
+        "label": "Ask: 'Can I join? Or we could make a new team together!'",
+        "points": 15,
+        "response": "Sunny cheers: 'Asking to join is brave!' The game gets even better.",
+        "best": true
+      },
+      {
+        "emoji": "💬",
+        "label": "Tell them they're not fair",
+        "points": 5,
+        "response": "Being unfair makes it harder to play together. Coco says, 'Let's try a kinder way.'"
+      }
+    ],
+    "pillar": "IncludeEveryone"
+  },
+  {
+    "id": "include-seat-carpet",
+    "behaviour": "include",
+    "world": "Everyone Belongs World",
+    "title": "Room on the carpet",
+    "setup": "A child is sitting by themselves on the carpet. The space next to you is free. What do you do?",
+    "reactions": [
+      {
+        "who": "sunny",
+        "line": "There's room for everyone!"
+      },
+      {
+        "who": "pip",
+        "line": "They look a bit shy."
+      },
+      {
+        "who": "coco",
+        "line": "Making space feels good."
+      },
+      {
+        "who": "sage",
+        "line": "Little invitations matter."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🙈",
+        "label": "Pretend you didn't see them",
+        "points": 5,
+        "response": "Pretending keeps them sitting alone. Pip says, 'Let's make room.'"
+      },
+      {
+        "emoji": "👋",
+        "label": "Wave them over and make space",
+        "points": 15,
+        "response": "Sunny beams: 'You made room for a friend!' Everyone smiles together.",
+        "best": true
+      },
+      {
+        "emoji": "🎒",
+        "label": "Move your bag onto the free space",
+        "points": 5,
+        "response": "Blocking the space feels unwelcoming. Coco says, 'Let's share it.'"
+      }
+    ],
+    "pillar": "IncludeEveryone"
+  },
+  {
+    "id": "include-different-clothes",
+    "behaviour": "include",
+    "world": "Everyone Belongs World",
+    "title": "Whispers",
+    "setup": "A classmate is wearing something different from everyone else, and some people are whispering and giggling. What do you do?",
+    "reactions": [
+      {
+        "who": "fizz",
+        "line": "Hmm, it does look different."
+      },
+      {
+        "who": "ember",
+        "line": "But whispering isn't kind."
+      },
+      {
+        "who": "sage",
+        "line": "Different can be interesting."
+      },
+      {
+        "who": "willow",
+        "line": "Everyone deserves to feel welcome."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🤭",
+        "label": "Join in the whispering",
+        "points": 5,
+        "response": "Whispering hurts the classmate. Ember frowns, 'That isn't fair to them.'"
+      },
+      {
+        "emoji": "😊",
+        "label": "Say 'I like your ...' and sit with them",
+        "points": 15,
+        "response": "Sage smiles: 'Kind words change a room.' Your classmate looks happier.",
+        "best": true
+      },
+      {
+        "emoji": "🤷",
+        "label": "Say nothing and stay out of it",
+        "points": 5,
+        "response": "Staying quiet lets the whispering carry on. Willow says, 'You can be the kind one.'"
+      }
+    ],
+    "pillar": "IncludeEveryone"
+  },
+  {
+    "id": "include-party-invite",
+    "behaviour": "include",
+    "world": "Everyone Belongs World",
+    "title": "Not invited",
+    "setup": "Everyone in your class got invited to a party except one child. You know they'll be sad. What do you do?",
+    "reactions": [
+      {
+        "who": "sunny",
+        "line": "That must feel awful."
+      },
+      {
+        "who": "pip",
+        "line": "I wonder why they weren't asked."
+      },
+      {
+        "who": "willow",
+        "line": "You can still make them feel welcome."
+      },
+      {
+        "who": "coco",
+        "line": "Maybe you can invite them to something."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🤫",
+        "label": "Say nothing and go along with it",
+        "points": 5,
+        "response": "Keeping quiet leaves them out. Coco says, 'Let's do something kind.'"
+      },
+      {
+        "emoji": "😊",
+        "label": "Say hi at school and invite them to your next play date",
+        "points": 15,
+        "response": "Sunny cheers: 'A warm invitation matters!' They smile for the first time today.",
+        "best": true
+      },
+      {
+        "emoji": "📢",
+        "label": "Tell everyone the party was boring",
+        "points": 5,
+        "response": "Saying mean things hurts more than the party did. Pip says, 'Let's be kind instead.'"
+      }
+    ],
+    "pillar": "IncludeEveryone"
+  },
+  {
+    "id": "include-group-chat",
+    "behaviour": "include",
+    "world": "Everyone Belongs World",
+    "title": "Left out of the chat",
+    "setup": "A group chat was made without one of your friends. Everyone is talking about it. What do you do?",
+    "reactions": [
+      {
+        "who": "ember",
+        "line": "That's really unfair."
+      },
+      {
+        "who": "fizz",
+        "line": "Oops, I didn't even notice."
+      },
+      {
+        "who": "sage",
+        "line": "Private messages can feel kinder."
+      },
+      {
+        "who": "willow",
+        "line": "Your friend might be feeling it hard."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "📣",
+        "label": "Post a joke about them in the group",
+        "points": 5,
+        "response": "A joke about them hurts them. Ember says, 'Let's not do that.'"
+      },
+      {
+        "emoji": "🫂",
+        "label": "Message them privately: 'Hey, want to hang out this weekend?'",
+        "points": 15,
+        "response": "Sage nods: 'A private invite feels caring.' Your friend replies with a smile.",
+        "best": true
+      },
+      {
+        "emoji": "🚪",
+        "label": "Leave the group and say nothing",
+        "points": 5,
+        "response": "Leaving quietly doesn't help your friend feel included. Willow says, 'Reaching out helps.'"
+      }
+    ],
+    "pillar": "IncludeEveryone"
+  },
+  {
+    "id": "help-spilled-juice",
+    "behaviour": "help",
+    "world": "Helping Hands Station",
+    "title": "Juice everywhere",
+    "setup": "Your friend's cup of juice spilled across the table. They look worried. What do you do?",
+    "reactions": [
+      {
+        "who": "pip",
+        "line": "Oh no, it's everywhere!"
+      },
+      {
+        "who": "sunny",
+        "line": "Accidents happen to everyone."
+      },
+      {
+        "who": "coco",
+        "line": "Helping makes it better quickly."
+      },
+      {
+        "who": "fizz",
+        "line": "Ooh, sticky!"
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "😆",
+        "label": "Laugh and watch",
+        "points": 5,
+        "response": "Laughing can make your friend feel more upset. Pip says, 'Let's help.'"
+      },
+      {
+        "emoji": "🧽",
+        "label": "Grab a cloth and help clean up",
+        "points": 15,
+        "response": "Sunny cheers: 'Helping hands make everything better!' Your friend smiles again.",
+        "best": true
+      },
+      {
+        "emoji": "😠",
+        "label": "Tell them it's their fault",
+        "points": 5,
+        "response": "Blame makes them feel worse. Coco says, 'Accidents happen. Let's help.'"
+      }
+    ],
+    "pillar": "HelpOthers"
+  },
+  {
+    "id": "help-heavy-box",
+    "behaviour": "help",
+    "world": "Helping Hands Station",
+    "title": "A heavy box",
+    "setup": "A grown-up is carrying a big box that looks very heavy and wobbly. What do you do?",
+    "reactions": [
+      {
+        "who": "sunny",
+        "line": "That box looks really heavy!"
+      },
+      {
+        "who": "pip",
+        "line": "Maybe they need a hand."
+      },
+      {
+        "who": "willow",
+        "line": "Asking first is a kind way to help."
+      },
+      {
+        "who": "coco",
+        "line": "Helping can make someone's day."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🚶",
+        "label": "Keep walking and say nothing",
+        "points": 5,
+        "response": "Walking past means they carry it alone. Pip says, 'Maybe they could use a hand.'"
+      },
+      {
+        "emoji": "🙋",
+        "label": "Ask: 'Can I help you carry that?'",
+        "points": 15,
+        "response": "Sunny beams: 'Asking first is a lovely way to help!' The box is carried together.",
+        "best": true
+      },
+      {
+        "emoji": "👀",
+        "label": "Watch and do nothing",
+        "points": 5,
+        "response": "Watching doesn't lighten the load. Coco says, 'Let's offer.'"
+      }
+    ],
+    "pillar": "HelpOthers"
+  },
+  {
+    "id": "help-lost-teddy",
+    "behaviour": "help",
+    "world": "Helping Hands Station",
+    "title": "Where is Teddy?",
+    "setup": "A younger child is searching everywhere for their lost teddy and looks close to tears. What do you do?",
+    "reactions": [
+      {
+        "who": "pip",
+        "line": "Oh no, teddy is missing!"
+      },
+      {
+        "who": "sunny",
+        "line": "Lost things feel really sad."
+      },
+      {
+        "who": "willow",
+        "line": "Searching together is faster."
+      },
+      {
+        "who": "fizz",
+        "line": "Maybe it's behind the bench!"
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🙅",
+        "label": "Say 'That's not my problem'",
+        "points": 5,
+        "response": "That leaves them searching alone. Willow says, 'Let's help look together.'"
+      },
+      {
+        "emoji": "🔍",
+        "label": "Help them search and check the places they've been",
+        "points": 15,
+        "response": "Sunny cheers: 'Searching together finds things faster!' Teddy turns up under a chair.",
+        "best": true
+      },
+      {
+        "emoji": "🫣",
+        "label": "Hide the teddy as a joke",
+        "points": 5,
+        "response": "Teasing with a lost toy hurts them. Pip says, 'Let's help instead.'"
+      }
+    ],
+    "pillar": "HelpOthers"
+  },
+  {
+    "id": "help-stuck-maths",
+    "behaviour": "help",
+    "world": "Helping Hands Station",
+    "title": "Stuck on maths",
+    "setup": "A friend is stuck on a maths question and asks you to just tell them the answer. What do you do?",
+    "reactions": [
+      {
+        "who": "sage",
+        "line": "Helping someone learn is more useful than the answer."
+      },
+      {
+        "who": "fizz",
+        "line": "But the answer would be quicker!"
+      },
+      {
+        "who": "willow",
+        "line": "Walking through it together helps."
+      },
+      {
+        "who": "sunny",
+        "line": "Patience can help a friend see it."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🙄",
+        "label": "Say 'Figure it out yourself' and walk away",
+        "points": 5,
+        "response": "Walking away leaves them stuck. Sage says, 'Let's try a kinder way.'"
+      },
+      {
+        "emoji": "📝",
+        "label": "Give them the answer",
+        "points": 5,
+        "response": "The quick answer doesn't help them learn. Fizz says, 'Hmm, maybe there's a better way.'"
+      },
+      {
+        "emoji": "🪜",
+        "label": "Help them work it out step by step",
+        "points": 15,
+        "response": "Sunny cheers: 'You helped them learn it!' Your friend says, 'Oh, I get it now!'",
+        "best": true
+      }
+    ],
+    "pillar": "HelpOthers"
+  },
+  {
+    "id": "help-garden-watering",
+    "behaviour": "help",
+    "world": "Helping Hands Station",
+    "title": "Who waters the garden?",
+    "setup": "The school garden needs watering over the holidays, and nobody has signed up yet. What could you do?",
+    "reactions": [
+      {
+        "who": "sage",
+        "line": "Shared jobs feel lighter."
+      },
+      {
+        "who": "sunny",
+        "line": "The plants need care!"
+      },
+      {
+        "who": "pip",
+        "line": "Maybe someone else will do it."
+      },
+      {
+        "who": "coco",
+        "line": "You could ask a friend to join you."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🤷",
+        "label": "Say 'Someone else will do it'",
+        "points": 5,
+        "response": "If everyone thinks that, the plants go thirsty. Pip says, 'Let's step up.'"
+      },
+      {
+        "emoji": "💧",
+        "label": "Offer to water on a few days and ask a friend to help",
+        "points": 15,
+        "response": "Sunny beams: 'You helped the whole garden grow!' Your friend joins in.",
+        "best": true
+      },
+      {
+        "emoji": "🧑‍🏫",
+        "label": "Leave it all to the teacher",
+        "points": 5,
+        "response": "The teacher might be busy. Coco says, 'Helping together makes a difference.'"
+      }
+    ],
+    "pillar": "HelpOthers"
+  },
+  {
+    "id": "body-tired-game",
+    "behaviour": "body",
+    "world": "Body & Wellness Zone",
+    "title": "Big game, sleepy body",
+    "setup": "You feel really tired, but there's a big game after school. What do you do to look after your body?",
+    "reactions": [
+      {
+        "who": "sunny",
+        "line": "A rest and a drink can help a lot!"
+      },
+      {
+        "who": "fizz",
+        "line": "Energy drinks make you go fast!"
+      },
+      {
+        "who": "lull",
+        "line": "Your body needs care to do its best."
+      },
+      {
+        "who": "pip",
+        "line": "Let's have some water first."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🥤",
+        "label": "Skip the water and head straight out",
+        "points": 5,
+        "response": "Skipping water can leave your body tired. Lull says, 'Your body needs a little care.'"
+      },
+      {
+        "emoji": "💧",
+        "label": "Have a drink, a healthy snack and a short rest first",
+        "points": 15,
+        "response": "Sunny cheers: 'Looking after your body helps you play your best!' You feel ready.",
+        "best": true
+      },
+      {
+        "emoji": "🧃",
+        "label": "Drink lots of fizzy drinks for a quick boost",
+        "points": 5,
+        "response": "The boost fades fast and leaves you jittery. Pip says, 'Water is a better pick.'"
+      }
+    ],
+    "pillar": "TakeCareOfMyBody"
+  },
+  {
+    "id": "body-hot-sun",
+    "behaviour": "body",
+    "world": "Body & Wellness Zone",
+    "title": "Hot and thirsty",
+    "setup": "It's really hot outside and you've been running hard. Your face feels warm and you're thirsty. What do you do?",
+    "reactions": [
+      {
+        "who": "sunny",
+        "line": "Your body is telling you something!"
+      },
+      {
+        "who": "pip",
+        "line": "Let's find some shade."
+      },
+      {
+        "who": "fizz",
+        "line": "Keep going, you're doing great!"
+      },
+      {
+        "who": "coco",
+        "line": "Water and rest help you cool down."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🏃",
+        "label": "Keep running until you feel dizzy",
+        "points": 5,
+        "response": "Running on when you feel dizzy isn't safe. Pip says, 'Let's stop and rest.'"
+      },
+      {
+        "emoji": "🌳",
+        "label": "Stop, drink water and rest in the shade",
+        "points": 15,
+        "response": "Sunny beams: 'Nice choice for your body!' Your breathing slows and you feel better.",
+        "best": true
+      },
+      {
+        "emoji": "🍦",
+        "label": "Ask for an ice cream to cool down straight away",
+        "points": 5,
+        "response": "A treat can be nice, but water and shade cool you best. Coco says, 'Let's drink first.'"
+      }
+    ],
+    "pillar": "TakeCareOfMyBody"
+  },
+  {
+    "id": "body-tired-eyes",
+    "behaviour": "body",
+    "world": "Body & Wellness Zone",
+    "title": "Sore eyes",
+    "setup": "Your eyes feel tired and scratchy after a long time on a tablet game. What could you do?",
+    "reactions": [
+      {
+        "who": "lull",
+        "line": "Eyes need little breaks too."
+      },
+      {
+        "who": "fizz",
+        "line": "Just one more level!"
+      },
+      {
+        "who": "sage",
+        "line": "Looking far away can help them rest."
+      },
+      {
+        "who": "sunny",
+        "line": "Blinking helps too."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🎮",
+        "label": "Keep playing until the level is done",
+        "points": 5,
+        "response": "Your eyes keep getting tired. Lull says, 'Let's give them a rest.'"
+      },
+      {
+        "emoji": "👀",
+        "label": "Take a break, look at something far away, and blink slowly",
+        "points": 15,
+        "response": "Sage smiles: 'Great, your eyes can rest now!' Sunny cheers you on.",
+        "best": true
+      },
+      {
+        "emoji": "🔎",
+        "label": "Hold the screen closer so you can see better",
+        "points": 5,
+        "response": "Holding it closer can strain your eyes more. Fizz says, 'Let's try a break.'"
+      }
+    ],
+    "pillar": "TakeCareOfMyBody"
+  },
+  {
+    "id": "body-tummy-test",
+    "behaviour": "body",
+    "world": "Body & Wellness Zone",
+    "title": "Knots in my tummy",
+    "setup": "Your tummy feels knotted and jumpy before a test. What helps your body feel calmer?",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "Feelings show up in the body too."
+      },
+      {
+        "who": "pip",
+        "line": "My tummy feels funny!"
+      },
+      {
+        "who": "lull",
+        "line": "Slow breaths can help."
+      },
+      {
+        "who": "sage",
+        "line": "Moving a little can ease tension."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "😶",
+        "label": "Feel bad and stay quiet",
+        "points": 5,
+        "response": "Keeping it inside can keep the knots tight. Willow says, 'Try something that helps.'"
+      },
+      {
+        "emoji": "🫁",
+        "label": "Take five slow breaths and do a quick stretch",
+        "points": 15,
+        "response": "Lull smiles: 'Slow breathing helps your body settle.' Your tummy feels calmer.",
+        "best": true
+      },
+      {
+        "emoji": "🛏️",
+        "label": "Hide under a blanket and avoid everyone",
+        "points": 5,
+        "response": "Hiding can make the feeling heavier. Sage says, 'A little movement helps.'"
+      }
+    ],
+    "pillar": "TakeCareOfMyBody"
+  },
+  {
+    "id": "body-phone-bed",
+    "behaviour": "body",
+    "world": "Body & Wellness Zone",
+    "title": "Phone at bedtime",
+    "setup": "It's late, you're not sleepy yet, and your phone keeps buzzing. What helps your body rest?",
+    "reactions": [
+      {
+        "who": "lull",
+        "line": "Rest helps your body and mind."
+      },
+      {
+        "who": "fizz",
+        "line": "Just one more message!"
+      },
+      {
+        "who": "sunny",
+        "line": "A book can be really cosy."
+      },
+      {
+        "who": "sage",
+        "line": "A simple routine helps."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "📱",
+        "label": "Keep texting until you fall asleep",
+        "points": 5,
+        "response": "Bright screens keep your brain awake. Lull says, 'Rest is important.'"
+      },
+      {
+        "emoji": "📚",
+        "label": "Charge the phone in another room and read a book",
+        "points": 15,
+        "response": "Sunny cheers: 'Lovely wind-down!' Your body starts to feel sleepy.",
+        "best": true
+      },
+      {
+        "emoji": "🔆",
+        "label": "Turn the brightness up so the screen is easier to see",
+        "points": 5,
+        "response": "A bright screen keeps you awake. Sage says, 'Let's wind down instead.'"
+      }
+    ],
+    "pillar": "TakeCareOfMyBody"
   }
 ];
 
@@ -8948,5 +10358,185 @@ export const SCENARIO_META: Record<string, {
     "teachingMove": "Trapdoor",
     "ageBand": "6-14",
     "pillar": "MakeGoodChoices"
+  },
+  "kind-crayon-grab": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Practice",
+    "ageBand": "3-10",
+    "pillar": "BeKind"
+  },
+  "kind-new-at-lunch": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Practice",
+    "ageBand": "5-12",
+    "pillar": "BeKind"
+  },
+  "kind-friend-quiet": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "6-14",
+    "pillar": "BeKind"
+  },
+  "kind-sore-loser": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Practice",
+    "ageBand": "5-12",
+    "pillar": "BeKind"
+  },
+  "kind-mean-comment": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Trapdoor",
+    "ageBand": "8-14",
+    "pillar": "BeKind"
+  },
+  "truth-forgot-homework": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Practice",
+    "ageBand": "5-12",
+    "pillar": "TellTheTruth"
+  },
+  "truth-torn-page": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Practice",
+    "ageBand": "3-10",
+    "pillar": "TellTheTruth"
+  },
+  "truth-test-eyes": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Trapdoor",
+    "ageBand": "9-14",
+    "pillar": "TellTheTruth"
+  },
+  "truth-broken-promise": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Practice",
+    "ageBand": "6-12",
+    "pillar": "TellTheTruth"
+  },
+  "truth-drawing-opinion": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-14",
+    "pillar": "TellTheTruth"
+  },
+  "choices-game-bedtime": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Practice",
+    "ageBand": "6-12",
+    "pillar": "MakeGoodChoices"
+  },
+  "choices-after-dinner-snack": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Practice",
+    "ageBand": "3-9",
+    "pillar": "MakeGoodChoices"
+  },
+  "choices-rude-word": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Practice",
+    "ageBand": "8-14",
+    "pillar": "MakeGoodChoices"
+  },
+  "choices-study-first": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "9-14",
+    "pillar": "MakeGoodChoices"
+  },
+  "choices-stranger-secret": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Trapdoor",
+    "ageBand": "8-14",
+    "pillar": "MakeGoodChoices"
+  },
+  "include-team-pick": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Practice",
+    "ageBand": "5-10",
+    "pillar": "IncludeEveryone"
+  },
+  "include-seat-carpet": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Practice",
+    "ageBand": "3-8",
+    "pillar": "IncludeEveryone"
+  },
+  "include-different-clothes": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-14",
+    "pillar": "IncludeEveryone"
+  },
+  "include-party-invite": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Practice",
+    "ageBand": "6-12",
+    "pillar": "IncludeEveryone"
+  },
+  "include-group-chat": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Practice",
+    "ageBand": "10-14",
+    "pillar": "IncludeEveryone"
+  },
+  "help-spilled-juice": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Practice",
+    "ageBand": "3-8",
+    "pillar": "HelpOthers"
+  },
+  "help-heavy-box": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Practice",
+    "ageBand": "4-10",
+    "pillar": "HelpOthers"
+  },
+  "help-lost-teddy": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Practice",
+    "ageBand": "5-10",
+    "pillar": "HelpOthers"
+  },
+  "help-stuck-maths": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "9-14",
+    "pillar": "HelpOthers"
+  },
+  "help-garden-watering": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Practice",
+    "ageBand": "8-14",
+    "pillar": "HelpOthers"
+  },
+  "body-tired-game": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Practice",
+    "ageBand": "5-12",
+    "pillar": "TakeCareOfMyBody"
+  },
+  "body-hot-sun": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Practice",
+    "ageBand": "4-12",
+    "pillar": "TakeCareOfMyBody"
+  },
+  "body-tired-eyes": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Practice",
+    "ageBand": "6-12",
+    "pillar": "TakeCareOfMyBody"
+  },
+  "body-tummy-test": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-14",
+    "pillar": "TakeCareOfMyBody"
+  },
+  "body-phone-bed": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Practice",
+    "ageBand": "8-14",
+    "pillar": "TakeCareOfMyBody"
   }
 };
