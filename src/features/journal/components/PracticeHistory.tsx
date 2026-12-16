@@ -73,7 +73,7 @@ async function fetchUnifiedHistory(uid: string, limitCount = 50): Promise<Unifie
             title: d.situationTitle || 'Practice',
             subtitle: summary,
             date: d.createdAt?.toDate?.() || new Date(d.date || Date.now()),
-            color: '#CFC2CD', 
+            color: '#9DC3CA', 
             situationId: d.situationId,
             situationTitle: d.situationTitle,
             responses: d.responses,

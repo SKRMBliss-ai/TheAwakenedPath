@@ -1,0 +1,243 @@
+.hero-video-container {
+    position: relative;
+    width: 450px;
+    height: 450px;
+    margin: 2rem auto 1rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.5s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 768px) {
+    .hero-video-container {
+        width: 320px;
+        height: 320px;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero-video-container {
+        width: 280px;
+        height: 280px;
+    }
+}
+
+.hero-video-frame {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: transparent;
+    backdrop-filter: blur(2px);
+    padding: 10px;
+    border: 18px solid rgba(179, 158, 181, 0.9);
+    /* Powdered Mauve Translucent */
+    box-shadow:
+        0 40px 100px rgba(170, 152, 169, 0.15),
+        inset 0 0 30px rgba(170, 152, 169, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+}
+
+.hero-video-content {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    background: transparent;
+    transition: all 0.5s ease;
+}
+
+.dark-mode .hero-video-content:not(.no-invert) {
+    background: #111;
+    filter: invert(0.9) hue-rotate(180deg);
+    /* High-end sketch inversion */
+}
+
+.dark-mode .hero-video-frame {
+    background: rgba(255, 255, 255, 0.02);
+    box-shadow:
+        0 40px 100px rgba(0, 0, 0, 0.4),
+        inset 0 0 30px rgba(255, 255, 255, 0.05);
+}
+
+.hero-video-label {
+    position: absolute;
+    bottom: 0px;
+    left: 50%;
+    transform: translateX(-50%) translateY(50%);
+    background: var(--text-color);
+    color: var(--bg-color);
+    padding: 0.7rem 3rem;
+    border-radius: 100px;
+    font-family: var(--font-inter);
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    z-index: 100;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    white-space: nowrap;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+}
+
+.dark-mode .hero-video-label {
+    background: white;
+    color: #0c0c0c;
+    box-shadow: 0 10px 40px rgba(179, 158, 181, 0.3);
+}
+
+@media (max-width: 768px) {
+    .hero-video-container {
+        width: 320px;
+        height: 320px;
+    }
+}
+
+/* Floating Tap Bubble */
+.hero-tap-bubble {
+    position: absolute;
+    top: 15%;
+    right: -20px;
+    background: var(--lavender-4);
+    color: white;
+    padding: 0.8rem 1.4rem;
+    border-radius: 30px 30px 5px 30px;
+    font-family: var(--font-inter);
+    font-size: 0.85rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    z-index: 110;
+    pointer-events: none;
+    animation: bubble-float 4s infinite ease-in-out;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.hero-tap-bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    right: 20px;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-top: 10px solid var(--lavender-4);
+}
+
+@keyframes bubble-float {
+
+    0%,
+    100% {
+        transform: translateY(0) rotate(-2deg) scale(1);
+    }
+
+    50% {
+        transform: translateY(-15px) rotate(2deg) scale(1.05);
+    }
+}
+
+.dark-mode .hero-tap-bubble {
+    background: #ffffff;
+    color: #1a1a1a;
+    box-shadow: 0 15px 40px rgba(179, 158, 181, 0.4);
+}
+
+.dark-mode .hero-tap-bubble::after {
+    border-top-color: #ffffff;
+}
+
+/* Pulsating Glow - Massive Visibility Boost */
+.hero-pulse-glow {
+    position: absolute;
+    width: 140%;
+    height: 140%;
+    background: radial-gradient(circle, rgba(179, 158, 181, 0.4) 0%, rgba(179, 158, 181, 0.15) 40%, transparent 75%);
+    border-radius: 50%;
+    z-index: -1;
+    pointer-events: none;
+    animation: hero-glow-pulse 6s infinite ease-in-out;
+    filter: blur(15px);
+}
+
+.dark-mode .hero-pulse-glow {
+    background: radial-gradient(circle, rgba(169,138,103, 0.3) 0%, rgba(169,138,103, 0.1) 40%, transparent 70%);
+    filter: blur(40px);
+}
+
+@keyframes hero-glow-pulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 0.5;
+    }
+
+    50% {
+        transform: scale(1.1);
+        opacity: 1;
+    }
+}
+
+/* Personal Hero Banner Styling */
+.personal-hero-card {
+    background: transparent !important;
+    backdrop-filter: none !important;
+    border: none !important;
+    border-radius: 40px;
+    padding: 4rem;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 2rem;
+    isolation: isolate;
+    /* External shadows to define the space without solid backgrounds */
+    box-shadow:
+        0 40px 120px rgba(179, 158, 181, 0.08),
+        0 0 60px rgba(179, 158, 181, 0.05);
+}
+
+.personal-hero-card::before,
+.personal-hero-card::after {
+    content: '';
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    filter: blur(150px);
+    z-index: -1;
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+.personal-hero-card::before {
+    background: var(--lavender-4);
+    top: -50px;
+    left: -50px;
+}
+
+.personal-hero-card::after {
+    background: var(--lavender-2);
+    bottom: -50px;
+    right: -50px;
+}
+
+.dark-mode .personal-hero-card {
+    background: rgba(255, 255, 255, 0.01);
+    border-color: rgba(169,138,103, 0.1);
+    box-shadow:
+        inset 0 0 60px rgba(169,138,103, 0.05),
+        0 40px 100px rgba(0, 0, 0, 0.3);
+}
+
+@media (max-width: 768px) {
+    .personal-hero-card {
+        padding: 2.5rem 1.5rem;
+        border-radius: 30px;
+        margin: 0 1rem 2rem;
+    }
+}

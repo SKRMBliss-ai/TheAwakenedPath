@@ -38,12 +38,12 @@ interface Msg {
 
 const GREETING: Msg = {
   role: 'assistant',
-  text: 'Hello — I can help you find the right course, explain how the kids challenge works, or pass you to the team. What brings you here today?',
+  text: 'Hello — I can help you find the right course, tell you about the Kids Mind Gym, or pass you to the team. What brings you here today?',
 };
 
 const QUICK_REPLIES = [
   { label: 'Which course is right for me?', send: 'Which course is right for me?' },
-  { label: 'Tell me about the kids challenge', send: 'Tell me about the 3-day kids challenge for children.' },
+  { label: 'Tell me about the Kids Mind Gym', send: 'Tell me about the Kids Mind Gym membership for children.' },
   { label: 'What does it cost?', send: 'How does the pricing work?' },
   { label: 'I already bought — where is my access?', send: 'I have already purchased. Where do I find my access?' },
 ];
@@ -128,7 +128,7 @@ export default function SiteChatWidget({ hideLauncher, open, onOpenChange }: Sit
   const inkSub = palette.INK2;
   const surface = isDark ? 'rgba(20,15,26,0.97)' : 'rgba(255,255,255,0.98)';
   const borderC = palette.BORDER;
-  const linkColor = isDark ? '#FFDF9E' : '#5B3A82';
+  const linkColor = isDark ? '#FFDF9E' : '#3F5C63';
 
   // Pin to the newest message whenever the thread grows.
   useEffect(() => {
@@ -191,7 +191,7 @@ export default function SiteChatWidget({ hideLauncher, open, onOpenChange }: Sit
             position: 'fixed', right: 24, bottom: launcherBottom, zIndex: 129,
             display: 'flex', alignItems: 'center',
             padding: 7, borderRadius: 999, border: 'none', cursor: 'pointer',
-            background: 'linear-gradient(135deg, #4A3260 0%, #2A1E40 100%)',
+            background: 'linear-gradient(135deg, #50727A 0%, #24393E 100%)',
             color: '#FFF6E4',
             fontFamily: SANS, fontSize: 13.5, fontWeight: 700,
             boxShadow: '0 12px 34px -8px rgba(42,30,64,0.7)',
@@ -212,7 +212,7 @@ export default function SiteChatWidget({ hideLauncher, open, onOpenChange }: Sit
             <span aria-hidden="true" style={{
               position: 'absolute', right: -1, bottom: -1,
               width: 11, height: 11, borderRadius: '50%',
-              background: '#4ADE80', border: '2px solid #2A1E40',
+              background: '#4ADE80', border: '2px solid #24393E',
             }} />
           </span>
           <span className="si-chat-fab-label">Talk to me</span>
@@ -241,7 +241,7 @@ export default function SiteChatWidget({ hideLauncher, open, onOpenChange }: Sit
           <div style={{
             display: 'flex', alignItems: 'center', gap: 12,
             padding: '14px 16px',
-            background: 'linear-gradient(135deg, #4A3260 0%, #2A1E40 100%)',
+            background: 'linear-gradient(135deg, #50727A 0%, #24393E 100%)',
             flexShrink: 0,
           }}>
             <button
@@ -297,7 +297,7 @@ export default function SiteChatWidget({ hideLauncher, open, onOpenChange }: Sit
                   borderRadius: m.role === 'user' ? '18px 18px 4px 18px' : '18px 18px 18px 4px',
                   background: m.role === 'user'
                     ? palette.PURPLE_STRONG
-                    : (isDark ? 'rgba(255,255,255,0.07)' : 'rgba(74,50,96,0.06)'),
+                    : (isDark ? 'rgba(255,255,255,0.07)' : 'rgba(80,114,122,0.06)'),
                   color: m.role === 'user' ? palette.ON_ACCENT : ink,
                   border: m.role === 'user' ? 'none' : `1px solid ${borderC}`,
                   fontFamily: SANS, fontSize: 14, lineHeight: 1.6,
@@ -314,7 +314,7 @@ export default function SiteChatWidget({ hideLauncher, open, onOpenChange }: Sit
                 style={{
                   alignSelf: 'flex-start', display: 'flex', gap: 5,
                   padding: '13px 16px', borderRadius: '18px 18px 18px 4px',
-                  background: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(74,50,96,0.06)',
+                  background: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(80,114,122,0.06)',
                   border: `1px solid ${borderC}`,
                 }}
               >
@@ -341,7 +341,7 @@ export default function SiteChatWidget({ hideLauncher, open, onOpenChange }: Sit
                       color: ink, fontFamily: SANS, fontSize: 12.5, fontWeight: 600,
                       textAlign: 'right', transition: 'background .2s ease',
                     }}
-                    onMouseEnter={(e) => { e.currentTarget.style.background = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(74,50,96,0.05)'; }}
+                    onMouseEnter={(e) => { e.currentTarget.style.background = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(80,114,122,0.05)'; }}
                     onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
                   >
                     {q.label}
@@ -382,7 +382,7 @@ export default function SiteChatWidget({ hideLauncher, open, onOpenChange }: Sit
               style={{
                 flex: 1, minWidth: 0,
                 padding: '12px 16px', borderRadius: 999,
-                background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(74,50,96,0.05)',
+                background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(80,114,122,0.05)',
                 border: `1px solid ${borderC}`,
                 color: ink, fontFamily: SANS, fontSize: 14, outline: 'none',
               }}
@@ -395,7 +395,7 @@ export default function SiteChatWidget({ hideLauncher, open, onOpenChange }: Sit
                 width: 42, height: 42, borderRadius: '50%', border: 'none', flexShrink: 0,
                 display: 'grid', placeItems: 'center',
                 cursor: input.trim() && !isSending ? 'pointer' : 'default',
-                background: input.trim() && !isSending ? palette.PURPLE_STRONG : (isDark ? 'rgba(255,255,255,0.08)' : 'rgba(74,50,96,0.1)'),
+                background: input.trim() && !isSending ? palette.PURPLE_STRONG : (isDark ? 'rgba(255,255,255,0.08)' : 'rgba(80,114,122,0.1)'),
                 color: input.trim() && !isSending ? palette.ON_ACCENT : inkSub,
                 transition: 'background .2s ease',
               }}

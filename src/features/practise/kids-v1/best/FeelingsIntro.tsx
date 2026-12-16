@@ -178,7 +178,7 @@ export function FeelingsIntro({
       <motion.video
         ref={videoRef}
         poster="/scenes/feelings-intro-poster.webp"
-        className="absolute inset-0 h-full w-full object-contain"
+        className="absolute inset-0 h-full w-full object-contain max-sm:portrait:[mask-image:linear-gradient(transparent_37%,#000_44%,#000_56%,transparent_63%)]"
         playsInline
         animate={{ opacity: settled ? 0 : 1 }}
         transition={{ duration: 1.1, ease: 'easeInOut' }}

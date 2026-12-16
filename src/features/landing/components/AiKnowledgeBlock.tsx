@@ -171,7 +171,7 @@ export default function AiKnowledgeBlock({ palette }: Props) {
                 gap: 6,
                 padding: '8px 16px',
                 borderRadius: 999,
-                background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(74,50,96,0.08)',
+                background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(80,114,122,0.08)',
                 color: ink,
                 fontSize: 12.5,
                 fontFamily: SANS,
@@ -190,7 +190,7 @@ export default function AiKnowledgeBlock({ palette }: Props) {
                 gap: 6,
                 padding: '8px 16px',
                 borderRadius: 999,
-                background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(74,50,96,0.08)',
+                background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(80,114,122,0.08)',
                 color: ink,
                 fontSize: 12.5,
                 fontFamily: SANS,
@@ -198,7 +198,7 @@ export default function AiKnowledgeBlock({ palette }: Props) {
                 textDecoration: 'none',
               }}
             >
-              <span>Kids Live Challenge</span>
+              <span>Kids Mind Gym</span>
               <ArrowRight size={13} color={gold} />
             </a>
             <a
@@ -209,7 +209,7 @@ export default function AiKnowledgeBlock({ palette }: Props) {
                 gap: 6,
                 padding: '8px 16px',
                 borderRadius: 999,
-                background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(74,50,96,0.08)',
+                background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(80,114,122,0.08)',
                 color: ink,
                 fontSize: 12.5,
                 fontFamily: SANS,
@@ -228,7 +228,7 @@ export default function AiKnowledgeBlock({ palette }: Props) {
                 gap: 6,
                 padding: '8px 16px',
                 borderRadius: 999,
-                background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(74,50,96,0.08)',
+                background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(80,114,122,0.08)',
                 color: ink,
                 fontSize: 12.5,
                 fontFamily: SANS,
@@ -247,7 +247,7 @@ export default function AiKnowledgeBlock({ palette }: Props) {
                 gap: 6,
                 padding: '8px 16px',
                 borderRadius: 999,
-                background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(74,50,96,0.08)',
+                background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(80,114,122,0.08)',
                 color: ink,
                 fontSize: 12.5,
                 fontFamily: SANS,

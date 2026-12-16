@@ -64,10 +64,10 @@ export default function GlobalKnowledgeDock({ hideLauncher, open, onOpenChange }
       <button
         onClick={() => setIsOpen(true)}
         aria-label="Open Knowledge Dock & Search (Ctrl+K)"
-        className="si-floating-dock si-fab-pulse group fixed bottom-[80px] lg:bottom-6 left-4 lg:left-[296px] z-[90] flex items-center gap-0 p-3 hover:gap-2.5 hover:px-4 rounded-full text-[#FFDF9E] shadow-[0_8px_24px_rgba(0,0,0,0.35)] cursor-pointer font-sans text-xs font-bold backdrop-blur-xl transition-all duration-300 hover:scale-105"
+        className="si-floating-dock si-fab-pulse group fixed bottom-[80px] lg:bottom-6 left-4 lg:left-[296px] z-[90] hidden md:flex items-center gap-0 p-3 hover:gap-2.5 hover:px-4 rounded-full text-[#FFDF9E] shadow-[0_8px_24px_rgba(0,0,0,0.35)] cursor-pointer font-sans text-xs font-bold backdrop-blur-xl transition-all duration-300 hover:scale-105"
         style={{
-          background: 'linear-gradient(135deg, #3A234E 0%, #1E122A 100%)',
-          border: '1.5px solid #4A3260',
+          background: 'linear-gradient(135deg, #2F474D 0%, #1E122A 100%)',
+          border: '1.5px solid #50727A',
         }}
         title="Knowledge Hub & Search (⌘K)"
       >
@@ -141,7 +141,7 @@ export default function GlobalKnowledgeDock({ hideLauncher, open, onOpenChange }
                   width: '100%',
                   padding: '12px 14px 12px 42px',
                   borderRadius: 14,
-                  background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(74,50,96,0.05)',
+                  background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(80,114,122,0.05)',
                   border: `1px solid ${borderC}`,
                   color: ink,
                   fontSize: 14,
@@ -161,7 +161,7 @@ export default function GlobalKnowledgeDock({ hideLauncher, open, onOpenChange }
                     padding: '6px 14px',
                     borderRadius: 999,
                     border: 'none',
-                    background: activeTab === tab ? (isDark ? 'rgba(255,255,255,0.12)' : 'rgba(74,50,96,0.1)') : 'transparent',
+                    background: activeTab === tab ? (isDark ? 'rgba(255,255,255,0.12)' : 'rgba(80,114,122,0.1)') : 'transparent',
                     color: activeTab === tab ? ink : inkSub,
                     fontSize: 12.5,
                     fontWeight: 700,
@@ -240,19 +240,19 @@ export default function GlobalKnowledgeDock({ hideLauncher, open, onOpenChange }
                     <span style={{ fontSize: 11, fontWeight: 800, color: gold, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 4 }}>
                       Popular Knowledge Hub Jumps
                     </span>
-                    <a href="/knowledge" onClick={() => setIsOpen(false)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', borderRadius: 14, background: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(74,50,96,0.05)', color: ink, textDecoration: 'none', fontSize: 13.5, fontWeight: 700 }}>
+                    <a href="/knowledge" onClick={() => setIsOpen(false)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', borderRadius: 14, background: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(80,114,122,0.05)', color: ink, textDecoration: 'none', fontSize: 13.5, fontWeight: 700 }}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><BookOpen size={16} color={gold} /> Master Knowledge Directory</span>
                       <ArrowRight size={14} color={gold} />
                     </a>
-                    <a href="/mindgym" onClick={() => setIsOpen(false)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', borderRadius: 14, background: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(74,50,96,0.05)', color: ink, textDecoration: 'none', fontSize: 13.5, fontWeight: 700 }}>
+                    <a href="/mindgym" onClick={() => setIsOpen(false)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', borderRadius: 14, background: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(80,114,122,0.05)', color: ink, textDecoration: 'none', fontSize: 13.5, fontWeight: 700 }}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Sparkles size={16} color={gold} /> MindGym Daily App</span>
                       <ArrowRight size={14} color={gold} />
                     </a>
-                    <a href="/feelingsandemotioncourse" onClick={() => setIsOpen(false)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', borderRadius: 14, background: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(74,50,96,0.05)', color: ink, textDecoration: 'none', fontSize: 13.5, fontWeight: 700 }}>
+                    <a href="/feelingsandemotioncourse" onClick={() => setIsOpen(false)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', borderRadius: 14, background: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(80,114,122,0.05)', color: ink, textDecoration: 'none', fontSize: 13.5, fontWeight: 700 }}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Play size={16} color={gold} /> Feelings &amp; Emotion 7-Ep Course</span>
                       <ArrowRight size={14} color={gold} />
                     </a>
-                    <a href="/knowyouremotionalhealth" onClick={() => setIsOpen(false)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', borderRadius: 14, background: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(74,50,96,0.05)', color: ink, textDecoration: 'none', fontSize: 13.5, fontWeight: 700 }}>
+                    <a href="/knowyouremotionalhealth" onClick={() => setIsOpen(false)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', borderRadius: 14, background: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(80,114,122,0.05)', color: ink, textDecoration: 'none', fontSize: 13.5, fontWeight: 700 }}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Heart size={16} color={gold} /> 2-Min Emotional Health Quiz</span>
                       <ArrowRight size={14} color={gold} />
                     </a>

@@ -8,6 +8,7 @@ import { useCourseTracking } from '../../hooks/useCourseTracking';
 import { useRazorpay } from '../../hooks/useRazorpay';
 import { VoiceService } from '../../services/voiceService';
 import { usePageSeo } from '../../lib/seo';
+import SneakPeekVideo, { PART7 } from './SneakPeekVideo';
 
 // Charge currency for in-app checkout — a subset matching the backend's
 // COURSE_PRICES_BY_CURRENCY. Anything else bills in USD (backend also falls
@@ -191,7 +192,7 @@ export const LESSONS: Lesson[] = [
     kicker: 'Episode 5 · Part 1 — See Your Masks',
     title: 'Why We Keep Trying to Prove Ourselves (Part 1)',
     desc: "The drive to achieve, people-please, and prove ourselves — and the quiet, bottomless ache that success can't fill.",
-    videoId: null,
+    videoId: '_QFmv60Cyag',
     week: 0,
   },
   {
@@ -200,8 +201,18 @@ export const LESSONS: Lesson[] = [
     kicker: 'Episode 5 · Part 2 — See Your Masks',
     title: 'The Mask of Achievement & Approval (Part 2)',
     desc: 'Understanding why we construct ego masks to seek approval and how to stop performing for validation.',
-    videoId: null,
+    videoId: 'F425SnGwges',
     week: 0,
+  },
+  {
+    id: 'ep5-inquiry',
+    badge: '5·?',
+    kicker: 'Episode 5 · Self-Inquiry — See Your Masks',
+    title: 'Are You Wearing a Mask? Take This 3-Minute Self-Inquiry',
+    desc: 'A short self-inquiry to notice the mask you may be wearing.',
+    videoId: 'YOhxNo9dL9E',
+    week: 0,
+    free: true,
   },
   {
     id: 'ep5-part3',
@@ -216,9 +227,9 @@ export const LESSONS: Lesson[] = [
     id: 'ep5-meditation',
     badge: '5·M',
     kicker: 'Episode 5 · Guided Meditation',
-    title: 'Seeing Through Your Masks (Guided Meditation)',
-    desc: 'A deep guided meditation on releasing ego masks, softening performance pressure, and resting in authentic presence.',
-    videoId: null,
+    title: 'Turning Towards What We Feel (Guided Meditation)',
+    desc: 'A 19-minute deep guided meditation to settle into presence, release the heavy backpack of daily worries, busy life and family grief, and hand your burdens over to Divine Love.',
+    videoId: 'hCt_k01Q8Wo',
     week: 0,
   },
   {
@@ -227,7 +238,7 @@ export const LESSONS: Lesson[] = [
     kicker: 'Episode 6 — See Yourself Clearly',
     title: 'The Emotions We See in Others — And in Ourselves',
     desc: "How we project, judge, and react to emotions in others that are actually the parts of us we can't accept or feel.",
-    videoId: 'j3xiMiqnrf4',
+    videoId: PART7.videoId,
     week: 0,
   },
   {
@@ -236,7 +247,17 @@ export const LESSONS: Lesson[] = [
     kicker: 'Episode 7 — Let Go',
     title: 'How It Gets Better — And Why Letting It Go Is The Key',
     desc: 'Why feeling it all the way through brings true healing — and how letting go is the doorway to freedom and lasting peace.',
-    videoId: 'nbyToUpT1_8',
+    videoId: null,
+    week: 0,
+  },
+  {
+    // Unlisted on YouTube, so it stays paid: no `free` flag.
+    id: 'bonus-hurt-angry',
+    badge: '★',
+    kicker: 'Bonus Video',
+    title: 'What to Do When You Feel Hurt or Angry: 4 Simple Steps',
+    desc: 'Why a small sentence can feel so big, the signals in your body, thoughts and behaviour, and four steps to practise: pause, name, allow, choose.',
+    videoId: '5-7L-f_hBB0',
     week: 0,
   },
 ];
@@ -359,7 +380,7 @@ const MODULE_GROUPS: { id: string; kicker: string; title: string; lessonIds: str
     id: 'ep5',
     kicker: 'Episode 5',
     title: 'Episode 5 — See Your Masks',
-    lessonIds: ['ep5-part1', 'ep5-part2', 'ep5-part3', 'ep5-meditation'],
+    lessonIds: ['ep5-part1', 'ep5-part2', 'ep5-inquiry', 'ep5-part3', 'ep5-meditation'],
   },
   {
     id: 'ep6',
@@ -372,6 +393,12 @@ const MODULE_GROUPS: { id: string; kicker: string; title: string; lessonIds: str
     kicker: 'Episode 7',
     title: 'Episode 7 — Let Go',
     lessonIds: ['ep7'],
+  },
+  {
+    id: 'bonus',
+    kicker: 'Bonus',
+    title: 'Bonus Video',
+    lessonIds: ['bonus-hurt-angry'],
   },
 ];
 
@@ -392,7 +419,7 @@ export function EmotionFeelingsCourseView({ owns = false, adminPreview = false, 
       description: 'A 7-episode guided video journey for emotional intelligence and mindfulness.',
       provider: {
         '@type': 'Organization',
-        name: 'Soulful Intelligence Studio',
+        name: 'Soulful Mind Studio',
         sameAs: 'https://www.skrmblissai.in',
       },
     },
@@ -558,7 +585,23 @@ export function EmotionFeelingsCourseView({ owns = false, adminPreview = false, 
         </motion.div>
       </AnimatePresence>
 
-
+      {/* Non-buyers: Part 7 is public on YouTube as the sneak peek; the Episode 6 lesson row stays paid. */}
+      {!owns && (
+        <div className="mt-8 rounded-3xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 sm:p-5">
+          <p className="text-[11px] font-black uppercase tracking-[0.2em] mb-3" style={{ color: GOLD }}>
+            Sneak peek: Episode 6
+          </p>
+          <SneakPeekVideo />
+          <button
+            onClick={handleUnlock}
+            disabled={isProcessing}
+            className="mt-4 px-6 py-3 rounded-full font-bold text-black text-sm active:scale-95 transition-transform disabled:opacity-60"
+            style={{ background: GOLD }}
+          >
+            {isProcessing ? 'Opening secure payment…' : 'Unlock full course →'}
+          </button>
+        </div>
+      )}
 
       {/* ── Lesson list ── */}
       <div className="mt-8 space-y-4">
@@ -613,7 +656,7 @@ export function EmotionFeelingsCourseView({ owns = false, adminPreview = false, 
                   <p className="text-[13px] sm:text-sm font-bold text-[var(--text-primary)] truncate">{l.title}</p>
                   <p className="text-[11px] sm:text-xs text-[var(--text-muted)] truncate">
                     {soon
-                      ? `Unlocks in week ${l.week}`
+                      ? 'Coming soon'
                       : paywall
                       ? 'Paid — tap to unlock'
                       : scheduled

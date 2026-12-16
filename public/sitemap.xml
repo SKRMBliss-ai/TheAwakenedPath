@@ -9,12 +9,12 @@
     <priority>1.0</priority>
     <image:image>
       <image:loc>https://www.skrmblissai.in/si-logo-light.webp</image:loc>
-      <image:title>Soulful Intelligence Studio - Where Soul Meets Intelligence</image:title>
+      <image:title>Soulful Mind Studio - Where Soul Meets Intelligence</image:title>
     </image:image>
   </url>
   <url>
     <loc>https://www.skrmblissai.in/feelingsandemotioncourse</loc>
-    <lastmod>2026-07-28</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.95</priority>
     <video:video>
@@ -31,9 +31,55 @@
     <priority>0.90</priority>
     <image:image>
       <image:loc>https://firebasestorage.googleapis.com/v0/b/awakened-path-2026.firebasestorage.app/o/Marketting%2Fposter.png?alt=media</image:loc>
-      <image:title>Tiny Kids Transformations - 3-Day Live Kids Challenge</image:title>
+      <image:title>Kids Mind Gym - feelings, stories and games for kids, with a live Zoom class</image:title>
     </image:image>
   </url>
+  <url><loc>https://www.skrmblissai.in/pricing</loc><lastmod>2026-11-17</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
+  <url>
+    <loc>https://www.skrmblissai.in/mantras</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url><loc>https://www.skrmblissai.in/meditation-music/lifetime-pass</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.skrmblissai.in/meditation-music</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/lifetime-pass</loc><lastmod>2026-11-17</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/karagre-vasate-lakshmi</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/om-gan-ganapataye-namah</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/mahalakshmi-mantra</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/kubera-mantra</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/kubera-ashtalakshmi-mantra</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/dhanvantari-mantra</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/om-suryaya-namah</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/surya-arghya-mantra</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/om-adityaya-namah</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/tulsi-mantra</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/saraswati-mantra</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/shiva-mantra</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/uma-maheshwara-mantra</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/maha-sudarshana-mantra</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/ganesha-aarti</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/tulsi-aarti</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/shailaputri-mantra</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/navratri-day2-brahmacharini</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/navratri-day5-skandamata</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/navratri-day6-katyayani</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/navratri-day7-kalaratri</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/navratri-day8-mahagauri</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/navratri-day9-siddhidatri</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/durga-yam-devi-sarvabhuteshu</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/durga-sarvamangala-mangalye</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/lokah-samastah-sukhino</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/jai-ram-shiv-ram-guru-ram</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/mahalakshmi-mantra-v2</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/uma-maheshwara-mantra-v2</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/kubera-mantra-female</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/om-suryaya-namah-short</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/jai-ram-shiv-ram-guru-ram-v2</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/durga-mangalamayi-maa</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/tulsi-mantra-singing</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/sharad-purnima-mantra</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://www.skrmblissai.in/mantras/kubera-ashtalakshmi-mantra-v2</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
   <url>
     <loc>https://www.skrmblissai.in/kids-adventure</loc>
     <lastmod>2026-09-10</lastmod>
@@ -53,8 +99,14 @@
     <priority>0.80</priority>
   </url>
   <url>
+    <loc>https://www.skrmblissai.in/meditation-course</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+  </url>
+  <url>
     <loc>https://www.skrmblissai.in/aboutmindgym</loc>
-    <lastmod>2026-07-28</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.70</priority>
   </url>
@@ -66,7 +118,7 @@
   </url>
   <url>
     <loc>https://www.skrmblissai.in/policies</loc>
-    <lastmod>2026-07-28</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.40</priority>
   </url>
@@ -178,4 +230,81 @@
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
+  <url>
+    <loc>https://www.skrmblissai.in/breathwork</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url><loc>https://www.skrmblissai.in/about-us</loc><lastmod>2026-12-06</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url>
+    <loc>https://www.skrmblissai.in/guides/breaking-overthinking-anxiety-cycle</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <!-- guided-meditation:start -->
+  <url>
+    <loc>https://www.skrmblissai.in/guided-meditation</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.skrmblissai.in/guided-meditation/evening-prayer-before-sleep</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.skrmblissai.in/guided-meditation/morning-prayer-to-start-your-day</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.skrmblissai.in/guided-meditation/prayer-for-guidance-and-inner-strength</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <!-- guided-meditation:end -->
+  <!-- blog:start -->
+  <url>
+    <loc>https://www.skrmblissai.in/blog</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skrmblissai.in/blog/mind</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skrmblissai.in/blog/mantras</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skrmblissai.in/blog/meditation</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skrmblissai.in/blog/meditation/christmas-meditation-music-celestial-chimes-warm-piano-1-hou-2026-12-15</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skrmblissai.in/blog/mind/breathing-practices-you-can-try-count-by-count-2026-12-14</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skrmblissai.in/blog/mind/prayer-for-higher-consciousness-self-realization-guided-pray-2026-12-14</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skrmblissai.in/blog/mantras/jai-ram-shiv-ram-guru-ram-jai-ram-2-hours-ram-mantra-to-quie-2026-12-14</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skrmblissai.in/blog/meditation/deep-sleep-music-8-hours-432hz-bansuri-flute-tanpura-2026-12-14</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <!-- blog:end -->
 </urlset>

@@ -25,7 +25,7 @@ export function PresenceBreath({ size = 220, showCaption = true, forceMode }: Pr
 
   // teal-smoke as an "r,g,b" string so we can vary alpha inline
   const teal = isDark ? '180,205,205' : '62,111,109';
-  const accent = isDark ? '#CFC2CD' : '#8C7B8A';
+  const accent = isDark ? '#9DC3CA' : '#50727A';
 
   const breathe = reduce
     ? undefined
@@ -82,7 +82,7 @@ export function PresenceBreath({ size = 220, showCaption = true, forceMode }: Pr
         {/* Still center point — anchors the calm, with a soft glow */}
         <div style={{
           width: 8, height: 8, borderRadius: '50%', position: 'relative', zIndex: 2,
-          background: isDark ? '#eafffb' : '#695E68',
+          background: isDark ? '#eafffb' : '#46656D',
           boxShadow: `0 0 14px 2px rgba(${teal},${isDark ? 0.75 : 0.5})`,
         }} />
       </div>

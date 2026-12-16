@@ -12,6 +12,7 @@ import { Heart, Calendar, Clock, MapPin, Sparkles } from 'lucide-react';
 import { usePageSeo } from '../../lib/seo';
 import { useSiteTheme, type Palette } from '../../lib/siteTheme';
 import { SiteHeader, SiteFooter } from '../../components/site/SiteChrome';
+import { siteNav } from '../../components/site/siteNav';
 import KidsBackdrop from '../../components/site/KidsBackdrop';
 import FeaturedCourse from './components/FeaturedCourse';
 import {
@@ -181,7 +182,7 @@ export default function KidsChallenge() {
         teaches: ['Emotional awareness for children', 'Self-regulation', 'Kindness and thoughtful choices'],
         provider: {
           '@type': 'Organization',
-          name: 'Soulful Intelligence Studio',
+          name: 'Soulful Mind Studio',
           url: 'https://www.skrmblissai.in',
         },
         hasCourseInstance: {
@@ -240,38 +241,7 @@ export default function KidsChallenge() {
       <SiteHeader
         palette={palette}
         onToggleTheme={toggleTheme}
-        links={[
-          { label: 'Home', href: '/' },
-          { label: 'The 3 days', href: '#days' },
-          { label: 'Who it is for', href: '#who', secondary: true },
-          { label: 'Questions', href: '#faq', secondary: true },
-          {
-            label: 'Courses',
-            subItems: [
-              {
-                label: 'Feelings & Emotions',
-                sub: '7-Episode Guided Course',
-                href: '/feelingsandemotioncourse',
-              },
-              {
-                label: 'Power of Now',
-                sub: 'Coming Soon',
-                href: '#',
-              },
-              {
-                label: 'Wisdom Untethered',
-                sub: 'Coming Soon',
-                href: '#',
-              },
-              {
-                label: 'For Kids',
-                sub: 'Let’s Be Our Best Every Day! (3-Day Challenge)',
-                badge: 'NEW',
-                href: '/tiny-kids-transformations',
-              },
-            ],
-          },
-        ]}
+        links={siteNav()}
         cta={{ label: "Reserve my child's place →", href: KIDS_REGISTER_PATH, onClick: () => trackKids('KIDS_HEADER_CTA') }}
       />
 
@@ -826,6 +796,32 @@ export default function KidsChallenge() {
             </ul>
           </div>
         </div>
+
+        {/* The challenge is also part of the yearly Mind Gym for Kids
+            membership. The free, donation-based registration above is
+            unchanged; this only tells members-to-be the other way in. */}
+        <a
+          href="/mindgymforkids"
+          onClick={() => trackKids('KIDS_MEMBERSHIP_CTA')}
+          style={{
+            maxWidth: 1060, margin: '22px auto 0', display: 'flex', flexWrap: 'wrap', gap: 14,
+            alignItems: 'center', justifyContent: 'space-between',
+            padding: '18px 22px', borderRadius: 20, textDecoration: 'none',
+            background: isDark ? 'rgba(0,0,0,0.22)' : 'rgba(255,255,255,0.7)',
+            border: `1px solid ${border}`,
+          }}
+        >
+          <span style={{ fontFamily: SANS, fontSize: 14.5, lineHeight: 1.6, color: palette.INK, flex: '1 1 320px' }}>
+            <strong>Included with the yearly Mind Gym for Kids membership.</strong>{' '}
+            Members get a place in this challenge, the full kids app, and personal guidance from Sim.
+          </span>
+          <span style={{
+            fontFamily: SANS, fontSize: 13.5, fontWeight: 800, color: palette.ON_ACCENT,
+            background: palette.PURPLE_STRONG, padding: '10px 18px', borderRadius: 999, whiteSpace: 'nowrap',
+          }}>
+            See the membership →
+          </span>
+        </a>
       </section>
 
       <div style={{ padding: '0 24px', position: 'relative', zIndex: 2 }}><div className="si-divider" /></div>
@@ -847,7 +843,7 @@ export default function KidsChallenge() {
               style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 22%', display: 'block' }}
               onError={(e) => {
                 (e.currentTarget.parentElement as HTMLElement).style.background =
-                  'linear-gradient(135deg, #2A1E40 0%, #4A2860 50%, #C4913A 150%)';
+                  'linear-gradient(135deg, #24393E 0%, #50727A 50%, #C4913A 150%)';
                 e.currentTarget.style.display = 'none';
               }}
             />

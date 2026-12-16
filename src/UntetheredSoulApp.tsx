@@ -1,7 +1,6 @@
-import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
-import { Flame, Sparkles, Sun, Moon, BookOpen, User, BarChart2, ArrowLeft, Clock, Menu, X, Lock, Headphones, LogOut, LogIn, Mail, Youtube, Eye, CheckSquare, Wind, ChevronLeft, ChevronRight, Download, Home, Trophy, Users, CalendarDays, GraduationCap } from 'lucide-react';
+import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
+import { Flame, Sparkles, Sun, Moon, BookOpen, User, BarChart2, ArrowLeft, Clock, Menu, X, Lock, Headphones, LogOut, LogIn, Mail, Youtube, Eye, CheckSquare, Wind, ChevronLeft, ChevronRight, Download, Trophy, Users, CalendarDays, GraduationCap } from 'lucide-react';
 import { usePageSeo } from './lib/seo';
-import { MeditationHomeCard } from './features/meditation/MeditationHomeCard';
 import { db } from './firebase';
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { cn } from './lib/utils';
@@ -26,6 +25,7 @@ import { TokenToast } from './components/ui/TokenToast';
 import { isAdminEmail, shouldBlockAnalytics, canViewEngagementReport } from './config/admin';
 import { usePresenceHeartbeat, usePresentMembers } from './features/community/usePresence';
 import { useCourseTracking } from './hooks/useCourseTracking';
+import { MeditationCourseCard } from './features/courses/MeditationCourseCard';
 import { useWeeklyAssignment } from './hooks/useWeeklyAssignment';
 import { InfoTooltip } from './components/ui/InfoTooltip';
 import { VoiceGuidance } from './components/ui/VoiceGuidance';
@@ -36,7 +36,6 @@ import { PhonePromptModal } from './components/domain/PhonePromptModal';
 import SacredWelcomeModal from './components/ui/SacredWelcomeModal';
 import { LeaveMindGymModal } from './components/ui/LeaveMindGymModal';
 import { PresenceBreath } from './components/ui/PresenceBreath';
-import { FirstRunWelcome } from './components/ui/FirstRunWelcome';
 import { DashboardGrid } from './features/practices/DashboardGrid';
 import PriceSlider from './components/ui/PriceSlider';
 import { useActivityTracker } from './hooks/useActivityTracker';
@@ -48,20 +47,34 @@ import { AuraDot } from './features/journal/components/VibrationAura';
 // split into separate chunks and fetched only when their tab is opened. This
 // keeps the initial mobile payload small on slow networks.
 const MeditationFeature = lazy(() => import('./features/meditation/MeditationFeature').then(m => ({ default: m.MeditationFeature })));
+const CourseList = lazy(() => import('./features/courses/CourseList').then(m => ({ default: m.CourseList })));
+import { rememberCourse } from './features/courses/CourseList';
 const CoursesHub = lazy(() => import('./features/courses/CoursesHub').then(m => ({ default: m.CoursesHub })));
 const WisdomUntetheredCourse = lazy(() => import('./features/courses/WisdomUntetheredCourse').then(m => ({ default: m.WisdomUntetheredCourse })));
 const EmotionFeelingsCourseView = lazy(() => import('./features/courses/EmotionFeelingsCourseView').then(m => ({ default: m.EmotionFeelingsCourseView })));
+const MeditationCourse = lazy(() => import('./features/courses/MeditationCourse').then(m => ({ default: m.MeditationCourse })));
 const Journal = lazy(() => import('./features/journal/components/Journal'));
+import { BreathworkCard } from './features/breath/components/BreathworkCard';
 const BreathPractice = lazy(() => import('./features/breath/components/BreathPractice').then(m => ({ default: m.BreathPractice })));
+const BreathTimer = lazy(() => import('./features/breath/components/BreathTimer'));
 const MasterPranayamApp = lazy(() => import('./components/domain/pranayam/MasterPranayamApp').then(m => ({ default: m.MasterPranayamApp })));
 const StatsDashboard = lazy(() => import('./features/stats/StatsDashboard'));
 const SituationalPractices = lazy(() => import('./features/practices/SituationalPractices').then(m => ({ default: m.SituationalPractices })));
-const MusicHub = lazy(() => import('./features/music/MusicHub').then(m => ({ default: m.MusicHub })));
+const SacredSoundsLibrary = lazy(() => import('./features/catalog/Libraries').then(m => ({ default: m.SacredSoundsLibrary })));
+const MantraLibrary = lazy(() => import('./features/catalog/Libraries').then(m => ({ default: m.MantraLibrary })));
+const WisdomBySim = lazy(() => import('./features/wisdom/WisdomBySim').then(m => ({ default: m.WisdomBySim })));
+const GuidedBySim = lazy(() => import('./features/guided/GuidedBySim').then(m => ({ default: m.GuidedBySim })));
 const VideosHub = lazy(() => import('./features/videos/VideosHub').then(m => ({ default: m.VideosHub })));
 const EngagementReport = lazy(() => import('./features/admin/EngagementReport'));
 const MembersView = lazy(() => import('./features/community/MembersView').then(m => ({ default: m.MembersView })));
 const CalendarView = lazy(() => import('./features/community/CalendarView').then(m => ({ default: m.CalendarView })));
 const MyBestEveryDay = lazy(() => import('./features/kids/MyBestEveryDay'));
+/** The situation practice gym (also served standalone at /mindgymforadults) —
+ *  here it is the "Start here" tab, the first thing a new person meets. */
+const AdultGym = lazy(() => import('./features/practise/Adult').then(m => ({ default: m.AdultGym })));
+const DailyPractice = lazy(() => import('./features/daily/DailyPractice'));
+import { DailySoundToggle } from './features/daily/DailySoundToggle';
+import { StartHerePortal } from './features/portal/StartHerePortal';
 const MeditationPracticeRoom = lazy(() => import('./features/practise/MeditationPracticeRoom'));
 const VirtuesView = lazy(() => import('./features/practice-path/VirtuesView').then(m => ({ default: m.VirtuesView })));
 const CircleView = lazy(() => import('./features/practice-path/CircleView').then(m => ({ default: m.CircleView })));
@@ -103,18 +116,18 @@ interface Reward {
 }
 
 const themeColors: any = {
-  inhale: { text: 'INHALE', scale: 1.3, glow: '0 0 100px rgba(207,194,205, 0.4)', duration: 4 },
+  inhale: { text: 'INHALE', scale: 1.3, glow: '0 0 100px rgba(157,195,202, 0.4)', duration: 4 },
   hold: { text: 'HOLD', scale: 1.0, glow: '0 0 60px rgba(198, 95, 157, 0.3)', duration: 2 },
-  exhale: { text: 'EXHALE', scale: 0.6, glow: '0 0 40px rgba(207,194,205, 0.2)', duration: 4 },
+  exhale: { text: 'EXHALE', scale: 0.6, glow: '0 0 40px rgba(157,195,202, 0.2)', duration: 4 },
   rest: { text: 'REST', scale: 0.5, glow: 'none', duration: 2 }
 };
 
 const EMOTION_MAP: Record<string, string> = {
   ANXIETY: '#FF7043',
   SADNESS: '#5C6BC0',
-  INSECURITY: '#8C7B8A',
+  INSECURITY: '#50727A',
   ANGER: '#E53935',
-  PEACE: '#CFC2CD',
+  PEACE: '#9DC3CA',
   JOY: '#C9AE8E',
   GUILT: '#9575CD',
   SHAME: '#7986CB',
@@ -301,19 +314,18 @@ const PremiumPaywall = ({ user, checkOut, isProcessing, onSuccess }: any) => {
   // for the standalone course and for monthly/yearly Mind Gym membership.
   // Keep in sync with functions/index.js PWYW_PRODUCTS (the server re-clamps
   // regardless, but these should match what the slider promises the buyer).
-  const COURSE_MIN: Record<string, number> = { INR: 99, USD: 2, EUR: 2, GBP: 2, CAD: 3, AUD: 3, AED: 8, SGD: 3 };
-  const COURSE_SUGGESTED: Record<string, number> = { INR: 415, USD: 4.99, EUR: 4.99, GBP: 3.99, CAD: 6.99, AUD: 7.99, AED: 18, SGD: 6.99 };
+  const COURSE_SUGGESTED: Record<string, number> = { INR: 1499, USD: 19, EUR: 19, GBP: 15, CAD: 26, AUD: 29, AED: 69, SGD: 25 };
   const MEMBERSHIP_MIN: Record<string, { monthly: number; yearly: number }> = {
     INR: { monthly: 99, yearly: 999 }, USD: { monthly: 2, yearly: 12 }, EUR: { monthly: 2, yearly: 12 },
     GBP: { monthly: 2, yearly: 10 }, CAD: { monthly: 3, yearly: 16 }, AUD: { monthly: 3, yearly: 18 },
     AED: { monthly: 8, yearly: 44 }, SGD: { monthly: 3, yearly: 16 },
   };
   const MEMBERSHIP_SUGGESTED: Record<string, { monthly: number; yearly: number }> = {
-    INR: { monthly: 240, yearly: 2400 }, USD: { monthly: 3, yearly: 30 }, EUR: { monthly: 3, yearly: 30 },
+    INR: { monthly: 499, yearly: 4999 }, USD: { monthly: 6.99, yearly: 49.99 }, EUR: { monthly: 3, yearly: 30 },
     GBP: { monthly: 3, yearly: 25 }, CAD: { monthly: 4, yearly: 40 }, AUD: { monthly: 4, yearly: 45 },
     AED: { monthly: 12, yearly: 110 }, SGD: { monthly: 4, yearly: 40 },
   };
-  const [courseAmt, setCourseAmt] = useState(() => COURSE_SUGGESTED[currency] ?? COURSE_SUGGESTED.USD);
+  const courseAmt = COURSE_SUGGESTED[currency] ?? COURSE_SUGGESTED.USD;
   const [monthlyAmt, setMonthlyAmt] = useState(() => MEMBERSHIP_SUGGESTED[currency]?.monthly ?? MEMBERSHIP_SUGGESTED.USD.monthly);
   const [yearlyAmt, setYearlyAmt] = useState(() => MEMBERSHIP_SUGGESTED[currency]?.yearly ?? MEMBERSHIP_SUGGESTED.USD.yearly);
 
@@ -362,9 +374,9 @@ const PremiumPaywall = ({ user, checkOut, isProcessing, onSuccess }: any) => {
             animate={{ opacity: 1, y: 0 }}
             className="space-y-4"
           >
-            <h2 className="text-4xl md:text-6xl font-sans font-medium text-[var(--text-primary)] tracking-tight">Expand Your Journey</h2>
+            <h2 className="text-4xl md:text-6xl font-sans font-medium text-[var(--text-primary)] tracking-tight">Choose your plan</h2>
             <p className="text-[15px] md:text-[17px] font-sans font-medium text-[var(--text-secondary)] leading-relaxed">
-              Step beyond the gateway to unlock full access to the Mind Gym universe.
+              Get full access to everything in Mind Gym.
             </p>
           </motion.div>
         </div>
@@ -403,15 +415,15 @@ const PremiumPaywall = ({ user, checkOut, isProcessing, onSuccess }: any) => {
           </div>
 
           {/* Sacred Promise */}
-          <div className="flex flex-col items-center gap-6 py-10 px-8 rounded-[40px] bg-[var(--accent-primary)]/10 border border-[var(--accent-primary)]/20 text-center shadow-[0_0_50px_rgba(140,123,138,0.05)]">
+          <div className="flex flex-col items-center gap-6 py-10 px-8 rounded-[40px] bg-[var(--accent-primary)]/10 border border-[var(--accent-primary)]/20 text-center shadow-[0_0_50px_rgba(89,125,133,0.05)]">
             <div className="flex items-center justify-center gap-4 text-[var(--accent-primary)]">
               <Sparkles size={20} className="filter drop-shadow-[0_0_8px_var(--glow-primary)]" />
-              <h5 className="text-[14px] font-bold uppercase tracking-[0.4em] text-[var(--accent-primary)] drop-shadow-sm">Our Sacred Promise</h5>
+              <h5 className="text-[14px] font-bold uppercase tracking-[0.4em] text-[var(--accent-primary)] drop-shadow-sm">Our promise</h5>
             </div>
             <p className="text-[15px] text-[var(--text-primary)] font-sans font-medium leading-relaxed text-center max-w-xl">
-              "If these teachings do not resonate with your spirit, we offer a <span className="text-[var(--accent-primary)] font-bold underline underline-offset-4 decoration-1">Full 100% Refund</span> within 15 days."
+              "If the courses are not right for you, we offer a <span className="text-[var(--accent-primary)] font-bold underline underline-offset-4 decoration-1">Full 100% Refund</span> within 15 days."
             </p>
-            <p className="text-[11px] text-[var(--text-muted)] uppercase tracking-widest font-bold opacity-60">Your journey is ours to protect</p>
+            <p className="text-[11px] text-[var(--text-muted)] uppercase tracking-widest font-bold opacity-60">Your refund is protected</p>
           </div>
         </div>
 
@@ -419,7 +431,7 @@ const PremiumPaywall = ({ user, checkOut, isProcessing, onSuccess }: any) => {
         <div className="text-center space-y-3">
           <h3 className="text-2xl font-sans font-medium text-[var(--text-primary)]">Name Your Own Price</h3>
           <p className="text-sm text-[var(--text-secondary)] font-sans font-medium max-w-md mx-auto">
-            {promo.emoji} {promo.label} — give what feels right this {promo.monthName}. No fixed tiers, no pressure.
+            {promo.emoji} {promo.label} — memberships are give-what-feels-right this {promo.monthName}; courses are a fixed one-time price.
           </p>
         </div>
 
@@ -431,18 +443,13 @@ const PremiumPaywall = ({ user, checkOut, isProcessing, onSuccess }: any) => {
             <div className="text-left mb-2">
               <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[var(--text-muted)] mb-2">Just One Course</p>
               <h4 className="text-[20px] font-bold text-[var(--text-primary)]">Feelings &amp; Emotions</h4>
-              <p className="text-[11px] text-[var(--text-secondary)] font-sans font-medium mb-4">One-time · lifetime access</p>
+              <p className="text-[11px] text-[var(--text-secondary)] font-sans font-medium mb-4">One-time · lifetime access · this course only</p>
             </div>
             <div className="flex-1 flex flex-col justify-center py-2">
-              <PriceSlider
-                currency={currency}
-                min={COURSE_MIN[currency] ?? COURSE_MIN.USD}
-                suggested={COURSE_SUGGESTED[currency] ?? COURSE_SUGGESTED.USD}
-                value={courseAmt}
-                onChange={setCourseAmt}
-                accent="#7A5F44"
-                dark={mode === 'dark'}
-              />
+              <p className="text-[34px] font-sans font-medium text-[var(--text-primary)]">
+                {new Intl.NumberFormat('en', { style: 'currency', currency, maximumFractionDigits: 0 }).format(COURSE_SUGGESTED[currency] ?? COURSE_SUGGESTED.USD)}
+              </p>
+              <p className="text-[11px] text-[var(--text-secondary)] font-sans font-medium">Fixed price · course only, not the Mind Gym app</p>
             </div>
             <AnchorButton
               variant="ghost"
@@ -457,7 +464,7 @@ const PremiumPaywall = ({ user, checkOut, isProcessing, onSuccess }: any) => {
               disabled={isProcessing}
               className="w-full mt-4"
             >
-              {isProcessing ? 'Opening Portal...' : 'Enroll Now'}
+              {isProcessing ? 'Opening payment...' : 'Enroll Now'}
             </AnchorButton>
           </div>
 
@@ -475,7 +482,7 @@ const PremiumPaywall = ({ user, checkOut, isProcessing, onSuccess }: any) => {
                 suggested={MEMBERSHIP_SUGGESTED[currency]?.monthly ?? MEMBERSHIP_SUGGESTED.USD.monthly}
                 value={monthlyAmt}
                 onChange={setMonthlyAmt}
-                accent="#8C7B8A"
+                accent="#50727A"
                 dark={mode === 'dark'}
               />
             </div>
@@ -492,12 +499,12 @@ const PremiumPaywall = ({ user, checkOut, isProcessing, onSuccess }: any) => {
               disabled={isProcessing}
               className="w-full mt-4"
             >
-              {isProcessing ? 'Opening Portal...' : 'Unlock Monthly'}
+              {isProcessing ? 'Opening payment...' : 'Unlock Monthly'}
             </AnchorButton>
           </div>
 
           {/* 3. Yearly membership */}
-          <div className="relative p-6 rounded-[32px] border-2 border-[var(--accent-primary)] bg-[var(--bg-surface)] shadow-[0_0_40px_rgba(140,123,138,0.15)] flex flex-col transform lg:scale-105 z-10">
+          <div className="relative p-6 rounded-[32px] border-2 border-[var(--accent-primary)] bg-[var(--bg-surface)] shadow-[0_0_40px_rgba(89,125,133,0.15)] flex flex-col transform lg:scale-105 z-10">
             <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1.5 bg-[var(--accent-primary)] rounded-full text-[10px] font-bold uppercase tracking-widest text-black whitespace-nowrap shadow-xl">
               Most Devoted Path
             </div>
@@ -530,7 +537,7 @@ const PremiumPaywall = ({ user, checkOut, isProcessing, onSuccess }: any) => {
               disabled={isProcessing}
               className="w-full mt-4 shadow-[0_4px_20px_var(--glow-primary)]"
             >
-              {isProcessing ? 'Opening Portal...' : 'Unlock Yearly'}
+              {isProcessing ? 'Opening payment...' : 'Unlock Yearly'}
             </AnchorButton>
           </div>
         </div>
@@ -548,10 +555,19 @@ const PremiumPaywall = ({ user, checkOut, isProcessing, onSuccess }: any) => {
  * PAID_PRACTICE_TABS. Today is deliberately NOT in that list: it is the daily
  * ritual and the reason to come back, so the paywall sits behind it.
  */
+/** Community (members, calendar, live sessions) is closed for everyone for now. */
+const COMMUNITY_OPEN = false;
+
 const FREE_TABS = [
-  'home', 'profile', 'paywall', 'music', 'breathe', 'wisdom_untethered',
-  'intelligence', 'learn', 'chapters', 'situations', 'meditation',
+  'start', 'home', 'profile', 'paywall', 'music', 'mantras', 'guided', 'wisdom_sim', 'breathe', 'wisdom_untethered',
+  'courses', 'intelligence', 'learn', 'chapters', 'situations', 'meditation',
   'members', 'calendar', 'today', 'mybest',
+  // The Meditation Course page itself is reachable by everyone so unpaid visitors
+  // see the locked outline and upgrade prompt; the lessons are gated inside it.
+  'meditation-course',
+  // Same for Feelings & Emotions: it locks its own lessons, and someone who
+  // bought only this course (no membership) must be able to open it.
+  'emotion-course',
 ];
 
 /** The membership tabs, and the one account that may preview them. */
@@ -559,6 +575,11 @@ const PAID_PRACTICE_TABS = [
   'insights', 'questions', 'practices', 'virtues', 'stats', 'circle', 'backup',
 ];
 const PREVIEW_EMAIL = 'skrmblissai@gmail.com';
+
+/** Start / Today shows the 3-path chooser until the adult path has been picked once. */
+function defaultStartMode(): 'portal' | 'workout' {
+  try { return localStorage.getItem('user-path-chosen') === 'adult' ? 'workout' : 'portal'; } catch { return 'portal'; }
+}
 
 export default function UntetheredApp() {
   const { user: currentUser, profile, loading, signOut, isAccessValid, isPremiumUser, tokenBalance, activateTrial, deductTokens } = useAuth();
@@ -601,9 +622,51 @@ export default function UntetheredApp() {
     };
   }, [profile, currentUser?.email]);
   const [showSignIn, setShowSignIn] = useState(false);
+  const [showPortalForGuest, setShowPortalForGuest] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('claim') === '1' || urlParams.get('signin') === '1') return false;
+    return true;
+  });
 
   // ── Persisted navigation state — app resumes exactly where user left off ──
-  const [activeTab, setActiveTab] = usePersistedState<string>('awakened-tab', 'home');
+  const [activeTab, setActiveTab] = usePersistedState<string>('awakened-tab', 'start',
+    // This tab leaves for /pricing. Restoring it would send the person back there on every visit.
+    (tab) => tab !== 'paywall');
+  /** Members can switch from the free timer to the guided pranayama sessions. */
+  const [showPranayama, setShowPranayama] = useState(false);
+  /** Bumped when "Start" is tapped, so the gym returns to its front door even if it is already open. */
+  const [startKey, setStartKey] = useState(0);
+  // Once someone has chosen the adult path, Start / Today opens their daily practice, not the chooser.
+  // The person's explicit choice (null = not chosen in this session). Otherwise derived:
+  // the adult practice if chosen before on this device, or if they are a paying member.
+  const [startOverride, setStartMode] = useState<'portal' | 'workout' | null>(null);
+  const startMode: 'portal' | 'workout' = startOverride ?? (defaultStartMode() === 'workout' || (!loading && isPremiumUser) ? 'workout' : 'portal');
+  /** Inside the adult path: false = the daily session, true = the full practice library. */
+  const [showLibrary, setShowLibrary] = useState(false);
+  const isChoosingPath = activeTab === 'start' && startMode === 'portal';
+
+  // First-time visitors who haven't explicitly chosen a sanctuary yet land on the 3-cards portal
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const chosen = localStorage.getItem('user-path-chosen');
+      const urlParams = new URLSearchParams(window.location.search);
+      if (!chosen || urlParams.get('start') === '1') {
+        setActiveTab('start');
+      }
+    }
+  }, [setActiveTab]);
+  // A paying adult member has already chosen: they bought Adult Mind Gym. On a new
+  // device (where the per-device choice above is missing) open their daily practice
+  // instead of making them pick a sanctuary again. Kids-only members and free users
+  // still see the chooser.
+  useEffect(() => {
+    if (loading || !isPremiumUser) return;
+    // Remember it on this device too (the derived startMode above already shows the practice).
+    try {
+      if (!localStorage.getItem('user-path-chosen')) localStorage.setItem('user-path-chosen', 'adult');
+    } catch { /* storage unavailable */ }
+  }, [loading, isPremiumUser]);
   const [activeQuestionId, setActiveQuestionId] = usePersistedState<string>('awakened-question', 'question1');
   const [viewMode, setViewMode] = usePersistedState<'explanation' | 'practice' | 'video'>(
     'awakened-view-mode',
@@ -644,10 +707,36 @@ export default function UntetheredApp() {
   const [showReward, setShowReward] = useState<Reward | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  /** Show the "full screen" nudge on the collapse arrow until it has been used once. */
+  const [fullScreenHint, setFullScreenHint] = useState(() => {
+    try { return localStorage.getItem('mg-fullscreen-hint') !== 'seen'; } catch { return true; }
+  });
   const [showLeaveMindGymModal, setShowLeaveMindGymModal] = useState(false);
   const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' ? window.innerWidth < 1024 : true);
+  // On a phone there is one daily screen: the Dashboard opens Today instead.
+  useEffect(() => {
+    if (isMobile && activeTab === 'home') setActiveTab('start');
+  }, [isMobile, activeTab, setActiveTab]);
   const { unlocked, points, toastQueue, dismissToast, checkAndUnlock, awardEvent } = useAchievements();
   const [achievementsOpen, setAchievementsOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
+  // The account menu closes on a click or tap anywhere outside it, and on Escape.
+  useEffect(() => {
+    if (!accountMenuOpen) return;
+    const onDown = (e: MouseEvent | TouchEvent) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) setAccountMenuOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setAccountMenuOpen(false); };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('touchstart', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('touchstart', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [accountMenuOpen]);
   const { isAudioEnabled, toggleAudio, setVibrationalState } = useGenerativeAudio();
   const [lastEntry, setLastEntry] = useState<any>(null);
   const [isReportOpen, setIsReportOpen] = useState(false);
@@ -670,57 +759,57 @@ export default function UntetheredApp() {
   // 1. Tracking mobile/desktop breakpoint changes
   // 2. Auto-closing sidebar when resizing to mobile
   // 3. Resetting sidebar state on orientation changes
+  // Mounted ONCE. It used to list isSidebarOpen as a dependency and run its "initial
+  // check" (which closes the sidebar on mobile) on every re-run, so tapping the menu
+  // opened it, re-ran the effect and closed it again in the same moment: the mobile
+  // menu could never open. Current values are read through a ref instead.
+  const layoutRef = useRef({ isMobile, isSidebarOpen, isSidebarCollapsed });
+  useEffect(() => { layoutRef.current = { isMobile, isSidebarOpen, isSidebarCollapsed }; }, [isMobile, isSidebarOpen, isSidebarCollapsed]);
   useEffect(() => {
-    const handleResize = () => {
-      const wasDesktop = !isMobile;
+    const apply = (initial: boolean) => {
+      const { isMobile: was, isSidebarOpen: open, isSidebarCollapsed: collapsed } = layoutRef.current;
       const isNowMobile = window.innerWidth < 1024;
-      const isSwitchingToMobile = wasDesktop && isNowMobile;
-
-      // Update mobile state
       setIsMobile(isNowMobile);
-
-      // Close sidebar when switching from desktop to mobile
-      if (isSwitchingToMobile && isSidebarOpen) {
-        setIsSidebarOpen(false);
-        console.log('[ResponsiveLayout] Closed sidebar on desktop→mobile transition');
-      }
-
-      // Reset collapsed state on mobile
-      if (isNowMobile && isSidebarCollapsed) {
-        setIsSidebarCollapsed(false);
-      }
-
-      // Safety check: ensure sidebar is always closed on mobile load
-      if (isNowMobile) {
-        setIsSidebarOpen(false);
-      }
+      // Close the drawer on first load on a phone, and when the window shrinks from desktop to mobile.
+      if (isNowMobile && (initial || (!was && open))) setIsSidebarOpen(false);
+      // The collapsed (full-screen) desktop mode does not exist on mobile.
+      if (isNowMobile && collapsed) setIsSidebarCollapsed(false);
     };
-
-    // Handle orientation change
+    const handleResize = () => apply(false);
     const handleOrientationChange = () => {
       setTimeout(() => {
-        if (window.innerWidth < 1024) {
-          setIsSidebarOpen(false);
-          setIsSidebarCollapsed(false);
-          console.log('[ResponsiveLayout] Reset sidebar on orientation change');
-        }
+        if (window.innerWidth < 1024) { setIsSidebarOpen(false); setIsSidebarCollapsed(false); }
       }, 100);
     };
-
-    // Add listeners with passive flag for better scrolling performance
     window.addEventListener('resize', handleResize, { passive: true });
     window.addEventListener('orientationchange', handleOrientationChange, { passive: true });
-
-    // Initial check on mount
-    handleResize();
-
+    apply(true);
     return () => {
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('orientationchange', handleOrientationChange);
     };
-  }, [isMobile, isSidebarOpen, isSidebarCollapsed]);
+  }, []);
 
   // ── Deep-link from email CTA ───────────────────────────────────────────────
+  // Every purchase happens on the one /pricing page, so the old in-app
+  // paywall tab now hands off there (signed-in users keep their account).
+  useEffect(() => {
+    if (activeTab === 'paywall') window.location.href = '/pricing';
+  }, [activeTab]);
+
+  // ?tab=music | ?tab=mantras | ?tab=guided — the home page's "Meditation Music" card opens
+  // the Sacred Sounds library directly. Both tabs are free to open.
+  useEffect(() => {
+    if (loading) return;
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    if (tab === 'music' || tab === 'mantras' || tab === 'guided' || tab === 'wisdom_sim') {
+      setActiveTab(tab);
+      const url = new URL(window.location.href);
+      url.searchParams.delete('tab');
+      window.history.replaceState({}, document.title, url.pathname + url.search);
+    }
+  }, [loading]);
+
   // Handles ?practice=questionX&source=email — navigates directly into the
   // specific practice once auth resolves and access is confirmed.
   useEffect(() => {
@@ -752,6 +841,8 @@ export default function UntetheredApp() {
     return () => clearTimeout(timeout);
   }, [loading, isAccessValid, currentUser]);
 
+  const [menuMore, setMenuMore] = useState(false);
+  useEffect(() => { rememberCourse(activeTab); }, [activeTab]);
   const onNavigate = (id: string, questionId?: string, view?: string) => {
     // Engagement Report renders as a full-screen overlay controlled by its own
     // isReportOpen flag, separate from activeTab. Without this, clicking any
@@ -829,10 +920,11 @@ export default function UntetheredApp() {
   // Each opens automatically when one of its own tabs is already active, so a
   // deep link or a restored session never lands the user in a collapsed group.
   const [practiceOpen, setPracticeOpen] = useState(
-    () => ['insights', 'questions', 'virtues', 'practices', 'stats', 'circle', 'backup', 'chapters', 'situations', 'breathe', 'music'].includes(activeTab));
+    () => ['insights', 'questions', 'virtues', 'practices', 'stats', 'circle', 'backup', 'chapters', 'situations'].includes(activeTab));
   const [learnOpen, setLearnOpen] = useState(
-    () => ['intelligence', 'wisdom_untethered', 'emotion-course', 'videos'].includes(activeTab));
-  const [communityOpen, setCommunityOpen] = useState(
+    () => ['intelligence', 'wisdom_untethered', 'emotion-course', 'meditation-course', 'videos'].includes(activeTab));
+  // Setter unused while Community is coming soon (COMMUNITY_OPEN = false).
+  const [communityOpen] = useState(
     () => ['meditation', 'today', 'members', 'calendar', 'circle'].includes(activeTab));
 
   const timeOfDayGradient = useMemo(() => {
@@ -1035,6 +1127,8 @@ export default function UntetheredApp() {
   };
 
   const isAdmin = isAdminEmail(currentUser?.email);
+  // One clock reading per mount, for date comparisons in render (membership status).
+  const [renderNow] = useState(() => Date.now());
 
   // Owns the Feelings & Emotions course. Unlocks for:
   //  • a direct course purchase (the course-only buyer, who is NOT premium), or
@@ -1046,6 +1140,16 @@ export default function UntetheredApp() {
   // remain separate.
   const ownsEmotionCourse = !!(
     profile?.purchasedCourses?.includes('emotion_feelings_course') ||
+    profile?.purchasedCourses?.includes('all_access') ||
+    isPremiumUser ||
+    isAdmin
+  );
+
+  // Owns the Meditation Course: paid members only — any premium tier (active
+  // membership, subscription, all-access) or admin. Everyone else sees the locked
+  // outline with an upgrade prompt.
+  const ownsMeditationCourse = !!(
+    profile?.purchasedCourses?.includes('meditation_course') ||
     profile?.purchasedCourses?.includes('all_access') ||
     isPremiumUser ||
     isAdmin
@@ -1142,7 +1246,7 @@ export default function UntetheredApp() {
       <div className="min-h-screen w-full bg-[var(--bg-primary)] flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="w-12 h-12 rounded-full border-2 border-[var(--brand-primary)] border-t-transparent animate-spin" />
-          <p className="text-[var(--brand-primary)] text-xs font-bold tracking-[0.3em] animate-pulse">AWAKENING...</p>
+          <p className="text-[var(--brand-primary)] text-xs font-bold tracking-[0.3em] animate-pulse">LOADING...</p>
         </div>
       </div>
     );
@@ -1152,7 +1256,71 @@ export default function UntetheredApp() {
     if (showSignIn) {
       return <SignInScreen />;
     }
-    return <EmailCaptureScreen onShowSignIn={() => setShowSignIn(true)} />;
+    const fromEmailLink = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('claim') === '1';
+    if (fromEmailLink) {
+      return <SignInScreen />;
+    }
+
+    if (showPortalForGuest) {
+      return (
+        <div className="min-h-screen w-full bg-[var(--bg-primary)] overflow-y-auto">
+          {/* Minimal top bar for guest portal */}
+          <header className="flex items-center justify-between gap-2 px-3 sm:px-6 py-3 max-w-6xl mx-auto border-b border-[var(--border-subtle)]">
+            <MindGymLogo />
+            <a
+              href="/"
+              className="ml-auto inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full border border-[var(--border-subtle)] px-3 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+            >
+              Website
+            </a>
+            <button
+              type="button"
+              onClick={() => setShowSignIn(true)}
+              className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full bg-[var(--accent-primary)] px-3.5 text-sm font-semibold text-[var(--bg-color)] hover:opacity-90 cursor-pointer"
+            >
+              Sign in
+            </button>
+          </header>
+          {/* First say what is here and who it is for. */}
+          <StartHerePortal
+            onSelectAdult={() => {
+              try { localStorage.setItem('user-path-chosen', 'adult'); } catch {}
+              setShowPortalForGuest(false);
+            }}
+            onSelectKids={() => {
+              try { localStorage.setItem('user-path-chosen', 'kids'); } catch {}
+              window.location.href = '/tiny-kids-transformations';
+            }}
+            onSelectMantras={() => {
+              try { localStorage.setItem('user-path-chosen', 'mantras'); } catch {}
+              window.location.href = '/mantras';
+            }}
+            onSelectMusic={() => {
+              try { localStorage.setItem('user-path-chosen', 'music'); } catch {}
+              window.location.href = '/mantras#music';
+            }}
+          />
+          <h2 className="mt-2 px-4 text-center font-serif text-2xl sm:text-3xl text-[var(--text-primary)]">Not sure yet? Try one now</h2>
+          {/* Then let them try it: one question, one short practice. */}
+          <Suspense fallback={<TabFallback />}>
+            <DailyPractice
+              quick
+              onSignUp={() => {
+                try { localStorage.setItem('user-path-chosen', 'adult'); } catch { /* storage unavailable */ }
+                setShowPortalForGuest(false);
+              }}
+            />
+          </Suspense>
+        </div>
+      );
+    }
+
+    return (
+      <EmailCaptureScreen
+        onShowSignIn={() => setShowSignIn(true)}
+        onBackToPortal={() => setShowPortalForGuest(true)}
+      />
+    );
   }
 
   // ── Full-app lock: once the 300 free tokens are used up, the entire app is
@@ -1317,7 +1485,7 @@ export default function UntetheredApp() {
   if (showReward) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95">
-        <div className="p-12 rounded-3xl bg-gradient-to-br from-[#CFC2CD] to-[#C3B8D5] text-center text-black shadow-[0_0_50px_rgba(207,194,205,0.5)]">
+        <div className="p-12 rounded-3xl bg-gradient-to-br from-[#9DC3CA] to-[#C3B8D5] text-center text-black shadow-[0_0_50px_rgba(157,195,202,0.5)]">
           <Sparkles className="w-20 h-20 mx-auto mb-4" />
           <h2 className="text-3xl font-bold">+{showReward.xp} XP</h2>
           <p className="opacity-60">{showReward.title}</p>
@@ -1363,9 +1531,9 @@ export default function UntetheredApp() {
         )}
       </AnimatePresence>
 
-      {/* SIDEBAR */}
+      {/* SIDEBAR — hidden until the person enters a space from Start Here */}
       {/* Floating sidebar expand button — only visible on desktop when sidebar is collapsed */}
-      {isSidebarCollapsed && (
+      {!isChoosingPath && isSidebarCollapsed && (
         <motion.button
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
@@ -1388,28 +1556,44 @@ export default function UntetheredApp() {
       {/* Floating sidebar collapse button — the mirror of the expand tab
           above, on the sidebar's outer edge rather than crammed into the
           logo row (where it used to sit directly against the wordmark). */}
-      {!isSidebarCollapsed && (
+      {!isChoosingPath && !isSidebarCollapsed && (
         <motion.button
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: 20 }}
-          onClick={() => setIsSidebarCollapsed(true)}
-          aria-label="Collapse sidebar"
-          className="hidden lg:flex fixed left-[280px] top-1/2 -translate-y-1/2 z-[75] w-8 h-14 items-center justify-center rounded-r-2xl transition-all hover:w-10 group"
+          onClick={() => {
+            setIsSidebarCollapsed(true);
+            if (fullScreenHint) {
+              setFullScreenHint(false);
+              try { localStorage.setItem('mg-fullscreen-hint', 'seen'); } catch { /* ignore */ }
+            }
+          }}
+          aria-label="Collapse sidebar for full screen"
+          className={`hidden lg:flex fixed left-[280px] top-1/2 -translate-y-1/2 z-[75] w-8 h-14 items-center justify-center rounded-r-2xl transition-all hover:w-10 group${fullScreenHint && activeTab === 'start' ? ' mg-nudge' : ''}`}
           style={{
             background: 'var(--bg-surface)',
             border: '1.5px solid var(--border-default)',
             borderLeft: 'none',
             boxShadow: '4px 0 20px rgba(0,0,0,0.15)',
           }}
-          title="Collapse sidebar"
+          title="Collapse sidebar for full screen"
         >
           <ChevronLeft size={16} style={{ color: 'var(--text-muted)' }} className="group-hover:scale-110 transition-transform" />
+          {fullScreenHint && activeTab === 'start' && (
+            <span
+              className="absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap rounded-full px-3 py-1.5 text-[12px] font-semibold pointer-events-none"
+              style={{ background: '#25233A', color: '#fff', boxShadow: '0 6px 18px rgba(0,0,0,0.25)' }}
+            >
+              Click for full screen
+            </span>
+          )}
         </motion.button>
       )}
 
       <aside className={cn(
-        "fixed left-0 top-0 bottom-0 w-[280px] flex flex-col z-[70]",
+        "fixed left-0 bottom-0 w-[280px] flex flex-col z-[70]",
+        showCourseAnnounce && !isChoosingPath ? "top-10" : "top-0",
+        isChoosingPath && "hidden pointer-events-none",
         "border-r border-[var(--border-default)]",
         "backdrop-blur-2xl px-2",
         "transition-transform duration-500",
@@ -1453,8 +1637,12 @@ export default function UntetheredApp() {
           {/* Mobile close button */}
           <button
             onClick={() => setIsSidebarOpen(false)}
-            className="lg:hidden w-8 h-8 rounded-full flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] transition-all flex-shrink-0 ml-1"
+            className={cn(
+              "lg:hidden w-8 h-8 rounded-full flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] transition-all flex-shrink-0 ml-1",
+              !isSidebarOpen && "invisible"
+            )}
             aria-label="Close menu"
+            tabIndex={isSidebarOpen ? 0 : -1}
           >
             <X className="w-4 h-4" />
           </button>
@@ -1466,6 +1654,26 @@ export default function UntetheredApp() {
         {/* ── Scrollable nav ── */}
         <nav className="flex-1 overflow-y-auto px-4 pb-2 space-y-[0.5vh] no-scrollbar flex flex-col min-h-0">
 
+          {/* Four places first; every other item is one tap further, under More. */}
+          {[
+            { id: 'start', icon: Sparkles, label: 'Today', on: activeTab === 'start' },
+            { id: 'courses', icon: GraduationCap, label: 'Courses', on: ['courses', 'intelligence', 'emotion-course', 'meditation-course', 'videos', 'wisdom_untethered'].includes(activeTab) },
+            { id: 'music', icon: Headphones, label: 'Sounds', on: activeTab === 'music' || activeTab === 'mantras' },
+            { id: 'chapters', icon: BookOpen, label: 'Journal', on: activeTab === 'chapters' },
+          ].map(({ id, icon: Icon, label, on }) => (
+            <button key={id} type="button" aria-current={on ? 'page' : undefined}
+              onClick={() => { if (id === 'start') { setStartKey((k) => k + 1); setStartMode(null); } onNavigate(id); }}
+              className={cn('w-full flex-shrink-0 flex items-center gap-3 px-4 min-h-[48px] rounded-2xl text-left text-base',
+                on ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] font-bold' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]/50')}>
+              <Icon size={20} className={on ? 'text-[var(--accent-primary)]' : 'text-[var(--text-muted)]'} /> {label}
+            </button>
+          ))}
+          <button type="button" aria-expanded={menuMore} onClick={() => setMenuMore((v) => !v)}
+            className="w-full flex-shrink-0 flex items-center gap-3 px-4 min-h-[48px] rounded-2xl text-left text-base text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]/50">
+            <Menu size={20} className="text-[var(--text-muted)]" /> <span className="flex-1">More</span>
+            <ChevronRight size={16} className="text-[var(--text-muted)] transition-transform" style={{ transform: menuMore ? 'rotate(90deg)' : undefined }} />
+          </button>
+          {menuMore && (<>
           {/* Dashboard */}
           {(() => {
             const isActive = activeTab === 'home';
@@ -1508,7 +1716,7 @@ export default function UntetheredApp() {
                 strokeWidth={1.5}
                 className={cn(
                   "transition-colors flex-shrink-0",
-                  ['insights', 'questions', 'virtues', 'practices', 'stats', 'circle', 'backup', 'chapters', 'situations', 'breathe', 'music'].includes(activeTab)
+                  ['insights', 'questions', 'virtues', 'practices', 'stats', 'circle', 'backup', 'chapters', 'situations'].includes(activeTab)
                     ? "text-[var(--accent-primary)]"
                     : "text-[var(--text-muted)]"
                 )}
@@ -1529,11 +1737,8 @@ export default function UntetheredApp() {
                   // The Daily Practice ribbon is the one designed-for daily action;
                   // Insights / Questions / Practices / Path / Progress / Everyone /
                   // Backup were retired from the rail to keep the path simple.
-                  { id: 'mybest', icon: Trophy, label: 'Kids · My Best', locked: false },
                   { id: 'chapters', icon: BookOpen, label: 'Journal', locked: !isAccessValid },
                   { id: 'situations', icon: Flame, label: 'Practice Room', locked: !isAccessValid },
-                  { id: 'breathe', icon: Wind, label: 'Breathe', locked: false },
-                  { id: 'music', icon: Headphones, label: 'Sacred Sounds', locked: false },
                 ].map(item => {
                   const isActive = activeTab === item.id;
                   const Icon = item.icon;
@@ -1566,21 +1771,41 @@ export default function UntetheredApp() {
                   );
                 })}
 
-                {/* Habit Tracker lives on its own site, so it stays an external link */}
-                <a
-                  href="https://www.skrmblissai.in/habitquest2026"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full flex items-center gap-2 px-3 py-[min(6px,0.8vh)] rounded-xl transition-all hover:bg-[var(--bg-surface)]/40 text-teal-400 hover:text-teal-300 group"
-                >
-                  <CheckSquare size={14} className="flex-shrink-0 group-hover:scale-110 transition-transform" />
-                  <span className="text-[12px] tracking-[0.12em] font-sans font-medium flex-1 text-left whitespace-nowrap">
-                    Habit Tracker
-                  </span>
-                  <span className="text-[8px] font-black uppercase tracking-widest text-teal-400 flex-shrink-0">New</span>
-                </a>
               </div>
             )}
+          </div>
+
+          {/* ── Listen group — the two sound libraries (Soulful Mantra Studio) ── */}
+          <div className="pt-1 pb-0.5">
+            <div className="w-full flex items-center gap-3 px-4 py-[0.5vh]">
+              <Headphones size={14} strokeWidth={1.5}
+                className={cn("flex-shrink-0", ['music', 'mantras', 'guided', 'wisdom_sim'].includes(activeTab) ? "text-[var(--accent-primary)]" : "text-[var(--text-muted)]")} />
+              <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--text-muted)] flex-1 text-left">Listen</span>
+            </div>
+            <div className="space-y-0.5 ml-2 pl-5 border-l border-[var(--border-subtle)]/40 mt-0.5">
+              {[
+                { id: 'music', icon: Headphones, label: 'Meditation Music' },
+                { id: 'mantras', icon: Sparkles, label: 'Mantras' },
+                { id: 'guided', icon: Headphones, label: 'Guided Meditation by Sim' },
+                { id: 'wisdom_sim', icon: BookOpen, label: 'Wisdom by Sim' },
+              ].map(item => {
+                const isActive = activeTab === item.id;
+                const Icon = item.icon;
+                return (
+                  <button key={item.id} onClick={() => onNavigate(item.id)}
+                    className={cn("w-full flex items-center gap-2 px-3 py-[min(6px,0.8vh)] rounded-xl transition-all duration-300 group relative text-left",
+                      isActive ? "bg-[var(--bg-surface)]" : "hover:bg-[var(--bg-surface)]/40")}>
+                    {isActive && <div className="absolute left-0 top-2 bottom-2 w-0.5 rounded-full bg-[var(--accent-primary)]" />}
+                    <Icon size={14} strokeWidth={isActive ? 2.5 : 1.5} className={cn("flex-shrink-0", isActive ? "text-[var(--accent-primary)]" : "text-[var(--text-muted)]")} />
+                    <span className={cn("text-[12px] tracking-[0.12em] font-sans transition-colors flex-1",
+                      isActive ? "text-[var(--text-primary)] font-bold" : "text-[var(--text-secondary)] font-medium group-hover:text-[var(--text-primary)]")}>
+                      {item.label}
+                    </span>
+                    {isActive && <div className="w-1 h-1 rounded-full bg-[var(--accent-primary)] flex-shrink-0" />}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* ── Courses group — guided courses and teaching ── */}
@@ -1595,7 +1820,7 @@ export default function UntetheredApp() {
                 strokeWidth={1.5}
                 className={cn(
                   "transition-colors flex-shrink-0",
-                  ['intelligence', 'wisdom_untethered', 'emotion-course', 'videos'].includes(activeTab)
+                  ['intelligence', 'wisdom_untethered', 'emotion-course', 'meditation-course', 'videos'].includes(activeTab)
                     ? "text-[var(--accent-primary)]"
                     : "text-[var(--text-muted)]"
                 )}
@@ -1617,9 +1842,21 @@ export default function UntetheredApp() {
                 { id: 'intelligence', label: 'The Power of Now', locked: !isAccessValid, badge: 'Free' as const },
                 { id: 'wisdom_untethered', label: 'Wisdom Untethered', locked: false, badge: 'Free' as const },
                 { id: 'emotion-course', label: 'Feelings & Emotions', locked: false, badge: 'Paid' as const },
+                { id: 'meditation-course', label: 'Meditation Course', locked: false, badge: 'Paid' as const },
                 { id: 'videos', label: 'Videos', locked: false, badge: undefined },
               ].map(sub => {
                 const isActive = activeTab === sub.id;
+                if (sub.id === 'meditation-course') {
+                  return (
+                    <MeditationCourseCard
+                      key={sub.id}
+                      uid={currentUser?.uid}
+                      member={ownsMeditationCourse}
+                      active={isActive}
+                      onOpen={() => onNavigate(sub.id)}
+                    />
+                  );
+                }
                 return (
                   <div key={sub.id}>
                     <button
@@ -1793,6 +2030,7 @@ export default function UntetheredApp() {
                   </div>
                 );
               })}
+
             </div>
             )}
           </div>
@@ -1800,8 +2038,11 @@ export default function UntetheredApp() {
           {/* ── Community group — the shared, live side ── */}
           <div className="pt-1 pb-0.5">
             <button
-              onClick={() => setCommunityOpen(o => !o)}
-              className="w-full flex items-center gap-3 px-4 py-[0.5vh] mb-0"
+              type="button"
+              disabled
+              aria-disabled="true"
+              title="Community is coming soon"
+              className="w-full flex items-center gap-3 px-4 py-[0.5vh] mb-0 cursor-not-allowed opacity-70"
             >
               <Users
                 size={14}
@@ -1816,14 +2057,13 @@ export default function UntetheredApp() {
               <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--text-muted)] flex-1 text-left">
                 Community
               </span>
-              <ChevronRight
-                size={13}
-                className="text-[var(--text-muted)] transition-transform duration-300 flex-shrink-0"
-                style={{ transform: communityOpen ? 'rotate(90deg)' : 'rotate(0deg)' }}
-              />
+              {/* Community is closed for now; flip COMMUNITY_OPEN to bring it back. */}
+              <span className="inline-flex items-center gap-1 text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-[var(--bg-surface)] text-[var(--text-muted)] border border-[var(--border-subtle)] flex-shrink-0">
+                <Lock size={8} /> Coming soon
+              </span>
             </button>
 
-            {communityOpen && (
+            {COMMUNITY_OPEN && communityOpen && (
               <div className="space-y-0.5 ml-2 pl-5 border-l border-[var(--border-subtle)]/40 mt-0.5">
                 {/* Live session first — it is the reason to come back at a set time */}
                 <button
@@ -1894,6 +2134,29 @@ export default function UntetheredApp() {
             )}
           </div>
 
+          {/* ── Extra tools ── */}
+          <div className="pt-1 pb-0.5">
+            <div className="w-full flex items-center gap-3 px-4 py-[0.5vh]">
+              <CheckSquare size={14} strokeWidth={1.5} className="flex-shrink-0 text-[var(--text-muted)]" />
+              <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--text-muted)] flex-1 text-left">Extra tools</span>
+            </div>
+            <div className="space-y-0.5 ml-2 pl-5 border-l border-[var(--border-subtle)]/40 mt-0.5">
+              <button type="button" onClick={() => onNavigate('breathe')} aria-current={activeTab === 'breathe' ? 'page' : undefined}
+                className={cn("w-full flex items-center gap-2 px-3 py-[min(6px,0.8vh)] rounded-xl transition-all hover:bg-[var(--bg-surface)]/40 group", activeTab === 'breathe' && "bg-[var(--bg-surface)]")}>
+                <Wind size={14} strokeWidth={1.5} className="flex-shrink-0 text-[var(--text-muted)]" />
+                <span className="text-[12px] tracking-[0.12em] font-sans font-medium flex-1 text-left whitespace-nowrap text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">Breathwork</span>
+              </button>
+              {/* Habit Tracker lives on its own site, so it stays an external link */}
+              <a href={isPremiumUser ? 'https://www.skrmblissai.in/habitquest2026' : '/pricing?select=membership_monthly'}
+                {...(isPremiumUser ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                className="w-full flex items-center gap-2 px-3 py-[min(6px,0.8vh)] rounded-xl transition-all hover:bg-[var(--bg-surface)]/40 group">
+                <CheckSquare size={14} strokeWidth={1.5} className="flex-shrink-0 text-[var(--text-muted)]" />
+                <span className="text-[12px] tracking-[0.12em] font-sans font-medium flex-1 text-left whitespace-nowrap text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">Habit Tracker</span>
+                {!isPremiumUser && <Lock size={9} className="text-[var(--text-muted)] opacity-60 flex-shrink-0" />}
+              </a>
+            </div>
+          </div>
+
           {/* ── Insights & Studio ── */}
           <div className="mt-8 pt-4 border-t border-[var(--border-subtle)]/40 space-y-2">
             <div className="flex items-center gap-3 px-4 py-1">
@@ -1903,7 +2166,7 @@ export default function UntetheredApp() {
             </div>
 
             <a
-              href="https://www.youtube.com/@SoulfulIntelligenceStudio?sub_confirmation=1"
+              href="https://www.youtube.com/@soulfulmindstudiio?sub_confirmation=1"
               target="_blank"
               rel="noopener noreferrer"
               className="w-full flex items-center gap-3 px-4 py-2 rounded-xl transition-all hover:bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[#FF0000] group"
@@ -1925,6 +2188,7 @@ export default function UntetheredApp() {
               </button>
             )}
           </div>
+          </>)}
         </nav>
 
         {/* --- Sidebar Footer --- */}
@@ -2024,7 +2288,7 @@ export default function UntetheredApp() {
         "relative z-10 min-h-screen transition-all duration-500",
         // Mobile: don't shift content when sidebar is open (overlay instead)
         // Desktop: shift content based on collapsed state
-        isSidebarCollapsed ? "lg:pl-0" : "lg:pl-[280px]"
+        isChoosingPath || isSidebarCollapsed ? "lg:pl-0" : "lg:pl-[280px]"
       )}>
         {/* Time of Day Ambient Tint */}
         <div
@@ -2037,32 +2301,28 @@ export default function UntetheredApp() {
         </AnimatePresence>
 
         {/* ── New-course announcement bar — fixed, full-width, dismissible ── */}
-        {showCourseAnnounce && (
+        {showCourseAnnounce && !isChoosingPath && (
           <div
             className={cn(
-              "fixed top-0 right-0 z-[120] h-10 flex items-center overflow-hidden transition-all duration-500",
-              isSidebarCollapsed ? "left-0" : "left-0 lg:left-[280px]"
+              "fixed top-0 right-0 left-0 z-[120] h-10 flex items-center overflow-hidden"
             )}
-            style={{ background: 'linear-gradient(90deg, #1b1508 0%, #3a2e12 45%, #7a611f 100%)', boxShadow: '0 1px 12px rgba(0,0,0,0.25)' }}
+            style={{ background: '#25233A', boxShadow: '0 1px 8px rgba(37,35,58,0.18)' }}
           >
-            {/* shimmer sweep (self-contained keyframe) */}
-            <style>{`@keyframes annShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}`}</style>
-            <span className="pointer-events-none absolute inset-0 opacity-40" style={{ background: 'linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.18) 50%, transparent 70%)', backgroundSize: '200% 100%', animation: 'annShimmer 3.5s linear infinite' }} />
             <a
               href="/feelingsandemotioncourse"
               className="relative flex-1 min-w-0 h-full flex items-center justify-center gap-2 sm:gap-3 px-3 group"
             >
-              <span className="hidden sm:inline text-[9px] font-black uppercase tracking-[0.28em] flex items-center gap-1.5 flex-shrink-0" style={{ color: '#C9AE8E' }}>
-                <span className="inline-block w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: '#C9AE8E' }} />
+              <span className="hidden sm:inline text-[9px] font-black uppercase tracking-[0.28em] flex items-center gap-1.5 flex-shrink-0" style={{ color: '#F2B48F' }}>
+                <span className="inline-block w-1.5 h-1.5 rounded-full" style={{ background: '#F2B48F' }} />
                 New Course
               </span>
-              <span className="text-[12px] sm:text-[13px] font-semibold truncate" style={{ color: '#F5ECD2' }}>
+              <span className="text-[12px] sm:text-[13px] font-semibold truncate" style={{ color: '#F3EEF8' }}>
                 <span className="font-bold text-white">Understanding Feelings &amp; Emotions</span>
-                <span className="hidden sm:inline" style={{ color: 'rgba(245,236,210,0.7)' }}> — watch the first lessons free</span>
+                <span className="hidden sm:inline" style={{ color: 'rgba(243,238,248,0.72)' }}> — watch the first lessons free</span>
               </span>
               <span
                 className="flex items-center gap-1 px-3 sm:px-4 py-1 rounded-full text-[11px] sm:text-[12px] font-black flex-shrink-0 group-hover:brightness-105 transition-all"
-                style={{ background: 'linear-gradient(to right, #C9AE8E, #A98A67)', color: '#241C14' }}
+                style={{ background: '#C25B3F', color: '#FFFFFF' }}
               >
                 Enroll <span aria-hidden>→</span>
               </span>
@@ -2080,17 +2340,17 @@ export default function UntetheredApp() {
         {/* Premium Ribbon Header Overlay */}
         <header className={cn(
           "fixed left-0 right-0 z-[110] px-6 py-4 flex items-center justify-between bg-white/10 dark:bg-black/20 backdrop-blur-md border-b border-black/5 dark:border-white/5 transition-all duration-500",
-          showCourseAnnounce ? "top-10" : "top-0",
-          isSidebarCollapsed ? "lg:left-0" : "lg:left-[280px]"
+          showCourseAnnounce && !isChoosingPath ? "top-10" : "top-0",
+          isChoosingPath || isSidebarCollapsed ? "lg:left-0" : "lg:left-[280px]"
         )}>
           <div className="flex items-center gap-3 sm:gap-4">
+            {isChoosingPath && (
+              <MindGymLogo variant="full" size="sm" animated={false} />
+            )}
             {/* Menu button — only functional on mobile */}
-            {isMobile && (
+            {isMobile && !isChoosingPath && (
               <button
-                onClick={() => {
-                  setIsSidebarOpen(true);
-                  console.log('[MenuButton] Opened sidebar on mobile');
-                }}
+                onClick={() => setIsSidebarOpen(true)}
                 onKeyDown={(e) => {
                   // Ensure keyboard accessibility — close on Escape
                   if (e.key === 'Escape') {
@@ -2107,7 +2367,7 @@ export default function UntetheredApp() {
             )}
             
             {/* Internal Return to Dashboard Button */}
-            {activeTab !== 'home' && (
+            {activeTab !== 'home' && activeTab !== 'start' && (
               <motion.button
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -2115,41 +2375,68 @@ export default function UntetheredApp() {
                 className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 dark:bg-white/10 border border-black/10 dark:border-white/10 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-all hover:bg-[var(--accent-primary)]/10 group"
               >
                 <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-                <span className="text-[10px] font-black uppercase tracking-widest">Return</span>
+                <span className="text-[10px] font-black uppercase tracking-widest">Home</span>
               </motion.button>
+            )}
+            {/* Daily session: back to the sanctuaries, in the same line as the other controls. */}
+            {activeTab === 'start' && startMode === 'workout' && !showLibrary && (
+              <button
+                type="button"
+                onClick={() => setStartMode('portal')}
+                className="flex items-center gap-1.5 min-h-[44px] px-3 rounded-full text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] transition-all"
+              >
+                <ArrowLeft className="w-4 h-4" /> All options
+              </button>
             )}
           </div>
 
           <div className="flex items-center gap-3 sm:gap-5 md:gap-6">
-              {/* Achievements — trophy opens the slide-out drawer */}
-              <button
-                  onClick={() => setAchievementsOpen(true)}
-                  aria-label="Achievements"
-                  className="relative w-9 h-9 rounded-full flex items-center justify-center bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-muted)] hover:text-[var(--accent-primary)] hover:border-[var(--accent-primary)]/40 transition-all active:scale-95"
-              >
-                  <Trophy className="w-4 h-4" />
+              {activeTab === 'start' && startMode === 'workout' && !showLibrary && <DailySoundToggle />}
+              {/* One account button instead of three: journey, achievements and the theme switch live in its menu. */}
+              <div className="relative" ref={accountMenuRef}>
+                <button
+                  onClick={() => setAccountMenuOpen((o) => !o)}
+                  aria-label="Account and settings"
+                  aria-haspopup="menu"
+                  aria-expanded={accountMenuOpen}
+                  className="relative w-10 h-10 rounded-full flex items-center justify-center bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-muted)] hover:text-[var(--accent-primary)] hover:border-[var(--accent-primary)]/40 transition-all active:scale-95"
+                >
+                  <User className="w-[18px] h-[18px]" />
                   {unlocked.length > 0 && (
                     <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-[var(--accent-primary)] text-black text-[8px] font-black flex items-center justify-center rounded-full border border-[var(--bg-base)]">
                       {unlocked.length}
                     </span>
                   )}
-              </button>
-
-              <ThemeToggle />
-
-              <button
-                  onClick={() => setActiveTab('profile')}
-                  aria-label="Your profile"
-                  className={cn(
-                      "flex items-center gap-3 px-4 py-2 rounded-xl transition-all relative overflow-hidden",
-                      activeTab === 'profile'
-                          ? "bg-[var(--accent-primary)] text-black font-bold shadow-lg"
-                          : "bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-muted)] hover:bg-[var(--accent-primary)]/10 hover:text-[var(--text-primary)]"
-                  )}
-              >
-                  <User className={cn("w-4 h-4", activeTab === 'profile' ? "fill-current" : "")} />
-                  <span className="text-[10px] font-black tracking-widest uppercase hidden xs:block">Your Journey</span>
-              </button>
+                </button>
+                {accountMenuOpen && (
+                  <>
+                    <div
+                      role="menu"
+                      className="absolute right-0 top-12 z-[81] w-60 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-2 shadow-2xl"
+                    >
+                      <button
+                        role="menuitem"
+                        onClick={() => { setAccountMenuOpen(false); setActiveTab('profile'); }}
+                        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--accent-primary)]/10"
+                      >
+                        <User className="w-4 h-4 text-[var(--text-muted)]" /> Your progress
+                      </button>
+                      <button
+                        role="menuitem"
+                        onClick={() => { setAccountMenuOpen(false); setAchievementsOpen(true); }}
+                        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--accent-primary)]/10"
+                      >
+                        <Trophy className="w-4 h-4 text-[var(--text-muted)]" /> Achievements
+                        {unlocked.length > 0 && <span className="ml-auto text-xs font-bold text-[var(--accent-primary)]">{unlocked.length}</span>}
+                      </button>
+                      <div className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--text-primary)]">
+                        <span className="flex-1">Dark mode</span>
+                        <ThemeToggle />
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
           </div>
         </header>
 
@@ -2161,8 +2448,14 @@ export default function UntetheredApp() {
         )}
 
         <div className={cn(
-          "max-w-7xl mx-auto px-2 pb-28 sm:px-4 md:px-6 lg:pb-8 space-y-6 sm:space-y-8",
-          showCourseAnnounce ? "pt-[128px] sm:pt-[136px] md:pt-[144px]" : "pt-[88px] sm:pt-[96px] md:pt-[104px]",
+          "max-w-7xl mx-auto px-2 sm:px-4 md:px-6 space-y-6 sm:space-y-8",
+          // Journal, Progress and Profile render in the wrapper below; there this container is
+          // empty, so its bottom-nav padding would leave a ~200px blank band above them.
+          ['chapters', 'stats', 'profile'].includes(activeTab) ? 'pb-0' : 'pb-28 lg:pb-8',
+          // The daily session sits close under the header (one standard gap) instead of the app's roomier default.
+          activeTab === 'start' && startMode === 'workout' && !showLibrary
+            ? (showCourseAnnounce && !isChoosingPath ? "pt-[108px] sm:pt-[112px]" : "pt-[76px] sm:pt-[80px]")
+            : showCourseAnnounce && !isChoosingPath ? "pt-[128px] sm:pt-[136px] md:pt-[144px]" : "pt-[88px] sm:pt-[96px] md:pt-[104px]",
           isReportOpen && "hidden"
         )}>
           <SacredWelcomeModal
@@ -2181,8 +2474,8 @@ export default function UntetheredApp() {
             onConfirm={() => { window.location.href = 'https://www.skrmblissai.in'; }}
           />
 
-          {/* First-run orientation — shows once for new users */}
-          <FirstRunWelcome />
+          {/* The four-step "A calmer mind, daily" welcome was removed: the Today screen
+              already says what to do, so a pop-up to read first was one step too many. */}
 
           <AnimatePresence mode="wait">
             {activeTab === 'paywall' && (
@@ -2206,16 +2499,104 @@ export default function UntetheredApp() {
             {activeTab === 'breathe' && (
               <motion.div key="breathe-screen" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
                 <Suspense fallback={<TabFallback />}>
-                  <MasterPranayamApp
-                    onBack={() => setActiveTab('home')}
-                    onComplete={() => setActiveTab('home')}
-                  />
+                  {showPranayama && isPremiumUser ? (
+                    <MasterPranayamApp
+                      onBack={() => setShowPranayama(false)}
+                      onComplete={() => setShowPranayama(false)}
+                    />
+                  ) : (
+                    <>
+                      <BreathTimer uid={currentUser?.uid} />
+                      {isPremiumUser && (
+                        <button onClick={() => setShowPranayama(true)} className="mx-auto mt-3 block min-h-[44px] rounded-full border border-[var(--border-subtle)] px-5 text-sm font-semibold text-[var(--text-primary)]">
+                          Guided pranayama sessions
+                        </button>
+                      )}
+                    </>
+                  )}
                 </Suspense>
+              </motion.div>
+            )}
+
+            {/* ── START HERE — First time visitor 3 cards portal or situation practice ── */}
+            {activeTab === 'start' && (
+              <motion.div key="start" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+                {startMode === 'portal' ? (
+                  <StartHerePortal
+                    userName={currentUser?.displayName || (currentUser?.email ? currentUser.email.split('@')[0] : undefined)}
+                    onSelectAdult={(target) => {
+                      try { localStorage.setItem('user-path-chosen', 'adult'); } catch {}
+                      // Adult goes straight into the daily practice (Today), whichever button was used.
+                      void target;
+                      setStartMode('workout');
+                    }}
+                    onSelectKids={() => {
+                      try { localStorage.setItem('user-path-chosen', 'kids'); } catch {}
+                      window.location.href = '/tiny-kids-transformations';
+                    }}
+                    onSelectMantras={() => {
+                      try { localStorage.setItem('user-path-chosen', 'mantras'); } catch {}
+                      onNavigate('mantras');
+                    }}
+                    onSelectMusic={() => {
+                      try { localStorage.setItem('user-path-chosen', 'music'); } catch {}
+                      onNavigate('music');
+                    }}
+                  />
+                ) : (
+                  <div className="relative max-w-5xl mx-auto px-4 py-4">
+                    {showLibrary && (
+                    <button
+                      type="button"
+                      onClick={() => setStartMode('portal')}
+                      className="inline-flex items-center gap-2 mb-4 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all hover:border-[var(--accent-primary)]/40 shadow-xs cursor-pointer"
+                    >
+                      <ArrowLeft size={14} /> Back to all options
+                    </button>
+                    )}
+                    {!showLibrary ? (
+                      <Suspense fallback={<TabFallback />}>
+                        <DailyPractice
+                          key={startKey}
+                          onMore={() => setShowLibrary(true)}
+                          onBack={() => setStartMode('portal')}
+                          isMember={isPremiumUser}
+                          onMembership={() => { window.location.href = '/pricing'; }}
+                        />
+                      </Suspense>
+                    ) : (
+                    <>
+                    <button
+                      type="button"
+                      onClick={() => setShowLibrary(false)}
+                      className="inline-flex items-center gap-2 mb-4 ml-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
+                    >
+                      <ArrowLeft size={14} /> Back to today
+                    </button>
+                    <Suspense fallback={<TabFallback />}>
+                      <AdultGym
+                        key={startKey}
+                        embedded
+                        hubLabel="Dashboard"
+                        onExitGym={() => setStartMode('portal')}
+                        explore={[
+                          { icon: Sun, title: 'Dashboard', sub: 'Today at a glance', onClick: () => onNavigate('home') },
+                          { icon: Flame, title: 'Practice', sub: 'Journal, breath and practice room', onClick: () => { setPracticeOpen(true); onNavigate('situations'); } },
+                          { icon: GraduationCap, title: 'Courses', sub: 'Go deeper, step by step', onClick: () => { setLearnOpen(true); onNavigate('courses'); } },
+                          { icon: Users, title: 'Community', sub: 'Coming soon', onClick: () => { /* Community is coming soon */ } },
+                        ]}
+                      />
+                    </Suspense>
+                    </>
+                    )}
+                  </div>
+                )}
               </motion.div>
             )}
 
             {activeTab === 'home' && (
               <>
+                <BreathworkCard onStart={() => setActiveTab('breathe')} />
                 {/* ── Greeting + breathing hero — the calm welcome comes first ── */}
                 <div className="lg:hidden">
                   <MobileDashboard
@@ -2242,13 +2623,33 @@ export default function UntetheredApp() {
                   />
                 </div>
 
-                {/* ── Daily Meditation Room entry card — aligned with the journey column ── */}
+                {/* ── Start here — the situation practice gym ── */}
                 <div className="mt-4 max-w-2xl mx-auto w-full">
-                  <MeditationHomeCard
-                    onEnter={() => onNavigate('meditation')}
-                    adminOverride={['skrmblissai@gmail.com','shrutikhungar@gmail.com','simkatyal1@gmail.com'].includes(currentUser?.email ?? '')}
-                  />
+                  <button
+                    onClick={() => onNavigate('start')}
+                    className="group relative w-full flex items-center gap-3 sm:gap-4 p-4 sm:p-5 rounded-3xl border text-left overflow-hidden transition-all active:scale-[0.99]"
+                    style={{ borderColor: 'rgba(46,125,91,0.45)', background: 'linear-gradient(105deg, rgba(46,125,91,0.14), rgba(46,125,91,0.04))' }}
+                  >
+                    <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center flex-shrink-0 border" style={{ background: 'rgba(46,125,91,0.18)', borderColor: 'rgba(46,125,91,0.4)' }}>
+                      <Sparkles className="w-5 h-5 sm:w-6 sm:h-6" style={{ color: '#5FB893' }} />
+                    </div>
+                    <div className="relative min-w-0 flex-1">
+                      <p className="text-[10px] font-black uppercase tracking-[0.22em]" style={{ color: '#5FB893' }}>Start here</p>
+                      <p className="text-[15px] sm:text-lg font-bold text-[var(--text-primary)]">Something on your mind?</p>
+                      <p className="text-[11px] sm:text-xs text-[var(--text-muted)] mt-0.5">Bring it into a practice room, or take today’s practice.</p>
+                    </div>
+                    <span
+                      className="relative inline-flex items-center gap-1 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-[11px] sm:text-[12px] font-black flex-shrink-0 shadow text-white group-hover:brightness-105 group-hover:gap-1.5 transition-all"
+                      style={{ background: '#2E7D5B' }}
+                    >
+                      Begin <span aria-hidden>→</span>
+                    </span>
+                  </button>
                 </div>
+
+                {/* The live "Wellness session" card was removed from the dashboard: with no
+                    members yet it only added a second thing to look at. The meditation room
+                    itself is unchanged and still reachable from the menu. */}
 
                 {/* ── Feelings & Emotions — owner's continue-course card ── */}
                 {ownsEmotionCourse && (
@@ -2270,7 +2671,7 @@ export default function UntetheredApp() {
                       </div>
                       <span
                         className="relative inline-flex items-center gap-1 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-[11px] sm:text-[12px] font-black flex-shrink-0 shadow group-hover:brightness-105 group-hover:gap-1.5 transition-all"
-                        style={{ background: 'linear-gradient(to right, #C9AE8E, #A98A67)', color: '#241C14' }}
+                        style={{ background: '#C25B3F', color: '#FFFFFF' }}
                       >
                         Continue <span aria-hidden>→</span>
                       </span>
@@ -2314,6 +2715,14 @@ export default function UntetheredApp() {
               </motion.div>
             )}
 
+            {activeTab === 'courses' && (
+              <motion.div key="courses" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -15 }}>
+                <Suspense fallback={<TabFallback />}>
+                  <CourseList onOpen={(id) => onNavigate(id)} />
+                </Suspense>
+              </motion.div>
+            )}
+
             {activeTab === 'intelligence' && (
               <motion.div key="intelligence" initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.02 }}>
                 <Suspense fallback={<TabFallback />}>
@@ -2330,10 +2739,63 @@ export default function UntetheredApp() {
               </motion.div>
             )}
 
+            {activeTab === 'meditation-course' && (
+              <motion.div key="meditation-course" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -15 }}>
+                <Suspense fallback={<TabFallback />}>
+                  <MeditationCourse />
+                </Suspense>
+              </motion.div>
+            )}
+
             {activeTab === 'music' && (
               <motion.div key="music" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -15 }}>
+                {/* Sounds: two offerings in one place. Studio names are for YouTube, not here. */}
+                <div role="tablist" aria-label="Sounds" className="flex p-1 gap-1 mb-4 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] w-full sm:w-auto sm:inline-flex">
+                  {([['music', 'Meditation Music'], ['mantras', 'Mantras']] as const).map(([id, label]) => (
+                    <button key={id} type="button" role="tab" aria-selected={activeTab === id}
+                      onClick={() => setActiveTab(id)}
+                      className={cn('flex-1 sm:flex-none min-h-[48px] px-5 rounded-full text-base font-semibold transition-colors',
+                        activeTab === id ? 'bg-[var(--accent-primary)] text-[var(--on-accent,#fff)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]')}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
                 <Suspense fallback={<TabFallback />}>
-                  <MusicHub />
+                  <SacredSoundsLibrary />
+                </Suspense>
+              </motion.div>
+            )}
+
+            {activeTab === 'mantras' && (
+              <motion.div key="mantras" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -15 }}>
+                <div role="tablist" aria-label="Sounds" className="flex p-1 gap-1 mb-4 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] w-full sm:w-auto sm:inline-flex">
+                  {([['music', 'Meditation Music'], ['mantras', 'Mantras']] as const).map(([id, label]) => (
+                    <button key={id} type="button" role="tab" aria-selected={activeTab === id}
+                      onClick={() => setActiveTab(id)}
+                      className={cn('flex-1 sm:flex-none min-h-[48px] px-5 rounded-full text-base font-semibold transition-colors',
+                        activeTab === id ? 'bg-[var(--accent-primary)] text-[var(--on-accent,#fff)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]')}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <Suspense fallback={<TabFallback />}>
+                  <MantraLibrary />
+                </Suspense>
+              </motion.div>
+            )}
+
+            {activeTab === 'guided' && (
+              <motion.div key="guided" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -15 }}>
+                <Suspense fallback={<TabFallback />}>
+                  <GuidedBySim />
+                </Suspense>
+              </motion.div>
+            )}
+
+            {activeTab === 'wisdom_sim' && (
+              <motion.div key="wisdom_sim" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -15 }}>
+                <Suspense fallback={<TabFallback />}>
+                  <WisdomBySim />
                 </Suspense>
               </motion.div>
             )}
@@ -2487,7 +2949,8 @@ export default function UntetheredApp() {
         </AnimatePresence>
 
 
-        <div className="max-w-7xl mx-auto p-6 md:p-12 space-y-12">
+        {/* No top padding: the content container above already clears the header. */}
+        <div className="max-w-7xl mx-auto px-6 pb-28 md:px-12 lg:pb-12 space-y-12">
           <AnimatePresence mode="wait">
             {activeTab === 'chapters' && (
               <motion.div key="chapters" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
@@ -2589,12 +3052,61 @@ export default function UntetheredApp() {
                   </div>
                 </header>
 
+                {/* The phone's "Extra tools": the side menu's two tools, one tap from You. */}
+                <section aria-labelledby="more-tools" className="lg:hidden">
+                  <h2 id="more-tools" className="font-serif text-2xl text-[var(--text-primary)] mb-3">More tools</h2>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button type="button" onClick={() => onNavigate('breathe')} className="flex min-h-[64px] items-center justify-center gap-2 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 text-base font-semibold text-[var(--text-primary)]">
+                      <Wind size={18} aria-hidden="true" /> Breathwork
+                    </button>
+                    <a href={isPremiumUser ? 'https://www.skrmblissai.in/habitquest2026' : '/pricing?select=membership_monthly'}
+                      {...(isPremiumUser ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                      className="flex min-h-[64px] items-center justify-center gap-2 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 text-base font-semibold text-[var(--text-primary)]">
+                      <CheckSquare size={18} aria-hidden="true" /> Habit Tracker {!isPremiumUser && <Lock size={12} aria-hidden="true" />}
+                    </a>
+                  </div>
+                </section>
+
                 {/* Stats & badges live on the Progress tab to avoid duplication.
                     Profile is your account + settings only. */}
 
                 {/* Account Settings */}
                 <div className="p-6 sm:p-8 rounded-[28px] border border-[var(--border-default)] bg-[var(--bg-surface)] space-y-8">
                   <h3 className="text-xl font-serif font-light text-[var(--text-primary)] border-b border-[var(--border-subtle)] pb-4">Settings</h3>
+
+                  {/* Membership: what you have and until when. Customers should never have to guess. */}
+                  {(() => {
+                    const until = profile?.membershipUntil ? (typeof profile.membershipUntil.toDate === 'function' ? profile.membershipUntil.toDate() : new Date(profile.membershipUntil)) : null;
+                    const lifetime = !!profile?.purchasedCourses?.includes('all_access');
+                    const subscribed = profile?.subscriptionStatus === 'ACTIVE';
+                    const activeUntil = until && until.getTime() > renderNow ? until : null;
+                    const fmt = (d: Date) => d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+                    const status = isAdmin && !lifetime && !subscribed && !activeUntil ? 'Team access'
+                      : lifetime ? 'All Access, for life'
+                      : subscribed ? 'Active subscription'
+                      : activeUntil ? `Active until ${fmt(activeUntil)}`
+                      : null;
+                    return (
+                      <div className="space-y-3">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[var(--accent-primary)]">Membership</p>
+                        <div className="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface-hover)]">
+                          <div className="min-w-0">
+                            <p className="text-base font-semibold text-[var(--text-primary)] m-0">{isPremiumUser ? 'Adult Mind Gym' : 'Free plan'}</p>
+                            <p className="text-sm text-[var(--text-secondary)] m-0 mt-1">
+                              {isPremiumUser
+                                ? `${status ?? 'Active'} · includes the Meditation Course, every course, mantras and meditation music`
+                                : until ? `Your membership ended on ${fmt(until)}. Courses, practices and music are waiting when you return.` : 'Today’s practice and free lessons are open. Join for every course, practice, mantra and track.'}
+                            </p>
+                          </div>
+                          <a href={isPremiumUser ? '/pricing' : '/pricing?select=membership_monthly'}
+                            className={cn('inline-flex items-center justify-center min-h-[44px] px-5 rounded-full text-xs font-bold uppercase tracking-widest no-underline transition-all',
+                              isPremiumUser ? 'border border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--bg-surface)]' : 'bg-[var(--accent-primary)] text-[var(--on-accent,#fff)] hover:opacity-90')}>
+                            {isPremiumUser ? (activeUntil && !subscribed && !lifetime ? 'Renew or change plan' : 'See plans') : until ? 'Rejoin' : 'Upgrade'}
+                          </a>
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   <div className="pt-2">
                     <div className="space-y-4 max-w-sm">
@@ -2644,7 +3156,7 @@ export default function UntetheredApp() {
       />
       {/* One dock for every floating tool — see MindGymDock. */}
       <MindGymDock
-        hidden={activeTab === 'meditation' && isSidebarCollapsed}
+        hidden={isChoosingPath || (activeTab === 'meditation' && isSidebarCollapsed)}
         active={isAudioEnabled}
         tools={
           <>
@@ -2685,34 +3197,35 @@ export default function UntetheredApp() {
       <MusicMiniPlayer />
 
       {/* ── Mobile bottom navigation — thumb-reachable core tabs (hidden on desktop) ── */}
-      {!(activeTab === 'meditation' && isSidebarCollapsed) && activeTab !== 'wisdom_untethered' && (
+      {!isChoosingPath && !(activeTab === 'meditation' && isSidebarCollapsed) && activeTab !== 'wisdom_untethered' && (
         <nav
+          data-bottom-nav
           className="lg:hidden fixed bottom-0 left-0 right-0 z-40 flex items-stretch justify-around border-t border-[var(--border-subtle)] bg-[var(--bg-primary)]/95 backdrop-blur-xl"
           style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
         >
           {[
-            { id: 'home', icon: Home, label: 'Home' },
-            // Courses is the hub (CoursesHub renders on the 'intelligence' tab),
-            // and on a phone the bottom bar is the only nav most people use.
-            { id: 'intelligence', icon: GraduationCap, label: 'Courses' },
+            // Five calm places, one job each. "Today" holds the daily practice
+            // (the old Home dashboard and the Practice room are folded into it).
+            { id: 'start', icon: Sparkles, label: 'Today' },
+            // Courses lists every course (CourseList).
+            { id: 'courses', icon: GraduationCap, label: 'Courses' },
+            { id: 'music', icon: Headphones, label: 'Sounds' },
             { id: 'chapters', icon: BookOpen, label: 'Journal' },
-            { id: 'situations', icon: Flame, label: 'Practice' },
             { id: 'profile', icon: User, label: 'You' },
           ].map(({ id, icon: Icon, label }) => {
-            const active = activeTab === id;
+            const active = activeTab === id || (id === 'music' && activeTab === 'mantras')
+              || (id === 'courses' && ['intelligence', 'emotion-course', 'meditation-course', 'videos'].includes(activeTab));
             return (
               <button
                 key={id}
-                onClick={() => onNavigate(id)}
-                className="flex-1 min-w-0 flex flex-col items-center justify-center gap-1 py-2.5 active:scale-95 transition-transform"
+                onClick={() => { if (id === 'start') setStartKey((k) => k + 1); onNavigate(id); }}
+                className="flex-1 min-w-0 flex flex-col items-center justify-center gap-1 py-2 active:scale-95 transition-transform"
                 style={{ color: active ? 'var(--accent-primary)' : 'var(--text-muted)' }}
                 aria-label={label}
                 aria-current={active ? 'page' : undefined}
               >
-                <Icon size={20} strokeWidth={active ? 2.4 : 1.8} />
-                {/* Five items on a 375px screen leaves ~70px each, so the
-                    tracking tightens and the label is never allowed to wrap. */}
-                <span className="text-[9px] font-bold uppercase tracking-[0.04em] w-full text-center truncate">{label}</span>
+                <Icon size={19} strokeWidth={active ? 2.4 : 1.8} />
+                <span className="text-[9px] font-bold uppercase tracking-[0.02em] w-full text-center truncate">{label}</span>
               </button>
             );
           })}

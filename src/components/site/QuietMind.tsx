@@ -13,7 +13,7 @@ export default function QuietMind({
   size = 200,
 }: { palette: Palette; size?: number }) {
   const ring = palette.PURPLE;
-  const body = palette.isDark ? palette.PURPLE : '#AA98A9'; // the brand mauve
+  const body = palette.isDark ? palette.PURPLE : '#A498A7'; // the brand mauve
   const core = palette.BROWN;
   const arm = palette.PURPLE_STRONG;
   return (

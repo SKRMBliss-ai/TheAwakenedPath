@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShrutiPortfolio - Ecosystem Showcase</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Crimson+Pro:wght@200..900&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #080808;
+            --text-color: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.85);
+            --text-muted: rgba(255, 255, 255, 0.6);
+            --grid-line: rgba(255, 255, 255, 0.15);
+            --accent-color: #D4AF37;
+            --card-bg: rgba(20, 20, 20, 0.4);
+            --border-color: rgba(212, 175, 55, 0.2);
+            --font-serif: 'Playfair Display', serif;
+            --font-sans: 'Outfit', sans-serif;
+            --gold-1: #B8860B;
+            --gold-2: #D4AF37;
+            --gold-3: #F9E076;
+            --gold-glow: rgba(212, 175, 55, 0.15);
+            --lavender-fade: rgba(212, 175, 55, 0.1);
+            --teal-accent: #aa98a9;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-sans);
+            margin: 0;
+            padding: 40px;
+            background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        .ecosystem-section {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+            background: radial-gradient(circle at 100% 0%, rgba(170, 152, 169, 0.12), transparent 60%), rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(2px);
+            border-radius: 40px;
+            border: 1px solid var(--border-color);
+            border-left: 10px solid var(--gold-2);
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .journal-date {
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .journal-title {
+            font-family: var(--font-serif);
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            margin: 1rem 0;
+            line-height: 1.1;
+        }
+
+        .selected-works-desc {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            max-width: 800px;
+            margin-bottom: 3rem;
+        }
+
+        /* View Toggle */
+        .view-toggle-container {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .view-toggle-btn {
+            padding: 0.8rem 2rem;
+            border-radius: 100px;
+            border: 1px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+            font-weight: 800;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .view-toggle-btn.active {
+            background: #fff;
+            color: #000;
+            border-color: #fff;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
+        }
+
+        /* Map View Styling */
+        .ecosystem-map {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+            position: relative;
+            width: 100%;
+        }
+
+        .core-wrapper {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .ecosystem-core {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: #FFFBF1;
+            border: 4px solid var(--gold-2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 20px 60px rgba(212, 175, 55, 0.3);
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .hub-logo-overlay {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .ecosystem-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+            z-index: 20;
+        }
+
+        .ecosystem-tab {
+            padding: 0.6rem 1.8rem;
+            border-radius: 100px;
+            border: 1px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .ecosystem-tab.active {
+            background: #fff;
+            color: #000;
+        }
+
+        .orbit-items {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .ecosystem-node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.8rem;
+            width: 120px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .node-icon-wrapper {
+            width: 100px;
+            height: 100px;
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+
+        .node-icon {
+            width: 100px;
+            height: 100px;
+            background: rgba(40, 40, 40, 0.4);
+            border: 4px solid rgba(212, 175, 55, 0.2);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .ecosystem-logo {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .node-name {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-color);
+            text-align: center;
+        }
+
+        .hint-bubble {
+            position: absolute;
+            top: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--gold-2);
+            color: #000;
+            padding: 4px 12px;
+            border-radius: 100px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            white-space: nowrap;
+            box-shadow: 0 10px 20px var(--gold-glow);
+        }
+
+        .hint-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-top: 5px solid var(--gold-2);
+        }
+
+        /* Classical View */
+        .classical-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            width: 100%;
+        }
+
+        .classical-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .project-type-badge {
+            padding: 4px 12px;
+            background: rgba(212, 175, 55, 0.08);
+            border: 2px solid rgba(212, 175, 55, 0.4);
+            border-radius: 100px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--gold-2);
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        [v-cloak] {
+            display: none;
+        }
+    </style>
+</head>
+
+<body x-data="ecosystemApp()" class="dark-mode">
+
+    <section class="ecosystem-section">
+        <div class="header-text">
+            <span class="journal-date">CRAFTED EXPERIENCES</span>
+            <h2 class="journal-title">Ecosystem of Innovation</h2>
+            <p class="selected-works-desc">
+                These are some of the key projects and initiatives I have worked upon—a diverse collection of digital
+                architectures designed to bridge the gap between complex enterprise logic and mindful human healing.
+            </p>
+        </div>
+
+        <div class="view-toggle-container">
+            <button @click="viewMode = 'MAP'" :class="viewMode === 'MAP' ? 'active' : ''" class="view-toggle-btn">MAP
+                VIEW</button>
+            <button @click="viewMode = 'CLASSICAL'" :class="viewMode === 'CLASSICAL' ? 'active' : ''"
+                class="view-toggle-btn">CLASSICAL VIEW</button>
+        </div>
+
+        <template x-if="viewMode === 'MAP'">
+            <div class="ecosystem-map">
+                <div class="core-wrapper">
+                    <div class="ecosystem-core" @click="isMapExpanded = !isMapExpanded">
+                        <img src="https://res.cloudinary.com/dfopoyt9v/image/upload/v1762506135/SKRMBlissAILogo1_rzcopu.png"
+                            class="hub-logo-overlay" />
+                    </div>
+                    <template x-if="!isMapExpanded">
+                        <div class="hint-bubble" style="top: -45px">Click to explore</div>
+                    </template>
+                </div>
+
+                <div x-show="isMapExpanded" x-transition class="w-full flex flex-col items-center">
+                    <div class="ecosystem-tabs">
+                        <button @click="activeTab = 'Apps'" :class="activeTab === 'Apps' ? 'active' : ''"
+                            class="ecosystem-tab">Apps</button>
+                        <button @click="activeTab = 'Websites'" :class="activeTab === 'Websites' ? 'active' : ''"
+                            class="ecosystem-tab">Websites</button>
+                    </div>
+
+                    <div class="orbit-items">
+                        <template x-for="item in clusters[activeTab]" :key="item">
+                            <div class="ecosystem-node" @mouseenter="hoveredNode = item"
+                                @mouseleave="hoveredNode = null">
+                                <template x-if="hoveredNode === item">
+                                    <div class="hint-bubble">Hover Me</div>
+                                </template>
+                                <div class="node-icon-wrapper">
+                                    <div class="node-icon">
+                                        <template x-if="getProject(item).logo">
+                                            <img :src="getProject(item).logo" class="ecosystem-logo">
+                                        </template>
+                                        <template x-if="!getProject(item).logo">
+                                            <span x-text="getProject(item).emoji || '🚀'"></span>
+                                        </template>
+                                    </div>
+                                </div>
+                                <span class="node-name" x-text="item"></span>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <template x-if="viewMode === 'CLASSICAL'">
+            <div class="classical-grid">
+                <template x-for="p in projects" :key="p.name">
+                    <div class="classical-card">
+                        <span class="project-type-badge" x-text="p.projectType"></span>
+                        <h3 class="text-xl font-bold mb-2" x-text="p.name"></h3>
+                        <p class="text-sm text-gray-400" x-text="p.desc.substring(0, 100) + '...'"></p>
+                    </div>
+                </template>
+            </div>
+        </template>
+    </section>
+
+    <!-- Alpine.js for interactivity -->
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <script>
+        function ecosystemApp() {
+            return {
+                viewMode: 'MAP',
+                isMapExpanded: true,
+                activeTab: 'Apps',
+                hoveredNode: null,
+                clusters: {
+                    "Apps": ["The School of Breath", "Inner Balance", "Habit Tracker", "CBSE Study Tracker", "AI Laughter"],
+                    "Websites": ["Dharma Kitchen", "SKRM Bliss Portal", "Sartoria Pura", "RamaKrishna", "Julian Vane"]
+                },
+                projects: [
+                    {
+                        logo: "https://res.cloudinary.com/dfopoyt9v/image/upload/v1762506135/SKRMBlissAILogo1_rzcopu.png",
+                        name: "SKRM Bliss AI",
+                        desc: "The foundational hub of the SKRM Bliss ecosystem, serving as a unified gateway for all AI-driven wellness and productivity initiatives.",
+                        projectType: "Our own product"
+                    },
+                    {
+                        logo: "https://res.cloudinary.com/dfopoyt9v/image/upload/v1768214967/Gemini_Generated_Image_eecapseecapseeca_y9pqwx.png",
+                        name: "The School of Breath",
+                        desc: "A specialized mobile sanctuary for breathwork and meditative practices.",
+                        projectType: "For a Client"
+                    },
+                    {
+                        logo: "https://res.cloudinary.com/dfopoyt9v/image/upload/v1768215738/Gemini_Generated_Image_y0010by0010by001_cdairp.png",
+                        name: "Inner Balance",
+                        desc: "A real-time global meditation platform that transforms individual practice into a collective experience.",
+                        projectType: "Our own product"
+                    },
+                    {
+                        logo: "https://res.cloudinary.com/dfopoyt9v/image/upload/v1767694469/Gemini_Generated_Image_v16bssv16bssv16b_jkwrxc.png",
+                        name: "Habit Tracker",
+                        desc: "A high-precision performance architect designed for those who demand granular insights into their daily routines.",
+                        projectType: "Our own product"
+                    },
+                    {
+                        logo: "https://res.cloudinary.com/dfopoyt9v/image/upload/v1768213514/cbseLogo_rmbvn9.png",
+                        name: "CBSE Study Tracker",
+                        desc: "The ultimate AI-driven academic companion for Grade 10 students.",
+                        projectType: "Our own product"
+                    },
+                    {
+                        logo: "https://res.cloudinary.com/dfopoyt9v/image/upload/v1768214596/Gemini_Generated_Image_h3zwyqh3zwyqh3zw_ht8je5.png",
+                        name: "AI Laughter",
+                        desc: "A cutting-edge PWA that leverages AI to promote mental wellness through laughter therapy.",
+                        projectType: "For a Client"
+                    },
+                    {
+                        emoji: "🥘",
+                        name: "Dharma Kitchen",
+                        desc: "A premium vegan culinary platform that marries traditional flavors with modern interface design.",
+                        projectType: "For a Client"
+                    },
+                    {
+                        emoji: "🍲",
+                        name: "RamaKrishna",
+                        desc: "A spiritual culinary sanctuary dedicated to Sattvic nutrition.",
+                        projectType: "For a Client"
+                    },
+                    {
+                        logo: "https://res.cloudinary.com/dfopoyt9v/image/upload/v1770038021/ChatGPT_Image_Feb_2_2026_06_43_30_PM_yjoy9e.png",
+                        name: "Sartoria Pura",
+                        desc: "A cinematic digital boutique for a high-end Milanese tailoring house.",
+                        projectType: "For a Client"
+                    },
+                    {
+                        emoji: "🎨",
+                        name: "Julian Vane",
+                        desc: "A high-end minimalist portfolio for contemporary artist Julian Vane.",
+                        projectType: "For a Client"
+                    }
+                ],
+                getProject(name) {
+                    return this.projects.find(p => p.name === name) || {};
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

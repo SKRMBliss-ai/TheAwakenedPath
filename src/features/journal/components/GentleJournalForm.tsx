@@ -227,7 +227,7 @@ function NavButton({
         background: disabled
           ? 'var(--bg-surface)'
           : variant === 'save'
-            ? 'linear-gradient(135deg, var(--accent-primary), var(--accent-primary-hover, #695E68))'
+            ? 'linear-gradient(135deg, var(--accent-primary), var(--accent-primary-hover, #46656D))'
             : isNext
               ? 'var(--accent-primary)'
               : 'var(--bg-surface)',
@@ -265,7 +265,7 @@ export function GentleJournalForm({ onSave, onCancel, initialData }: {
         const ambients = [
           'radial-gradient(ellipse at 50% 0%, rgba(184,151,58,.08) 0%, transparent 65%)',
           'radial-gradient(ellipse at 50% 0%, rgba(92,159,212,.07) 0%, transparent 65%)',
-          'radial-gradient(ellipse at 50% 0%, rgba(207,194,205,.07) 0%, transparent 65%)',
+          'radial-gradient(ellipse at 50% 0%, rgba(157,195,202,.07) 0%, transparent 65%)',
         ];
         document.documentElement.style.setProperty(
           '--journal-ambient',

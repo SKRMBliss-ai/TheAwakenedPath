@@ -139,7 +139,8 @@ export const useRazorpay = () => {
         userName: string,
         planId: string = "premium_monthly",
         currency: string = "USD",
-        onSuccess: () => void
+        onSuccess: () => void,
+        userPhone?: string
     ) => {
         setIsProcessing(true);
         try {
@@ -147,7 +148,7 @@ export const useRazorpay = () => {
             const subRes = await fetch('/api/razorpay-subscription', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ userId, planId, currency })
+                body: JSON.stringify({ userId, planId, currency, guestEmail: userEmail || '', guestPhone: userPhone || '' })
             });
 
             if (!subRes.ok) {
@@ -185,7 +186,8 @@ export const useRazorpay = () => {
                 },
                 prefill: {
                     name: userName || '',
-                    email: userEmail || ''
+                    email: userEmail || '',
+                    contact: userPhone || ''
                 },
                 theme: {
                     color: "#7A5F44"

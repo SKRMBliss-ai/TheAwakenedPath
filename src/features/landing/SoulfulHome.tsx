@@ -1,29 +1,29 @@
+import { BreathworkCard } from '../breath/components/BreathworkCard';
+import StudiosSection from './components/StudiosSection';
+import StudioTryFree from './components/StudioTryFree';
+import type { StudioKey } from '../../config/studios';
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Sparkles, MessageCircle } from 'lucide-react';
 import { usePageSeo } from '../../lib/seo';
 import { useSiteTheme } from '../../lib/siteTheme';
+import { priceOf } from '../catalog/catalog';
 import { SiteHeader, SiteFooter, SI_LOGO_SRC } from '../../components/site/SiteChrome';
+import { siteNav } from '../../components/site/siteNav';
 import HeroMark from '../../components/site/HeroMark';
 
 // ── New immersive section components ────────────────────────────────────────
 import SacredGeometry from './components/SacredGeometry';
 import CursorGlow from './components/CursorGlow';
 import HeroSection from './components/HeroSection';
-import WhatBringsYou from './components/WhatBringsYou';
-import TinyTransformation from './components/TinyTransformation';
-import FeatureGrid from './components/FeatureGrid';
-import FeaturedCourse from './components/FeaturedCourse';
-import KidsChallengeCrossSell from './components/KidsChallengeCrossSell';
-import { KIDS_REGISTER_PATH, trackKids } from './kidsChallengeData';
-import InteractiveReflection from './components/InteractiveReflection';
-import YouTubeSection from './components/YouTubeSection';
 import FreeGuides from './components/FreeGuides';
+import KidsChallengeCrossSell from './components/KidsChallengeCrossSell';
 import AiKnowledgeBlock from './components/AiKnowledgeBlock';
 import FinalCta from './components/FinalCta';
+import LatestFromBlog from './components/LatestFromBlog';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Soulful Intelligence — Brand Home (skrmblissai.in root)
+// Soulful Mind Studio — Brand Home (skrmblissai.in root)
 // Warm, immersive, editorial. Sacred geometry drifts behind the entire page.
 // The "For me / For my business" audience toggle still works; the wellbeing
 // world is completely redesigned while the brands world is preserved.
@@ -32,8 +32,8 @@ import FinalCta from './components/FinalCta';
 const SERIF = "'Cormorant Garamond', Georgia, serif";
 const SANS  = "'Outfit', system-ui, -apple-system, sans-serif";
 const SI_LOGO = SI_LOGO_SRC;
-const WHATSAPP = 'https://wa.me/918217581238?text=' + encodeURIComponent("Hi Soulful Intelligence — I'd like to talk about a project.");
-const YOUTUBE  = 'https://www.youtube.com/@SoulfulIntelligenceStudio?sub_confirmation=1';
+const WHATSAPP = 'https://wa.me/918217581238?text=' + encodeURIComponent("Hi Soulful Mind Studio — I'd like to talk about a project.");
+const YOUTUBE  = 'https://www.youtube.com/@soulfulmindstudiio?sub_confirmation=1';
 
 const track = (action: string) => {
   try {
@@ -62,19 +62,12 @@ const SERVICES = [
   { icon: 'M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3Z', title: '…& everything else', body: 'If a startup needs it, we probably build it. Just ask.' },
 ];
 
-const AUDIENCE_TABS = [
-  { key: 'you' as const,      label: 'For me',          sub: 'Wellbeing & courses', icon: 'M4 20C4 11 11 4 20 4c0 9-7 16-16 16Z|M9 15c2-3 5-5 8-6' },
-  { key: 'brands' as const,   label: 'For my business', sub: 'Websites & apps',      icon: 'M4 7h16v12H4z|M9 7V5h6v2|M4 12h16' },
-  { key: 'products' as const, label: 'Our Products',    sub: 'Apps you can use',     icon: 'M5 8h14M5 14h14M8 3v18M16 3v18M3 8h18v8H3z' },
-];
-
 export default function SoulfulHome() {
   const { palette, toggle: toggleTheme } = useSiteTheme();
   const isDark = palette.isDark;
   const INK    = palette.INK;
   const INK2   = palette.INK2;
   const CARD   = palette.CARD;
-  const CLAY    = palette.BROWN;
 
   // ── Audience toggle ──────────────────────────────────────────────────────
   const [audience, setAudience] = useState<'you' | 'brands' | 'products'>(() => {
@@ -84,6 +77,9 @@ export default function SoulfulHome() {
     if (param === 'products') return 'products';
     return 'you';
   });
+
+  // The studio tab the visitor chose; every section below the tabs follows it.
+  const [studio, setStudio] = useState<StudioKey>('mind');
 
   const [productFilter, setProductFilter] = useState<'all' | 'apps' | 'websites'>('all');
   const [playingVideo, setPlayingVideo] = useState<string | null>(null);
@@ -102,8 +98,16 @@ export default function SoulfulHome() {
   };
 
   // Master SEO + AEO + GEO Schema Graph setup
+  const faq = [
+    { q: 'What is Soulful Mind Studio?', a: 'A wellbeing studio founded by Shruti Khungar and Sim Katyal. It makes Mind Gym, Kids Mind Gym, courses on attention and emotions, mantra recordings and meditation music.' },
+    { q: 'What is Mind Gym?', a: 'A daily practice for a calmer mind that runs in your browser. It has a one-minute practice with no sign-up, a feeling score before and after, breathing, guided meditation and a journal.' },
+    { q: 'What does it cost?', a: `It is free to start. Adult Mind Gym is ${priceOf('membership_monthly')} a month or ${priceOf('membership_yearly')} a year, Kids Mind Gym is ${priceOf('kids_zoom_monthly')} a month, and the Mantra Pass is ${priceOf('mantra_lifetime_pass')} once.` },
+    { q: 'Is there anything for children?', a: 'Yes. Kids Mind Gym is for ages 3 to 12, with games, stories, a daily diary and a live Zoom class.' },
+    { q: 'Is this therapy or medical advice?', a: 'No. It is self-help practice and education, not a substitute for professional care.' },
+  ];
+
   usePageSeo({
-    title: 'Soulful Intelligence — Where Soul Meets Intelligence | SKRM Bliss AI',
+    title: 'Soulful Mind Studio — Presence, Awareness, Mindfulness | SKRM Bliss AI',
     description: 'A studio for a quieter mind and braver ideas. Home of Mind Gym, guided courses on emotions and presence, free wellbeing tools, and pay-what-you-feel digital services for brands & startups.',
     url: 'https://www.skrmblissai.in',
     image: 'https://www.skrmblissai.in/og/home.png',
@@ -113,23 +117,26 @@ export default function SoulfulHome() {
         {
           '@type': 'Organization',
           '@id': 'https://www.skrmblissai.in/#organization',
-          name: 'Soulful Intelligence Studio',
-          alternateName: ['SKRM Bliss AI', 'Soulful Intelligence'],
+          name: 'Soulful Mind Studio',
+          alternateName: ['SKRM Bliss AI'],
           url: 'https://www.skrmblissai.in',
           logo: SI_LOGO,
-          sameAs: [YOUTUBE, 'https://www.skrmblissai.in/feelingsandemotioncourse', 'https://www.skrmblissai.in/mindgym'],
+          sameAs: [YOUTUBE, 'https://www.youtube.com/@SoulfulMantraStudio', 'https://www.youtube.com/@SoulfulMusicStudiio', 'https://www.skrmblissai.in/feelingsandemotioncourse', 'https://www.skrmblissai.in/mindgym'],
           description: 'Home of Mind Gym, guided courses on presence and emotions, free wellbeing tools, and pay-what-you-feel digital studio services.',
-          founder: {
-            '@type': 'Person',
-            name: 'Sim Katyal',
-            jobTitle: 'Mindfulness & Emotional Intelligence Guide',
-          },
+          founder: [
+            { '@type': 'Person', name: 'Shruti Khungar', jobTitle: 'Co-Founder' },
+            { '@type': 'Person', name: 'Sim Katyal', jobTitle: 'Co-Founder, mindfulness and emotional intelligence guide' },
+          ],
+        },
+        {
+          '@type': 'FAQPage',
+          mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
         },
         {
           '@type': 'WebSite',
           '@id': 'https://www.skrmblissai.in/#website',
           url: 'https://www.skrmblissai.in',
-          name: 'SKRM Bliss AI | Soulful Intelligence Studio',
+          name: 'SKRM Bliss AI | Soulful Mind Studio',
           publisher: {
             '@id': 'https://www.skrmblissai.in/#organization',
           },
@@ -165,16 +172,27 @@ export default function SoulfulHome() {
       });
     }, { threshold: 0.08, rootMargin: '0px 0px -32px 0px' });
 
-    // Observe all si-reveal elements that are below the fold
-    document.querySelectorAll<HTMLElement>('.si-reveal').forEach((el) => {
-      if (el.getBoundingClientRect().top > window.innerHeight * 0.92) {
-        io.observe(el);
-      } else {
-        el.classList.add('si-visible');
-      }
-    });
+    const observeAll = () => {
+      document.querySelectorAll<HTMLElement>('.si-reveal:not(.si-visible)').forEach((el) => {
+        if (el.getBoundingClientRect().top > window.innerHeight * 0.92) {
+          io.observe(el);
+        } else {
+          el.classList.add('si-visible');
+        }
+      });
+    };
 
-    return () => io.disconnect();
+    // Observe all si-reveal elements that are below the fold
+    observeAll();
+
+    // Catch dynamically mounted sections (e.g. async video fetch)
+    const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(() => observeAll()) : null;
+    mo?.observe(document.body, { childList: true, subtree: true });
+
+    return () => {
+      io.disconnect();
+      mo?.disconnect();
+    };
   }, [audience]);
 
 
@@ -190,7 +208,7 @@ export default function SoulfulHome() {
       minHeight: '100vh',
       overflowX: 'hidden',
       position: 'relative',
-      paddingBottom: 72,  // space for fixed bottom tab bar
+      paddingBottom: 96,  // space for fixed bottom tab bar
     }}>
       {/* ── Sacred geometry — fixed behind the entire page ─────────────────── */}
       <SacredGeometry isDark={isDark} />
@@ -198,20 +216,23 @@ export default function SoulfulHome() {
       {/* ── Cursor warm glow ─────────────────────────────────────────────── */}
       <CursorGlow />
 
-      {/* ── Kids Challenge announcement strip ────────────────────────────── */}
+      {/* ── New Offering announcement strip ────────────────────────────── */}
       <a
-        href={KIDS_REGISTER_PATH}
-        onClick={() => trackKids('KIDS_ANNOUNCEMENT_BAR', '/')}
+        href="/mantras/lifetime-pass"
+        onClick={() => track('HOME_ANNOUNCEMENT_MANTRA_PASS')}
         style={{
           position: 'relative', zIndex: 51, display: 'flex', alignItems: 'center',
           justifyContent: 'center', gap: 8, flexWrap: 'wrap',
-          padding: '9px 16px', textAlign: 'center', textDecoration: 'none',
-          background: palette.PURPLE_STRONG, color: palette.ON_ACCENT,
-          fontFamily: SANS, fontSize: 12.5, fontWeight: 700,
+          width: '100%', boxSizing: 'border-box',
+          padding: '8px 12px', textAlign: 'center', textDecoration: 'none',
+          background: isDark ? 'linear-gradient(90deg, #2D1F2D 0%, #3D263C 50%, #2D1F2D 100%)' : 'linear-gradient(90deg, #F5EDE1 0%, #EFE1D0 50%, #F5EDE1 100%)',
+          color: isDark ? '#EBD29C' : '#6A4F2C',
+          borderBottom: `1px solid ${isDark ? 'rgba(233,201,138,0.22)' : 'rgba(216,174,94,0.3)'}`,
+          fontFamily: SANS, fontSize: 12, fontWeight: 700, lineHeight: 1.4,
         }}
       >
-        <span>🌈 New for kids — &ldquo;Let&rsquo;s Be Our Best Every Day!&rdquo;, a live 3-day challenge, ages 3–12</span>
-        <span style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>Reserve a place →</span>
+        <span>🪔 New offering: Soulful Mantra Studio — Ad-free sacred Vedic chanting with 108 mala counter</span>
+        <span style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>Explore Mantra Pass →</span>
       </a>
 
       {/* ── Navigation header ────────────────────────────────────────────── */}
@@ -226,157 +247,13 @@ export default function SoulfulHome() {
                 { label: 'For me', href: '?for=you', secondary: true, onClick: () => chooseAudience('you') },
                 { label: 'About Us', href: '/about-us', onClick: () => track('HOME_ABOUT_US') },
               ]
-            : [
-                { label: 'Mind Gym', href: '#mindgym', onClick: () => chooseAudience('you') },
-                {
-                  label: 'Courses',
-                  subItems: [
-                    {
-                      label: 'Feelings & Emotions',
-                      sub: '7-Episode Guided Course',
-                      href: '/feelingsandemotioncourse',
-                      onClick: () => track('HOME_COURSE_FEELINGS_CLICK'),
-                    },
-                    {
-                      label: 'Power of Now',
-                      sub: 'Coming Soon',
-                      href: '#',
-                    },
-                    {
-                      label: 'Wisdom Untethered',
-                      sub: 'Coming Soon',
-                      href: '#',
-                    },
-                    {
-                      label: 'For Kids',
-                      sub: 'Let’s Be Our Best Every Day! (3-Day Challenge)',
-                      badge: 'NEW',
-                      href: '/tiny-kids-transformations',
-                      onClick: () => track('HOME_COURSE_KIDS_CLICK'),
-                    },
-                  ],
-                },
-                { label: 'Free Guides', href: '#tools', secondary: true, onClick: () => chooseAudience('you') },
-                { label: 'Videos', href: '#videos', secondary: true, onClick: () => chooseAudience('you') },
-                { label: 'About Us', href: '/about-us', onClick: () => track('HOME_ABOUT_US') },
-                { label: 'Sign In', href: '/mindgym', secondary: true, onClick: () => track('HOME_SIGN_IN') },
-              ]}
+            : siteNav({ home: true })}
           cta={audience === 'brands'
             ? { label: 'Start a project →', href: WHATSAPP, onClick: () => track('HOME_BRANDS_WHATSAPP') }
-            : { label: 'Enter Mind Gym →', href: '/mindgym', onClick: () => track('HOME_ENTER_APP') }}
+            : { label: 'Open the app', href: '/mindgym', onClick: () => track('HOME_SIGN_IN') }}
         />
       </div>
 
-      {/* ── Audience toggle — fixed bottom bar. Edge-to-edge tab bar on
-          mobile (the native-app convention); a floating rounded "dock" on
-          desktop (>=860px, via .si-audience-bar) since a full-bleed bar
-          stretched across 1440px+ just looks like three empty lanes. ─── */}
-      <nav
-        role="tablist"
-        aria-label="Choose what you're here for"
-        className="si-audience-bar"
-        style={{
-          position: 'fixed',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          zIndex: 50,
-          display: 'flex',
-          alignItems: 'stretch',
-          gap: 2,
-          height: 68,
-          padding: '0 0 env(safe-area-inset-bottom, 0px)',
-          background: isDark
-            ? 'rgba(13,10,18,0.88)'
-            : 'rgba(252,249,245,0.92)',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
-          borderTop: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)'}`,
-          boxShadow: '0 -4px 24px rgba(0,0,0,0.10)',
-        }}
-      >
-        {AUDIENCE_TABS.map((t) => {
-          const on = audience === t.key;
-          return (
-            <button
-              key={t.key}
-              role="tab"
-              aria-selected={on}
-              onClick={() => chooseAudience(t.key)}
-              style={{
-                flex: 1,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 9,
-                border: 'none',
-                background: 'transparent',
-                cursor: 'pointer',
-                padding: '10px 8px',
-                position: 'relative',
-                fontFamily: SANS,
-                transition: 'opacity 0.2s',
-                color: on
-                  ? (isDark ? '#EDE9E3' : '#2A2118')
-                  : (isDark ? 'rgba(237,233,227,0.42)' : 'rgba(42,33,24,0.38)'),
-              }}
-            >
-              {/* Active pill — a fill behind the tab, not just a hairline,
-                  so the selected state reads at a glance instead of needing
-                  the thin top indicator to carry all of it. */}
-              <span
-                className="si-audience-pill"
-                style={{
-                  position: 'absolute', inset: '6px 4px',
-                  borderRadius: 14,
-                  background: on ? (isDark ? 'rgba(196,145,58,0.14)' : 'rgba(74,50,96,0.08)') : 'transparent',
-                  transition: 'background 0.25s',
-                }}
-              />
-              <span style={{
-                position: 'absolute', top: 0, left: '30%', right: '30%',
-                height: 2.5, borderRadius: '0 0 3px 3px',
-                background: on ? '#C4913A' : 'transparent',
-                transition: 'background 0.25s',
-              }} />
-              <span style={{ position: 'relative', opacity: on ? 1 : 0.6, transition: 'opacity 0.2s', flexShrink: 0 }}>
-                <Ico d={t.icon} size={19} />
-              </span>
-              <span className="si-audience-label" style={{ position: 'relative', textAlign: 'left', lineHeight: 1.15 }}>
-                <span style={{ display: 'block', fontSize: 12.5, fontWeight: on ? 800 : 600, letterSpacing: '0.01em', whiteSpace: 'nowrap' }}>
-                  {t.label}
-                </span>
-                <span className="si-audience-sub" style={{ display: 'none', fontSize: 10, fontWeight: 600, opacity: 0.65, marginTop: 1, whiteSpace: 'nowrap' }}>
-                  {t.sub}
-                </span>
-              </span>
-            </button>
-          );
-        })}
-      </nav>
-
-      <style>{`
-        @media (min-width: 860px) {
-          .si-audience-bar {
-            left: 50% !important; right: auto !important;
-            transform: translateX(-50%);
-            bottom: 20px !important;
-            width: auto !important;
-            min-width: 500px;
-            max-width: 680px;
-            height: 60px !important;
-            border-radius: 999px !important;
-            border-top: none !important;
-            border: 1px solid ${isDark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.08)'};
-            padding: 5px !important;
-            gap: 4px !important;
-            box-shadow: 0 16px 40px -12px rgba(0,0,0,0.28) !important;
-          }
-          .si-audience-bar button { border-radius: 999px; padding: 0 20px !important; }
-          .si-audience-pill { border-radius: 999px !important; }
-          .si-audience-sub { display: block !important; }
-        }
-      `}</style>
 
 
       {/* ════════════════════════════════════════════════════════════════════
@@ -385,129 +262,46 @@ export default function SoulfulHome() {
       {audience === 'you' && (
         <main id="mindgym" style={{ position: 'relative', zIndex: 2 }}>
 
+          {/* One story, top to bottom:
+              1. Hero: who we are, and one action (go to the three doors)
+              2. The three doors: the only place offers are shown
+              3. Fresh videos from both channels, free guides
+              4. Background reading for search, then one closing call to action
+              The older sections that re-sold the same offers in other words
+              ("What brings you here", feature grid, "Our Programs") were removed
+              so a visitor meets each offer once. */}
+
           {/* 1. Hero */}
           <HeroSection
             palette={palette}
-            onStartPractice={() => { track('HOME_HERO_START'); window.location.href = '/mindgym'; }}
-            onExploreMindGym={() => { track('HOME_HERO_EXPLORE'); document.getElementById('mindgym-features')?.scrollIntoView({ behavior: 'smooth' }); }}
+            onStartPractice={() => { track('HOME_HERO_CHOOSE'); document.getElementById('choose')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
           />
 
-          {/* Section divider */}
-          <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
-
-          {/* 2. What brings you here */}
-          <WhatBringsYou palette={palette} />
-
-          {/* Section divider */}
-          <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
-
-          {/* 3. Tiny transformation */}
-          <TinyTransformation palette={palette} />
-
-          {/* Section divider */}
-          <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
-
-          {/* 4. Experience Mind Gym — feature grid */}
-          <div id="mindgym-features">
-            <FeatureGrid
-              palette={palette}
-              onExplore={() => { track('HOME_FEATURES_EXPLORE'); window.location.href = '/mindgym'; }}
-            />
+          {/* 2. The three doors */}
+          <div id="choose" style={{ scrollMarginTop: 80 }}>
+            <StudiosSection palette={palette} active={studio} onChange={setStudio} />
           </div>
 
           {/* Section divider */}
           <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
 
-          {/* 6. Our Programs Section */}
-          <section className="si-reveal" aria-labelledby="our-programs-heading" style={{ paddingTop: 'clamp(32px, 5vw, 64px)' }}>
-            <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 24px', textAlign: 'center', marginBottom: 'clamp(24px, 4vw, 48px)' }}>
-              <h2 id="our-programs-heading" style={{
-                fontFamily: SERIF,
-                fontSize: 'clamp(36px, 5vw, 56px)',
-                margin: 0,
-                color: palette.INK,
-                lineHeight: 1.1
-              }}>
-                Our Programs
-              </h2>
-            </div>
 
-            <FeaturedCourse palette={palette} />
-
-            <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
-
-            <KidsChallengeCrossSell palette={palette} source="home" />
-          </section>
-
-          {/* Section divider */}
-          <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
-
-          {/* 7. Interactive Reflection */}
-          <InteractiveReflection palette={palette} />
-
-          {/* Section divider */}
-          <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
-
-          {/* 8. YouTube section */}
-          <div id="videos">
-            <YouTubeSection palette={palette} onTrack={track} />
-          </div>
-
-          {/* Section divider */}
-          <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
-
-          {/* 9. Free guides */}
+          {/* 9. Free things to try: the Mind guides, or mantras / music previews */}
           <div id="tools">
-            <FreeGuides palette={palette} />
+            {studio === 'mind' && <div style={{ padding: '24px 24px 0' }}><BreathworkCard palette={palette} /></div>}
+            {studio === 'mind' ? <FreeGuides palette={palette} /> : <StudioTryFree palette={palette} studio={studio} />}
           </div>
 
           {/* Section divider */}
           <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
 
           {/* 9.5 AI Master Knowledge & Citation Hub */}
-          <AiKnowledgeBlock palette={palette} />
+          {studio === 'mind' && <AiKnowledgeBlock palette={palette} />}
 
-          {/* Section divider */}
-          <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
-
-          {/* 10. Pay-what-you-feel philosophy */}
-          <section
-            className="si-reveal"
-            style={{ padding: 'clamp(56px, 8vw, 80px) clamp(24px, 6vw, 96px)', textAlign: 'center', position: 'relative', zIndex: 2, overflow: 'hidden' }}
-          >
-            {/* Background image - dimmed */}
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                backgroundImage: 'url("https://firebasestorage.googleapis.com/v0/b/awakened-path-2026.firebasestorage.app/o/Marketting%2FShSm1.png?alt=media")',
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-                opacity: 0.15,
-                zIndex: -1,
-                pointerEvents: 'none',
-              }}
-            />
-            <div style={{ maxWidth: 680, margin: '0 auto', position: 'relative' }}>
-              <div style={{ marginBottom: 18, color: CLAY, display: 'flex', justifyContent: 'center' }}>
-                <Ico d={'M8 12V6.5a1.5 1.5 0 0 1 3 0V12|M11 12V5.5a1.5 1.5 0 0 1 3 0V12|M14 12V7a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7 7 7 0 0 1-7-7v-3a1.5 1.5 0 0 1 3 0'} size={36} />
-              </div>
-              <p style={{
-                fontFamily: SERIF,
-                fontSize: 'clamp(20px, 3vw, 30px)',
-                fontWeight: 400, fontStyle: 'italic', lineHeight: 1.45,
-                color: isDark ? 'rgba(237,233,227,0.85)' : '#4A3C2E',
-                margin: '0 0 14px',
-              }}>
-                "Take what you need. Give what you can. Everything here is offered pay-what-you-feel."
-              </p>
-              <p style={{ fontFamily: SANS, fontSize: 13, color: isDark ? 'rgba(237,233,227,0.5)' : '#7A5F44', fontWeight: 600 }}>— The Soulful Intelligence promise</p>
-            </div>
-          </section>
-
-          {/* 11. Final emotional CTA */}
+          {/* 4. Final call to action */}
           <FinalCta
             palette={palette}
+            studio={studio}
             onCta={() => track('HOME_FINAL_CTA')}
           />
 
@@ -548,7 +342,7 @@ export default function SoulfulHome() {
                 marginBottom: 24,
               }}
             >
-              <Sparkles size={12} /> SOULFUL INTELLIGENCE · DIGITAL STUDIO
+              <Sparkles size={12} /> SOULFUL MIND STUDIO · DIGITAL STUDIO
             </motion.div>
 
             <motion.h1
@@ -596,7 +390,7 @@ export default function SoulfulHome() {
                 gap: 8,
                 padding: '8px 22px',
                 borderRadius: 999,
-                background: isDark ? 'rgba(74,50,96,0.25)' : 'rgba(74,50,96,0.08)',
+                background: isDark ? 'rgba(80,114,122,0.25)' : 'rgba(80,114,122,0.08)',
                 border: '1px solid rgba(196,145,58,0.35)',
                 margin: '0 0 36px',
                 boxShadow: '0 4px 16px rgba(0,0,0,0.04)',
@@ -625,7 +419,7 @@ export default function SoulfulHome() {
                 style={{
                   padding: '16px 36px',
                   borderRadius: 999,
-                  background: 'linear-gradient(135deg, #4A3260 0%, #362248 100%)',
+                  background: 'linear-gradient(135deg, #50727A 0%, #3F5C63 100%)',
                   color: '#fff',
                   textDecoration: 'none',
                   fontFamily: SANS,
@@ -634,7 +428,7 @@ export default function SoulfulHome() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 10,
-                  boxShadow: '0 10px 32px rgba(74,50,96,0.35)',
+                  boxShadow: '0 10px 32px rgba(80,114,122,0.35)',
                 }}
               >
                 <MessageCircle size={18} fill="currentColor" /> Start a project →
@@ -682,7 +476,7 @@ export default function SoulfulHome() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: idx * 0.08 }}
-                  whileHover={{ y: -6, boxShadow: isDark ? '0 20px 50px rgba(0,0,0,0.45)' : '0 16px 40px rgba(74,50,96,0.12)' }}
+                  whileHover={{ y: -6, boxShadow: isDark ? '0 20px 50px rgba(0,0,0,0.45)' : '0 16px 40px rgba(80,114,122,0.12)' }}
                   style={{
                     background: isDark
                       ? 'linear-gradient(145deg, rgba(38,30,22,0.85) 0%, rgba(24,18,14,0.9) 100%)'
@@ -758,7 +552,7 @@ export default function SoulfulHome() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: idx * 0.1 }}
-                  whileHover={{ y: -6, boxShadow: isDark ? '0 20px 50px rgba(0,0,0,0.45)' : '0 16px 40px rgba(74,50,96,0.12)' }}
+                  whileHover={{ y: -6, boxShadow: isDark ? '0 20px 50px rgba(0,0,0,0.45)' : '0 16px 40px rgba(80,114,122,0.12)' }}
                   style={{
                     background: CARD,
                     border: `1.5px solid ${isDark ? 'rgba(196,145,58,0.25)' : 'rgba(196,181,160,0.4)'}`,
@@ -779,7 +573,7 @@ export default function SoulfulHome() {
                       left: 0,
                       right: 0,
                       height: 3,
-                      background: 'linear-gradient(90deg, #C4913A 0%, #4A3260 100%)',
+                      background: 'linear-gradient(90deg, #C4913A 0%, #50727A 100%)',
                       opacity: 0.55,
                     }}
                   />
@@ -807,7 +601,7 @@ export default function SoulfulHome() {
               style={{
                 padding: '16px 36px',
                 borderRadius: 999,
-                background: 'linear-gradient(135deg, #4A3260 0%, #362248 100%)',
+                background: 'linear-gradient(135deg, #50727A 0%, #3F5C63 100%)',
                 color: '#fff',
                 textDecoration: 'none',
                 fontFamily: SANS,
@@ -816,7 +610,7 @@ export default function SoulfulHome() {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 10,
-                boxShadow: '0 10px 32px rgba(74,50,96,0.35)',
+                boxShadow: '0 10px 32px rgba(80,114,122,0.35)',
               }}
             >
               <MessageCircle size={18} fill="currentColor" /> Start a project on WhatsApp →
@@ -826,7 +620,7 @@ export default function SoulfulHome() {
       </>)}
 
       {/* ════════════════════════════════════════════════════════════════════
-          OUR PRODUCTS — apps & websites built by Soulful Intelligence Studios
+          OUR PRODUCTS — apps & websites built by Soulful Mind Studio
          ════════════════════════════════════════════════════════════════════ */}
       {audience === 'products' && (
         <main style={{ position: 'relative', zIndex: 2 }}>
@@ -839,7 +633,7 @@ export default function SoulfulHome() {
                 Apps &amp; Digital Experiences You Can Use Today
               </h2>
               <p style={{ fontSize: 14.5, color: INK2, maxWidth: 640, margin: '0 auto 36px', lineHeight: 1.7, fontFamily: SANS }}>
-                From habit tracking and AI mindfulness to luxury digital ateliers and sattvic dining — these are real apps and websites built by Soulful Intelligence Studios.
+                From habit tracking and AI mindfulness to luxury digital ateliers and sattvic dining — these are real apps and websites built by Soulful Mind Studio.
               </p>
 
               {/* Sub-Filter Tabs */}
@@ -863,7 +657,7 @@ export default function SoulfulHome() {
                       fontFamily: SANS,
                       transition: 'all 0.25s ease',
                       background: productFilter === tab.key
-                        ? (isDark ? '#C4913A' : '#4A3260')
+                        ? (isDark ? '#C4913A' : '#50727A')
                         : 'transparent',
                       color: productFilter === tab.key ? '#ffffff' : INK2,
                     }}
@@ -913,6 +707,16 @@ export default function SoulfulHome() {
                     href: '/kids-adventure',
                     action: 'Open app →',
                     img: '/kids-adventure/journey-map.webp',
+                  },
+                  {
+                    type: 'apps',
+                    tag: 'Sacred Chants & Sadhana',
+                    title: 'Soulful Mantra Studio',
+                    desc: 'Sacred mantras with traditional Devanagari text, English transliterations, word-by-word meanings, and ad-free looping chant audio for daily sadhana.',
+                    href: '/mantras',
+                    action: 'Explore Mantras →',
+                    video: '/SoulfulStudios/Mantra/soulful-mantra-studio.mp4',
+                    img: '/SoulfulStudios/Mantra/lockup.webp',
                   },
                   {
                     type: 'apps',
@@ -996,7 +800,7 @@ export default function SoulfulHome() {
                       initial={{ opacity: 0, y: 24 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.4, delay: idx * 0.05 }}
-                      whileHover={{ y: -6, boxShadow: isDark ? '0 24px 60px rgba(0,0,0,0.5)' : '0 20px 50px rgba(74,50,96,0.15)' }}
+                      whileHover={{ y: -6, boxShadow: isDark ? '0 24px 60px rgba(0,0,0,0.5)' : '0 20px 50px rgba(80,114,122,0.15)' }}
                       style={{
                         display: 'flex', flexDirection: 'column',
                         textAlign: 'left',
@@ -1120,9 +924,9 @@ export default function SoulfulHome() {
                           fontSize: 9, fontWeight: 900, letterSpacing: '0.16em', textTransform: 'uppercase',
                           padding: '5px 12px', borderRadius: 999,
                           background: isDark ? 'rgba(196,145,58,0.9)' : '#ffffff',
-                          color: isDark ? '#ffffff' : '#4A3260',
+                          color: isDark ? '#ffffff' : '#50727A',
                           boxShadow: isDark ? '0 4px 12px rgba(0,0,0,0.4)' : '0 2px 10px rgba(0,0,0,0.12)',
-                          border: isDark ? '1px solid rgba(255,255,255,0.2)' : '1px solid rgba(74,50,96,0.12)',
+                          border: isDark ? '1px solid rgba(255,255,255,0.2)' : '1px solid rgba(80,114,122,0.12)',
                           backdropFilter: 'blur(8px)',
                         }}>
                           {app.type === 'apps' ? 'APP' : 'WEBSITE'}
@@ -1140,7 +944,7 @@ export default function SoulfulHome() {
                         <p style={{ fontSize: 13.5, color: INK2, margin: 0, lineHeight: 1.65, fontFamily: SANS, flex: 1 }}>
                           {app.desc}
                         </p>
-                        <span style={{ marginTop: 20, fontSize: 13.5, fontWeight: 700, color: isDark ? '#FFDF9E' : '#4A3260', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                        <span style={{ marginTop: 20, fontSize: 13.5, fontWeight: 700, color: isDark ? '#FFDF9E' : '#50727A', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                           {app.action}
                         </span>
                       </div>
@@ -1151,6 +955,26 @@ export default function SoulfulHome() {
           </section>
         </main>
       )}
+
+      {audience === 'you' && <KidsChallengeCrossSell palette={palette} source="home" />}
+
+      {/* ── Questions & answers: visible, and mirrored in the FAQPage schema ── */}
+      <section style={{ position: 'relative', zIndex: 2, maxWidth: 760, margin: '0 auto', padding: '40px 24px 64px', fontFamily: SANS }}>
+        <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(26px, 3.4vw, 38px)', fontWeight: 400, margin: '0 0 18px', color: INK, textAlign: 'center' }}>Common questions</h2>
+        {faq.map((f) => (
+          <details key={f.q} style={{ borderBottom: `1px solid ${isDark ? 'rgba(255,255,255,0.14)' : 'rgba(196,181,160,0.55)'}` }}>
+            <summary style={{ cursor: 'pointer', padding: '14px 0', fontSize: 15.5, fontWeight: 700, color: INK }}>{f.q}</summary>
+            <p style={{ margin: 0, padding: '0 0 16px', fontSize: 14.5, lineHeight: 1.7, color: INK2 }}>{f.a}</p>
+          </details>
+        ))}
+        <p style={{ margin: '20px 0 0', fontSize: 14.5, color: INK2, textAlign: 'center' }}>
+          {[['/meditation-course', 'The Meditation Course'], ['/mantras', 'Mantra library'], ['/meditation-music', 'Meditation music'], ['/guided-meditation', 'Guided meditations'], ['/breathwork', 'Breathing timer'], ['/guides', 'Guides'], ['/blog', 'Blog']].map(([href, label]) => (
+            <a key={href} href={href} style={{ display: 'inline-block', margin: '0 10px 8px', color: INK, textDecoration: 'underline' }}>{label}</a>
+          ))}
+        </p>
+      </section>
+
+      <LatestFromBlog ink={INK} soft={INK2} />
 
       {/* ── Footer & social fab (shared) ─────────────────────────────────── */}
       <div style={{ position: 'relative', zIndex: 2 }}>

@@ -148,7 +148,7 @@ export const ARTICLES_REGISTRY: Record<string, ContentArticle> = {
     type: 'guide',
     title: 'Witness Consciousness: The Seat of the Observer Explained',
     subtitle: 'How to step back from noisy thoughts and abide in unshakeable inner calm.',
-    description: 'Master witness consciousness based on The Untethered Soul by Michael Singer and The Power of Now by Eckhart Tolle. Practical guide by Soulful Intelligence Studio.',
+    description: 'Master witness consciousness based on The Untethered Soul by Michael Singer and The Power of Now by Eckhart Tolle. Practical guide by Soulful Mind Studio.',
     category: 'Presence',
     author: 'Sim Katyal',
     publishDate: '2026-07-28',
@@ -765,7 +765,7 @@ export function searchKnowledgeBase(query: string): SearchResultItem[] {
   if ('course'.includes(q) || 'feelings'.includes(q) || 'episodes'.includes(q)) {
     results.push({
       title: 'Understanding Feelings & Emotions Course',
-      subtitle: '7-episode guided video course by Sim Katyal & Soulful Intelligence Studio.',
+      subtitle: '7-episode guided video course by Sim Katyal & Soulful Mind Studio.',
       url: '/feelingsandemotioncourse',
       type: 'Guide',
       category: 'Guided Course'

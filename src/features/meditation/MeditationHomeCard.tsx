@@ -70,27 +70,27 @@ export const MeditationHomeCard = ({ onEnter, adminOverride = false }: Props) =>
       className={`mb-4 rounded-3xl overflow-hidden relative backdrop-blur-xl border
         ${isLight
           ? (isLive
-              ? 'border-[#8C7B8A]/40 shadow-[0_8px_28px_rgba(140,123,138,0.14)] bg-gradient-to-br from-[#EAF1F0] via-white to-white'
+              ? 'border-[#50727A]/40 shadow-[0_8px_28px_rgba(89,125,133,0.14)] bg-gradient-to-br from-[#EAF1F0] via-white to-white'
               : 'border-indigo-200/70 shadow-[0_8px_24px_rgba(99,102,241,0.08)] bg-gradient-to-br from-indigo-50/70 via-white to-white')
           : (isLive
-              ? 'border-[#CFC2CD]/30 shadow-[0_8px_40px_rgba(180,205,205,0.18),inset_0_1px_1px_rgba(255,255,255,0.1)] bg-gradient-to-br from-[#CFC2CD]/10 via-[#0d161a]/80 to-[#080a14]/90'
+              ? 'border-[#9DC3CA]/30 shadow-[0_8px_40px_rgba(180,205,205,0.18),inset_0_1px_1px_rgba(255,255,255,0.1)] bg-gradient-to-br from-[#9DC3CA]/10 via-[#0d161a]/80 to-[#080a14]/90'
               : 'border-indigo-400/20 shadow-[0_8px_32px_rgba(99,102,241,0.15),inset_0_1px_1px_rgba(255,255,255,0.05)] bg-gradient-to-br from-indigo-500/10 via-[#0e0e22]/80 to-[#080a14]/90')
         }`}
     >
       {/* Decorative glowing orb behind the content */}
       {isLive && (
-        <div className={`absolute -top-24 -right-24 w-48 h-48 rounded-full blur-[64px] pointer-events-none ${isLight ? 'bg-[#8C7B8A]/20' : 'bg-[#CFC2CD]/20'}`} />
+        <div className={`absolute -top-24 -right-24 w-48 h-48 rounded-full blur-[64px] pointer-events-none ${isLight ? 'bg-[#50727A]/20' : 'bg-[#9DC3CA]/20'}`} />
       )}
       {/* Top strip */}
       <div className="flex items-center justify-between px-3 sm:px-4 pt-3 pb-2">
         <div className="flex items-center gap-1.5">
-          <Wind size={12} className={isLive ? (isLight ? 'text-[#8C7B8A]' : 'text-[#CFC2CD]') : (isLight ? 'text-indigo-400' : 'text-indigo-300/60')} />
+          <Wind size={12} className={isLive ? (isLight ? 'text-[#50727A]' : 'text-[#9DC3CA]') : (isLight ? 'text-indigo-400' : 'text-indigo-300/60')} />
           <span className={`text-[10px] font-bold uppercase tracking-widest
-            ${isLive ? (isLight ? 'text-[#345C5A]' : 'text-[#CFC2CD]') : (isLight ? 'text-indigo-500' : 'text-indigo-300/60')}`}>
+            ${isLive ? (isLight ? 'text-[#345C5A]' : 'text-[#9DC3CA]') : (isLight ? 'text-indigo-500' : 'text-indigo-300/60')}`}>
             Wellness Session
           </span>
           {adminOverride && (
-            <span className={`ml-1 hidden sm:flex items-center gap-0.5 text-[8px] px-1.5 py-0.5 rounded-full ${isLight ? 'text-[#8C7B8A] bg-[#8C7B8A]/10' : 'text-[#CFC2CD]/70 bg-[#CFC2CD]/10'}`}>
+            <span className={`ml-1 hidden sm:flex items-center gap-0.5 text-[8px] px-1.5 py-0.5 rounded-full ${isLight ? 'text-[#50727A] bg-[#50727A]/10' : 'text-[#9DC3CA]/70 bg-[#9DC3CA]/10'}`}>
               <Zap size={8} /> admin
             </span>
           )}
@@ -140,13 +140,13 @@ export const MeditationHomeCard = ({ onEnter, adminOverride = false }: Props) =>
                 active:scale-95 transition-all relative overflow-hidden z-10 group flex items-center justify-center gap-1"
               style={isLight
                 ? {
-                    background: 'linear-gradient(to right, #8C7B8A, #4E807E)',
+                    background: 'linear-gradient(to right, #50727A, #4E807E)',
                     color: '#F0F7F6',
-                    border: '1px solid rgba(140,123,138,0.5)',
-                    boxShadow: '0 6px 16px rgba(140,123,138,0.28)',
+                    border: '1px solid rgba(89,125,133,0.5)',
+                    boxShadow: '0 6px 16px rgba(89,125,133,0.28)',
                   }
                 : {
-                    background: 'linear-gradient(to right, #CFC2CD, #C9DEDE)',
+                    background: 'linear-gradient(to right, #9DC3CA, #C9DEDE)',
                     color: '#143433',
                     border: '1px solid rgba(201,222,222,0.5)',
                     boxShadow: '0 0 24px rgba(180,205,205,0.35), 0 8px 16px rgba(0,0,0,0.4)',

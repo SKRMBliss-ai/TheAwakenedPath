@@ -29,7 +29,7 @@ interface VideoItem {
 
 // Calm, muted gradients cycled across the playlist cards for gentle variety.
 const CARD_THEMES = [
-  'linear-gradient(135deg, #695E68 0%, #1F5E59 100%)', // teal
+  'linear-gradient(135deg, #46656D 0%, #1F5E59 100%)', // teal
   'linear-gradient(135deg, #5C6E9E 0%, #3C496F 100%)', // slate-blue
   'linear-gradient(135deg, #8A6E96 0%, #5C476B 100%)', // muted plum
   'linear-gradient(135deg, #4E8A6E 0%, #2F5C4A 100%)', // teal-green

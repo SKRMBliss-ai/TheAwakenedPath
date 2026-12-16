@@ -13,7 +13,7 @@ export function OrderPromise({
   ink = isDark ? '#EDE9E3' : '#2A2118',
   inkSub = isDark ? 'rgba(237,233,227,0.7)' : '#6B5744',
 }: OrderPromiseProps) {
-  const accentColor = isDark ? '#C4913A' : '#4A3260';
+  const accentColor = isDark ? '#C4913A' : '#50727A';
 
   const promises = [
     {
@@ -41,8 +41,8 @@ export function OrderPromise({
         gap: 12,
         padding: '16px 18px',
         borderRadius: 16,
-        background: isDark ? 'rgba(196,145,58,0.06)' : 'rgba(74,50,96,0.04)',
-        border: `1px solid ${isDark ? 'rgba(196,145,58,0.18)' : 'rgba(74,50,96,0.12)'}`,
+        background: isDark ? 'rgba(196,145,58,0.06)' : 'rgba(80,114,122,0.04)',
+        border: `1px solid ${isDark ? 'rgba(196,145,58,0.18)' : 'rgba(80,114,122,0.12)'}`,
         marginTop: 12,
         marginBottom: 12,
       }}

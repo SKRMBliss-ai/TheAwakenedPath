@@ -9,7 +9,7 @@ interface LeaveMindGymModalProps {
 
 /**
  * Warns before the logo click takes someone out of the SPA entirely, onto
- * Soulful Intelligence's own site. Styled to match SacredWelcomeModal — same
+ * Soulful Mind Studio's own site. Styled to match SacredWelcomeModal — same
  * backdrop, card shape and accent bar — so a confirmation dialog doesn't look
  * like a foreign browser popup dropped into the app.
  */
@@ -50,13 +50,13 @@ export function LeaveMindGymModal({ isOpen, onCancel, onConfirm }: LeaveMindGymM
               <div className="w-10 h-px bg-[var(--accent-primary)] mx-auto opacity-30" />
 
               <p className="text-[13.5px] text-[var(--text-secondary)] font-sans leading-relaxed">
-                This takes you out of Mind Gym to <b>Soulful Intelligence Studio</b>'s
+                This takes you out of Mind Gym to <b>Soulful Mind Studio</b>'s
                 own website. Your practice and progress here stay exactly as they are.
               </p>
 
               <div className="flex flex-col gap-2.5 pt-2">
                 <AnchorButton variant="solid" onClick={onConfirm} className="w-full">
-                  Continue to Soulful Intelligence
+                  Continue to Soulful Mind Studio
                 </AnchorButton>
                 <AnchorButton variant="ghost" onClick={onCancel} className="w-full">
                   Stay in Mind Gym

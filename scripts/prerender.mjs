@@ -27,10 +27,52 @@ const ROUTES = [
   '/mindgym',
   '/feelingsandemotioncourse',
   '/tiny-kids-transformations',
-  '/tiny-kids-transformations/register',
+  '/pricing',
+  '/mantras',
+  '/mantras/lifetime-pass',
+  '/meditation-music',
+  '/meditation-music/lifetime-pass',
+  '/mantras/karagre-vasate-lakshmi',
+  '/mantras/om-gan-ganapataye-namah',
+  '/mantras/mahalakshmi-mantra',
+  '/mantras/kubera-mantra',
+  '/mantras/kubera-ashtalakshmi-mantra',
+  '/mantras/dhanvantari-mantra',
+  '/mantras/om-suryaya-namah',
+  '/mantras/surya-arghya-mantra',
+  '/mantras/om-adityaya-namah',
+  '/mantras/tulsi-mantra',
+  '/mantras/saraswati-mantra',
+  '/mantras/shiva-mantra',
+  '/mantras/uma-maheshwara-mantra',
+  '/mantras/maha-sudarshana-mantra',
+  '/mantras/ganesha-aarti',
+  '/mantras/tulsi-aarti',
+  '/mantras/shailaputri-mantra',
+  '/mantras/navratri-day2-brahmacharini',
+  '/mantras/navratri-day5-skandamata',
+  '/mantras/navratri-day6-katyayani',
+  '/mantras/navratri-day7-kalaratri',
+  '/mantras/navratri-day8-mahagauri',
+  '/mantras/navratri-day9-siddhidatri',
+  '/mantras/durga-yam-devi-sarvabhuteshu',
+  '/mantras/durga-sarvamangala-mangalye',
+  '/mantras/lokah-samastah-sukhino',
+  '/mantras/jai-ram-shiv-ram-guru-ram',
+  '/mantras/mahalakshmi-mantra-v2',
+  '/mantras/uma-maheshwara-mantra-v2',
+  '/mantras/kubera-mantra-female',
+  '/mantras/om-suryaya-namah-short',
+  '/mantras/jai-ram-shiv-ram-guru-ram-v2',
+  '/mantras/durga-mangalamayi-maa',
+  '/mantras/tulsi-mantra-singing',
+  '/mantras/sharad-purnima-mantra',
+  '/mantras/kubera-ashtalakshmi-mantra-v2',
   '/knowyouremotionalhealth',
   '/aboutmindgym',
+  '/meditation-course',
   '/policies',
+  '/about-us',
   '/guides',
   '/guides/feelings-vs-emotions',
   '/guides/witness-consciousness-guide',
@@ -62,7 +104,7 @@ const MIME = {
 
 // Static file server over dist, with SPA fallback to index.html (mirrors the
 // Firebase `**` rewrite) so every route boots the app.
-function startServer() {
+function startServer(shell) {
   return new Promise((resolve) => {
     const server = createServer(async (req, res) => {
       try {
@@ -74,7 +116,9 @@ function startServer() {
           if (extname(urlPath)) { res.writeHead(404); return res.end('not found'); }
           filePath = join(DIST, 'index.html'); // SPA fallback
         }
-        const body = await readFile(filePath);
+        // Always serve the untouched build shell. dist/index.html is overwritten by
+        // the prerendered home page, whose tags and schema must not leak into other routes.
+        const body = filePath === join(DIST, 'index.html') ? shell : await readFile(filePath);
         res.writeHead(200, { 'Content-Type': MIME[extname(filePath)] || 'application/octet-stream' });
         res.end(body);
       } catch {
@@ -99,7 +143,7 @@ function findChrome() {
 }
 
 async function run() {
-  const server = await startServer();
+  const server = await startServer(await readFile(join(DIST, 'index.html')));
   const executablePath = findChrome();
   console.log('prerender: using browser at', executablePath);
   const browser = await puppeteer.launch({
@@ -112,6 +156,8 @@ async function run() {
   for (const route of ROUTES) {
     const page = await browser.newPage();
     try {
+      // Bake USD prices: the app picks INR from an India timezone, and crawlers are mostly not there.
+      await page.emulateTimezone('America/New_York');
       await page.goto(`http://localhost:${PORT}${route}`, { waitUntil: 'networkidle2', timeout: 30000 });
       // Wait until React has rendered substantial content into #root, OR until
       // usePageSeo has stamped this page's own canonical. Content routes hit the
@@ -129,7 +175,11 @@ async function run() {
       // Give usePageSeo's effect a beat to inject title/canonical/JSON-LD.
       await new Promise((r) => setTimeout(r, 400));
 
-      const html = '<!doctype html>\n' + await page.evaluate(() => document.documentElement.outerHTML);
+      const html = '<!doctype html>\n' + await page.evaluate(() => {
+        // Third-party scripts injected at runtime would otherwise load twice for visitors.
+        document.querySelectorAll('script[src*="recaptcha"]').forEach((n) => n.remove());
+        return document.documentElement.outerHTML;
+      });
       const outPath = route === '/'
         ? join(DIST, 'index.html')
         : join(DIST, route.replace(/^\//, ''), 'index.html');

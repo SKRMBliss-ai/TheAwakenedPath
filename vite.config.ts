@@ -71,11 +71,23 @@ const twinsoulsDevRedirect = {
   },
 };
 
+// /breathwork is a single static page in public/breathwork/. Hosting serves its
+// index.html at that path; the dev and preview servers need telling.
+const serveBreathwork = (server: { middlewares: { use: (fn: (req: any, res: any, next: () => void) => void) => void } }) => {
+  server.middlewares.use((req, _res, next) => {
+    req.url = (req.url || '').replace(/^\/breathwork\/?(?=\?|$)/, '/breathwork/index.html');
+    req.url = req.url.replace(/^(\/breathwork\/videos(?:\/[a-z0-9-]+)?)\/?(?=\?|$)/, '$1/index.html');
+    next();
+  });
+};
+const breathworkPage = { name: 'breathwork-page', configureServer: serveBreathwork, configurePreviewServer: serveBreathwork };
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
     teachingMoves(),
     twinsoulsDevRedirect,
+    breathworkPage,
     react(),
     tailwindcss(),
     VitePWA({
@@ -93,7 +105,10 @@ export default defineConfig({
       includeAssets: ['favicon.ico', 'apple-touch-icon.png'],
       workbox: {
         maximumFileSizeToCacheInBytes: 15 * 1024 * 1024,
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2}'],
+        // App shell only. Pictures used to be precached too, which downloaded
+        // ~98MB of hosting traffic for every new visitor, seen or not. They are
+        // now cached as they are first viewed (see runtimeCaching below).
+        globPatterns: ['**/*.{js,css,html,ico,woff2}', 'pwa-*.png'],
         // /twinsouls is a separate app (the Twin Souls portfolio) served from
         // this same hosting under a subpath — never precache its bundle into the
         // Mind Gym service worker (keeps the SW lean, respects mobile-load).
@@ -112,6 +127,9 @@ export default defineConfig({
           'twinsouls/**',
           'habitquest2026/**',
           'kids-adventure/**',
+          'breathwork/**',
+          // static, crawlable prayer pages: always fetched from the network
+          'guided-meditation/**',
           'assets/home/*.png',
           'assets/gym/**/*.png',
         ],
@@ -165,9 +183,19 @@ export default defineConfig({
         navigateFallback: undefined,
         runtimeCaching: [
           {
+            urlPattern: ({ request, sameOrigin }: { request: Request; sameOrigin: boolean }) =>
+              sameOrigin && request.destination === 'image',
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'images',
+              expiration: { maxEntries: 300, maxAgeSeconds: 30 * 24 * 60 * 60, purgeOnQuotaError: true },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
             urlPattern: ({ request, url }: { request: Request; url: URL }) =>
               request.mode === 'navigate' &&
-              !/^\/(?:api\/|twinsouls|habitquest2026|kids-adventure|\.well-known\/)/.test(url.pathname),
+              !/^\/(?:api\/|twinsouls|habitquest2026|kids-adventure|breathwork(?:\/|$)|guided-meditation(?:\/|$)|blog(?:\/|$)|\.well-known\/)/.test(url.pathname),
             handler: 'NetworkFirst',
             options: {
               cacheName: 'app-shell',
@@ -228,6 +256,7 @@ export default defineConfig({
         rewrite: (path) => {
           if (path.startsWith('/api/voice')) return '/textToSpeech';
           if (path.startsWith('/api/witness')) return '/witnessPresence';
+          if (path.startsWith('/api/mind-guide')) return '/mindGuide';
           if (path.startsWith('/api/grounding')) return '/getGrounding';
           if (path.startsWith('/api/emotion')) return '/analyzeEmotion';
           if (path.startsWith('/api/daily-meditation')) return '/getDailyMeditation';
@@ -240,6 +269,14 @@ export default defineConfig({
           if (path.startsWith('/api/razorpay-subscription')) return '/createRazorpaySubscription';
           if (path.startsWith('/api/razorpay-order')) return '/createRazorpayOrder';
           if (path.startsWith('/api/razorpay-verify')) return '/verifyRazorpayPayment';
+          if (path.startsWith('/api/guided-videos')) {
+            const qIndex = path.indexOf('?');
+            return '/getGuidedVideos' + (qIndex >= 0 ? path.slice(qIndex) : '');
+          }
+          if (path.startsWith('/api/wisdom-videos')) {
+            const qIndex = path.indexOf('?');
+            return '/getWisdomVideos' + (qIndex >= 0 ? path.slice(qIndex) : '');
+          }
           if (path.startsWith('/api/playlist-videos')) {
             // Preserve the query string (?playlistId=...) — dropping it made the
             // function 400 with "playlistId is required" in local dev.

@@ -133,7 +133,7 @@ export default function InteractiveReflection({ palette }: { palette: Palette })
                     disabled={!value.trim()}
                     style={{
                       padding: '12px 24px', borderRadius: 999, cursor: value.trim() ? 'pointer' : 'default',
-                      background: value.trim() ? '#4A3260' : (isDark ? 'rgba(255,255,255,0.08)' : 'rgba(60,40,20,0.08)'),
+                      background: value.trim() ? '#50727A' : (isDark ? 'rgba(255,255,255,0.08)' : 'rgba(60,40,20,0.08)'),
                       color: value.trim() ? '#fff' : inkSub,
                       border: 'none', fontFamily: SANS, fontSize: 13, fontWeight: 700,
                       transition: 'all 0.3s ease', whiteSpace: 'nowrap', flexShrink: 0,

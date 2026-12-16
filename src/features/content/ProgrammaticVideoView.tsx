@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Sparkles, Play, ArrowRight, ChevronRight, CheckCircle2 } from 'lucide-react';
 import { usePageSeo } from '../../lib/seo';
 import { SiteHeader, SiteFooter } from '../../components/site/SiteChrome';
+import { siteNav } from '../../components/site/siteNav';
 import SiteBackdrop from '../../components/site/SiteBackdrop';
 import { useSiteTheme } from '../../lib/siteTheme';
 import { VIDEO_REGISTRY, type VideoResource } from './data/contentEngineData';
@@ -33,7 +34,7 @@ export default function ProgrammaticVideoView({ videoId }: Props) {
   }, [video]);
 
   usePageSeo({
-    title: `${video.title} | Soulful Intelligence Studio`,
+    title: `${video.title} | Soulful Mind Studio`,
     description: video.description,
     url: `https://www.skrmblissai.in/videos/${video.id}`,
     jsonLd: {
@@ -85,12 +86,7 @@ export default function ProgrammaticVideoView({ videoId }: Props) {
       <SiteHeader
         palette={palette}
         onToggleTheme={toggleTheme}
-        links={[
-          { label: 'Home', href: '/' },
-          { label: 'Knowledge Hub', href: '/knowledge' },
-          { label: 'MindGym App', href: '/mindgym' },
-          { label: 'Feelings Course', href: '/feelingsandemotioncourse' },
-        ]}
+        links={siteNav()}
       />
 
       <main style={{ maxWidth: 960, margin: '0 auto', padding: 'clamp(40px, 6vw, 80px) 24px' }}>
@@ -181,7 +177,7 @@ export default function ProgrammaticVideoView({ videoId }: Props) {
         </section>
 
         {/* Action Callouts */}
-        <section style={{ background: 'linear-gradient(135deg, #4A3260 0%, #2A1B38 100%)', color: '#fff', borderRadius: 24, padding: 32, textAlign: 'center', boxShadow: '0 16px 40px rgba(0,0,0,0.3)', marginBottom: 48 }}>
+        <section style={{ background: 'linear-gradient(135deg, #50727A 0%, #24393E 100%)', color: '#fff', borderRadius: 24, padding: 32, textAlign: 'center', boxShadow: '0 16px 40px rgba(0,0,0,0.3)', marginBottom: 48 }}>
           <Sparkles size={28} color="#FFDF9E" style={{ margin: '0 auto 12px' }} />
           <h3 style={{ fontFamily: SERIF, fontSize: 26, fontWeight: 400, margin: '0 0 10px' }}>
             Watch Full 7-Episode Course
@@ -189,7 +185,7 @@ export default function ProgrammaticVideoView({ videoId }: Props) {
           <p style={{ fontFamily: SANS, fontSize: 14.5, color: 'rgba(255,255,255,0.85)', maxWidth: 560, margin: '0 auto 24px', lineHeight: 1.5 }}>
             Unlock all 7 guided video modules, reflection worksheets, and deep inner freedom exercises.
           </p>
-          <a href="/feelingsandemotioncourse" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '12px 28px', borderRadius: 999, background: '#FFDF9E', color: '#2A1B38', fontWeight: 800, textDecoration: 'none', fontSize: 14 }}>
+          <a href="/feelingsandemotioncourse" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '12px 28px', borderRadius: 999, background: '#FFDF9E', color: '#24393E', fontWeight: 800, textDecoration: 'none', fontSize: 14 }}>
             <span>Explore 7-Episode Course</span>
             <ArrowRight size={16} />
           </a>

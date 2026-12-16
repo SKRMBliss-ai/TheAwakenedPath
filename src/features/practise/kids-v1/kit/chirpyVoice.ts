@@ -19,7 +19,6 @@
  */
 
 import { isMuted } from '../../../../lib/sfx';
-import { speakCalmly } from '../../../../lib/calmVoice';
 
 export function isVoiceSupported(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window;
@@ -51,8 +50,22 @@ const VOICE_ENDPOINT = 'https://awakened-path-2026.web.app/api/chirpy-voice';
 
 /** One line at a time — a new line always wins over the old one. */
 let current: HTMLAudioElement | null = null;
+
+/** The clip currently playing — carries a real duration and currentTime for the progress bar. */
+export function currentClip(): HTMLAudioElement | null { return current; }
 /** Which line he is on, so a late arrival can check it is still wanted. */
 let speaking: string | null = null;
+
+/** Lets UI show "Chirpy is talking" without polling — a tiny pub/sub around
+    the one module-level speaking flag above. */
+const speakingListeners = new Set<(on: boolean) => void>();
+function setSpeakingFlag(on: boolean) {
+  for (const fn of speakingListeners) fn(on);
+}
+export function onSpeakingChange(fn: (on: boolean) => void): () => void {
+  speakingListeners.add(fn);
+  return () => { speakingListeners.delete(fn); };
+}
 /**
  * Lines repeat all evening, so the same text is fetched once per session and
  * then replayed from memory. The Function also sets a long Cache-Control, so
@@ -72,45 +85,21 @@ let voiceToken = 0;
  * deeper, slower voice for breathing and meditation in the reflection room.
  */
 export type Speaker = 'grownup' | 'mind' | 'guide';
-const VOICES: Record<Speaker, string> = { grownup: 'Enceladus', mind: 'Puck', guide: 'Orion' };
 
-function browserVoice(text: string) {
-  if (!isVoiceSupported()) return;
-  /*
-    THE UTTERANCE CANNOT GO IN THE SAME TASK AS THE CANCEL.
-
-    Every caller reaches here just after stopSpeaking(), which calls
-    speechSynthesis.cancel() — and Chrome drops an utterance queued in the
-    same task as a cancel. This function used to note that hazard and then
-    queue synchronously anyway, so the line was dropped on the spot. In the
-    Story Lab it was dropped twice per step: React runs the previous effect's
-    cleanup (a cancel) and the next effect's body (a cancel and a speak) in
-    one commit, so Chirpy went silent for the whole walk.
-
-    A turn of the event loop is enough for the cancel to have settled. The
-    token is what keeps the delay honest — a child who moves on within those
-    few milliseconds must not be caught up by the previous panel's question.
-  */
-  const token = ++voiceToken;
-  setTimeout(() => {
-    if (token !== voiceToken || isMuted() || speaking !== text) return;
-    try {
-      const u = new SpeechSynthesisUtterance(text);
-      // Lifting the pitch gets most of the way to young without the chipmunk
-      // effect the old 1.15-on-a-default-voice had — the rate matters as much as
-      // the pitch, so he stays slow.
-      speakCalmly(u, { rate: 0.9, pitch: 1.25 });
-      window.speechSynthesis.speak(u);
-    } catch { /* ignore — the line is still on screen */ }
-  }, 60);
-}
+/**
+ * Where a line sits in a story, so the server's narration director can carry
+ * the mood over from the page before instead of starting each page cold.
+ * `mode` forces a reading (e.g. 'bedtime' for a story's last line).
+ */
+export interface NarrationContext { title?: string; previous?: string; next?: string; mode?: string }
+const VOICES: Record<Speaker, string> = { grownup: 'Enceladus', mind: 'Enceladus', guide: 'Enceladus' };
 
 /**
  * Speaks one line, replacing whatever Chirpy was already saying — he only
  * ever says one thing at a time, so a new line always wins over the old one
  * rather than queueing behind it.
  */
-export function speak(text: string, quiet: boolean, who: Speaker = 'grownup', onEnd?: () => void, feeling = '') {
+export function speak(text: string, quiet: boolean, who: Speaker = 'grownup', onEnd?: () => void, feeling = '', context?: NarrationContext) {
   if (isMuted() || quiet || !text) return;
   stopSpeaking();
 
@@ -132,129 +121,73 @@ export function speak(text: string, quiet: boolean, who: Speaker = 'grownup', on
   */
   speaking = text;
 
-  const key = `${who}|${feeling}|${text}`;
+  const key = `${who}|${feeling}|${context ? JSON.stringify(context) : ''}|${text}`;
   const cached = heard.get(key);
-  if (cached) { play(cached, text, onEnd, who); return; }
+  if (cached) { play(cached, text, onEnd); return; }
+  if (Date.now() < restingUntil) return;
 
-  /*
-    GEMINI FIRST, BROWSER ONLY AS A LAST RESORT — AND LATE ENOUGH NEVER TO
-    PRE-EMPT IT.
-
-    Chirpy's real voice is Gemini; for the child's own mind (`who === 'mind'`)
-    it also carries the feeling (scared, excited, sad...). Two failures have to
-    be avoided at once:
-
-      - the browser's flat adult voice jumping in and reading over Chirpy on
-        every slow line (the "mature lady everywhere, no feeling" regression), and
-      - total silence when the server is genuinely down or out of budget.
-
-    Now that a line is cached after its first hearing and served straight back,
-    the real voice returns in well under a second for anything heard before —
-    so a long fallback delay almost never fires. The browser voice only speaks
-    when the server truly does not answer, where a childish-pitched voice beats
-    nothing. The mind voice is given the longer leash, since its feeling is the
-    whole point and it is worth waiting for.
-  */
-  const fallbackDelay = who === 'mind' ? 10000 : 8000;
-  let fellBack = false;
-  let resolved = false;
-  const timeoutId: number | undefined = setTimeout(() => {
-    if (!resolved && speaking === text) { fellBack = true; browserVoice(text); }
-  }, fallbackDelay) as unknown as number;
-
-  void fetch(VOICE_ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, voice: VOICES[who], character: who, feeling }),
-  })
-    .then((r) => {
-      if (!r.ok) console.warn(`[chirpy-voice] ${r.status}: ${key.slice(0, 30)}`);
-      return r.ok ? r.blob() : null;
-    })
-    .then((blob) => {
-      if (resolved) return;
-      if (timeoutId) clearTimeout(timeoutId);
-      resolved = true;
-      if (fellBack) {
-        /* The browser had already started reading. Swap in the real voice if
-           it is still the line on screen and the browser hasn't finished. */
-        if (blob) heard.set(key, URL.createObjectURL(blob));
-        const stillReading = typeof window !== 'undefined' && window.speechSynthesis?.speaking;
-        if (blob && stillReading && !isMuted() && speaking === text) {
-          stopSpeaking(); speaking = text; play(heard.get(key)!, text, onEnd, who);
-        }
-        return;
-      }
-      /* A non-OK response (429/503 budget or rate limit, a cold-start error)
-         resolves normally with blob === null — the server gave us nothing, so
-         fall back to the browser rather than leave the child in silence. */
-      if (!blob) { browserVoice(text); return; }
-      const url = URL.createObjectURL(blob);
-      heard.set(key, url);
-      /* Only if this is still the line on screen. A child who has moved on
-         must not be caught up by the previous screen's audio. */
-      if (!isMuted() && speaking === text) { stopSpeaking(); speaking = text; play(url, text, onEnd, who); }
-    })
-    .catch(() => {
-      if (resolved) return;
-      resolved = true;
-      if (timeoutId) clearTimeout(timeoutId);
-      if (!fellBack && speaking === text) browserVoice(text);
-    });
-}
-
-/**
- * Fetches a line into the `heard` cache WITHOUT speaking it — so a later
- * `speak()` call for the same text plays instantly off the in-memory blob
- * instead of waiting on a network round trip.
- *
- * Used to warm the cache for lines a child is likely to hear soon but
- * hasn't asked for yet (every affirmation, before they tap a stone). Silent
- * failures are fine here: a line that didn't preload just falls back to the
- * normal fetch-then-browser-voice path inside `speak()`.
- */
-export function preload(text: string, who: Speaker = 'grownup', feeling = ''): Promise<void> {
-  if (!text || isMuted()) return Promise.resolve();
-  const key = `${who}|${feeling}|${text}`;
-  if (heard.has(key)) return Promise.resolve();
-  return fetch(VOICE_ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, voice: VOICES[who], character: who, feeling }),
-  })
-    .then((r) => (r.ok ? r.blob() : null))
-    .then((blob) => { if (blob) heard.set(key, URL.createObjectURL(blob)); })
-    .catch(() => { /* a preload miss just means speak() falls back as usual */ });
+  /* NO SYSTEM VOICE. The browser's voice used to step in when the server was
+     slow or refusing, and children heard a flat adult voice instead of
+     Chirpy. Now a line that can't be fetched simply stays on screen. */
+  void fetchLine(key, { text, voice: VOICES[who], character: who, feeling, context }).then((url) => {
+    if (url && !isMuted() && speaking === text) { stopSpeaking(); speaking = text; play(url, text, onEnd); }
+  });
 }
 
 /*
-  MIND GETS A PITCH LIFT.
-  Gemini TTS has no child voice model — every "young girl of about six"
-  direction is still performed by an adult voice, so it can read as a woman
-  doing a young voice rather than an actual child. Raising playbackRate
-  while disabling pitch preservation shifts the pitch up along with it
-  (the standard trick for getting a younger voice out of adult audio),
-  instead of the usual behaviour where the browser corrects pitch back
-  down to keep the rate change transparent.
+  NOTHING IS FETCHED AHEAD ANY MORE. Lines used to be pre-fetched in bulk (every
+  thought for a feeling, every affirmation), which on a free Gemini allowance
+  spent most of the day recording lines nobody heard. A line is fetched only
+  when it is about to be spoken, and two asks for the same line at once share
+  one request.
 */
-function applyChildPitch(audio: HTMLAudioElement) {
-  audio.playbackRate = 1.18;
-  type PitchPreserving = { preservesPitch?: boolean; mozPreservesPitch?: boolean; webkitPreservesPitch?: boolean };
-  const a = audio as unknown as PitchPreserving;
-  try { a.preservesPitch = false; } catch { /* not supported */ }
-  try { a.mozPreservesPitch = false; } catch { /* not supported */ }
-  try { a.webkitPreservesPitch = false; } catch { /* not supported */ }
+const pending = new Map<string, Promise<string | null>>();
+/*
+  WHEN THE SERVER SAYS HE IS RESTING — a 503 once Gemini's allowance is spent,
+  or a 429 for asking too fast — nothing is asked again until the wait it names
+  is over. Every line until then goes straight to the browser voice; a room
+  reading ten lines used to send ten requests that were sure to be refused.
+*/
+let restingUntil = 0;
+
+function fetchLine(key: string, body: Record<string, unknown>): Promise<string | null> {
+  const waiting = pending.get(key);
+  if (waiting) return waiting;
+  const job = fetch(VOICE_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+    .then((r) => {
+      if (r.ok) return r.blob();
+      if (r.status === 503 || r.status === 429) {
+        const wait = Number(r.headers.get('Retry-After'));
+        restingUntil = Date.now() + (wait > 0 ? wait * 1000 : r.status === 429 ? 60_000 : 5 * 60_000);
+      }
+      void r.text().then((why) => console.warn(`[chirpy-voice] ${r.status}: ${why.slice(0, 120)}`)).catch(() => {});
+      return null;
+    })
+    .then((blob) => {
+      if (!blob) return null;
+      const url = URL.createObjectURL(blob);
+      heard.set(key, url);
+      return url;
+    })
+    .catch(() => null)
+    .finally(() => pending.delete(key));
+  pending.set(key, job);
+  return job;
 }
 
-function play(url: string, text: string, onEnd?: () => void, who: Speaker = 'grownup') {
+function play(url: string, text: string, onEnd?: () => void) {
   try {
     const audio = new Audio(url);
-    if (who === 'mind') applyChildPitch(audio);
-    if (onEnd) audio.onended = () => { if (current === audio) onEnd(); };
+    audio.onended = () => { if (current === audio) { setSpeakingFlag(false); onEnd?.(); } };
     current = audio;
     speaking = text;
-    void audio.play().catch(() => browserVoice(text));
-  } catch { browserVoice(text); }
+    setSpeakingFlag(true);
+    void audio.play().catch(() => { /* autoplay refused — text is on screen */ });
+  } catch { /* ignore */ }
 }
 
 export function stopSpeaking() {
@@ -265,6 +198,7 @@ export function stopSpeaking() {
   try { window.speechSynthesis.cancel(); } catch { /* ignore */ }
   if (current) { try { current.pause(); } catch { /* ignore */ } current = null; }
   speaking = null;
+  setSpeakingFlag(false);
 }
 
 /**

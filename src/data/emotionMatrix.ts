@@ -43,7 +43,7 @@ export const QUADRANT_COLOR: Record<Quadrant, string> = {
   blue: '#7EA6E0',
   yellow: '#F2C879',
   green: '#8FB9A3',
-  neutral: '#B9A5B7',
+  neutral: '#8FB0B7',
 };
 
 export const QUADRANT_LABEL: Record<Quadrant, string> = {

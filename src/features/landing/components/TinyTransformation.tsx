@@ -44,11 +44,11 @@ function SunRise({ size = 56 }: { size?: number }) {
 function MindGymLogo({ size = 44 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 60 60" fill="none" aria-hidden="true">
-      <circle cx="30" cy="30" r="28" fill="rgba(74,50,96,0.25)" stroke="rgba(74,50,96,0.4)" strokeWidth="1.5" />
+      <circle cx="30" cy="30" r="28" fill="rgba(80,114,122,0.25)" stroke="rgba(80,114,122,0.4)" strokeWidth="1.5" />
       {/* Brain-like curves */}
       <path d="M20 30 C20 22 26 17 30 17 C34 17 38 20 38 24 C42 22 46 26 44 30 C46 34 42 38 38 36 C38 40 34 43 30 43 C26 43 22 40 22 36 C18 38 16 34 18 30 Z"
-        fill="rgba(74,50,96,0.2)" stroke="rgba(74,50,96,0.5)" strokeWidth="1.5" />
-      <path d="M30 17 C30 17 30 30 30 43" stroke="rgba(74,50,96,0.3)" strokeWidth="1" strokeDasharray="2 3" />
+        fill="rgba(80,114,122,0.2)" stroke="rgba(80,114,122,0.5)" strokeWidth="1.5" />
+      <path d="M30 17 C30 17 30 30 30 43" stroke="rgba(80,114,122,0.3)" strokeWidth="1" strokeDasharray="2 3" />
     </svg>
   );
 }
@@ -105,8 +105,8 @@ return (
         {/* Center: Mind Gym */}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
           <div style={{
-            background: isDark ? 'rgba(74,50,96,0.2)' : 'rgba(74,50,96,0.08)',
-            border: '1px solid rgba(74,50,96,0.25)',
+            background: isDark ? 'rgba(80,114,122,0.2)' : 'rgba(80,114,122,0.08)',
+            border: '1px solid rgba(80,114,122,0.25)',
             borderRadius: 20, padding: '20px 28px',
             display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8,
           }}>

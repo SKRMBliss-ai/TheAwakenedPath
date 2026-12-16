@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import AudioUploads from './AudioUploads';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, RefreshCw, Mail, Monitor, Eye, Megaphone, Send, BookOpen, LayoutGrid, Users, MousePointerClick, FileText, TrendingUp, AlertTriangle } from 'lucide-react';
 import { db, functions } from '../../firebase';
@@ -142,7 +143,7 @@ interface EngagementReportProps {
 }
 
 const EngagementReport: React.FC<EngagementReportProps> = ({ isOpen, onClose }) => {
-    const [activeTab, setActiveTab] = useState<'overview' | 'logs' | 'users' | 'blast' | 'history' | 'errors'>('overview');
+    const [activeTab, setActiveTab] = useState<'overview' | 'logs' | 'users' | 'blast' | 'history' | 'errors' | 'audio'>('overview');
     const [logs, setLogs] = useState<ActivityLog[]>([]);
     const [overview, setOverview] = useState<OverviewStats | null>(null);
     const [errors, setErrors] = useState<ErrorLog[]>([]);
@@ -371,10 +372,10 @@ const EngagementReport: React.FC<EngagementReportProps> = ({ isOpen, onClose }) 
                                 </div>
                                 <div>
                                     <h2 className="text-[22px] font-bold text-[var(--accent-primary)] tracking-wider uppercase">
-                                        {activeTab === 'overview' ? 'Engagement Overview' : activeTab === 'logs' ? 'Activity Log' : activeTab === 'blast' ? 'Send Course Update' : activeTab === 'users' ? 'Users' : activeTab === 'errors' ? 'Error Log' : 'Email History'}
+                                        {activeTab === 'overview' ? 'Engagement Overview' : activeTab === 'logs' ? 'Activity Log' : activeTab === 'blast' ? 'Send Course Update' : activeTab === 'users' ? 'Users' : activeTab === 'errors' ? 'Error Log' : activeTab === 'audio' ? 'Audio Uploads' : 'Email History'}
                                     </h2>
                                     <p className="text-[11px] text-[var(--text-muted)] tracking-[0.2em] font-bold uppercase mt-1">
-                                        {activeTab === 'overview' ? 'Visits, clicks & top pages' : activeTab === 'logs' ? 'Tracking User Activity' : activeTab === 'blast' ? 'Send an email update to all registered users' : activeTab === 'users' ? 'Registered accounts' : activeTab === 'errors' ? 'Runtime crashes reported from real sessions' : 'History of all course update emails sent'}
+                                        {activeTab === 'overview' ? 'Visits, clicks & top pages' : activeTab === 'logs' ? 'Tracking User Activity' : activeTab === 'blast' ? 'Send an email update to all registered users' : activeTab === 'users' ? 'Registered accounts' : activeTab === 'errors' ? 'Runtime crashes reported from real sessions' : activeTab === 'audio' ? 'Music and mantra playlists' : 'History of all course update emails sent'}
                                     </p>
                                 </div>
                             </div>
@@ -434,6 +435,15 @@ const EngagementReport: React.FC<EngagementReportProps> = ({ isOpen, onClose }) 
                                     >
                                         Errors
                                     </button>
+                                    <button
+                                        onClick={() => setActiveTab('audio')}
+                                        className={cn(
+                                            "px-6 py-2 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] transition-all",
+                                            activeTab === 'audio' ? "bg-[var(--accent-primary)] text-black" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                                        )}
+                                    >
+                                        Audio
+                                    </button>
                                 </div>
 
                                 <button
@@ -445,7 +455,9 @@ const EngagementReport: React.FC<EngagementReportProps> = ({ isOpen, onClose }) 
                             </div>
                         </div>
 
-                        {activeTab === 'overview' ? (
+                        {activeTab === 'audio' ? (
+                            <div className="flex-1 overflow-y-auto px-4 py-6 custom-scrollbar"><AudioUploads /></div>
+                        ) : activeTab === 'overview' ? (
                             <div className="flex-1 overflow-y-auto px-10 py-8 custom-scrollbar">
                                 {!overview && isLoading && (
                                     <div className="py-20 text-center text-[var(--text-muted)] italic">Loading overview…</div>

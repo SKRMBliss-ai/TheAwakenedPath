@@ -1,19 +1,18 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Mic } from 'lucide-react';
-import { useKidStore } from '../../../kids/store';
 import { FONT } from '../ui/chrome';
 import { useQuiet } from '../ui/quiet';
 import { DoorHandle } from '../ui/DoorHandle';
+import { BadgeSlot } from './ChildBadge';
 import { MicButton } from '../ui/MicButton';
 import { useFloatingPosition } from '../ui/useFloatingPosition';
-import { chirpySprite } from '../ui/sprites';
-import { band, childAge } from '../kit/band';
-import { thoughtsFor, eventsFor, possibilitiesFor, type Option, type FeelingKey } from '../kit/storyLabContent';
+import { band } from '../kit/band';
+import { thoughtsFor, eventsFor, possibilitiesFor, type Option } from '../kit/storyLabContent';
 import { companionFor, COMPANY } from '../kit/feelingCompanions';
 import * as sound from '../kit/sound';
-import { speak, stopSpeaking } from '../kit/chirpyVoice';
-import { preloadThoughtAudios, playThoughtAudios, stopThoughtAudio } from '../kit/thoughtAudioCache';
+import { speak, stopSpeaking, onSpeakingChange } from '../kit/chirpyVoice';
+import { playThoughtAudios, stopThoughtAudio } from '../kit/thoughtAudioCache';
 import type { DeepDiveAnswers } from './DeepDive';
 import './StoryLabRoom.css';
 
@@ -95,6 +94,15 @@ const ROOM_BUBBLES = [
  * the Thought panel. Both are re-measured a few times a second, which also
  * covers window resizes and the filmstrip rescaling.
  */
+/** True while Chirpy's voice is actually sounding, so the boy-and-Chirpy
+    figure on the room floor can show a little "he's talking" bubble instead
+    of standing there silent while the audio plays. */
+function useIsSpeaking() {
+  const [on, setOn] = useState(false);
+  useEffect(() => onSpeakingChange(setOn), []);
+  return on;
+}
+
 function useBubblePath(show: boolean) {
   const [path, setPath] = useState<{ x: number; y: number; dx: number; dy: number } | null>(null);
   useEffect(() => {
@@ -185,13 +193,23 @@ function RoomThoughtParticles({ show }: { show: boolean }) {
   side by side. The content inside is laid out in flow, so a wider card simply
   gives the clouds more room to drift into rather than needing a second
   layout.
+
+  A PHONE IS NOT A LANDSCAPE WINDOW. Chosen by panel count alone, the lone card
+  on a phone was the wide one shrunk to a third of its size — thought clouds
+  with five-pixel words. So the count says which card is meant, and a taller
+  card takes over when the window would draw it much bigger (TALLER_WINS_AT).
 */
 const CANVAS = [
-  { w: 1120, h: 530 },
-  { w: 790, h: 600 },
-  { w: 565, h: 650 },
-  { w: 440, h: 675 },
-];
+  { card: 'wide', w: 1120, h: 530 },
+  { card: 'half', w: 790, h: 600 },
+  { card: 'third', w: 565, h: 650 },
+  { card: 'quarter', w: 440, h: 675 },
+] as const;
+type Canvas = (typeof CANVAS)[number];
+/* High enough that two panels on a desktop keep their halves of the screen
+   (a taller card would only be ~15% bigger there), low enough that a phone or
+   an upright tablet always gets a card it can read. */
+const TALLER_WINS_AT = 1.3;
 const PANEL_GAP = 30;
 
 /*
@@ -203,34 +221,41 @@ const PANEL_GAP = 30;
   exactly where they were stopping. The seventh has no answer of its own; it is
   the door, and it lights up when the other six are behind them.
 */
-const STEPS = ['Feeling', 'Body', 'Thought', 'What happened?', 'Story', 'Another way', 'Reflection Room'];
+const STEPS = ['Feeling', 'Body', 'Thought', 'What happened?', 'Story', 'Another way', 'My Corner'];
 const STEP_ART = ['feeling', 'body', 'thought', 'what_happened', 'story', 'another_way'];
 const LAST_STEP = STEPS.length - 1;
 const TITLES = ['3. Thought', '4. What Happened?', '5. Story', '6. Another Way'];
 const PROMPTS = ['What was your mind saying?', 'What actually happened?', "Here's the story your mind made…", "Could anything else be true?"];
 const SUBS = ['Tap a thought, or tell me in your own words.', "Let's look at what a little camera could see.", 'Your mind connects the pieces and tries to make sense of it.', "Let's see some other possible stories."];
 
-/*
-  CHIRPY WAS SITTING ON HIS SHOULDER SAYING NOTHING.
-
-  The boy on the floor of the room carries Chirpy with him, and every other
-  room in the Mind Gym gives that pair a bubble. Here they just stood there
-  while the panel did all the talking, which reads as the bird having been
-  switched off. One short line per step, in his own words rather than the
-  panel's — repeating the question twice on one screen would be worse than
-  silence.
-*/
-const BOY_LINES = [
-  "That's my mind talking, up there.",
-  "Now — what would a camera have seen?",
-  "So that's the story I made out of it.",
-  "Maybe something else could be true too.",
-  'We walked the whole way. Nice one.',
-];
-
 /** The confirm question rides Chirpy's bubble on the Story panel now, so the
     panel is not asking the same thing twice in two different boxes. */
 const CONFIRM_SUB = 'Does this sound like what your mind was saying?';
+
+/*
+  ONE BUBBLE, AND IT IS THE BOY'S. He carries Chirpy, so the question comes from
+  the pair of them rather than from a second bubble on the panel (which is only
+  drawn where he is not in the room — see .sl-ask in the stylesheet).
+*/
+const DONE_LINE = 'We walked the whole way. Nice one.';
+function boySays(step: number) {
+  if (step - 2 >= PROMPTS.length) return { line: DONE_LINE, sub: '' };
+  return { line: PROMPTS[step - 2], sub: step === 4 ? CONFIRM_SUB : SUBS[step - 2] };
+}
+
+/**
+ * Where each thought cloud sits while the boy stands in the middle of the card:
+ * two columns either side of him, and the pinned "Say it your way" under him.
+ * Grid placement is ignored by the flex layout every other card uses.
+ */
+function aroundBoy(i: number, options: Option[]): CSSProperties {
+  const clouds = options.length - 1;
+  if (i >= clouds) return { gridColumn: 3, gridRow: Math.max(4, Math.ceil(clouds / 4) + (clouds % 4 === 0 ? 1 : 0)) };
+  const row = Math.floor(i / 4) + 1;
+  const inRow = Math.min(4, clouds - (row - 1) * 4);
+  const cols = inRow === 4 ? [1, 2, 4, 5] : inRow === 3 ? [1, 2, 4] : inRow === 2 ? [2, 4] : [2];
+  return { gridRow: row, gridColumn: cols[i % 4] };
+}
 
 const SAY_IT: Option = { text: 'Say it your way', icon: 'mic', own: true };
 const SOMETHING_ELSE: Option = { text: 'Something else', icon: 'mic', own: true };
@@ -246,8 +271,8 @@ const MY_OWN: Option = { text: 'My own idea…', icon: 'mic', own: true };
  */
 function useFilmScale(count: number) {
   const box = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0.5);
-  const canvas = CANVAS[Math.min(count, CANVAS.length) - 1] ?? CANVAS[CANVAS.length - 1];
+  const meant = Math.min(count, CANVAS.length) - 1;
+  const [fit, setFit] = useState<{ scale: number; canvas: Canvas }>({ scale: 0.5, canvas: CANVAS[meant] });
   const measure = useCallback(() => {
     const node = box.current;
     if (!node) return;
@@ -259,8 +284,12 @@ function useFilmScale(count: number) {
     const height = node.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
     if (!width || !height) return;
     const usable = width - (count - 1) * PANEL_GAP - 8;
-    setScale(Math.max(0.2, Math.min(height / canvas.h, usable / (count * canvas.w))));
-  }, [count, canvas.w, canvas.h]);
+    const scaleOf = (c: Canvas) => Math.max(0.2, Math.min(height / c.h, usable / (count * c.w)));
+    const roomiest = CANVAS.slice(meant + 1).reduce((best, c) => (scaleOf(c) > scaleOf(best) ? c : best), CANVAS[meant]);
+    const canvas = scaleOf(roomiest) >= scaleOf(CANVAS[meant]) * TALLER_WINS_AT ? roomiest : CANVAS[meant];
+    const scale = scaleOf(canvas);
+    setFit((prev) => (prev.scale === scale && prev.canvas === canvas ? prev : { scale, canvas }));
+  }, [count, meant]);
   useLayoutEffect(() => {
     measure();
     const node = box.current;
@@ -269,7 +298,36 @@ function useFilmScale(count: number) {
     observer.observe(node);
     return () => observer.disconnect();
   }, [measure]);
-  return { box, scale, canvas };
+  return { box, scale: fit.scale, canvas: fit.canvas };
+}
+
+/**
+ * The room's foot, kept exactly as tall as the strip pinned over it.
+ *
+ * The strip is fixed to the bottom of the window and the room only leaves it
+ * `--sl-foot` of floor. That was a guessed 158px, and the lantern strip is
+ * taller than a guess — on a desktop the last row of the open card sat under
+ * it, on a phone or an upright tablet nearly two. So the strip is measured,
+ * and the room makes room for whatever height it actually comes out at.
+ */
+function useFootClearance() {
+  const room = useRef<HTMLElement>(null);
+  const rail = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const node = room.current;
+    const strip = rail.current;
+    if (!node || !strip) return;
+    const fit = () => {
+      const foot = node.getBoundingClientRect().bottom - strip.getBoundingClientRect().top + 8;
+      node.style.setProperty('--sl-foot', `${Math.ceil(foot)}px`);
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
+    observer?.observe(strip);
+    return () => { window.removeEventListener('resize', fit); observer?.disconnect(); };
+  }, []);
+  return { room, rail };
 }
 
 /* ── The options come round rather than all at once ────────────────────── *
@@ -286,8 +344,13 @@ function useFilmScale(count: number) {
  * more of the list than they ever did, in pieces they can actually read.
  */
 
-/** How many of the pool stand on screen at once, per panel. */
-const THOUGHT_WINDOW = 8;
+/**
+ * How many of the pool stand on screen at once, per panel. The Thought card is
+ * the one that gets drawn wide, and a wide card has the sky for three rows of
+ * five — so it shows nearly twice the thoughts, in bigger clouds, rather than
+ * the same eight spread thinner.
+ */
+const THOUGHT_WINDOW: Record<Canvas['card'], number> = { wide: 14, half: 11, third: 8, quarter: 8 };
 const EVENT_WINDOW = 5;
 const POSSIBILITY_WINDOW = 3;
 /** How long a set stays before the next comes round. */
@@ -346,9 +409,9 @@ function useNarrow() {
 }
 
 /** The panel frame every step shares — the sheet's rounded window on the room. */
-function Panel({ index, step, chirpy, children, onHome }: {
-  index: number; step: number; chirpy: string;
-  children: ReactNode; onHome: () => void;
+function Panel({ index, step, boy, children }: {
+  index: number; step: number; boy: string;
+  children: ReactNode;
 }) {
   const current = index === step;
   const done = index < step;
@@ -356,30 +419,32 @@ function Panel({ index, step, chirpy, children, onHome }: {
   return <div data-sl-panel={index} className={`sl-panel ${current ? 'sl-panel-now' : ''} ${done ? 'sl-panel-done' : ''}`}>
     <div className="sl-panel-bar">
       <h2>{TITLES[index - 2]}</h2>
-      <button className="sl-panel-home" onClick={onHome} aria-label="Back to Mind Gym">⌂</button>
     </div>
     <p className="sl-dots" aria-hidden="true">{STEPS.map((label, i) => <span key={label} className={i === index ? 'sl-dot-now' : i < index ? 'sl-dot-done' : ''} />)}</p>
     {/* The Story panel used to skip this to save room, which left the one
         panel that assembles the child's whole story with nobody explaining
         it. It gets the bubble back and the confirm question moves into it,
-        so the panel gains a voice without gaining a box. */}
+        so the panel gains a voice without gaining a box — and without
+        repeating "Here's the story your mind made…" as a heading too. */}
     <div className="sl-ask">
-      <img className="sl-ask-chirpy" src={chirpy} alt={current ? 'Chirpy' : ''} aria-hidden={!current} />
-      <div className="sl-ask-bubble"><h3>{PROMPTS[index - 2]}</h3>{sub && <p>{sub}</p>}</div>
+      {/* One bird: Chirpy rides the boy, so he stands here only where no other boy is on screen. */}
+      <img className="sl-ask-boy" src={boy} alt="" aria-hidden="true" />
+      <div className="sl-ask-bubble">
+        {index === 4 ? <p>{sub}</p> : <>{PROMPTS[index - 2] && <h3>{PROMPTS[index - 2]}</h3>}{sub && <p>{sub}</p>}</>}
+      </div>
     </div>
     <div className="sl-panel-body">{children}</div>
   </div>;
 }
 
 /** One mounted room: four panels that arrive in turn and then stand together. */
-export function StoryLabRoom({ carried, onBody, onExit, onGrownUp, onSave, onReflectionPath }: {
+export function StoryLabRoom({ carried, onExit, onGrownUp, onSave, onKeepsakes }: {
   carried: DeepDiveAnswers;
-  onBody: () => void;
   onExit: () => void;
   onGrownUp: () => void;
   onSave: (answers: DeepDiveAnswers) => boolean;
-  /** Called when the child taps "See My Reflection Path" after saving. */
-  onReflectionPath?: () => void;
+  /** Called when the child steps through the door to the Reflection Room. */
+  onKeepsakes?: () => void;
 }) {
   const quiet = useQuiet();
   const reduced = useReducedMotion();
@@ -392,9 +457,8 @@ export function StoryLabRoom({ carried, onBody, onExit, onGrownUp, onSave, onRef
      nowhere to go. Wherever a child drags him is where he stays, for good;
      see useFloatingPosition. */
   const boyFloat = useFloatingPosition('story-lab:boy', { xPct: 8, yPct: 31 });
-  const name = useKidStore((s) => s.name);
+  const talking = useIsSpeaking();
   const [ageBand] = useState(() => band());
-  const [age] = useState(() => childAge());
   const [step, setStep] = useState(2);
   const [thought, setThought] = useState('');
   const [event, setEvent] = useState('');
@@ -430,6 +494,9 @@ export function StoryLabRoom({ carried, onBody, onExit, onGrownUp, onSave, onRef
   const reached = Math.min(step, 5);
   const panels = narrow ? [reached] : [2, 3, 4, 5].filter(index => index <= reached);
   const { box, scale, canvas } = useFilmScale(panels.length);
+  /* Thought alone on the wide card: the boy stands in its middle and the clouds go round him. */
+  const loneWide = step === 2 && canvas.card === 'wide';
+  const { room: footRoom, rail: footRail } = useFootClearance();
 
   /*
     EVERY ARRIVAL IS AUDIBLE, AND IT IS THE BIG SWOOSH.
@@ -474,11 +541,8 @@ export function StoryLabRoom({ carried, onBody, onExit, onGrownUp, onSave, onRef
     savedOnce.current = ok; setSaved(ok); setSaveError(!ok);
     if (ok) setReceiptGone(false);
     if (ok && !quiet) sound.play('resolve');
+    if (ok && onKeepsakes) window.setTimeout(onKeepsakes, quiet ? 400 : 1400);
   };
-  /* One step back through the walk, and out into the body room from the
-     first panel. The door handle is the way HOME now (see the footer), so
-     this is the footer's small back control rather than the door's. */
-  const back = () => { if (step === 2) { onBody(); return; } if (!quiet) sound.play('exitRoom'); setStep(step - 1); };
 
   /*
     THE STORY LAB HAD NO VOICE, AND IT IS THE ROOM THAT NEEDED ONE MOST.
@@ -536,35 +600,6 @@ export function StoryLabRoom({ carried, onBody, onExit, onGrownUp, onSave, onRef
     const cancel = sound.playMusicWhenAllowed('storyLabBed');
     return () => { cancel(); sound.stopMusic(); };
   }, [quiet]);
-
-  /*
-    AUTO-PLAY THOUGHT AUDIO ON THE THOUGHT PANEL.
-
-    When the child enters the Thought panel (step === 2), we preload all
-    thought audio files for their feeling and play them one by one in a
-    hissed whisper tone. The playback stops when they move to the next panel
-    (step 3) or if they select a thought themselves.
-  */
-  useEffect(() => {
-    if (step !== 2 || quiet || !carried.feeling) return;
-    const feeling = carried.feeling as FeelingKey;
-    let alive = true;
-    /* Chirpy asks the question first; the thoughts follow when it ends, or
-       after a few seconds if the question was read by the fallback voice
-       (which never reports that it has finished). */
-    const asked = new Promise<void>((resolve) => {
-      promptDone.current = resolve;
-      window.setTimeout(resolve, 9000);
-    });
-    void Promise.all([preloadThoughtAudios(feeling), asked]).then(([texts]) => {
-      if (alive) playThoughtAudios(texts, feeling);
-    });
-    return () => {
-      alive = false;
-      promptDone.current = null;
-      stopThoughtAudio();
-    };
-  }, [step, quiet, carried.feeling]);
 
   /*
     THE END OF THE WALK IS A DOOR, NOT A BUTTON IN THE FOOTER.
@@ -639,7 +674,7 @@ export function StoryLabRoom({ carried, onBody, onExit, onGrownUp, onSave, onRef
   const hold = { onPointerEnter: () => setReaching(true), onPointerLeave: () => setReaching(false),
                  onFocus: () => setReaching(true), onBlur: () => setReaching(false) };
 
-  const thoughtRoll = useRotatingWindow(thoughtPool, THOUGHT_WINDOW, ROTATE_MS,
+  const thoughtRoll = useRotatingWindow(thoughtPool, THOUGHT_WINDOW[canvas.card], ROTATE_MS,
     still || writing || reaching || !!thought || step !== 2);
   const eventRoll = useRotatingWindow(eventPool, EVENT_WINDOW, ROTATE_MS,
     still || writing || reaching || !!event || step !== 3);
@@ -665,6 +700,35 @@ export function StoryLabRoom({ carried, onBody, onExit, onGrownUp, onSave, onRef
   };
 
   const thoughtOptions = stillVisible(thoughtRoll.items, thoughtPool, thought, '☁', SAY_IT);
+
+  /*
+    TEN THOUGHTS, READ ALOUD AS THE THOUGHT PANEL OPENS.
+
+    Chirpy asks the question first; then the clouds are read one by one in the
+    child's feeling, the ones on screen first, ten at most. Nothing is fetched
+    ahead: each line is asked for when its turn comes. It stops when they move
+    on or pick one. The clouds are read as they stood when the panel opened.
+  */
+  useEffect(() => {
+    if (step !== 2 || quiet || !carried.feeling) return;
+    const feeling = carried.feeling;
+    const shown = thoughtRoll.items.map((o) => o.text);
+    const texts = [...shown, ...thoughtPool.map((o) => o.text).filter((t) => !shown.includes(t))];
+    let alive = true;
+    /* The thoughts follow when the question ends, or after a few seconds if it
+       was read by the fallback voice (which never reports that it finished). */
+    const asked = new Promise<void>((resolve) => {
+      promptDone.current = resolve;
+      window.setTimeout(resolve, 9000);
+    });
+    void asked.then(() => { if (alive) playThoughtAudios(texts, feeling); });
+    return () => {
+      alive = false;
+      promptDone.current = null;
+      stopThoughtAudio();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- read once, as the panel opens
+  }, [step, quiet, carried.feeling]);
   const eventOptions = stillVisible(eventRoll.items, eventPool, event, '✧', SOMETHING_ELSE);
   /* Once a possibility is chosen it is sitting in the "Another Possibility"
      window a few pixels above, in bigger type. Leaving a button with the same
@@ -673,7 +737,7 @@ export function StoryLabRoom({ carried, onBody, onExit, onGrownUp, onSave, onRef
   const otherOptions = alternative ? [] : [...possibilityRoll.items, MY_OWN];
 
   const chosen = (index: number) => answers[index];
-  const boyLine = BOY_LINES[Math.min(Math.max(step - 2, 0), BOY_LINES.length - 1)];
+  const says = boySays(step);
   /* Hovering (or focusing) anything with words on it has Chirpy read it out
      in the mind voice. A short pause first, so sweeping the pointer across
      the panel doesn't set off every card on the way. Limited to 10 to avoid
@@ -722,19 +786,20 @@ export function StoryLabRoom({ carried, onBody, onExit, onGrownUp, onSave, onRef
     <div><MicButton onText={text => setDraft(value => value ? `${value} ${text}` : text)} /><button type="submit" disabled={!draft.trim()}>Keep these words →</button><button type="button" onClick={() => setWriting(false)}>Cancel</button></div>
   </form>;
 
-  return <motion.main initial={still ? false : { opacity: 0, scale: .98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: .7 }} className={`sl-room ${still ? 'sl-still' : ''} ${quiet ? 'sl-quiet' : ''}`} style={{ fontFamily: FONT }} data-step={step} data-floating-room>
+  return <motion.main ref={footRoom}initial={still ? false : { opacity: 0, scale: .98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: .7 }} className={`sl-room ${still ? 'sl-still' : ''} ${quiet ? 'sl-quiet' : ''} ${loneWide ? 'sl-lone-wide' : ''}`} style={{ fontFamily: FONT }} data-step={step} data-floating-room>
     {/* The handle leaves the room altogether. Stepping back through the four
         panels is a small thing and belongs in the footer; the door on the
         wall is what a child reaches for when they want out. */}
-    <DoorHandle side="left" label="Mind Gym" onClick={onExit} accent="#c490ff" scale={0.35} bottomVh={40} />
+    <DoorHandle side="left" label="Mind Gym" onClick={onExit} accent="#c490ff" scale={0.5} bottomVh={26} />
     <header className="sl-header">
       <button className="sl-logo" onClick={onExit} aria-label="Back to Mind Gym">Mind<span>Gym</span><small>A BRIGHTER<br />YOU INSIDE</small></button>
       <p className="sl-header-books" aria-hidden="true"><span>THOUGHTS</span><span>STORIES</span><span>POSSIBILITIES</span></p>
       <div className="sl-title chrome-fade"><h1>Story Lab</h1><p>Explore your mind. Find new perspectives.</p></div>
+      <BadgeSlot />
       <button className="sl-grownup chrome-fade" onClick={onGrownUp}>♡ Talk to a grown-up</button>
     </header>
 
-    <div className="sl-film" ref={box} data-panels={panels.length}
+    <div className="sl-film" ref={box} data-card={canvas.card}
       style={{ '--sl-scale': scale, '--sl-pw': `${canvas.w}px`, '--sl-ph': `${canvas.h}px` } as CSSProperties}>
       <div className="sl-film-row" tabIndex={-1} ref={heading}>
         <AnimatePresence initial={false}>
@@ -757,12 +822,11 @@ export function StoryLabRoom({ carried, onBody, onExit, onGrownUp, onSave, onRef
             transition={still ? { duration: 0 } : { type: 'spring', stiffness: 170, damping: 20, mass: .9 }}
           >
             {position > 0 && <span className="sl-film-arrow" aria-hidden="true">›</span>}
-            <Panel index={index} step={step} onHome={onExit}
-              chirpy={index === 4 ? '/mind-gym/story-lab/chirpy-pointing.webp' : chirpySprite(index === 5 ? 'hopeful' : 'curious')}>
+            <Panel index={index} step={step} boy={companion.src}>
 
-              {index === 2 && <div className={`sl-thought-field ${!thought ? 'sl-field-railed' : ''}`}>
+              {index === 2 && <div className="sl-thought-field">
                 <ThoughtParticles show={!thought} />
-                <div className={`sl-thought-clouds ${thoughtRoll.fading ? 'sl-rolling-out' : ''}`} {...hold}>
+                <div className={`sl-thought-clouds ${thoughtRoll.fading ? 'sl-rolling-out' : ''} ${loneWide ? 'sl-around' : ''} ${loneWide && writing ? 'sl-writing' : ''}`} {...hold}>
                   {thoughtOptions.map((option, i) => (
                     /* Two wrappers give independent X and Y bounce: the span
                        carries its own CSS animation for X, the button for Y.
@@ -776,10 +840,11 @@ export function StoryLabRoom({ carried, onBody, onExit, onGrownUp, onSave, onRef
                         '--bx': `${9 + (i % 4) * 5}px`,
                         '--bx-dur': `${6.2 + (i % 7) * 0.55}s`,
                         '--bx-del': `${-(i % 7) * 0.92}s`,
+                        ...aroundBoy(i, thoughtOptions),
                       } as CSSProperties}
                     >
                       <button
-                        className={`sl-thought-cloud ${cardClass(2, option.text)}`}
+                        className={`sl-thought-cloud ${option.own ? 'sl-cloud-own' : ''} ${cardClass(2, option.text)}`}
                         style={{
                           '--by': `${5 + (i % 4) * 4}px`,
                           '--by-dur': `${4.7 + (i % 5) * 0.9}s`,
@@ -789,31 +854,28 @@ export function StoryLabRoom({ carried, onBody, onExit, onGrownUp, onSave, onRef
                         onClick={() => pick(option)}
                         {...say(option.text)}
                       >
+                        {option.own && <span className="sl-mic" aria-hidden="true"><Mic size={14} strokeWidth={2.6} /></span>}
                         {option.text}
                       </button>
                     </span>
                   ))}
+                  <div className="sl-hole">
+                    <div className="sl-hole-bubble"><p className="sl-say-line">{PROMPTS[0]}</p><p className="sl-say-sub">{SUBS[0]}</p></div>
+                    <img className="sl-hole-boy" key={companion.src} src={companion.src} alt={carried.feeling ? `You, feeling ${carried.feeling.toLowerCase()}, with Chirpy` : 'You, with Chirpy'} />
+                  </div>
                 </div>
 
                 {/*
-                  HIS OWN WORDS ARE NOT ONE OF THE CLOUDS.
+                  HIS OWN WORDS ARE THE ONE CLOUD THAT NEVER LEAVES.
 
-                  Mixed into the drift it was a sentence to scan past on the
-                  way to the sentences — and it is the one option that is true
-                  whatever the sky is showing, including when none of it fits.
-                  So it stands on its own shelf under the weather, still, lit,
-                  and always in the same place.
+                  "Say it your way" is the last cloud in every set: lit blue
+                  with a microphone, and pinned — it never fades when the
+                  others come round (see .sl-cloud-own), because it is the one
+                  option that is true whatever the sky is showing. It used to
+                  have a second copy on a shelf under the clouds, which no
+                  layout had room for: it sat clipped off the bottom of the
+                  card, invisible but still reachable by Tab.
                 */}
-                {!thought && <div className="sl-own-rail">
-                  <button className="sl-say-own" onClick={showOwn} disabled={step !== 2}>
-                    <span className="sl-mic" aria-hidden="true"><Mic size={14} strokeWidth={2.6} /></span>
-                    <span className="sl-say-own-text">
-                      <b>Say it your way</b>
-                      <small>None of these? Tell me yourself.</small>
-                    </span>
-                    <span className="sl-say-own-go" aria-hidden="true">›</span>
-                  </button>
-                </div>}
                 <img
                   className="sl-thinking-boy"
                   /* Keyed on the plate so a child who steps back and changes
@@ -839,7 +901,7 @@ export function StoryLabRoom({ carried, onBody, onExit, onGrownUp, onSave, onRef
                 {/* ── Story scene: bubble + badges + boy ───────────── */}
                 <div className="sl-story-scene" aria-label="Your feeling, body, thought and event joining together">
                   <div className="sl-scene-center">
-                    <img className="sl-scene-bubble" src="/mind-gym/story-lab/story-bubble-magic.png" alt="" aria-hidden="true" />
+                    <img className="sl-scene-bubble" src="/mind-gym/story-lab/story-bubble-magic.webp" alt="" aria-hidden="true" />
                     {/* Was story-boy-sad.png, hard-coded: a child who had
                         said "excited" four panels ago watched their story
                         assemble around a boy who was plainly miserable. */}
@@ -860,7 +922,7 @@ export function StoryLabRoom({ carried, onBody, onExit, onGrownUp, onSave, onRef
 
                 {/* ── Story book ───────────────────────────────────── */}
                 <div className="sl-story-book" {...say(story)}>
-                  <img className="sl-book-frame" src="/mind-gym/story-lab/story-book-open.png" alt="" aria-hidden="true" />
+                  <img className="sl-book-frame" src="/mind-gym/story-lab/story-book-open.webp" alt="" aria-hidden="true" />
                   <div className="sl-book-text">
                     <p className="sl-book-heading">Story my mind made:</p>
                     <p className="sl-book-quote" key={story}>{story.split(' ').map((w, i) => <span key={i} style={{ animationDelay: `${i * 0.09}s` }}>{w} </span>)}</p>
@@ -886,7 +948,7 @@ export function StoryLabRoom({ carried, onBody, onExit, onGrownUp, onSave, onRef
                 {/* Held back until there is a second story to hold against the
                     first. Before that it is a claim about nothing, and it was
                     taking room from the options it is meant to be about. */}
-                {alternative && <p className="sl-truth">More than one story can be true.<br />You get to choose what to believe.</p>}
+                {alternative && <p className="sl-truth sl-truth-in">More than one story can be true.<br />You get to choose what to believe.</p>}
               </>}
 
               {writing && step === index && ownForm}
@@ -920,24 +982,30 @@ export function StoryLabRoom({ carried, onBody, onExit, onGrownUp, onSave, onRef
         alt={carried.feeling ? `You, feeling ${carried.feeling.toLowerCase()}, with Chirpy` : 'You, with Chirpy'}
         draggable={false}
       />
-      <div className="sl-room-bubble" aria-live="polite"><p>{boyLine}</p></div>
-      {(name || age !== undefined) && (
-        <div className="sl-child-label">
-          {name && name !== 'Explorer' && <span className="sl-child-name">{name}</span>}
-          {name && name !== 'Explorer' && age !== undefined && <span className="sl-child-age-sep">, </span>}
-          {age !== undefined && <span className="sl-child-age">age {age}</span>}
-        </div>
-      )}
+      <div className="sl-room-bubble" aria-live="polite">
+        <p className="sl-say-line">{says.line}</p>
+        {says.sub && <p className="sl-say-sub">{says.sub}</p>}
+        {/* A beat of motion on top of the words themselves, so it's visibly
+            HIM talking and not just text that appeared on its own. */}
+        {talking && <span className="sl-room-boy-talk" aria-hidden="true"><i /><i /><i /></span>}
+      </div>
     </div>
-    <RoomThoughtParticles show={step === 2 && !thought} />
+    <RoomThoughtParticles show={step === 2 && !thought && !loneWide} />
 
-    <nav className="sl-rail" aria-label="Journey progress">
+    {/*
+      The ribbon of light runs bright as far as the step they are standing on
+      and dim beyond it, so the strip shows progress with light rather than
+      only with ticks. One number, set here because only the component knows
+      how far along the walk is.
+    */}
+    <nav ref={footRail} className="sl-rail" aria-label="Journey progress"
+      style={{ '--sl-lit': `${(Math.min(step, LAST_STEP) / LAST_STEP) * 100}%` } as CSSProperties}>
       <ol>{STEPS.map((label, i) => {
         const door = i === LAST_STEP;
-        const ready = door && step >= 6 && !!onReflectionPath;
+        const ready = door && step >= 6 && !!onKeepsakes;
         const Tag = ready ? 'button' : 'span';
         return <li key={label} className={`${i === step ? 'sl-current' : i < step ? 'sl-collected' : ''} ${door ? 'sl-step-door' : ''} ${ready ? 'sl-door-ready' : ''}`} aria-current={i === step ? 'step' : undefined}>
-          <Tag className="sl-step-inner" {...(ready ? { type: 'button' as const, onClick: () => { if (!quiet) sound.play('enterRoom'); onReflectionPath?.(); }, 'aria-label': 'Go to the Reflection Room next' } : {})}>
+          <Tag className="sl-step-inner" {...(ready ? { type: 'button' as const, onClick: () => { if (!quiet) sound.play('enterRoom'); onKeepsakes?.(); }, 'aria-label': 'Go to My Corner next' } : {})}>
           {ready && <span className="sl-door-next" aria-hidden="true">Go here next!</span>}
           <span className="sl-step-symbol" aria-hidden="true">
             <img src={door ? '/mind-gym/reflection/reflection_portal.png' : `/mind-gym/home/icon_${STEP_ART[i]}.webp`} alt=""
@@ -955,13 +1023,7 @@ export function StoryLabRoom({ carried, onBody, onExit, onGrownUp, onSave, onRef
     </nav>
 
     <footer className="sl-stop">
-      <button className="chrome-fade" onClick={back}>← Back a step</button>
       {step >= 6 && !receiptGone && <button className="sl-save" onClick={save} disabled={saved}>{saved ? 'Journey saved ✓' : '✧ Save This Journey'}</button>}
-      {/* Not offered on step 5 — the "Another way" possibility is the whole
-          point of the walk, so a child stays in the Story Lab, choosing
-          among the reframes, rather than skipping past the one step this
-          room exists for. Every earlier step still has its own skip. */}
-      {step < 6 && step !== 4 && step !== 5 && <button className="chrome-fade" onClick={() => capture("I'm not sure yet.")}>{"I'm not sure — keep going"}</button>}
     </footer>
   </motion.main>;
 }

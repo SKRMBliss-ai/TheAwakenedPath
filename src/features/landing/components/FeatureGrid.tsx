@@ -29,7 +29,7 @@ const FEATURES = [
     img: FS('feature-courses.webp'),
     icon: 'M2 20h20M4 20V10l8-6 8 6v10|M10 20v-6h4v6',
     title: 'Guided Courses',
-    desc: 'Step-by-step journeys into deep inner transformation.',
+    desc: 'Step-by-step journeys, led by the flagship Meditation Course.',
   },
   {
     img: FS('feature-breathwork.webp'),
@@ -109,7 +109,7 @@ export default function FeatureGrid({ palette, onExplore }: { palette: Palette; 
                 onError={(e) => {
                   // Fallback to gradient if image not yet uploaded
                   (e.currentTarget.parentElement as HTMLElement).style.background =
-                    'linear-gradient(135deg, rgba(196,145,58,0.15) 0%, rgba(140,123,138,0.15) 100%)';
+                    'linear-gradient(135deg, rgba(196,145,58,0.15) 0%, rgba(89,125,133,0.15) 100%)';
                   e.currentTarget.style.display = 'none';
                 }}
               />
@@ -141,13 +141,13 @@ export default function FeatureGrid({ palette, onExplore }: { palette: Palette; 
           onClick={onExplore}
           style={{
             padding: '14px 36px', borderRadius: 999, cursor: 'pointer',
-            background: isDark ? 'rgba(74,50,96,0.25)' : '#4A3260',
-            color: '#fff', border: '1px solid rgba(74,50,96,0.4)',
+            background: isDark ? 'rgba(80,114,122,0.25)' : '#50727A',
+            color: '#fff', border: '1px solid rgba(80,114,122,0.4)',
             fontFamily: SANS, fontSize: 13.5, fontWeight: 700, letterSpacing: '0.02em',
             transition: 'all 0.3s ease',
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.background = '#4A3260'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.background = isDark ? 'rgba(74,50,96,0.25)' : '#4A3260'; e.currentTarget.style.transform = 'none'; }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = '#50727A'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = isDark ? 'rgba(80,114,122,0.25)' : '#50727A'; e.currentTarget.style.transform = 'none'; }}
           aria-label="Explore all Mind Gym features"
         >
           Explore All Features

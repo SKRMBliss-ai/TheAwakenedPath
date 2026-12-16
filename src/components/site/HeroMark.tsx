@@ -44,7 +44,7 @@ export default function HeroMark({ palette, size = 380, opacity = 1, className =
   }, []);
 
   const isDark = palette?.isDark ?? false;
-  const stroke = palette?.PURPLE || (isDark ? '#D4CDE8' : '#4A3260');
+  const stroke = palette?.PURPLE || (isDark ? '#C5DEE2' : '#50727A');
   const accent = palette?.BROWN  || (isDark ? '#C4913A' : '#7A5F44');
 
   // Gradient ids must be unique per instance. HeroMark renders more than once on

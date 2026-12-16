@@ -24,7 +24,7 @@ export function ConsentCheckboxes({
   termsUrl = '/policies',
   privacyUrl = '/policies',
 }: ConsentCheckboxesProps) {
-  const accentColor = isDark ? '#C4913A' : '#4A3260';
+  const accentColor = isDark ? '#C4913A' : '#50727A';
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 4, marginBottom: 4 }}>
