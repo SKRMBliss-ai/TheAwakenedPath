@@ -1,4 +1,4 @@
-import { CATEGORISED_SCENARIOS, type BehaviourPillar, type PillarScenario } from '../../../../assets/mind-gym-180-balanced-behaviour-scenarios';
+import { CATEGORISED_SCENARIOS, type BehaviourPillar, type PillarScenario } from '../../../../assets/mind-gym-210-balanced-behaviour-scenarios';
 import { useLiveContent, type LiveGame } from './liveContent';
 
 /*

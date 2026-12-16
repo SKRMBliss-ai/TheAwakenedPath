@@ -1,10 +1,11 @@
 // Mind Gym — Balanced Behaviour Practice Library
-// 180 scenarios total: 30 in each of six child-facing behaviour pillars.
+// 210 scenarios total: 30 in each of seven child-facing behaviour pillars.
 //
 // Includes:
 // - 8 scenarios supplied by the product team
 // - 100 scenarios previously created for this project
-// - 72 NEW scenarios added to balance the six pillars
+// - 72 NEW scenarios added to balance the original six pillars
+// - 30 NEW People Detective scenarios in the Understand People pillar
 //
 // Design principles:
 // - Reward practice and reflection, not "good child / bad child" morality.
@@ -12,6 +13,7 @@
 // - "Take Care of My Body" treats food as fuel/variety and movement as enjoyable body care;
 //   it does not use weight, appearance, restriction, or food-shaming.
 // - "Make Good Choices" includes respectful language / no foul language without repeating profanity.
+// - "Understand People" teaches perspective-taking without treating guesses about others as facts; empathy never removes boundaries.
 //
 // This file assumes your existing `Scenario` type is in scope.
 
@@ -23,7 +25,8 @@ export type BehaviourPillar =
   | 'MakeGoodChoices'
   | 'IncludeEveryone'
   | 'TakeCareOfMyBody'
-  | 'HelpOthers';
+  | 'HelpOthers'
+  | 'UnderstandPeople';
 
 export type ScenarioOrigin =
   | 'user-original'
@@ -114,6 +117,21 @@ export const BEHAVIOUR_PILLARS = {
       "ask before helping",
       "do not take over"
     ]
+  },
+  "UnderstandPeople": {
+    "title": "Understand People",
+    "subtitle": "People Detective Lab",
+    "childPromise": "Notice what people do, imagine what they might be feeling or needing, consider more than one explanation, and respond with kindness and healthy boundaries.",
+    "focus": [
+      "perspective-taking",
+      "possible feelings and motivations",
+      "separating facts from guesses",
+      "avoiding quick assumptions",
+      "reading behaviour over time",
+      "empathy with boundaries",
+      "respecting differences"
+    ],
+    "safetyNote": "Children should treat interpretations as possibilities, not facts. Understanding someone never means accepting bullying, unsafe behaviour, or pressure to keep harmful secrets."
   }
 } as const;
 
@@ -7851,6 +7869,1296 @@ export const CATEGORISED_SCENARIOS: PillarScenario[] = [
       }
     ],
     "pillar": "MakeGoodChoices"
+  },
+  {
+    "id": "people-missing-invitation",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The missing invitation",
+    "setup": "Your best friend invites three other children to a birthday party but does not invite you.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "They may have limited invitations or there may be a reason you do not know.",
+        "points": 15,
+        "best": true,
+        "response": "There could be many explanations. It is okay to feel disappointed, but do not decide what someone thinks without enough information."
+      },
+      {
+        "emoji": "💭",
+        "label": "They definitely hate you.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "They want to make you cry.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-new-student",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The new student",
+    "setup": "A new child joins your class. They sit alone and do not talk to anyone.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "They might feel nervous or shy in a new place.",
+        "points": 15,
+        "best": true,
+        "response": "A new place can feel daunting. A friendly hello or gentle invitation may help, while respecting their answer."
+      },
+      {
+        "emoji": "💭",
+        "label": "They think they are better than everyone.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "They do not want any friends.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-bragging-friend",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The bragging friend",
+    "setup": "Your friend keeps talking about how many toys and games they have.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "They may be excited to share, or hoping for attention or admiration.",
+        "points": 15,
+        "best": true,
+        "response": "People show off for different reasons. They may be excited, proud, or looking for reassurance. We cannot know just from one moment."
+      },
+      {
+        "emoji": "💭",
+        "label": "They are definitely a bad person.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "They must be better than everyone.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-unexpected-anger",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The unexpected anger",
+    "setup": "You accidentally bump into a child. They shout at you.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "They might be hurt, startled, or already having a difficult day.",
+        "points": 15,
+        "best": true,
+        "response": "Their reaction may have more behind it. You can apologise for bumping them and still expect respectful behaviour."
+      },
+      {
+        "emoji": "💭",
+        "label": "They are always horrible.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "You should shout louder.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-changed-friendship",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The changed friendship",
+    "setup": "Your close friend suddenly starts playing with someone else.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "They may want to enjoy time with another friend too.",
+        "points": 15,
+        "best": true,
+        "response": "Friendship does not mean owning someone. You can enjoy other friendships and tell your friend you miss playing together."
+      },
+      {
+        "emoji": "💭",
+        "label": "They have betrayed you.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "You must stop speaking to them.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-quiet-winner",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The quiet winner",
+    "setup": "A child wins a competition but does not smile or celebrate.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "They may be shy, overwhelmed, or worried about another child.",
+        "points": 15,
+        "best": true,
+        "response": "People show happiness in different ways. A face does not tell us everything someone feels."
+      },
+      {
+        "emoji": "💭",
+        "label": "They are ungrateful.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "They did not really win.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-broken-toy",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The broken toy",
+    "setup": "Your friend breaks your favourite toy and immediately says it was not their fault.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "They might be afraid of getting into trouble or feel embarrassed.",
+        "points": 15,
+        "best": true,
+        "response": "People sometimes deny mistakes because they feel scared. You can be understanding while asking for honesty and help to repair the toy."
+      },
+      {
+        "emoji": "💭",
+        "label": "They definitely wanted to hurt you.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "You should break their toy too.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-teachers-praise",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The teacher praises someone else",
+    "setup": "Your teacher praises another child for their work but does not praise yours.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "The other child may have done something particularly well. You can keep learning too.",
+        "points": 15,
+        "best": true,
+        "response": "Someone else being praised does not make your effort less valuable. You can ask what would help you improve."
+      },
+      {
+        "emoji": "💭",
+        "label": "The teacher does not like me.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "I should stop trying.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-shared-secret",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The shared secret",
+    "setup": "A friend tells you something personal and asks you not to tell anyone.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "Respect their privacy, unless someone is unsafe or needs help.",
+        "points": 15,
+        "best": true,
+        "response": "Trust matters, but safety comes first. If a secret involves harm, bullying, or danger, tell a trusted adult."
+      },
+      {
+        "emoji": "💭",
+        "label": "Secrets must always be kept, whatever happens.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "You should tell everyone.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-playground-exclusion",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The playground exclusion",
+    "setup": "A group of children say, “You cannot play with us.”",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "Ask politely if there is a reason, then choose another game or friends if they say no.",
+        "points": 15,
+        "best": true,
+        "response": "You can try to understand what is happening, but you do not have to keep chasing people who repeatedly exclude you."
+      },
+      {
+        "emoji": "💭",
+        "label": "Beg them until they agree.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "Push your way into the game.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-unexpected-kindness",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The unexpected kindness",
+    "setup": "A child who rarely speaks to you suddenly offers to help with your homework.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "They might simply be kind or want to get to know you.",
+        "points": 15,
+        "best": true,
+        "response": "Do not assume bad intentions without evidence. Give people a fair chance and notice how they behave over time."
+      },
+      {
+        "emoji": "💭",
+        "label": "They definitely want something.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "They must be pretending.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-lost-game",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The lost game",
+    "setup": "Your friend loses a football match and refuses to shake hands.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "They might feel disappointed, frustrated, or embarrassed.",
+        "points": 15,
+        "best": true,
+        "response": "Losing can feel hard. Give them a little space, and remember that respectful behaviour still matters."
+      },
+      {
+        "emoji": "💭",
+        "label": "They are happy.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "They do not understand football.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-interrupting",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The interruption",
+    "setup": "Someone keeps interrupting you whenever you try to speak.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "They may be excited, distracted, or not realise they are interrupting.",
+        "points": 15,
+        "best": true,
+        "response": "People do not always notice their impact. You can calmly say, “I would like to finish what I was saying.”"
+      },
+      {
+        "emoji": "💭",
+        "label": "They are definitely cleverer than you.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "You should never speak again.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-borrowed-pencil",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The borrowed pencil",
+    "setup": "A classmate takes your pencil without asking.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "They may need a pencil, but they should still ask first.",
+        "points": 15,
+        "best": true,
+        "response": "You can understand a possible need while keeping your boundary: “Please ask before taking my things.”"
+      },
+      {
+        "emoji": "💭",
+        "label": "Take something of theirs.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "Never speak to them again.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-child-laughs",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "Someone laughs at your mistake",
+    "setup": "You give a wrong answer in class. Another child laughs.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "They may find mistakes funny or be trying to impress others; you cannot know without asking.",
+        "points": 15,
+        "best": true,
+        "response": "One mistake does not define you. Their laughter does not decide how capable you are."
+      },
+      {
+        "emoji": "💭",
+        "label": "You are stupid.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "Everyone is laughing at you.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-reluctant-helper",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The reluctant helper",
+    "setup": "Your brother refuses to help tidy the bedroom.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "He may be tired, distracted, or simply not want to do the task.",
+        "points": 15,
+        "best": true,
+        "response": "Try to understand his reason, while remembering that sharing responsibilities is fair."
+      },
+      {
+        "emoji": "💭",
+        "label": "He does not love you.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "Nobody should tidy anything.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-unexpected-compliment",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The unexpected compliment",
+    "setup": "A child who sometimes competes with you says your drawing is beautiful.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "Say thank you and appreciate the kind words.",
+        "points": 15,
+        "best": true,
+        "response": "Accept kindness without immediately looking for a hidden meaning. Notice how people behave over time."
+      },
+      {
+        "emoji": "💭",
+        "label": "Reject the compliment because they are competitive.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "Assume they are making fun of you.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-forgotten-promise",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The forgotten promise",
+    "setup": "Your friend promises to meet you at playtime but forgets.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "They might have forgotten, become distracted, or had something unexpected happen.",
+        "points": 15,
+        "best": true,
+        "response": "One forgotten promise does not tell the whole story. If it happens often, explain how it makes you feel."
+      },
+      {
+        "emoji": "💭",
+        "label": "They definitely do not care about you.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "Never forgive anyone.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-attention-noises",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The attention-seeking behaviour",
+    "setup": "A child keeps making silly noises while the teacher is explaining something.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "They may want attention, feel bored, or find it hard to concentrate.",
+        "points": 15,
+        "best": true,
+        "response": "Behaviour can have different causes. We can try to understand it without allowing disruption."
+      },
+      {
+        "emoji": "💭",
+        "label": "They are unintelligent.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "They hate learning.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-team-captain",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The team captain",
+    "setup": "Your team captain always chooses their best friend first.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "They may feel comfortable choosing someone they know.",
+        "points": 15,
+        "best": true,
+        "response": "Familiarity can influence choices. Fairness means giving everyone a chance and considering their abilities."
+      },
+      {
+        "emoji": "💭",
+        "label": "Their friend is automatically the best player.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "They want everyone to lose.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-lonely-lunch",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The lonely lunch",
+    "setup": "You notice a child eating lunch alone every day.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "Invite them to sit with you or gently ask if they would like company.",
+        "points": 15,
+        "best": true,
+        "response": "A small act of kindness can help. They may also enjoy quiet time, so respect their answer."
+      },
+      {
+        "emoji": "💭",
+        "label": "Assume they prefer being alone and ignore them.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "Tell everyone they have no friends.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-jealous-reaction",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The jealous reaction",
+    "setup": "Your friend looks upset when you receive a prize.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "They might wish they had won too.",
+        "points": 15,
+        "best": true,
+        "response": "Jealousy can happen between friends. You can enjoy your achievement and still understand their disappointment."
+      },
+      {
+        "emoji": "💭",
+        "label": "They want you to fail.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "They are not your friend anymore.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-unfair-accusation",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The unfair accusation",
+    "setup": "A teacher thinks you made a mess, but another child actually did it.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "Calmly explain what happened and share what you know.",
+        "points": 15,
+        "best": true,
+        "response": "Give the teacher the facts respectfully. Try not to add guesses or accuse someone without knowing."
+      },
+      {
+        "emoji": "💭",
+        "label": "Shout at the teacher.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "Blame a different child.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-different-opinion",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The different opinion",
+    "setup": "Your friend says your favourite film is boring.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "People can enjoy different things.",
+        "points": 15,
+        "best": true,
+        "response": "Different opinions do not have to damage friendships. Respect does not require agreement."
+      },
+      {
+        "emoji": "💭",
+        "label": "They are not a real friend.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "You must change your favourite film.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-nervous-performer",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The nervous performer",
+    "setup": "A child refuses to go on stage during the school show.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "They may fear making a mistake, feel nervous, or feel embarrassed.",
+        "points": 15,
+        "best": true,
+        "response": "Something that looks easy to us may feel frightening to someone else. Encourage without forcing."
+      },
+      {
+        "emoji": "💭",
+        "label": "They are lazy.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "They want to spoil the show.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-repeated-teasing",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The repeated teasing",
+    "setup": "A child repeatedly makes jokes about your appearance, even after you ask them to stop.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "Tell them clearly to stop and speak to a trusted adult if it continues.",
+        "points": 15,
+        "best": true,
+        "response": "Understanding someone does not mean accepting unkindness. Your feelings and boundaries matter."
+      },
+      {
+        "emoji": "💭",
+        "label": "They are probably joking, so accept it.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "Make worse jokes about them.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-generous-gift",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The generous gift",
+    "setup": "A friend gives you an expensive-looking present.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "You can appreciate it, while remembering that friendship should not depend on gifts.",
+        "points": 15,
+        "best": true,
+        "response": "Healthy friendships are not transactions. A gift should not create pressure or an obligation."
+      },
+      {
+        "emoji": "💭",
+        "label": "You now owe them something.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "They must be buying your friendship.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-different-home-life",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The different home life",
+    "setup": "Your friend never invites anyone to their house.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "Their family may have different rules, limited space, or private circumstances.",
+        "points": 15,
+        "best": true,
+        "response": "Families live in different ways. Avoid judging something you do not know about."
+      },
+      {
+        "emoji": "💭",
+        "label": "They must be hiding something bad.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "They do not like their friends.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-sudden-apology",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The sudden apology",
+    "setup": "A child who was unkind to you yesterday comes and says sorry today.",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "An apology can be a good first step. Notice whether their behaviour changes too.",
+        "points": 15,
+        "best": true,
+        "response": "Forgiveness can be valuable, but trust is rebuilt through actions over time."
+      },
+      {
+        "emoji": "💭",
+        "label": "Never accept apologies.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "An apology means everything is fixed straight away.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
+  },
+  {
+    "id": "people-possessive-friend",
+    "behaviour": "perspective",
+    "world": "People Detective Lab",
+    "title": "The possessive friend",
+    "setup": "Your friend gets upset whenever you play with anyone else and says, “You must only play with me.”",
+    "reactions": [
+      {
+        "who": "willow",
+        "line": "What might this person be feeling? There could be more than one answer."
+      },
+      {
+        "who": "pip",
+        "line": "Let’s separate what we know from what we are guessing."
+      },
+      {
+        "who": "sunny",
+        "line": "We can be kind and still have healthy boundaries."
+      }
+    ],
+    "choices": [
+      {
+        "emoji": "🧠",
+        "label": "They may feel insecure or afraid of losing your friendship, but the demand is not fair.",
+        "points": 15,
+        "best": true,
+        "response": "You can reassure a friend while keeping your freedom to have other friendships."
+      },
+      {
+        "emoji": "💭",
+        "label": "This proves they love you more.",
+        "points": 7,
+        "response": "That is one possible thought, but what evidence do we have? Can we think of another explanation?"
+      },
+      {
+        "emoji": "⚡",
+        "label": "You must stop playing with everyone else.",
+        "points": 3,
+        "response": "Pause before deciding. A quick assumption can miss what is really happening."
+      }
+    ],
+    "pillar": "UnderstandPeople"
   }
 ];
 
@@ -7861,6 +9169,7 @@ export const SCENARIOS_BY_PILLAR: Record<BehaviourPillar, PillarScenario[]> = {
   IncludeEveryone: CATEGORISED_SCENARIOS.filter(s => s.pillar === 'IncludeEveryone'),
   TakeCareOfMyBody: CATEGORISED_SCENARIOS.filter(s => s.pillar === 'TakeCareOfMyBody'),
   HelpOthers: CATEGORISED_SCENARIOS.filter(s => s.pillar === 'HelpOthers'),
+  UnderstandPeople: CATEGORISED_SCENARIOS.filter(s => s.pillar === 'UnderstandPeople'),
 };
 
 export const SCENARIO_META: Record<string, {
@@ -8948,5 +10257,185 @@ export const SCENARIO_META: Record<string, {
     "teachingMove": "Trapdoor",
     "ageBand": "6-14",
     "pillar": "MakeGoodChoices"
+  },
+  "people-missing-invitation": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-new-student": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-bragging-friend": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-unexpected-anger": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-changed-friendship": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-quiet-winner": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-broken-toy": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-teachers-praise": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-shared-secret": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-playground-exclusion": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-unexpected-kindness": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-lost-game": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-interrupting": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-borrowed-pencil": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-child-laughs": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-reluctant-helper": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-unexpected-compliment": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-forgotten-promise": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-attention-noises": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-team-captain": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-lonely-lunch": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-jealous-reaction": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-unfair-accusation": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-different-opinion": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-nervous-performer": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-repeated-teasing": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-generous-gift": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-different-home-life": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-sudden-apology": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
+  },
+  "people-possessive-friend": {
+    "origin": "new-original-by-chatgpt",
+    "teachingMove": "Experiment",
+    "ageBand": "7-10",
+    "pillar": "UnderstandPeople"
   }
 };

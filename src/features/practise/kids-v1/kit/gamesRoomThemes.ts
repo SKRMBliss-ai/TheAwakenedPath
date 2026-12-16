@@ -1,4 +1,4 @@
-import type { BehaviourPillar } from '../../../../assets/mind-gym-180-balanced-behaviour-scenarios';
+import type { BehaviourPillar } from '../../../../assets/mind-gym-210-balanced-behaviour-scenarios';
 import { ROOM_PILLARS } from './behaviourPractice';
 
 /**

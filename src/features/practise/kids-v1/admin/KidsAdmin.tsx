@@ -6,7 +6,7 @@ import { auth } from '../../../../firebase';
 import { canEditKidsContent } from '../../../../config/admin';
 import { ADVENTURES, adventureForWeek, weekStartKey } from '../../../kids/delight';
 import { todayKey } from '../../../kids/data';
-import { CATEGORISED_SCENARIOS } from '../../../../assets/mind-gym-180-balanced-behaviour-scenarios';
+import { CATEGORISED_SCENARIOS } from '../../../../assets/mind-gym-210-balanced-behaviour-scenarios';
 import { useLiveContent } from '../kit/liveContent';
 import { loadLiveContent, problemText, whoAmI } from '../kit/liveContentApi';
 import { ADMIN_PATH } from '../kit/useKidsAdmin';

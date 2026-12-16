@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   BEHAVIOUR_PILLARS, CATEGORISED_SCENARIOS, SCENARIO_META,
   type BehaviourPillar, type PillarScenario,
-} from '../../../../assets/mind-gym-180-balanced-behaviour-scenarios';
+} from '../../../../assets/mind-gym-210-balanced-behaviour-scenarios';
 import { ROOM_PILLARS } from '../kit/behaviourPractice';
 import { CREW, PILLARS, useLiveContent, type LiveGame } from '../kit/liveContent';
 import { deleteLive, saveLive } from '../kit/liveContentApi';

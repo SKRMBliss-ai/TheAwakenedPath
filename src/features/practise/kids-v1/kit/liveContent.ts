@@ -3,7 +3,7 @@ import type { AgeBand, SafetyRouting, Theme } from './storyLabContent';
 /* Types only: the question file itself is large and belongs to the Games Room. */
 import type {
   BEHAVIOUR_PILLARS, BehaviourPillar, PillarScenario,
-} from '../../../../assets/mind-gym-180-balanced-behaviour-scenarios';
+} from '../../../../assets/mind-gym-210-balanced-behaviour-scenarios';
 import { MAX_PAGES, MAX_PAGE_TEXT, type ParentStory } from '../../../kids/delight';
 
 /*

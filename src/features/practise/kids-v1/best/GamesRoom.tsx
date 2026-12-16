@@ -3,7 +3,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { BEHAVIOUR_PILLARS, type BehaviourPillar } from '../../../../assets/mind-gym-180-balanced-behaviour-scenarios';
+import { BEHAVIOUR_PILLARS, type BehaviourPillar } from '../../../../assets/mind-gym-210-balanced-behaviour-scenarios';
 import { useKidStore, stickerStatsOf } from '../../../kids/store';
 import { STICKER_BY_ID, nextSticker } from '../../../kids/stickers';
 import { SoundSwitch } from './SoundSwitch';

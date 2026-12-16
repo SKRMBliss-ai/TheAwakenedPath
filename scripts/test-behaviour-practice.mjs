@@ -7,9 +7,9 @@ import { pathToFileURL } from 'node:url';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const moduleUrl = source => `data:text/javascript;base64,${Buffer.from(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText).toString('base64')}`;
-const libraryUrl = moduleUrl(read('src/assets/mind-gym-180-balanced-behaviour-scenarios.ts'));
+const libraryUrl = moduleUrl(read('src/assets/mind-gym-210-balanced-behaviour-scenarios.ts'));
 const lib = await import(libraryUrl);
-const engine = await import(moduleUrl(read('src/features/practise/kids-v1/kit/behaviourPractice.ts').replace('../../../../assets/mind-gym-180-balanced-behaviour-scenarios', libraryUrl)));
+const engine = await import(moduleUrl(read('src/features/practise/kids-v1/kit/behaviourPractice.ts').replace('../../../../assets/mind-gym-210-balanced-behaviour-scenarios', libraryUrl)));
 const emotions = await import(moduleUrl(read('src/features/kids/emotions.ts')));
 
 function harness(pillar = 'BeKind') {
