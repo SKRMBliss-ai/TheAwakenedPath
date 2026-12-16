@@ -75,7 +75,7 @@ Companion dialogue/reaction keyed to the child's stated feeling.
 ## Games Room (Behaviour Practice)
 
 ### Behaviour Scenarios
-**Source:** `src/assets/mind-gym-180-balanced-behaviour-scenarios.ts`
+**Source:** `src/assets/mind-gym-210-balanced-behaviour-scenarios.ts`
 
 Contains `BEHAVIOUR_PILLARS` — behavior categories and scenario sets for the games. Imported in:
 - `src/features/practise/kids-v1/best/GamesRoom.tsx`
@@ -171,7 +171,7 @@ Imports Chirpy character image/animation frames.
 |---------|--------|------|
 | Story Lab thoughts | `storyLabContent.ts` | Hardcoded, feeling-keyed |
 | Story Lab events | `storyLabContent.ts` | Hardcoded, theme-keyed |
-| Behaviour scenarios | `mind-gym-180-balanced-behaviour-scenarios.ts` | Asset file |
+| Behaviour scenarios | `mind-gym-210-balanced-behaviour-scenarios.ts` | Asset file |
 | Chirpy voice (primary) | Gemini TTS API | Network |
 | Chirpy voice (fallback) | Browser Web Speech API | Native API |
 | Feeling companion dialogue | `feelingCompanions.ts` | Hardcoded |

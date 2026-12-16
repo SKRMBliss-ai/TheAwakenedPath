@@ -3,7 +3,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { BEHAVIOUR_PILLARS, type BehaviourPillar } from '../../../../assets/mind-gym-180-balanced-behaviour-scenarios';
+import { BEHAVIOUR_PILLARS, type BehaviourPillar } from '../../../../assets/mind-gym-210-balanced-behaviour-scenarios';
 import { useKidStore } from '../../../kids/store';
 import { isMuted, setMuted } from '../../../../lib/sfx';
 import { RoomScene } from '../ui/scene';
