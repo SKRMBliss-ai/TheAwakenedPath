@@ -36,6 +36,7 @@ export const AGE_BANDS = ['3-5', '6-8', '9-11', '12-14'] as const satisfies read
 const PILLAR_TITLES: { [K in BehaviourPillar]: (typeof BEHAVIOUR_PILLARS)[K]['title'] } = {
   BeKind: 'Be Kind', TellTheTruth: 'Tell the Truth', MakeGoodChoices: 'Make Good Choices',
   IncludeEveryone: 'Include Everyone', TakeCareOfMyBody: 'Take Care of My Body', HelpOthers: 'Help Others',
+  UnderstandPeople: 'Understand People',
 };
 export const PILLARS = Object.keys(PILLAR_TITLES) as BehaviourPillar[];
 /** The Feelings Crew who comment on a Games Room question, as the 180 built-in ones use them. */
@@ -45,6 +46,7 @@ export const CREW = ['sunny', 'willow', 'pip', 'fizz', 'coco', 'sage', 'ember', 
 const ROOM_FOR_PILLAR: Record<BehaviourPillar, string> = {
   BeKind: 'kind', TellTheTruth: 'truth', MakeGoodChoices: 'choices',
   IncludeEveryone: 'include', TakeCareOfMyBody: 'body', HelpOthers: 'help',
+  UnderstandPeople: 'understand',
 };
 
 export interface LiveFeeling {
