@@ -30,9 +30,9 @@ const app = initializeApp(firebaseConfig);
  * functions/index.js. Enforcing before tokens are live rejects real visitors.
  */
 const appCheckSiteKey = import.meta.env.VITE_APPCHECK_SITE_KEY;
-// On for everyone, NOT enforced in the console (monitoring only).
-// `?appcheck=0` skips it for one visit, to rule it out if sign-in misbehaves.
-if (appCheckSiteKey && !window.location.search.includes('appcheck=0')) {
+// OFF again: a stuck email login right after it went on for everyone. Test-only.
+// `?appcheck=1` turns it on for that visit only.
+if (appCheckSiteKey && window.location.search.includes('appcheck=1')) {
   initializeAppCheck(app, {
     provider: new ReCaptchaEnterpriseProvider(appCheckSiteKey),
     // Lets a returning visitor reuse an attestation instead of re-running
