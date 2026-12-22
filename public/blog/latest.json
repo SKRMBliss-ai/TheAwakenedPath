@@ -1,33 +1,15 @@
 {
-  "week": "2026-W51",
-  "generatedAt": "2026-12-20T17:46:36.418Z",
+  "week": "2026-W52",
+  "generatedAt": "2026-12-22T00:33:49.304Z",
   "items": [
-    {
-      "studio": "mind",
-      "name": "Soulful Mind Studio",
-      "title": "Train Your Mind Like a Muscle | A 10 Level Course to Build Real Focus",
-      "videoId": "y40T91QMwHA",
-      "post": "https://www.skrmblissai.in/blog/mind/train-your-mind-like-a-muscle-a-10-level-course-to-build-rea-2026-12-17",
-      "page": "https://www.skrmblissai.in/meditation-course",
-      "subscribe": "https://www.youtube.com/@soulfulmindstudiio?sub_confirmation=1"
-    },
     {
       "studio": "mantras",
       "name": "Soulful Mantras Studio",
-      "title": "Karagre Vasate Lakshmi: words and meaning",
-      "videoId": "MhzZcNfvXq8",
-      "post": "https://www.skrmblissai.in/blog/mantras/karagre-vasate-lakshmi-words-and-meaning-2026-12-18",
+      "title": "Om Gan Ganapataye Namah: words and meaning",
+      "videoId": "2Y4DuaNWnd4",
+      "post": "https://www.skrmblissai.in/blog/mantras/om-gan-ganapataye-namah-words-and-meaning-2026-12-22",
       "page": "https://www.skrmblissai.in/mantras",
       "subscribe": "https://www.youtube.com/@SoulfulMantraStudio?sub_confirmation=1"
-    },
-    {
-      "studio": "meditation",
-      "name": "Soulful Meditation Studio",
-      "title": "Om So Hum Meditation Music 🕉️ | I Am That | Deep Inner Peace & Mindfulness",
-      "videoId": "DAjC0OpA3kI",
-      "post": "https://www.skrmblissai.in/blog/meditation/om-so-hum-meditation-music-i-am-that-deep-inner-peace-mindfu-2026-12-20",
-      "page": "https://www.skrmblissai.in/meditation-music",
-      "subscribe": "https://www.youtube.com/@SoulfulMeditationStudio?sub_confirmation=1"
     }
   ]
 }
