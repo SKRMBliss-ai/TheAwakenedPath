@@ -45,7 +45,7 @@
 .ag-collect p { margin: 0; }
 .ag-chips.is-long { flex-direction: column; }
 .ag-all summary { display: flex; align-items: center; min-height: 48px; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; color: var(--text-secondary); cursor: pointer; }
-.ag-all .ag-note { margin: 4px 0 14px; padding: 14px 16px; border-radius: 16px; background: var(--done-accent-soft); }
+.ag-all .ag-note { scroll-margin: 110px 0 100px; margin: 8px 0 2px; padding: 14px 16px; border-radius: 16px; background: var(--done-accent-soft); }
 .ag-all ol { list-style: none; margin: 6px 0 0; padding: 0; }
 .ag-all li button, .ag-rungs button { display: flex; gap: 14px; width: 100%; min-height: 48px; align-items: center; padding: 10px 14px; border-radius: 14px; text-align: left; font-size: 17px; }
 .ag-all li span, .ag-rungs span { min-width: 1.6em; text-align: right; font-variant-numeric: tabular-nums; opacity: .75; }

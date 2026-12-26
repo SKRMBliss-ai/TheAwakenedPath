@@ -201,6 +201,9 @@ function GameButton({ id, onClick, closed }: { id: GameId; onClick: () => void; 
   );
 }
 
+/** Scrolls a note that has just appeared fully into view. */
+const reveal = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'nearest' });
+
 function Hub({ level, gym, safe, onPlay, onMove }: { level: number; gym: Gym; safe: (text: string) => boolean; onPlay: (g: GameId) => void; onMove: () => void }) {
   const [tapped, setTapped] = useState<GameId | null>(null);
   const route = routeFor(level);
@@ -218,10 +221,20 @@ function Hub({ level, gym, safe, onPlay, onMove }: { level: number; gym: Gym; sa
       {route.closed.length > 0 && (
         <details className="ag-all">
           <summary>{route.closed.length} more games, for a lighter moment</summary>
-          <div role="status">{tapped && (
-            <p className="ag-note">{GAMES[tapped].name} works best once you already feel good. Try a mood-lifter first? <button type="button" className="ag-inline" onClick={() => onPlay(lifter.id)}>Play {lifter.name}</button></p>
-          )}</div>
-          <div className="ag-list is-quiet">{route.closed.map((g) => <GameButton key={g} id={g} closed onClick={() => !isOpen(g, level) && setTapped(g)} />)}</div>
+          <div className="ag-list is-quiet">{route.closed.map((g) => (
+            <div key={g}>
+              <GameButton id={g} closed onClick={() => !isOpen(g, level) && setTapped(g)} />
+              {/* The answer opens under the card that was tapped, where the eyes already are. */}
+              <div role="status">{tapped === g && (
+                <p className="ag-note" ref={reveal}>
+                  {GAMES[g].name} works best once you already feel good. Try a mood-lifter first?{' '}
+                  <button type="button" className="ag-inline" onClick={() => onPlay(lifter.id)}>Play {lifter.name}</button>
+                  {' '}or, if you already feel lighter,{' '}
+                  <button type="button" className="ag-inline" onClick={onMove}>check in again</button>.
+                </p>
+              )}</div>
+            </div>
+          ))}</div>
         </details>
       )}
       {/* Not at the heavy end: nobody down there should be asked to find things to like. */}
