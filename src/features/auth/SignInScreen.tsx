@@ -5,7 +5,8 @@ import { ArrowRight, Eye, EyeOff, LayoutGrid, ChevronDown, ChevronUp } from 'luc
 import { useTheme } from '../../theme/ThemeSystem';
 import { SI_LOGO_SRC } from '../../components/ui/SILogoMark';
 
-export const SignInScreen = () => {
+/** `reason` says why someone who followed a link is being asked to sign in. */
+export const SignInScreen = ({ reason }: { reason?: string } = {}) => {
     const { signInWithGoogle, signInWithEmail, signUpWithEmail, resetPassword } = useAuth();
     const { theme, mode } = useTheme();
     const [isLogin, setIsLogin] = useState(true);
@@ -118,6 +119,7 @@ export const SignInScreen = () => {
                 >
                     A Presence Study
                 </p>
+                {reason && <p className="mt-5 text-lg text-center" style={{ color: theme.textPrimary }}>{reason}</p>}
             </motion.div>
 
             {/* Main Auth Card */}

@@ -8,6 +8,7 @@ import { useAuth } from './features/auth/AuthContext';
 import { MeditationPortal } from './components/ui/MeditationPortal';
 import { SacredCircle } from './components/ui/SacredCircle';
 import { SignInScreen } from './features/auth/SignInScreen';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { EmailCaptureScreen } from './features/auth/EmailCaptureScreen';
 import { TrialBadge } from './components/ui/TrialBadge';
 import { AnchorButton, NoiseOverlay } from './components/ui/SacredUI';
@@ -622,7 +623,9 @@ export default function UntetheredApp() {
       expiresAt: trialDate
     };
   }, [profile, currentUser?.email]);
-  const [showSignIn, setShowSignIn] = useState(false);
+  /** Followed a link to the Alignment Gym. Signed out, that goes straight to signing in, not to the start page. */
+  const [wantsAlignment] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('tab') === 'alignment');
+  const [showSignIn, setShowSignIn] = useState(wantsAlignment);
   const [showPortalForGuest, setShowPortalForGuest] = useState(() => {
     if (typeof window === 'undefined') return true;
     const urlParams = new URLSearchParams(window.location.search);
@@ -805,6 +808,10 @@ export default function UntetheredApp() {
     const tab = new URLSearchParams(window.location.search).get('tab');
     if (tab === 'music' || tab === 'mantras' || tab === 'guided' || tab === 'wisdom_sim' || tab === 'alignment') {
       setActiveTab(tab);
+      // Signing in with Google can reload the page. Without a chosen path, that reload would go back to the start page.
+      if (tab === 'alignment') {
+        try { if (!localStorage.getItem('user-path-chosen')) localStorage.setItem('user-path-chosen', 'adult'); } catch { /* storage unavailable */ }
+      }
       const url = new URL(window.location.href);
       url.searchParams.delete('tab');
       window.history.replaceState({}, document.title, url.pathname + url.search);
@@ -1255,7 +1262,7 @@ export default function UntetheredApp() {
 
   if (!currentUser) {
     if (showSignIn) {
-      return <SignInScreen />;
+      return <SignInScreen reason={wantsAlignment ? 'Sign in to open the Alignment Gym. It’s free.' : undefined} />;
     }
     const fromEmailLink = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('claim') === '1';
     if (fromEmailLink) {
@@ -2526,10 +2533,13 @@ export default function UntetheredApp() {
 
             {activeTab === 'alignment' && (
               <motion.div key="alignment-screen" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                <Suspense fallback={<TabFallback />}>
-                  {/* Keyed by account, so one person's entries never show under another's. */}
-                  <AlignmentGym key={currentUser?.uid ?? 'guest'} uid={currentUser?.uid} onExit={() => setActiveTab('start')} />
-                </Suspense>
+                {/* Reloads by itself when the app was left open across an update and its old files are gone. */}
+                <ErrorBoundary featureName="Alignment Gym">
+                  <Suspense fallback={<TabFallback />}>
+                    {/* Keyed by account, so one person's entries never show under another's. */}
+                    <AlignmentGym key={currentUser?.uid ?? 'guest'} uid={currentUser?.uid} onExit={() => setActiveTab('start')} />
+                  </Suspense>
+                </ErrorBoundary>
               </motion.div>
             )}
 
