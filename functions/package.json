@@ -7,7 +7,7 @@
     "node": "22"
   },
   "scripts": {
-    "test": "node --test narration.test.js"
+    "test": "node --test narration.test.js meditation-course/meditation-course.test.js"
   },
   "keywords": [],
   "author": "",

@@ -225,8 +225,8 @@ function LogoMark({ size, animated }: { size: number; animated: boolean }) {
 // ─────────────────────────────────────────────
 function Wordmark({ size }: { size: 'sm' | 'md' | 'lg' }) {
   const titleSize = {
-    sm: 'text-[13px]',
-    md: 'text-[17px] sm:text-[19px]',
+    sm: 'text-[19px]',
+    md: 'text-[22px] sm:text-[26px]',
     lg: 'text-[22px] sm:text-[24px]',
   }[size];
 
@@ -235,7 +235,7 @@ function Wordmark({ size }: { size: 'sm' | 'md' | 'lg' }) {
   return (
     <div className="flex flex-col gap-0.5 ml-1 flex-shrink-0 pr-1">
       {/* Main wordmark — clean, elegant serif, fitting perfectly without truncation */}
-      <h1
+      <span
         className={cn(
           titleSize,
           'font-serif font-medium text-[var(--text-primary)] leading-[1.1] whitespace-nowrap',
@@ -244,7 +244,7 @@ function Wordmark({ size }: { size: 'sm' | 'md' | 'lg' }) {
         style={{ letterSpacing: '0.02em' }}
       >
         Mind Gym
-      </h1>
+      </span>
 
       {/* Tagline — tight tracking to fit perfectly */}
       <span

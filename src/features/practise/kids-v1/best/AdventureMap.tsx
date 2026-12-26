@@ -296,6 +296,8 @@ export function AdventureMap({ onExit, onGrownUp, onCorner }: { onExit: () => vo
                   : isOpen ? `Chapter ${i + 1}, ${story.chapters[i].title}. Ready to read.` : `Chapter ${i + 1} opens on ${weekdayOf(week, i)}.`}
                 onClick={() => tap(i)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(i); } }}>
                 {i === next && <circle className="am-halo" r="52" fill={story.color} opacity=".35" />}
+                {/* A wider invisible target: the drawn stone is under 44px on a phone. */}
+                <circle r="44" fill="transparent" />
                 <ellipse cx="0" cy="30" rx="34" ry="9" fill="#7a4a1f" opacity=".25" />
                 <circle r="34" fill={isRead ? 'url(#am-gold)' : isOpen ? 'url(#am-open)' : '#d8c49a'} stroke={isRead ? '#c98a12' : isOpen ? story.color : '#b8a070'} strokeWidth="5" />
                 <text y={isRead ? 11 : 10} textAnchor="middle" fontSize={isRead ? 32 : 28} fontWeight="900" fill={isRead ? '#8a4a00' : isOpen ? '#4a2c79' : '#9a8460'}>

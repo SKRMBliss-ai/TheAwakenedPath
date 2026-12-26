@@ -41,17 +41,17 @@ const SacredWelcomeModal: React.FC<SacredWelcomeModalProps> = ({
                   Access Granted
                 </p>
                 <h2 className="text-3xl font-serif font-semibold text-[var(--text-primary)] leading-tight">
-                  Welcome to the<br />Deepest Journey.
+                  Welcome to<br />Mind Gym.
                 </h2>
               </div>
 
               <div className="w-12 h-px bg-[var(--accent-primary)] mx-auto opacity-30" />
 
               <div className="space-y-4 text-[var(--text-secondary)] font-sans leading-relaxed">
-                <p className="text-sm">Your gateway for <b>{planName}</b> was successful.</p>
+                <p className="text-sm">Your payment for <b>{planName}</b> was successful.</p>
                 <div className="text-[13px] space-y-3 opacity-90">
-                  <p>Step beyond the noise. You now possess full access to the intelligence course, the practice room, and interactive journaling.</p>
-                  <p>As a premium member, remember that you also hold the key to <b>2 complimentary personal consultations</b>. Email us whenever you are ready.</p>
+                  <p>You now have full access to the course, the practice room and the journal.</p>
+                  <p>As a premium member, you also get <b>2 complimentary personal consultations</b>. Email us whenever you are ready.</p>
                 </div>
               </div>
 
@@ -69,10 +69,10 @@ const SacredWelcomeModal: React.FC<SacredWelcomeModalProps> = ({
                 onClick={onClose}
                 className="w-full mt-4"
               >
-                Begin Your Journey
+                Start
               </AnchorButton>
 
-              <p className="text-[10px] italic text-[var(--text-muted)]">Peace is the way.</p>
+              <p className="text-[10px] italic text-[var(--text-muted)]">Enjoy your practice.</p>
             </div>
           </motion.div>
         </div>

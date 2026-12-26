@@ -7,7 +7,9 @@
  * - Centre: eyebrow + serif headline + sub + CTAs + attribution + trust row
  * - Below 1024px there is no room for two full figures, so they give way to
  *   an overlapping-avatar credit line that carries the same signal compactly.
- * - Bottom right: Watch 1 min intro floating badge
+ * - One action only: "Find what's right for you", which scrolls to the three doors.
+ *   (The brand film button and floating badge were removed: a film is not why
+ *   anyone visits, and a second button competed with the one that matters.)
  */
 import { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
@@ -30,19 +32,18 @@ const FOUNDERS = [
 
 interface Props {
   palette: Palette;
+  /** The hero's one action: take the visitor to the three doors. */
   onStartPractice: () => void;
-  onExploreMindGym: () => void;
 }
 
-export default function HeroSection({ palette, onStartPractice, onExploreMindGym }: Props) {
+export default function HeroSection({ palette, onStartPractice }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
   const isDark = palette.isDark;
 
   const ink       = isDark ? '#EDE9E3' : '#2A2118';
   const inkSoft   = isDark ? 'rgba(237,233,227,0.68)' : '#6B5744';
-  const goldBtn   = '#4A3260';   // SI purple for primary CTA
-  const outlineC  = isDark ? 'rgba(237,233,227,0.22)' : 'rgba(60,40,20,0.22)';
+  const goldBtn   = '#50727A';   // SI purple for primary CTA
 
   useEffect(() => {
     if (shouldReduceMotion) return;
@@ -102,6 +103,14 @@ export default function HeroSection({ palette, onStartPractice, onExploreMindGym
         @media (max-width: 1023px) {
           .si-hero-mobile-photo { display: block; }
         }
+        @media (max-width: 640px) {
+          .si-hero-wrap { padding: clamp(24px, 5vw, 44px) 16px 36px !important; }
+          .si-hero-mobile-photo { max-width: 260px !important; margin: 0 auto 16px !important; }
+          .si-hero-copy h1 { font-size: clamp(28px, 7.5vw, 40px) !important; line-height: 1.15 !important; }
+          .si-hero-copy h2 { font-size: clamp(22px, 5.5vw, 30px) !important; line-height: 1.18 !important; margin-bottom: 18px !important; }
+          .si-hero-copy p { font-size: 15px !important; line-height: 1.6 !important; }
+          .si-hero-copy .si-btn-breathe { width: 100% !important; min-height: 50px !important; font-size: 15.5px !important; }
+        }
       `}</style>
       {/* ── 1. Warm atmospheric ground ── */}
       <div
@@ -110,7 +119,7 @@ export default function HeroSection({ palette, onStartPractice, onExploreMindGym
           position: 'absolute',
           inset: 0,
           background: isDark
-            ? 'radial-gradient(120% 90% at 50% 0%, rgba(74,50,96,0.35) 0%, rgba(13,10,18,0) 60%), #0D0A12'
+            ? 'radial-gradient(120% 90% at 50% 0%, rgba(80,114,122,0.35) 0%, rgba(13,10,18,0) 60%), #0D0A12'
             : 'radial-gradient(120% 90% at 50% 0%, rgba(196,145,58,0.14) 0%, rgba(249,245,239,0) 58%), #F9F5EF',
         }}
       />
@@ -185,6 +194,7 @@ export default function HeroSection({ palette, onStartPractice, onExploreMindGym
 
       {/* ── 4. Overlaid Text Content ── */}
       <div
+        className="si-hero-wrap"
         style={{
           position: 'relative',
           zIndex: 2,
@@ -283,8 +293,8 @@ export default function HeroSection({ palette, onStartPractice, onExploreMindGym
               maxWidth: 460,
             }}
           >
-            Mind Gym is your daily space for emotional clarity,
-            inner peace and personal transformation.
+            Adult Mind Gym for you, Kids Mind Gym for your child,
+            and mantras and meditation music for prayer and calm.
           </p>
 
           {/* CTAs */}
@@ -304,34 +314,10 @@ export default function HeroSection({ palette, onStartPractice, onExploreMindGym
                 fontWeight: 800,
                 letterSpacing: '0.01em',
                 whiteSpace: 'nowrap',
-                boxShadow: '0 8px 30px rgba(74,50,96,0.3)',
+                boxShadow: '0 8px 30px rgba(80,114,122,0.3)',
               }}
-              aria-label="Start Free Practice"
             >
-              Start Free Practice
-            </button>
-            <button
-              onClick={onExploreMindGym}
-              style={{
-                padding: '15px 32px',
-                borderRadius: 999,
-                cursor: 'pointer',
-                background: 'rgba(255,255,255,0.4)',
-                backdropFilter: 'blur(8px)',
-                color: ink,
-                border: `1.5px solid ${outlineC}`,
-                fontFamily: SANS,
-                fontSize: 14,
-                fontWeight: 800,
-                letterSpacing: '0.01em',
-                whiteSpace: 'nowrap',
-                transition: 'border-color 0.3s, background 0.3s',
-              }}
-              onMouseEnter={(e) => { e.currentTarget.style.borderColor = '#C4913A'; e.currentTarget.style.background = 'rgba(196,145,58,0.12)'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.borderColor = outlineC; e.currentTarget.style.background = 'rgba(255,255,255,0.4)'; }}
-              aria-label="Explore Mind Gym"
-            >
-              Explore Mind Gym
+              Find what’s right for you ↓
             </button>
           </div>
 
@@ -371,7 +357,6 @@ export default function HeroSection({ palette, onStartPractice, onExploreMindGym
 
         </div>
       </div>
-
 
     </section>
   );

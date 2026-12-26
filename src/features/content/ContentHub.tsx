@@ -1,7 +1,9 @@
 import { Sparkles, ArrowRight } from 'lucide-react';
 import { usePageSeo } from '../../lib/seo';
 import { SiteHeader, SiteFooter } from '../../components/site/SiteChrome';
+import { siteNav } from '../../components/site/siteNav';
 import SiteBackdrop from '../../components/site/SiteBackdrop';
+import KidsChallengeCrossSell from '../landing/components/KidsChallengeCrossSell';
 import { useSiteTheme } from '../../lib/siteTheme';
 import { ARTICLES_REGISTRY } from './data/contentEngineData';
 import { usePageView } from '../../lib/analytics';
@@ -28,7 +30,7 @@ export default function ContentHub() {
 
   usePageSeo({
     title: 'Mindfulness & Presence Knowledge Hub | SKRM Bliss AI',
-    description: 'Explore authoritative guides, masterclasses, and definitions on meditation, presence, witness consciousness, and emotional regulation by Soulful Intelligence Studio.',
+    description: 'Explore authoritative guides, masterclasses, and definitions on meditation, presence, witness consciousness, and emotional regulation by Soulful Mind Studio.',
     url: 'https://www.skrmblissai.in/guides',
     image: 'https://www.skrmblissai.in/og/guides.png',
     jsonLd: {
@@ -38,7 +40,7 @@ export default function ContentHub() {
       url: 'https://www.skrmblissai.in/guides',
       publisher: {
         '@type': 'Organization',
-        name: 'Soulful Intelligence Studio',
+        name: 'Soulful Mind Studio',
         url: 'https://www.skrmblissai.in',
       },
     },
@@ -52,12 +54,7 @@ export default function ContentHub() {
       <SiteHeader
         palette={palette}
         onToggleTheme={toggleTheme}
-        links={[
-          { label: 'Home', href: '/' },
-          { label: 'MindGym App', href: '/mindgym' },
-          { label: 'Feelings Course', href: '/feelingsandemotioncourse' },
-          { label: 'Quiz', href: '/knowyouremotionalhealth' },
-        ]}
+        links={siteNav()}
       />
 
       <main style={{ maxWidth: 1100, margin: '0 auto', padding: 'clamp(48px, 6vw, 88px) 24px' }}>
@@ -117,7 +114,7 @@ export default function ContentHub() {
                 </div>
                 <div style={{ borderTop: `1px dashed ${borderC}`, paddingTop: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <span style={{ fontSize: 12, fontWeight: 700, color: ink }}>Read Full Guide</span>
-                  <div style={{ width: 28, height: 28, borderRadius: '50%', background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(74,50,96,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <div style={{ width: 28, height: 28, borderRadius: '50%', background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(80,114,122,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <ArrowRight size={14} color={gold} />
                   </div>
                 </div>
@@ -127,6 +124,7 @@ export default function ContentHub() {
         </div>
       </main>
 
+      <KidsChallengeCrossSell palette={palette} source="guides" />
       <SiteFooter palette={palette} />
     </div>
   );

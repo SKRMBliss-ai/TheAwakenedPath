@@ -74,35 +74,35 @@ export default function KidsChallengeFlyer() {
             <span style={{
               display: 'inline-block', padding: '8px 16px', borderRadius: 999,
               background: 'rgba(122,95,68,0.12)', border: '1px solid rgba(196,181,160,0.4)',
-              fontSize: 12, fontWeight: 800, letterSpacing: '0.2em', textTransform: 'uppercase', color: '#4A3260', marginBottom: 24, alignSelf: 'flex-start'
+              fontSize: 12, fontWeight: 800, letterSpacing: '0.2em', textTransform: 'uppercase', color: '#50727A', marginBottom: 24, alignSelf: 'flex-start'
             }}>
               3-Day Kids Challenge
             </span>
-            <h1 style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: 'clamp(48px, 6vw, 72px)', margin: '0 0 16px', color: '#2A1B38', lineHeight: 1.1 }}>
+            <h1 style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: 'clamp(48px, 6vw, 72px)', margin: '0 0 16px', color: '#24393E', lineHeight: 1.1 }}>
               {KIDS_TITLE}
             </h1>
-            <p style={{ fontSize: 24, color: '#4A3260', margin: '0 0 32px', fontWeight: 600 }}>
+            <p style={{ fontSize: 24, color: '#50727A', margin: '0 0 32px', fontWeight: 600 }}>
               {KIDS_TAGLINE}
             </p>
-            <p style={{ fontSize: 18, color: '#2A1B38', margin: '0 0 16px' }}>
+            <p style={{ fontSize: 18, color: '#24393E', margin: '0 0 16px' }}>
               <strong>Ages:</strong> {KIDS_AGES}
             </p>
-            <p style={{ fontSize: 18, color: '#2A1B38', margin: '0 0 40px' }}>
+            <p style={{ fontSize: 18, color: '#24393E', margin: '0 0 40px' }}>
               <strong>Format:</strong> Live on Zoom · Friday–Sunday · {KIDS_TIME}
             </p>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 24, background: '#FFF', padding: 24, borderRadius: 24, boxShadow: '0 8px 32px rgba(0,0,0,0.05)' }}>
               <img src={qrUrl} alt="Scan to Register" style={{ width: 140, height: 140, objectFit: 'contain' }} />
               <div>
-                <h3 style={{ margin: '0 0 8px', color: '#2A1B38', fontSize: 22 }}>Scan to reserve a place</h3>
-                <p style={{ margin: 0, color: '#4A3260', fontSize: 16 }}>Or visit: <strong>skrmblissai.in/tiny-kids-transformations</strong></p>
+                <h3 style={{ margin: '0 0 8px', color: '#24393E', fontSize: 22 }}>Scan to reserve a place</h3>
+                <p style={{ margin: 0, color: '#50727A', fontSize: 16 }}>Or visit: <strong>skrmblissai.in/tiny-kids-transformations</strong></p>
               </div>
             </div>
           </div>
 
           {/* Poster Image */}
           <div style={{ flex: orientation === 'portrait' ? 'none' : '0.8', display: 'flex', alignItems: 'center', justifyContent: 'center', order: orientation === 'portrait' ? 1 : 2 }}>
-            <img src={KIDS_POSTER_IMG} alt="Poster" style={{ maxWidth: '100%', maxHeight: orientation === 'portrait' ? '400px' : '90%', borderRadius: 32, boxShadow: '0 24px 48px rgba(74,50,96,0.15)' }} />
+            <img src={KIDS_POSTER_IMG} alt="Poster" style={{ maxWidth: '100%', maxHeight: orientation === 'portrait' ? '400px' : '90%', borderRadius: 32, boxShadow: '0 24px 48px rgba(80,114,122,0.15)' }} />
           </div>
         </div>
       </div>

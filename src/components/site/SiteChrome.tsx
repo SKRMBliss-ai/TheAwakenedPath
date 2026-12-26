@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Palette } from '../../lib/siteTheme';
 import { trackNavClick, trackFooterClick } from '../../lib/analytics';
+import { STUDIOS } from '../../config/studios';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SiteChrome — the one header and footer used by every public surface:
@@ -17,7 +18,7 @@ export const SI_LOGO_SRC = '/si-logo-light.webp';
 export const SERIF = "'Cormorant Garamond', Georgia, serif";
 export const SANS = "'Outfit', system-ui, -apple-system, sans-serif";
 
-const YOUTUBE_URL = 'https://www.youtube.com/@SoulfulIntelligenceStudio?sub_confirmation=1';
+const YOUTUBE_URL = 'https://www.youtube.com/@soulfulmindstudiio?sub_confirmation=1';
 const TELEGRAM_URL = 'https://t.me/skrmblissai';
 const FACEBOOK_URL = 'https://www.facebook.com/skrmbliss';
 const WHATSAPP_URL = 'https://wa.me/918217581238';
@@ -39,7 +40,7 @@ export interface NavLink {
   subItems?: NavSubItem[];
 }
 
-function NavDropdown({ link, palette }: { link: NavLink; palette: Palette }) {
+function NavDropdown({ link, palette, staticMarkup }: { link: NavLink; palette: Palette; staticMarkup?: boolean }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -84,7 +85,7 @@ function NavDropdown({ link, palette }: { link: NavLink; palette: Palette }) {
         </svg>
       </button>
 
-      {open && (
+      {(open || staticMarkup) && (
         <div
           style={{
             position: 'absolute',
@@ -149,14 +150,24 @@ function NavDropdown({ link, palette }: { link: NavLink; palette: Palette }) {
 }
 
 /** The brand mark. `stacked` shows the wordmark beneath, for footers. */
-export function SiteLogo({ size = 40, showText = true, palette }: {
-  size?: number; showText?: boolean; palette: Palette;
+/** A sub-brand that replaces the Soulful Intelligence mark in the header
+ *  (e.g. Soulful Mantra Studio on /mantras). One logo per colour mode. */
+export interface SiteBrand {
+  name: string;
+  tagline: string;
+  logoLight: string;
+  logoDark: string;
+  href: string;
+}
+
+export function SiteLogo({ size = 40, showText = true, palette, brand }: {
+  size?: number; showText?: boolean; palette: Palette; brand?: SiteBrand;
 }) {
   return (
     <>
       <img
-        src={SI_LOGO_SRC}
-        alt="Soulful Intelligence Studio"
+        src={brand ? (palette.isDark ? brand.logoDark : brand.logoLight) : SI_LOGO_SRC}
+        alt={brand ? brand.name : 'Soulful Mind Studio'}
         width={size}
         height={size}
         loading="eager"
@@ -168,15 +179,15 @@ export function SiteLogo({ size = 40, showText = true, palette }: {
         }}
       />
       {showText && (
-        <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1 }}>
-          <span style={{ fontFamily: SERIF, fontSize: 20, fontWeight: 600, color: palette.INK }}>
-            Soulful Intelligence
+        <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1, minWidth: 0 }}>
+          <span className="si-brand-name" style={{ fontFamily: SERIF, fontSize: 20, fontWeight: 600, color: palette.INK }}>
+            {brand ? brand.name : 'Soulful Mind Studio'}
           </span>
-          <span style={{
+          <span className="si-brand-tag" style={{
             fontSize: 8.5, fontWeight: 800, letterSpacing: '0.22em', textTransform: 'uppercase',
             color: palette.BROWN, marginTop: 3,
           }}>
-            Where soul meets intelligence
+            {brand ? brand.tagline : 'Presence · Awareness · Mindfulness'}
           </span>
         </span>
       )}
@@ -191,13 +202,13 @@ function ThemeToggle({ palette, onToggle }: { palette: Palette; onToggle: () => 
       aria-label={palette.isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       title={palette.isDark ? 'Light mode' : 'Dark mode'}
       style={{
-        width: 34, height: 34, borderRadius: '50%', cursor: 'pointer', flexShrink: 0,
-        background: 'transparent', border: `1px solid ${palette.BORDER}`, color: palette.INK2,
+        width: 38, height: 38, borderRadius: '50%', cursor: 'pointer', flexShrink: 0,
+        background: 'transparent', border: `1.5px solid ${palette.BORDER}`, color: palette.INK,
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
         transition: 'border-color .2s, color .2s',
       }}
     >
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
         {palette.isDark
           ? <><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4" /></>
           : <path d="M20.5 14.4A8.5 8.5 0 1 1 9.6 3.5a6.8 6.8 0 0 0 10.9 10.9Z" />}
@@ -210,7 +221,11 @@ function ThemeToggle({ palette, onToggle }: { palette: Palette; onToggle: () => 
  * Sticky site header. `cta` is the one filled button on the right; pass null on
  * pages that already have a stronger call to action in view.
  */
-export function SiteHeader({ palette, onToggleTheme, links, cta, onLogoClick, showThemeToggle = true }: {
+export function SiteHeader({ palette, onToggleTheme, links, cta, onLogoClick, showThemeToggle = true, brand, staticMarkup }: {
+  brand?: SiteBrand;
+  /** For pages prerendered to plain HTML (the blog): keep the closed menus in the
+   *  markup, so the page's own CSS and script can open them. */
+  staticMarkup?: boolean;
   palette: Palette;
   onToggleTheme: () => void;
   links: NavLink[];
@@ -219,90 +234,101 @@ export function SiteHeader({ palette, onToggleTheme, links, cta, onLogoClick, sh
   showThemeToggle?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const shell = palette.isDark ? 'rgba(21,18,15,0.90)' : 'rgba(244,241,234,0.90)';
+  // A studio sub-brand (Mantras, Meditation) always offers a plain way back to the main site.
+  if (brand && !links.some((l) => l.href === '/')) links = [{ label: 'Home', href: '/' }, ...links];
+  const shell = palette.isDark ? 'rgba(21,18,15,0.92)' : 'rgba(244,241,234,0.94)';
 
   return (
     <header style={{
       position: 'sticky', top: 0, zIndex: 60, background: shell,
       backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)',
       borderBottom: `1px solid ${palette.BORDER}`,
+      width: '100%',
     }}>
-      <div style={{
-        maxWidth: 1120, margin: '0 auto', padding: '12px 20px',
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16,
+      <div className="si-header-inner" style={{
+        maxWidth: 1120, margin: '0 auto', padding: '10px 18px',
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
+        width: '100%', boxSizing: 'border-box',
       }}>
-        <a href="/" onClick={onLogoClick} style={{ display: 'flex', alignItems: 'center', gap: 16, textDecoration: 'none', flexShrink: 0 }}>
-          <SiteLogo palette={palette} size={64} />
+        <a href={brand ? brand.href : '/'} onClick={onLogoClick} className="si-brand" style={{ display: 'flex', alignItems: 'center', gap: 12, textDecoration: 'none', flex: '1 1 auto', minWidth: 0, overflow: 'hidden' }}>
+          <SiteLogo palette={palette} size={48} brand={brand} />
         </a>
 
-        <nav className="si-nav-row" style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-          {links.map((l) => (
-            l.subItems && l.subItems.length > 0 ? (
-              <NavDropdown key={l.label} link={l} palette={palette} />
-            ) : (
+        {/* Right side actions */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+          <nav className="si-nav-row" style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
+            {links.map((l) => (
+              l.subItems && l.subItems.length > 0 ? (
+                <NavDropdown key={l.label} link={l} palette={palette} staticMarkup={staticMarkup} />
+              ) : (
+                <a
+                  key={l.label}
+                  href={l.href}
+                  onClick={() => { trackNavClick(l.label, l.href); l.onClick?.(); }}
+                  className={`si-nav${l.secondary ? ' si-hide-sm' : ''}`}
+                  style={{
+                    color: palette.INK2,
+                    textDecoration: 'none',
+                    fontSize: 13.5,
+                    fontWeight: 600,
+                    whiteSpace: 'nowrap',
+                    padding: '6px 10px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    minHeight: 44,
+                  }}
+                >
+                  {l.label}
+                </a>
+              )
+            ))}
+            {cta && (
               <a
-                key={l.label}
-                href={l.href}
-                onClick={() => { trackNavClick(l.label, l.href); l.onClick?.(); }}
-                className={`si-nav${l.secondary ? ' si-hide-sm' : ''}`}
+                href={cta.href}
+                onClick={() => { trackNavClick(`CTA: ${cta.label}`, cta.href); cta.onClick?.(); }}
+                className="si-hide-sm"
                 style={{
-                  color: palette.INK2,
-                  textDecoration: 'none',
-                  fontSize: 13,
-                  fontWeight: 600,
-                  whiteSpace: 'nowrap',
-                  padding: '6px 10px',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  minHeight: 32,
+                  background: palette.PURPLE_STRONG, color: palette.isDark ? '#15120F' : '#fff',
+                  padding: '9px 18px', borderRadius: 999, fontWeight: 800, fontSize: 13.5,
+                  textDecoration: 'none', whiteSpace: 'nowrap',
                 }}
               >
-                {l.label}
+                {cta.label}
               </a>
-            )
-          ))}
-          {showThemeToggle && <ThemeToggle palette={palette} onToggle={onToggleTheme} />}
-          {cta && (
-            <a
-              href={cta.href}
-              onClick={() => { trackNavClick(`CTA: ${cta.label}`, cta.href); cta.onClick?.(); }}
-              className="si-hide-sm"
-              style={{
-                background: palette.PURPLE_STRONG, color: palette.isDark ? '#15120F' : '#fff',
-                padding: '9px 18px', borderRadius: 999, fontWeight: 800, fontSize: 13,
-                textDecoration: 'none', whiteSpace: 'nowrap',
-              }}
-            >
-              {cta.label}
-            </a>
-          )}
-        </nav>
+            )}
+          </nav>
 
-        {/* Burger — only rendered on narrow screens by the stylesheet below */}
-        <button
-          className="si-burger"
-          onClick={() => setOpen((o) => !o)}
-          aria-label="Menu"
-          aria-expanded={open}
-          style={{
-            display: 'none', width: 34, height: 34, borderRadius: 9, cursor: 'pointer',
-            background: 'transparent', border: `1px solid ${palette.BORDER}`, color: palette.INK,
-            alignItems: 'center', justifyContent: 'center',
-            flexShrink: 0, minWidth: 34,
-          }}
-        >
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            {open ? <path d="M18 6 6 18M6 6l12 12" /> : <path d="M3 7h18M3 12h18M3 17h18" />}
-          </svg>
-        </button>
+          {showThemeToggle && <ThemeToggle palette={palette} onToggle={onToggleTheme} />}
+
+          {/* Burger — rendered on narrow screens (<= 900px) */}
+          <button
+            className="si-burger"
+            onClick={() => setOpen((o) => !o)}
+            aria-label="Toggle navigation menu"
+            aria-expanded={open}
+            style={{
+              display: 'none', width: 42, height: 42, borderRadius: 10, cursor: 'pointer',
+              background: 'transparent', border: `1.5px solid ${palette.BORDER}`, color: palette.INK,
+              alignItems: 'center', justifyContent: 'center',
+              flexShrink: 0, minWidth: 42, padding: 0,
+            }}
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+              {open ? <path d="M18 6 6 18M6 6l12 12" /> : <path d="M3 7h18M3 12h18M3 17h18" />}
+            </svg>
+          </button>
+        </div>
       </div>
 
-      {open && (
-        <div style={{ borderTop: `1px solid ${palette.BORDER}`, background: shell, padding: '10px 20px 16px' }}>
+      {(open || staticMarkup) && (
+        <div className="si-drawer" style={{
+          borderTop: `1px solid ${palette.BORDER}`, background: shell, padding: '14px 18px 22px',
+          maxHeight: 'calc(100vh - 70px)', overflowY: 'auto', WebkitOverflowScrolling: 'touch',
+        }}>
           {links.map((l) => (
             l.subItems && l.subItems.length > 0 ? (
-              <div key={l.label} style={{ borderBottom: `1px solid ${palette.BORDER}`, padding: '11px 2px' }}>
-                <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: palette.BROWN, marginBottom: 8 }}>
+              <div key={l.label} style={{ borderBottom: `1px solid ${palette.BORDER}`, padding: '12px 0' }}>
+                <div style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', color: palette.BROWN, marginBottom: 8 }}>
                   {l.label}
                 </div>
                 {l.subItems.map((sub) => (
@@ -311,13 +337,13 @@ export function SiteHeader({ palette, onToggleTheme, links, cta, onLogoClick, sh
                     href={sub.href}
                     onClick={() => { trackNavClick(sub.label, sub.href); sub.onClick?.(); setOpen(false); }}
                     style={{
-                      display: 'block', padding: '8px 10px', color: palette.INK, textDecoration: 'none',
-                      borderRadius: 8, background: palette.isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.03)',
-                      margin: '4px 0',
+                      display: 'flex', flexDirection: 'column', justifyContent: 'center', minHeight: 48, padding: '10px 14px', color: palette.INK, textDecoration: 'none',
+                      borderRadius: 12, background: palette.isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
+                      margin: '6px 0',
                     }}
                   >
-                    <div style={{ fontSize: 14, fontWeight: 700 }}>{sub.label}</div>
-                    {sub.sub && <div style={{ fontSize: 12, color: palette.INK2, marginTop: 2 }}>{sub.sub}</div>}
+                    <div style={{ fontSize: 15.5, fontWeight: 700 }}>{sub.label}</div>
+                    {sub.sub && <div style={{ fontSize: 13, color: palette.INK2, marginTop: 2 }}>{sub.sub}</div>}
                   </a>
                 ))}
               </div>
@@ -327,8 +353,8 @@ export function SiteHeader({ palette, onToggleTheme, links, cta, onLogoClick, sh
                 href={l.href}
                 onClick={() => { trackNavClick(l.label, l.href); l.onClick?.(); setOpen(false); }}
                 style={{
-                  display: 'block', padding: '11px 2px', color: palette.INK, textDecoration: 'none',
-                  fontSize: 15, fontWeight: 600, borderBottom: `1px solid ${palette.BORDER}`,
+                  display: 'flex', alignItems: 'center', minHeight: 48, padding: '10px 2px', color: palette.INK, textDecoration: 'none',
+                  fontSize: 16, fontWeight: 700, borderBottom: `1px solid ${palette.BORDER}`,
                 }}
               >
                 {l.label}
@@ -340,9 +366,9 @@ export function SiteHeader({ palette, onToggleTheme, links, cta, onLogoClick, sh
               href={cta.href}
               onClick={() => { trackNavClick(`CTA: ${cta.label}`, cta.href); cta.onClick?.(); setOpen(false); }}
               style={{
-                display: 'block', marginTop: 14, textAlign: 'center', background: palette.PURPLE_STRONG,
-                color: palette.isDark ? '#15120F' : '#fff', padding: '13px 18px', borderRadius: 999,
-                fontWeight: 800, fontSize: 14, textDecoration: 'none',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: 16, textAlign: 'center', background: palette.PURPLE_STRONG,
+                color: palette.isDark ? '#15120F' : '#fff', minHeight: 50, padding: '13px 20px', borderRadius: 999,
+                fontWeight: 800, fontSize: 15.5, textDecoration: 'none',
               }}
             >
               {cta.label}
@@ -353,23 +379,19 @@ export function SiteHeader({ palette, onToggleTheme, links, cta, onLogoClick, sh
 
       <style>{`
         .si-nav:hover { color: ${palette.PURPLE_STRONG} !important; }
+        .si-nav-row { flex-shrink: 0; }
+        @media (max-width: 600px) {
+          .si-header-inner { padding: 8px 12px !important; }
+          .si-brand { gap: 8px !important; flex-shrink: 1 !important; }
+          .si-brand img { width: 40px !important; height: 40px !important; }
+          .si-brand-name { font-size: 16px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100vw - 130px); }
+          .si-brand-tag { display: none !important; }
+        }
         @media (max-width: 860px) {
           .si-hide-sm { display: none !important; }
           .si-nav-row { gap: 12px; }
         }
-        @media (max-width: 900px) {
-          /* 640px was too low a threshold: a page like the course sales page
-             passes 7 nav links (none marked secondary), which don't fit next
-             to the logo even at iPad Air width (820px) — they wrapped onto
-             the wordmark exactly like the phone-width bug this block was
-             originally written to fix. 900px covers phones AND tablets in
-             portrait, so the full link row only ever renders where it
-             actually has room.
-             Needs !important — each link also carries an inline
-             display:'inline-flex' (for icon/text alignment on desktop),
-             and inline styles beat a plain class rule regardless of
-             media query, so without this the links stayed visible and
-             overlapped the wordmark instead of collapsing to the burger. */
+        @media (max-width: 1080px) {
           .si-nav-row .si-nav { display: none !important; }
           .si-burger { display: inline-flex !important; }
         }
@@ -385,39 +407,77 @@ const SOCIALS: { label: string; url: string; d: string }[] = [
   { label: 'Facebook', url: FACEBOOK_URL, d: 'M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073Z' },
 ];
 
-const FOOTER_COLS: { title: string; items: NavLink[] }[] = [
-  {
-    title: 'Practise',
-    items: [
-      { label: 'Mind Gym', href: '/mindgym' },
-      { label: 'Feelings & Emotions course', href: '/feelingsandemotioncourse' },
-      { label: 'Emotional health check', href: '/knowyouremotionalhealth' },
-      { label: 'About Mind Gym', href: '/aboutmindgym' },
-    ],
-  },
-  {
-    title: 'Studio',
-    items: [
-      { label: 'About us', href: '/about-us' },
-      { label: 'Digital services', href: '/#services' },
-      { label: 'Videos', href: '/#videos' },
-      { label: 'YouTube channel', href: YOUTUBE_URL },
-    ],
-  },
-  {
-    title: 'Contact & legal',
-    items: [
-      { label: 'connect@skrmblissai.in', href: 'mailto:connect@skrmblissai.in' },
-      { label: 'WhatsApp +91 82175 81238', href: WHATSAPP_URL },
-      { label: 'Privacy', href: '/policies#privacy' },
-      { label: 'Terms', href: '/policies#terms' },
-      { label: 'Refunds', href: '/policies#refund' },
-    ],
-  },
-];
+/**
+ * The footer columns every page shares: one column per studio (each with its own
+ * offerings and YouTube channel) plus contact and legal. Pages differ only in the
+ * brand block on the left, so every footer cross-links every main offering.
+ */
+export function studioCols(): { title: string; items: NavLink[] }[] {
+  const yt = (k: 'mind' | 'mantra' | 'meditation') => STUDIOS.find((s) => s.key === k)!.subscribe;
+  return [
+    {
+      title: 'Courses & Mind Gym',
+      items: [
+        { label: 'Meditation Course', href: '/meditation-course' },
+        { label: 'Feelings & Emotions course', href: '/feelingsandemotioncourse' },
+        { label: 'Kids Mind Gym', href: '/tiny-kids-transformations' },
+        { label: 'Open the app', href: '/mindgym' },
+        { label: 'Breathing timer', href: '/breathwork' },
+        { label: 'Videos on YouTube', href: yt('mind') },
+      ],
+    },
+    {
+      title: 'Mantras & Music',
+      items: [
+        { label: 'Mantras', href: '/mantras' },
+        { label: 'Meditation Music', href: '/meditation-music' },
+        { label: 'Mantra YouTube', href: yt('mantra') },
+        { label: 'Music YouTube', href: yt('meditation') },
+      ],
+    },
+    {
+      title: 'Pricing',
+      items: [
+        { label: 'Membership plans', href: '/pricing' },
+        { label: 'About membership', href: '/aboutmindgym' },
+        { label: 'Mantra Pass', href: '/mantras/lifetime-pass' },
+        { label: 'Meditation Music Pass', href: '/meditation-music/lifetime-pass' },
+      ],
+    },
+    {
+      title: 'Help',
+      items: [
+        { label: 'About us', href: '/about-us' },
+        { label: 'Blog', href: '/blog' },
+        { label: 'connect@skrmblissai.in', href: 'mailto:connect@skrmblissai.in' },
+        { label: 'WhatsApp +91 82175 81238', href: WHATSAPP_URL },
+        { label: 'Privacy', href: '/policies#privacy' },
+        { label: 'Terms', href: '/policies#terms' },
+        { label: 'Refunds', href: '/policies#refund' },
+      ],
+    },
+  ];
+}
+
+const FOOTER_COLS = studioCols();
 
 /** Site-wide footer: brand block, three link columns, socials, legal line. */
-export function SiteFooter({ palette }: { palette: Palette }) {
+export function SiteFooter({ palette, brand, description, cols, youtubeUrl, whatsappUrl, socialLabels }: {
+  whatsappUrl?: string;
+  /** Show only these social icons (by label). Omit for all. */
+  socialLabels?: string[];
+  palette: Palette;
+  /** Sub-brand footer (e.g. Soulful Mantra Studio): its logo, blurb, link columns and channel. */
+  brand?: SiteBrand;
+  description?: string;
+  cols?: { title: string; items: NavLink[] }[];
+  youtubeUrl?: string;
+}) {
+  const footerCols = cols ?? FOOTER_COLS;
+  const socials = SOCIALS
+    .filter((s) => !socialLabels || socialLabels.includes(s.label))
+    .map((s) => (youtubeUrl && s.label === 'YouTube' ? { ...s, url: youtubeUrl } : s))
+    .map((s) => (whatsappUrl && s.label === 'WhatsApp' ? { ...s, url: whatsappUrl } : s));
   return (
     <footer style={{
       background: palette.isDark ? '#100D0B' : palette.BG2,
@@ -427,15 +487,14 @@ export function SiteFooter({ palette }: { palette: Palette }) {
       <div className="si-foot-pad" style={{ maxWidth: 1120, margin: '0 auto', padding: '52px 20px 28px' }}>
         <div className="si-foot-top" style={{ display: 'flex', flexWrap: 'wrap', gap: 40, justifyContent: 'space-between' }}>
           <div className="si-foot-brand" style={{ maxWidth: 300, minWidth: 240 }}>
-            <a href="/" style={{ display: 'flex', alignItems: 'center', gap: 12, textDecoration: 'none', marginBottom: 14 }}>
-              <SiteLogo palette={palette} size={44} />
+            <a href={brand ? brand.href : '/'} style={{ display: 'flex', alignItems: 'center', gap: 12, textDecoration: 'none', marginBottom: 14 }}>
+              <SiteLogo palette={palette} size={brand ? 56 : 44} brand={brand} />
             </a>
             <p className="si-foot-desc" style={{ fontSize: 13.5, lineHeight: 1.7, margin: '0 0 16px', color: palette.INK2 }}>
-              A studio for a quieter mind and braver ideas — practices, a course,
-              free tools, and digital work made with care.
+              {description ?? 'Courses, a daily mind practice, mantras and calm music, made with care.'}
             </p>
             <div style={{ display: 'flex', gap: 10 }}>
-              {SOCIALS.map((s) => (
+              {socials.map((s) => (
                 <a
                   key={s.label}
                   href={s.url}
@@ -460,7 +519,7 @@ export function SiteFooter({ palette }: { palette: Palette }) {
               the mobile footer scroll on for so long. Desktop keeps the
               original flex-wrap layout untouched. */}
           <div className="si-foot-cols">
-            {FOOTER_COLS.map((col) => (
+            {footerCols.map((col) => (
               <div key={col.title} style={{ minWidth: 150 }}>
                 <h3 className="si-foot-heading" style={{
                   fontSize: 10, fontWeight: 800, letterSpacing: '0.2em', textTransform: 'uppercase',
@@ -520,10 +579,10 @@ export function SiteFooter({ palette }: { palette: Palette }) {
            middle. They are columns; lay them out as columns. */
         .si-foot-cols {
           display: grid;
-          grid-template-columns: repeat(3, minmax(150px, 1fr));
-          gap: 32px;
+          grid-template-columns: repeat(4, minmax(130px, 1fr));
+          gap: 24px;
           flex: 1;
-          max-width: 660px;
+          max-width: 740px;
         }
         /* iPad fell through to the original flex-wrap layout (the 2-column
            grid only kicked in below 640px), so each link column had no

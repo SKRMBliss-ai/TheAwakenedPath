@@ -224,7 +224,7 @@ export function OneMinute({
           {!done && (
             <button
               onClick={onExit}
-              className="text-[12.5px] font-bold"
+              className="min-h-[44px] px-3 text-[14px] font-bold"
               style={{ color: CHROME.textSoft, minHeight: 40 }}
             >
               I’ll go now

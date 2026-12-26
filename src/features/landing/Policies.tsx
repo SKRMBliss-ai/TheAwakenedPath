@@ -2,9 +2,24 @@ import { useEffect } from 'react';
 import { usePageSeo } from '../../lib/seo';
 import { useSiteTheme } from '../../lib/siteTheme';
 import { SiteHeader, SiteFooter } from '../../components/site/SiteChrome';
+import { siteNav } from '../../components/site/siteNav';
 import SiteBackdrop from '../../components/site/SiteBackdrop';
 import { ShieldCheck, Lock, FileText, ArrowLeft, Mail, MessageSquare } from 'lucide-react';
 import { usePageView } from '../../lib/analytics';
+
+import { refundOf } from '../catalog/catalog';
+
+/** One row per thing we sell; the wording comes from catalog.ts, which checkout also shows. */
+const REFUND_ROWS: [string, string][] = [
+  ['Feelings & Emotions course', 'emotion_feelings_course'],
+  ['Adult Mind Gym (monthly or yearly)', 'membership_monthly'],
+  ['Kids Mind Gym, monthly', 'kids_zoom_monthly'],
+  ['Kids Mind Gym, yearly', 'kids_zoom_yearly'],
+  ['Kids + Adult Mind Gym, monthly', 'family_monthly'],
+  ['Kids + Adult Mind Gym, yearly', 'family_yearly'],
+  ['Mantra Pass and Meditation Music Pass', 'mantra_lifetime_pass'],
+  ['All Access', 'all_access'],
+];
 
 const CONTACT_EMAIL = 'connect@skrmblissai.in';
 const WHATSAPP_HUMAN = '+91 82175 81238';
@@ -12,9 +27,9 @@ const LAST_UPDATED = 'July 5, 2026';
 
 export default function Policies() {
   usePageSeo({
-    title: 'Privacy, Terms & Refund Policy — Soulful Intelligence Studio',
+    title: 'Privacy, Terms & Refund Policy — Soulful Mind Studio',
     description:
-      'Privacy policy, terms of service and refund policy for Soulful Intelligence Studio — Mind Gym, guided courses and digital services.',
+      'Privacy policy, terms of service and refund policy for Soulful Mind Studio — Mind Gym, guided courses and digital services.',
     url: 'https://www.skrmblissai.in/policies',
   });
 
@@ -48,36 +63,8 @@ export default function Policies() {
       <SiteHeader
         palette={palette}
         onToggleTheme={toggleTheme}
-        links={[
-          { label: 'Home', href: '/' },
-          {
-            label: 'Courses',
-            subItems: [
-              {
-                label: 'Feelings & Emotions',
-                sub: '7-Episode Guided Course',
-                href: '/feelingsandemotioncourse',
-              },
-              {
-                label: 'Power of Now',
-                sub: 'Coming Soon',
-                href: '#',
-              },
-              {
-                label: 'Wisdom Untethered',
-                sub: 'Coming Soon',
-                href: '#',
-              },
-              {
-                label: 'For Kids',
-                sub: 'Let’s Be Our Best Every Day! (3-Day Challenge)',
-                badge: 'NEW',
-                href: '/tiny-kids-transformations',
-              },
-            ],
-          },
-        ]}
-        cta={{ label: 'Back to course', href: '/feelingsandemotioncourse' }}
+        links={siteNav()}
+        cta={{ label: 'See pricing', href: '/pricing' }}
       />
 
       {/* Main Container with generous max-width and outer padding */}
@@ -127,7 +114,7 @@ export default function Policies() {
             Privacy, Terms &amp; Refund Policy
           </h1>
           <p style={{ fontSize: 14, color: inkSub, margin: 0 }}>
-            Soulful Intelligence Studio &amp; Mind Gym &nbsp;·&nbsp; Effective {LAST_UPDATED}
+            Soulful Mind Studio &amp; Mind Gym &nbsp;·&nbsp; Effective {LAST_UPDATED}
           </p>
 
           {/* Jump Navigation Pills */}
@@ -199,7 +186,7 @@ export default function Policies() {
             borderRadius: 20,
             padding: '32px 28px',
             marginBottom: 28,
-            boxShadow: isDark ? '0 10px 30px rgba(0,0,0,0.3)' : '0 10px 30px rgba(74,50,96,0.04)',
+            boxShadow: isDark ? '0 10px 30px rgba(0,0,0,0.3)' : '0 10px 30px rgba(80,114,122,0.04)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
@@ -232,11 +219,35 @@ export default function Policies() {
             }}
           >
             <p style={{ fontSize: 16, fontWeight: 700, margin: '0 0 6px', color: ink }}>
-              🛡️ 100% Money-Back Guarantee — Anytime, No Questions Asked.
+              🛡️ 100% money back, no questions asked, within each plan&apos;s window.
+            </p>
+            <p style={{ fontSize: 14.5, lineHeight: 1.6, color: inkSub, margin: '0 0 12px' }}>
+              If something doesn&apos;t resonate with you, simply let us know and we will refund you in full.
+              There are no complex forms to fill and no justification needed. The window depends on what you bought:
+            </p>
+            <ul style={{ fontSize: 14.5, lineHeight: 1.7, color: inkSub, margin: 0, paddingLeft: 20 }}>
+              {REFUND_ROWS.map(([label, id]) => (
+                <li key={id}><strong style={{ color: ink }}>{label}:</strong> {refundOf(id)}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div
+            id="refund-mantra-pass"
+            style={{
+              background: pageBg,
+              border: `1px solid ${borderC}`,
+              borderRadius: 14,
+              padding: '18px 20px',
+              marginBottom: 20,
+            }}
+          >
+            <p style={{ fontSize: 16, fontWeight: 700, margin: '0 0 6px', color: ink }}>
+              Mantra Pass and Meditation Music Pass: full refund within 7 days
             </p>
             <p style={{ fontSize: 14.5, lineHeight: 1.6, color: inkSub, margin: 0 }}>
-              If the course doesn&apos;t resonate with you for any reason, simply let us know and we will refund you in full.
-              There are no complex forms to fill and no justification needed.
+              If a pass is not right for you, tell us within 7 days of your payment and we will refund you in full,
+              with no questions asked. After 7 days the pass is not refundable. Access to the pass ends when a refund is made.
             </p>
           </div>
 
@@ -313,7 +324,7 @@ export default function Policies() {
             borderRadius: 20,
             padding: '32px 28px',
             marginBottom: 28,
-            boxShadow: isDark ? '0 10px 30px rgba(0,0,0,0.3)' : '0 10px 30px rgba(74,50,96,0.04)',
+            boxShadow: isDark ? '0 10px 30px rgba(0,0,0,0.3)' : '0 10px 30px rgba(80,114,122,0.04)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
@@ -376,7 +387,7 @@ export default function Policies() {
             borderRadius: 20,
             padding: '32px 28px',
             marginBottom: 28,
-            boxShadow: isDark ? '0 10px 30px rgba(0,0,0,0.3)' : '0 10px 30px rgba(74,50,96,0.04)',
+            boxShadow: isDark ? '0 10px 30px rgba(0,0,0,0.3)' : '0 10px 30px rgba(80,114,122,0.04)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
@@ -406,7 +417,7 @@ export default function Policies() {
 
           <h3 style={{ fontSize: 16, fontWeight: 700, marginTop: 20, marginBottom: 8, color: ink }}>Fair Use &amp; Intellectual Property</h3>
           <p style={{ fontSize: 15, lineHeight: 1.7, color: inkSub, margin: '0 0 16px' }}>
-            All course videos, guided audio tracks, PDFs, and written materials are the intellectual property of Shruti Khungar, Sim Katyal, and Soulful Intelligence Studio. Redistribution, public sharing, or reselling is strictly prohibited.
+            All course videos, guided audio tracks, PDFs, and written materials are the intellectual property of Shruti Khungar, Sim Katyal, and Soulful Mind Studio. Redistribution, public sharing, or reselling is strictly prohibited.
           </p>
 
           <h3 style={{ fontSize: 16, fontWeight: 700, marginTop: 20, marginBottom: 8, color: ink }}>Not Medical or Therapeutic Advice</h3>

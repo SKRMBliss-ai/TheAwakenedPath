@@ -4,9 +4,8 @@ import UntetheredApp from './UntetheredSoulApp'
 import AboutJournal from './features/landing/AboutJournal'
 import EmotionalHealthCheck from './features/landing/EmotionalHealthCheck'
 import EmotionFeelingsCourse from './features/landing/EmotionFeelingsCourse'
-import KidsChallenge from './features/landing/KidsChallenge'
+import KidsMindGymSales from './features/landing/KidsMindGymSales'
 import KidsChallengeFlyer from './features/landing/KidsChallengeFlyer'
-import KidsChallengeRegister from './features/landing/KidsChallengeRegister';
 import Policies from './features/landing/Policies'
 import AboutUs from './features/landing/AboutUs'
 import SoulfulHome from './features/landing/SoulfulHome'
@@ -19,6 +18,7 @@ import EditorialIntelligenceView from './features/content/EditorialIntelligenceV
 import SiteWidgets from './components/site/SiteWidgets'
 import NotFoundView from './components/site/NotFoundView'
 import { matchGymRoute } from './features/gym/lib/gymRouter'
+import { findMantra } from './features/mantras/mantraData'
 import { AuthProvider } from './features/auth/AuthContext'
 import { ThemeProvider } from './theme/ThemeSystem'
 import { VoiceService } from './services/voiceService'
@@ -146,7 +146,12 @@ const isFeelingsCourseRoute = (() => {
 const isKidsChallengeRegisterRoute = (() => {
   if (typeof window === 'undefined') return false;
   const p = window.location.pathname.replace(/\/+$/, '').toLowerCase();
-  return p === '/tiny-kids-transformations/register' || p === '/tiny-kids-transformations/register/index.html';
+  // Retired: the old donation-based 3-day challenge sign-up. Kids Mind Gym is
+  // now a membership, so the old address goes to its page (hosting also
+  // redirects it with a 301 in firebase.json).
+  const retired = p === '/tiny-kids-transformations/register' || p === '/tiny-kids-transformations/register/index.html';
+  if (retired) window.location.replace('/tiny-kids-transformations');
+  return retired;
 })();
 
 // The printable flyer (KidsChallengeFlyer.tsx) still exists and still works —
@@ -172,10 +177,45 @@ const isAboutUsRoute = (() => {
   return p === '/about-us' || p === '/about-us/index.html' || p === '/aboutus';
 })();
 
+const isMeditationCourseRoute = (() => {
+  if (typeof window === 'undefined') return false;
+  const p = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  return p === '/meditation-course' || p === '/meditation-course/index.html';
+})();
+
 const isPoliciesRoute = (() => {
   if (typeof window === 'undefined') return false;
   const p = window.location.pathname.replace(/\/+$/, '').toLowerCase();
   return p === '/policies' || p === '/policies/index.html';
+})();
+
+// The one page where everything is bought. Old checkout URLs forward here.
+const isPricingRoute = (() => {
+  if (typeof window === 'undefined') return false;
+  const p = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  const forward: Record<string, string> = {
+    '/mantras/lifetime-pass/checkout': 'mantra_lifetime_pass',
+    '/meditation-music/checkout': 'meditation_music_pass',
+    '/meditation-music/lifetime-pass/checkout': 'meditation_music_pass',
+    '/feelingsandemotioncourse/checkout': 'emotion_feelings_course',
+  };
+  if (forward[p]) { window.location.replace(`/pricing?select=${forward[p]}`); return true; }
+  return p === '/pricing' || p === '/pricing/index.html';
+})();
+
+// Soulful Mantra Studio: /mantras (library) and /mantras/<slug> (one mantra).
+// An unknown slug is left unmatched so it falls through to the 404 below.
+const mantraRoute = (() => {
+  if (typeof window === 'undefined') return null;
+  const p = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  type R = { slug?: string; view?: 'pass' | 'order' | 'music' | 'musichub' };
+  if (p === '/meditation-music' || p === '/meditation-music/index.html') return { view: 'musichub' } as R;
+  if (p === '/meditation-music/lifetime-pass' || p === '/meditation-music/lifetime-pass/index.html') return { view: 'music' } as R;
+  if (p === '/mantras' || p === '/mantras/index.html') return {} as R;
+  if (p === '/mantras/lifetime-pass' || p === '/mantras/lifetime-pass/index.html') return { view: 'pass' } as R;
+  if (p === '/mantras/lifetime-pass/checkout') return { view: 'order' } as R;
+  const m = p.match(/^\/mantras\/([a-z0-9-]+)(?:\/index\.html)?$/);
+  return m && findMantra(m[1]) ? ({ slug: m[1] } as R) : null;
 })();
 
 // Master Knowledge Platform route matching (/knowledge, /learn, /editorial, /glossary/:term, /videos/:id, /guides/:slug)
@@ -244,7 +284,7 @@ const gymRoute = (() => {
 const isKidsAdminRoute = (() => {
   if (typeof window === 'undefined') return false;
   const p = window.location.pathname.replace(/\/+$/, '').toLowerCase();
-  return p === '/mindgymforkidsv1/admin' || p.startsWith('/mindgymforkidsv1/admin/');
+  return p === '/mindgymforkids/admin' || p.startsWith('/mindgymforkids/admin/');
 })();
 
 // Admin cache panel access via ?admin=<token> query parameter
@@ -255,7 +295,7 @@ const isAdminRoute = (() => {
 })();
 
 // Track /mindgym (main app) visits
-if (!isAboutJournalRoute && !isEmotionalHealthRoute && !isFeelingsCourseRoute && !isPoliciesRoute && !isAboutUsRoute && !isHomeRoute && typeof window !== 'undefined') {
+if (!isAboutJournalRoute && !isEmotionalHealthRoute && !isFeelingsCourseRoute && !isPoliciesRoute && !isAboutUsRoute && !isMeditationCourseRoute && !isHomeRoute && typeof window !== 'undefined') {
   const p = window.location.pathname.toLowerCase();
   if (p === '/mindgym' || p === '/mindgym/') {
     track('PAGE_VISIT_APP', '', '/mindgym');
@@ -273,7 +313,23 @@ const isPracticePreviewRoute = import.meta.env.DEV
   && typeof window !== 'undefined'
   && window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/__practice-preview';
 
-if (isAdminRoute) {
+// DEV-ONLY: the two sound libraries without signing in (tree-shaken from builds).
+const isLibraryPreviewRoute = import.meta.env.DEV
+  && typeof window !== 'undefined'
+  && window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/__library-preview';
+
+if (isLibraryPreviewRoute) {
+  const Libs = lazy(() => import('./features/catalog/Libraries').then((m) => ({
+    default: () => {
+      const q = new URLSearchParams(window.location.search);
+      const guest = q.get('guest') === '1';
+      return q.get('lib') === 'sounds' ? <m.SacredSoundsLibrary previewAsGuest={guest} /> : <m.MantraLibrary previewAsGuest={guest} previewAsOwner={q.get('owner') === '1'} />;
+    },
+  })));
+  root.render(
+    <AuthProvider><ThemeProvider><Suspense fallback={null}><div style={{ minHeight: '100vh', background: 'var(--bg-color)' }}><Libs /></div></Suspense></ThemeProvider></AuthProvider>,
+  );
+} else if (isAdminRoute) {
   root.render(
     <ErrorBoundary featureName="CacheAdmin">
       <ThemeProvider>
@@ -317,12 +373,7 @@ if (isAdminRoute) {
     </ErrorBoundary>,
   );
 } else if (isKidsChallengeRegisterRoute) {
-  root.render(
-    <ErrorBoundary featureName="KidsChallengeRegister">
-      <KidsChallengeRegister />
-      <SiteWidgets />
-    </ErrorBoundary>,
-  );
+  // Redirecting (see isKidsChallengeRegisterRoute); render nothing meanwhile.
 } else if (isKidsChallengeFlyerRoute) {
   root.render(
     <ErrorBoundary featureName="KidsChallengeFlyer">
@@ -332,8 +383,38 @@ if (isAdminRoute) {
 
 } else if (isKidsChallengeRoute) {
   root.render(
-    <ErrorBoundary featureName="KidsChallenge">
-      <KidsChallenge />
+    <ErrorBoundary featureName="KidsMindGymSales">
+      <KidsMindGymSales />
+      <SiteWidgets />
+    </ErrorBoundary>,
+  );
+} else if (isPricingRoute) {
+  const PricingPage = lazy(() => import('./features/catalog/PricingPage'));
+  root.render(
+    <ErrorBoundary featureName="PricingPage">
+      <Suspense fallback={null}>
+        <PricingPage />
+      </Suspense>
+      <SiteWidgets />
+    </ErrorBoundary>,
+  );
+} else if (mantraRoute) {
+  const MantraStudio = lazy(() => import('./features/mantras/MantraStudio'));
+  root.render(
+    <ErrorBoundary featureName="MantraStudio">
+      <Suspense fallback={null}>
+        <MantraStudio slug={mantraRoute.slug} view={mantraRoute.view} />
+      </Suspense>
+      <SiteWidgets />
+    </ErrorBoundary>,
+  );
+} else if (isMeditationCourseRoute) {
+  const MeditationCourseSales = lazy(() => import('./features/landing/MeditationCourseSales'));
+  root.render(
+    <ErrorBoundary featureName="MeditationCourseSales">
+      <Suspense fallback={null}>
+        <AuthProvider><MeditationCourseSales /></AuthProvider>
+      </Suspense>
       <SiteWidgets />
     </ErrorBoundary>,
   );
@@ -418,6 +499,13 @@ if (isAdminRoute) {
       </Suspense>
     </ErrorBoundary>,
   );
+} else if (
+  window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/breathwork' &&
+  window.location.pathname !== '/breathwork'
+) {
+  // The breathing app is a static page (public/breathwork/index.html) that
+  // hosting serves at /breathwork. Send /Breathwork and similar spellings there.
+  window.location.replace('/breathwork' + window.location.search);
 } else if (gymRoute) {
   const GymApp = lazy(() => import('./features/gym/GymApp'));
   root.render(

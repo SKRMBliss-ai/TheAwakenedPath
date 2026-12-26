@@ -23,9 +23,9 @@ export function TrustStrip({
   inkSub = isDark ? 'rgba(237,233,227,0.7)' : '#6B5744',
   pills = ['14-Day Money-Back', 'Instant Access', '256-Bit Encrypted'],
 }: TrustStripProps) {
-  const cardBg = isDark ? 'rgba(196,145,58,0.06)' : 'rgba(74,50,96,0.04)';
-  const borderC = isDark ? 'rgba(196,145,58,0.18)' : 'rgba(74,50,96,0.12)';
-  const accentGold = isDark ? '#C4913A' : '#4A3260';
+  const cardBg = isDark ? 'rgba(196,145,58,0.06)' : 'rgba(80,114,122,0.04)';
+  const borderC = isDark ? 'rgba(196,145,58,0.18)' : 'rgba(80,114,122,0.12)';
+  const accentGold = isDark ? '#C4913A' : '#50727A';
 
   return (
     <div
@@ -62,7 +62,7 @@ export function TrustStrip({
               fontSize: 11,
               fontWeight: 600,
               color: accentGold,
-              background: isDark ? 'rgba(196,145,58,0.14)' : 'rgba(74,50,96,0.08)',
+              background: isDark ? 'rgba(196,145,58,0.14)' : 'rgba(80,114,122,0.08)',
               padding: '3px 9px',
               borderRadius: 999,
               letterSpacing: '0.02em',

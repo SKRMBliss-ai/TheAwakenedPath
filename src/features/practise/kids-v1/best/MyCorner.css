@@ -174,3 +174,8 @@ main.cn-room:has(+ *) ~ div[style*="left: 0"] img[src*="seam"],
 div[style*="left: 0"]:has(~ main.cn-room) img[src*="seam"] {
   animation: cn-knob-pulse 3s ease-in-out infinite !important;
 }
+
+/* Touch: tabs, fold and speaker are full size. */
+.cn-room .cn-tabs button,.cn-room .cn-affirm button{min-height:44px}
+.cn-room .cn-affirm button,.cn-room .cn-tabs .cn-fold{min-width:44px;min-height:44px}
+.cn-room .cn-card,.cn-room .cn-card span{line-height:1.2}

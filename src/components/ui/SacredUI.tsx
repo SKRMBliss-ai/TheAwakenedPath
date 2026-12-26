@@ -403,7 +403,7 @@ export const PracticeCard = ({ title, type, level, xp, icon: Icon, accent = toke
 
                 <div className="flex justify-between items-center pt-8 border-t border-[var(--text-primary)]/5 group-hover:border-[var(--text-primary)]/10 transition-all">
                     <span className="text-[9px] font-bold uppercase tracking-[0.6em] text-[var(--text-primary)]/70 group-hover:text-[var(--text-primary)]/70 transition-colors">
-                        Begin Journey
+                        Start
                     </span>
                     <div
                         className="w-2 h-2 rounded-full shadow-[0_0_15px_currentColor] group-hover:scale-125 transition-transform"
@@ -431,7 +431,7 @@ export const SacredToast = ({ message, visible }: { message: string; visible: bo
                     background: "rgba(13,0,20,0.95)",
                     border: `1px solid ${tokens.teal}45`,
                     backdropFilter: "blur(20px)",
-                    boxShadow: "0 20px 60px rgba(0,0,0,0.5), 0 0 30px rgba(207,194,205,0.15)",
+                    boxShadow: "0 20px 60px rgba(0,0,0,0.5), 0 0 30px rgba(157,195,202,0.15)",
                     display: "flex", alignItems: "center", gap: 12,
                 }}
             >

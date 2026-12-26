@@ -184,8 +184,8 @@ export function FirstNight() {
                 </p>
                 <motion.p
                   className="mt-1 text-[13px] font-bold"
-                  style={{ color: 'rgba(255,255,255,0.32)' }}
-                  animate={{ opacity: [0.3, 0.85, 0.3] }}
+                  style={{ color: 'rgba(255,255,255,0.82)' }}
+                  animate={{ opacity: [0.65, 1, 0.65] }}
                   transition={{ repeat: Infinity, duration: 2.6, ease: 'easeInOut' }}
                 >
                   tap anywhere

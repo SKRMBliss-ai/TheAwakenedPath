@@ -1,4 +1,4 @@
-import { SCENARIOS_BY_PILLAR, SCENARIO_META, type BehaviourPillar, type PillarScenario } from '../../../../assets/mind-gym-180-balanced-behaviour-scenarios';
+import { SCENARIOS_BY_PILLAR, SCENARIO_META, type BehaviourPillar, type PillarScenario } from '../../../../assets/mind-gym-210-balanced-behaviour-scenarios';
 
 export const ROOM_PILLARS: Readonly<Record<string, BehaviourPillar>> = {
   kind: 'BeKind', truth: 'TellTheTruth', choices: 'MakeGoodChoices',

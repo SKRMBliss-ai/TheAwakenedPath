@@ -749,6 +749,8 @@ function GrownUpsPanel({ quiet, feeling, onClose, onExitToHub }: { quiet: boolea
         This check-in runs feeling → size → body → thought → situation → story → the eyes test → other maybes, then closes. The five closing teachings (one per feeling) and the practice rooms are separate pieces, not yet joined to this flow. The quiet state skips straight from the story to closing.
       </div>
 
+      <a href="/tiny-kids-transformations" className="mt-3 block text-[13.5px] font-semibold text-white underline">About Kids Mind Gym and the live Zoom class</a>
+
       <Cta label="Back" onClick={onClose} />
       <Cta label="Leave the check-in" onClick={onExitToHub} ghost />
     </div>

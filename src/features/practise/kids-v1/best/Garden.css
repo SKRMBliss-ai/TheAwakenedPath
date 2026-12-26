@@ -257,3 +257,4 @@
   .gd-room *, .gd-room *::before, .gd-room *::after { animation: none !important; transition: none !important; }
 }
 .gd-still *, .gd-still *::before, .gd-still *::after { animation: none !important; }
+.gd-can{min-height:44px}

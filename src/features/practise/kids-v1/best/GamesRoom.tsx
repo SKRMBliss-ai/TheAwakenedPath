@@ -3,10 +3,10 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { BEHAVIOUR_PILLARS, type BehaviourPillar } from '../../../../assets/mind-gym-180-balanced-behaviour-scenarios';
+import { BEHAVIOUR_PILLARS, type BehaviourPillar } from '../../../../assets/mind-gym-210-balanced-behaviour-scenarios';
 import { useKidStore, stickerStatsOf } from '../../../kids/store';
 import { STICKER_BY_ID, nextSticker } from '../../../kids/stickers';
-import { isMuted, setMuted } from '../../../../lib/sfx';
+import { SoundSwitch } from './SoundSwitch';
 import { RoomScene } from '../ui/scene';
 import { useQuiet } from '../ui/quiet';
 import { FONT } from '../ui/chrome';
@@ -15,7 +15,7 @@ import { Steady } from '../ui/Steady';
 import { STEADY_GROWNUP } from '../kit/steady';
 import { childAge } from '../kit/band';
 import { createPracticeSession, createScenarioPool, eligibleScenarios } from '../kit/behaviourPractice';
-import { withLiveGames } from '../kit/liveContent';
+import { withLiveGames } from '../kit/liveGames';
 import { themeForFeeling, roomIdForTheme, type GamesTheme } from '../kit/gamesRoomThemes';
 import { todaysFeeling } from '../kit/todaysFeeling';
 import * as sound from '../kit/sound';
@@ -126,35 +126,35 @@ function Scenery({ onDiscover, still }: {
     <button className="gr-scenery-btn gr-rug-btn"
       aria-label="Tap the rug — there might be a secret"
       onClick={() => onDiscover('rug')}>
-      <img className="gr-rug" src={`${ART}/rug.png`} alt="" />
+      <img className="gr-rug" src={`${ART}/rug.webp`} alt="" />
     </button>
 
     {/* Books — tappable */}
     <button className="gr-scenery-btn gr-books-btn"
       aria-label="Tap the books — see what they know"
       onClick={() => onDiscover('books')}>
-      <img className="gr-books" src={`${ART}/books_stack.png`} alt="" />
+      <img className="gr-books" src={`${ART}/books_stack.webp`} alt="" />
     </button>
 
     {/* Plant — tappable */}
     <button className="gr-scenery-btn gr-plant-btn"
       aria-label="Tap the plant — it has something to say"
       onClick={() => onDiscover('plant')}>
-      <img className={`gr-plant ${still ? '' : 'gr-plant-sway'}`} src={`${ART}/plant_sprout.png`} alt="" />
+      <img className={`gr-plant ${still ? '' : 'gr-plant-sway'}`} src={`${ART}/plant_sprout.webp`} alt="" />
     </button>
 
     {/* Cushions — tappable */}
     <button className="gr-scenery-btn gr-cushions-btn"
       aria-label="Tap the cushions — try a little experiment"
       onClick={() => onDiscover('cushions')}>
-      <img className="gr-cushions" src={`${ART}/cushions.png`} alt="" />
+      <img className="gr-cushions" src={`${ART}/cushions.webp`} alt="" />
     </button>
 
     {/* Pure decoration */}
-    <img className="gr-chalkboard" src={`${ART}/chalkboard.png`} alt="" aria-hidden="true" />
-    <img className="gr-goodsign" src={`${ART}/good_choices_sign.png`} alt="" aria-hidden="true" />
-    <img className="gr-lamp gr-lamp-left" src={`${ART}/lamp.png`} alt="" aria-hidden="true" />
-    <img className="gr-lamp gr-lamp-right" src={`${ART}/lamp.png`} alt="" aria-hidden="true" />
+    <img className="gr-chalkboard" src={`${ART}/chalkboard.webp`} alt="" aria-hidden="true" />
+    <img className="gr-goodsign" src={`${ART}/good_choices_sign.webp`} alt="" aria-hidden="true" />
+    <img className="gr-lamp gr-lamp-left" src={`${ART}/lamp.webp`} alt="" aria-hidden="true" />
+    <img className="gr-lamp gr-lamp-right" src={`${ART}/lamp.webp`} alt="" aria-hidden="true" />
   </div>;
 }
 
@@ -207,7 +207,6 @@ export function GamesRoom({ room, pillar, onExit, onGrownUp }: {
   const quiet = useQuiet();
   const reduced = useReducedMotion();
   const still = quiet || !!reduced;
-  const [muted, setMutedState] = useState(isMuted);
   const points = useKidStore(s => s.points);
   const gameStats = useKidStore(s => s.gameStats);
   const scenariosDone = useKidStore(s => s.scenariosDone);
@@ -465,7 +464,7 @@ export function GamesRoom({ room, pillar, onExit, onGrownUp }: {
       plant all landed in those bands, floating on flat purple instead of
       standing in the room.
     */}
-    <RoomScene room={art} dim={awakePhase === 'dim' ? 0.5 : 0.16} art={`${ART}/gameroombackground.png`} fit="cover" />
+    <RoomScene room={art} dim={awakePhase === 'dim' ? 0.5 : 0.16} art={`${ART}/gameroombackground.webp`} fit="cover" />
 
     <div className="gr-warm-glow" aria-hidden="true" />
     <AmbientLayer still={still} />
@@ -489,15 +488,12 @@ export function GamesRoom({ room, pillar, onExit, onGrownUp }: {
 
     <header className="gr-top">
       <div className="gr-top-left">
-        <button className="gr-chip" aria-pressed={muted} onClick={() => {
-          const next = !isMuted(); setMuted(next); setMutedState(next);
-          if (next) { sound.stopAll(); sound.stopMusic(); stopSpeaking(); }
-        }}>{muted ? 'Sound off' : 'Sound on'}</button>
+        <SoundSwitch className="gr-chip" words />
       </div>
 
       <div className="gr-sign">
         <h1 className="sr-only">{ROOM_TITLE}. {ROOM_TAGLINE}</h1>
-        <img src={`${ART}/room_title_games_room.png`} alt="" aria-hidden="true" />
+        <img src={`${ART}/room_title_games_room.webp`} alt="" aria-hidden="true" />
       </div>
 
       <div className="gr-top-right">
@@ -516,7 +512,7 @@ export function GamesRoom({ room, pillar, onExit, onGrownUp }: {
         <motion.div ref={counter} className="gr-stars" role="img" aria-label={`Mind Stars: ${points}`}
           animate={!still && state.rewardArrived ? { scale: [1, 1.12, 1] } : { scale: 1 }}>
           <span className="gr-stars-medal" aria-hidden="true">
-            <img src={`${ART}/star_filled.png`} alt="" />
+            <img src={`${ART}/star_filled.webp`} alt="" />
             <i className="gr-twinkle gr-twinkle-1" /><i className="gr-twinkle gr-twinkle-2" /><i className="gr-twinkle gr-twinkle-3" />
           </span>
           <span className="gr-stars-body" aria-hidden="true">
@@ -548,7 +544,7 @@ export function GamesRoom({ room, pillar, onExit, onGrownUp }: {
             exit={{ opacity: 0, y: still ? 0 : -8 }} transition={{ duration: still ? 0.12 : 0.32 }}>
 
             <div className="gr-board">
-              <img className="gr-board-frame" src={`${ART}/gameroombackgroundHeadboard.png`} alt="" aria-hidden="true" />
+              <img className="gr-board-frame" src={`${ART}/gameroombackgroundHeadboard.webp`} alt="" aria-hidden="true" />
               <div className="gr-board-ribbon">
                 <span>{themeTitle}</span>
               </div>
@@ -576,7 +572,7 @@ export function GamesRoom({ room, pillar, onExit, onGrownUp }: {
               </div>
               <ol className="gr-progress" aria-label={`${filled} of ${RUN_LENGTH} practised in this run`}>
                 {Array.from({ length: RUN_LENGTH }, (_, i) => <li key={i}>
-                  <img src={`${ART}/${i < filled ? 'star_filled' : 'star_empty'}.png`} alt="" aria-hidden="true" />
+                  <img src={`${ART}/${i < filled ? 'star_filled' : 'star_empty'}.webp`} alt="" aria-hidden="true" />
                 </li>)}
               </ol>
             </div>
@@ -600,8 +596,8 @@ export function GamesRoom({ room, pillar, onExit, onGrownUp }: {
                   });
                 }}>
                 <span className="gr-chest-art">
-                  <img src={`${ART}/${chestArt(state.scenario.id, index)}.png`} alt="" aria-hidden="true" />
-                  <img className="gr-chest-sparkle" src={`${ART}/sparkles.png`} alt="" aria-hidden="true" />
+                  <img src={`${ART}/${chestArt(state.scenario.id, index)}.webp`} alt="" aria-hidden="true" />
+                  <img className="gr-chest-sparkle" src={`${ART}/sparkles.webp`} alt="" aria-hidden="true" />
                   <span className="gr-chest-emoji" aria-hidden="true">{choice.emoji}</span>
                 </span>
                 <span className={`gr-plaque ${!showPrompt ? 'gr-plaque-hidden' : ''}`}>{choice.label}</span>
@@ -644,14 +640,14 @@ export function GamesRoom({ room, pillar, onExit, onGrownUp }: {
             Draggable: a child can leave him anywhere in the room and he
             stays there for every future visit (see useFloatingPosition). */}
         <div className="gr-cast" aria-label="Drag to move" {...boyFloat.dragHandlers}>
-          <img className="gr-boy" src={`${ART}/boy_sitting.png`} alt="" aria-hidden="true" />
+          <img className="gr-boy" src={`${ART}/boy_sitting.webp`} alt="" aria-hidden="true" />
           <div className="gr-thought-trail" aria-hidden="true">
             <span className="gr-thought-dot gr-thought-dot-1" />
             <span className="gr-thought-dot gr-thought-dot-2" />
             <span className="gr-thought-dot gr-thought-dot-3" />
           </div>
           <img className={`gr-chirpy ${still ? '' : 'gr-chirpy-float'}`}
-            src={`${ART}/chirpy_happy.png`} alt="" aria-hidden="true" />
+            src={`${ART}/chirpy_happy.webp`} alt="" aria-hidden="true" />
           <div className={`gr-bubble ${secretLine ? 'gr-bubble-secret' : ''}`} aria-live="polite" aria-atomic="true">
             <p>{secretLine ?? chirpyLine}</p>
           </div>
@@ -670,7 +666,7 @@ export function GamesRoom({ room, pillar, onExit, onGrownUp }: {
                 setTheme(pillar); setSession(makeSession(pillar)); setReward(0);
                 if (!quiet) sound.play('tap');
               }}>
-              <img src={`${ART}/${img}.png`} alt={BEHAVIOUR_PILLARS[pillar].title} />
+              <img src={`${ART}/${img}.webp`} alt={BEHAVIOUR_PILLARS[pillar].title} />
             </button>
           ))}
         </nav>
@@ -686,8 +682,8 @@ export function GamesRoom({ room, pillar, onExit, onGrownUp }: {
         <motion.div className="gr-reward-card"
           initial={{ scale: still ? 1 : 0.9, y: still ? 0 : 14 }} animate={{ scale: 1, y: 0 }}
           transition={{ type: 'spring', stiffness: 190, damping: 22 }}>
-          <img className="gr-reward-burst" src={`${ART}/celebration_stars.png`} alt="" aria-hidden="true" />
-          <img className="gr-reward-chest" src={`${ART}/reward_chest_open.png`} alt="" aria-hidden="true" />
+          <img className="gr-reward-burst" src={`${ART}/celebration_stars.webp`} alt="" aria-hidden="true" />
+          <img className="gr-reward-chest" src={`${ART}/reward_chest_open.webp`} alt="" aria-hidden="true" />
           <h2>{RUN_LENGTH} practised!</h2>
           <p>You tried five real-life moments in the {themeTitle} room. That is what practice is — not getting them right, just having a go.</p>
           <StickerRow ids={runStickers.slice(0, 6)} total={runStickers.length} />

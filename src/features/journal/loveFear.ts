@@ -37,7 +37,7 @@ export function loveReframe(polarity: Polarity): string {
 
 export const POLARITY_META: Record<Polarity, { label: string; color: string; note: string }> = {
   love: { label: 'Love', color: '#E8B04B', note: 'opens · connects · trusts' },
-  neutral: { label: 'Neutral', color: '#B9A5B7', note: 'the quiet middle' },
+  neutral: { label: 'Neutral', color: '#8FB0B7', note: 'the quiet middle' },
   fear: { label: 'Fear', color: '#7EA6E0', note: 'contracts · defends · separates' },
 };
 

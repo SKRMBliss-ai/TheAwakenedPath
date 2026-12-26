@@ -12,16 +12,16 @@ import { getAuth } from 'firebase/auth';
 import { useRazorpay } from '../../hooks/useRazorpay';
 import { usePaypal } from '../../hooks/usePaypal';
 import { usePageSeo } from '../../lib/seo';
-import PriceSlider from '../../components/ui/PriceSlider';
+import { priceOf, product, refundOf } from '../catalog/catalog';
 import { useSiteTheme } from '../../lib/siteTheme';
 import { SiteHeader, SiteFooter } from '../../components/site/SiteChrome';
+import { siteNav } from '../../components/site/siteNav';
 import SacredGeometry from './components/SacredGeometry';
 import CursorGlow from './components/CursorGlow';
-import UrgencyBanner from './components/UrgencyBanner';
-import KidsChallengeCrossSell from './components/KidsChallengeCrossSell';
 import HeroMark from '../../components/site/HeroMark';
 import BodyMapShowcase from './components/BodyMapShowcase';
 import CheckoutPage from './components/CheckoutPage';
+import SneakPeekVideo, { PART7 } from '../courses/SneakPeekVideo';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Emotion & Feelings Course Page — /feelingsandemotioncourse
@@ -428,7 +428,7 @@ const CHAPTERS: Chapter[] = [
     keyPractice: 'Mask Dissolution Practice',
     bgGradient: 'linear-gradient(135deg, #352526 0%, #180F10 100%)',
     imgUrl: FS_ROOT('Episode5.webp'),
-    teaserVideoId: '0nxN9fQfVKU',
+    teasers: [{ label: 'Part 1 Teaser', videoId: '_QFmv60Cyag' }, { label: 'Part 2 Teaser', videoId: 'F425SnGwges' }, { label: 'Meditation Teaser', videoId: 'hCt_k01Q8Wo' }],
   },
   {
     num: 6,
@@ -441,6 +441,7 @@ const CHAPTERS: Chapter[] = [
     keyPractice: 'Mirror & Projection Clearing',
     bgGradient: 'linear-gradient(135deg, #252D35 0%, #101418 100%)',
     imgUrl: FS_ROOT('Episode6.webp'),
+    teaserVideoId: PART7.videoId,
   },
   {
     num: 7,
@@ -449,7 +450,7 @@ const CHAPTERS: Chapter[] = [
     title: 'How It Gets Better — And Why Letting It Go Is The Key',
     artworkTitle: 'Let Go',
     desc: 'Why feeling it all the way through brings true healing — and how letting go is the doorway to freedom and lasting peace.',
-    duration: 'Available Immediately',
+    duration: 'Coming soon',
     keyPractice: 'Complete Emotional Surrender',
     bgGradient: 'linear-gradient(135deg, #3B2E1D 0%, #1A130A 100%)',
     imgUrl: FS_ROOT('Episode7.webp'),
@@ -471,15 +472,19 @@ const FAQS = [
   },
   {
     q: 'What if I fall behind or need more time?',
-    a: 'You receive lifetime access to all 7 episodes, future updates, and guided workbooks. You can complete it in 7 weeks or revisit it over months at your own speed.',
+    a: 'You receive lifetime access to all 7 episodes, and future updates. Episodes 1–6 are ready now; Episode 7 is still to come. You can revisit it over months at your own speed.',
   },
   {
     q: 'Is there a money-back guarantee?',
-    a: 'Yes, absolutely. We offer a 100% risk-free 14-day money-back guarantee. If you do not feel a genuine inner shift, simply send an email for a full refund.',
+    a: `Yes. ${refundOf('emotion_feelings_course')} If the course does not help, email us and we refund you in full. Adult Mind Gym memberships: ${refundOf('membership_monthly').toLowerCase()}`,
   },
   {
-    q: 'How does the Pay-What-You-Feel pricing work?',
-    a: 'We believe inner peace should be accessible. You can choose between the standalone Course Only plan (suggested ₹1,499) or the Whole App + Course All-Access Pass (suggested ₹2,499), and adjust the price slider to pay what feels right for your current circumstances.',
+    q: 'Do I need an account to buy?',
+    a: 'No. You pay as a guest with your name, email and phone number. Afterwards, sign in with that same email to watch.',
+  },
+  {
+    q: 'What does it cost?',
+    a: `The course on its own is ${priceOf('emotion_feelings_course')}, paid once and yours to keep. It unlocks this course only, not the Mind Gym app. It is also open to Adult Mind Gym members (${priceOf('membership_monthly')} a month or ${priceOf('membership_yearly')} a year), together with the flagship Meditation Course (also sold separately), daily practice, mantras and meditation music, for as long as the membership is active.`,
   },
 ];
 
@@ -556,11 +561,6 @@ export default function EmotionFeelingsCourse() {
   const activePricingConfig = selectedPlan === 'course' ? coursePricingConfig : allAccessPricingConfig;
 
   // Subscription pricing for App + Course
-  const isINR = activePricingConfig.currency === 'INR';
-  const appMonthlyPrice = isINR ? 999 : 14;
-  const appYearlyPrice = isINR ? 7999 : 99;
-  const appYearlyMonthly = isINR ? 667 : 8;
-  const symbol = activePricingConfig.symbol;
 
   const ink     = isDark ? '#EDE9E3' : '#2A2118';
   const inkSub  = isDark ? 'rgba(237,233,227,0.6)' : '#6B5744';
@@ -583,12 +583,12 @@ export default function EmotionFeelingsCourse() {
   );
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
-  const openCheckout = () => {
-    if (typeof window !== 'undefined' && !showCheckout) {
-      window.history.pushState({ checkout: true }, '', '/feelingsandemotioncourse/checkout');
-      window.scrollTo(0, 0);
-    }
-    setShowCheckout(true);
+  // All purchases go through the one /pricing page.
+  // "Join the Course" buttons always mean the course; only the price card's
+  // own button follows the plan chosen on the card.
+  const openCheckout = (fromCard = false) => {
+    const id = !fromCard || selectedPlan === 'course' ? 'emotion_feelings_course' : appSubPeriod === 'yearly' ? 'membership_yearly' : 'membership_monthly';
+    window.location.href = `/pricing?select=${id}`;
   };
 
   /** Leaves via history so the browser's own Back and this button land in the
@@ -703,7 +703,7 @@ export default function EmotionFeelingsCourse() {
   // Master SEO + AEO + GEO Schema setup
   usePageSeo({
     title: 'Understanding Feelings & Emotions Course — 7-Episode Guided Journey | SKRM Bliss AI',
-    description: 'Break old emotional patterns, dissolve overthinking, and live with clarity, freedom, and ease. A 7-episode guided course by Sim Katyal & Soulful Intelligence Studio.',
+    description: 'Break old emotional patterns, dissolve overthinking, and live with clarity, freedom, and ease. A 7-episode guided course by Sim Katyal & Soulful Mind Studio.',
     url: 'https://www.skrmblissai.in/feelingsandemotioncourse',
     image: 'https://www.skrmblissai.in/og/course.png',
     jsonLd: {
@@ -716,8 +716,8 @@ export default function EmotionFeelingsCourse() {
           description: 'A 7-episode guided journey from emotional reactivity to inner freedom, emotional regulation, and presence.',
           provider: {
             '@type': 'Organization',
-            name: 'Soulful Intelligence Studio',
-            sameAs: ['https://www.skrmblissai.in', 'https://www.youtube.com/@SoulfulIntelligenceStudio'],
+            name: 'Soulful Mind Studio',
+            sameAs: ['https://www.skrmblissai.in', 'https://www.youtube.com/@soulfulmindstudiio'],
           },
           instructor: {
             '@type': 'Person',
@@ -726,7 +726,7 @@ export default function EmotionFeelingsCourse() {
           },
           offers: {
             '@type': 'Offer',
-            price: '4999',
+            price: String(product('emotion_feelings_course').price.INR),
             priceCurrency: 'INR',
             availability: 'https://schema.org/InStock',
             url: 'https://www.skrmblissai.in/feelingsandemotioncourse',
@@ -760,6 +760,16 @@ export default function EmotionFeelingsCourse() {
           thumbnailUrl: 'https://img.youtube.com/vi/fTrY9KMLhAo/maxresdefault.jpg',
           embedUrl: 'https://www.youtube.com/embed/fTrY9KMLhAo',
           uploadDate: '2026-01-01T00:00:00Z',
+        },
+        {
+          '@type': 'VideoObject',
+          '@id': 'https://www.skrmblissai.in/feelingsandemotioncourse/#video-part7',
+          name: PART7.title,
+          description: PART7.title,
+          thumbnailUrl: `https://i.ytimg.com/vi/${PART7.videoId}/hqdefault.jpg`,
+          embedUrl: `https://www.youtube-nocookie.com/embed/${PART7.videoId}`,
+          uploadDate: PART7.uploadDate,
+          duration: PART7.duration,
         },
       ],
     },
@@ -1001,6 +1011,35 @@ export default function EmotionFeelingsCourse() {
       }}
     >
       {/* ── Fixed Sacred Geometry & Cursor Glow ───────────────────────────── */}
+      <style>{`
+        @media (max-width: 768px) {
+          .si-course-hero-scrim {
+            background: ${isDark
+              ? 'linear-gradient(180deg, rgba(13,10,18,0.85) 0%, rgba(13,10,18,0.92) 50%, rgba(13,10,18,0.98) 100%) !important'
+              : 'linear-gradient(180deg, rgba(249,245,239,0.88) 0%, rgba(249,245,239,0.94) 50%, rgba(249,245,239,0.98) 100%) !important'};
+          }
+          .si-course-hero-content {
+            padding: clamp(36px, 8vw, 64px) 16px !important;
+          }
+          .si-course-hero-badge {
+            white-space: normal !important;
+            font-size: 10px !important;
+            line-height: 1.4 !important;
+            margin-bottom: 16px !important;
+            padding: 6px 12px !important;
+          }
+          .si-course-hero-h1 {
+            font-size: clamp(28px, 6.5vw, 44px) !important;
+            line-height: 1.15 !important;
+          }
+          .si-course-hero-btn {
+            width: 100% !important;
+            text-align: center !important;
+            justify-content: center !important;
+            min-height: 50px !important;
+          }
+        }
+      `}</style>
       <div style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none' }}>
         <SacredGeometry isDark={isDark} />
         <div 
@@ -1008,7 +1047,7 @@ export default function EmotionFeelingsCourse() {
           style={{
             position: 'absolute',
             inset: 0,
-            backgroundImage: "url('/marketing/kids_emotion_pattern.png')",
+            backgroundImage: "url('/marketing/kids_emotion_pattern.webp')",
             backgroundSize: '1800px 1800px',
             backgroundPosition: `center ${scrollY * -0.35}px`,
             backgroundRepeat: 'repeat',
@@ -1025,15 +1064,7 @@ export default function EmotionFeelingsCourse() {
         <SiteHeader
           palette={palette}
           onToggleTheme={toggleTheme}
-          links={[
-            { label: 'Home', href: '/' },
-            { label: 'Overview', href: '#overview' },
-            { label: 'Course Journey', href: '#journey' },
-            { label: 'What’s Included', href: '#whats-included' },
-            { label: 'About the Guide', href: '#about-the-guide' },
-            { label: 'Why it works', href: '#stories' },
-            { label: 'FAQ', href: '#faq' },
-          ]}
+          links={siteNav()}
           cta={{
             label: 'Join the Course',
             href: '#pricing',
@@ -1042,7 +1073,6 @@ export default function EmotionFeelingsCourse() {
         />
       </div>
 
-      <UrgencyBanner isDark={isDark} onCta={() => openCheckout()} />
 
       {/* ════════════════════════════════════════════════════════════════════
           1. HERO SECTION (Full-Bleed End-to-End)
@@ -1081,6 +1111,7 @@ export default function EmotionFeelingsCourse() {
         {/* Gradient Scrim Overlay for Readability */}
         <div
           aria-hidden="true"
+          className="si-course-hero-scrim"
           style={{
             position: 'absolute',
             inset: 0,
@@ -1109,6 +1140,7 @@ export default function EmotionFeelingsCourse() {
 
         {/* Overlaid Text Content Container (Kept on Left 45% so Sim remains 100% visible on right) */}
         <div
+          className="si-course-hero-content"
           style={{
             position: 'relative',
             zIndex: 2,
@@ -1120,6 +1152,7 @@ export default function EmotionFeelingsCourse() {
         >
           <div style={{ maxWidth: 510 }}>
             <div
+              className="si-course-hero-badge"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -1136,23 +1169,24 @@ export default function EmotionFeelingsCourse() {
                 marginBottom: 24,
               }}
             >
-              <Sparkles size={13} /> Soulful Intelligence Studio · 7-Week Guided Journey
+              <Sparkles size={13} /> Soulful Mind Studio · 7-Episode Guided Course
             </div>
 
             <h1
+              className="si-course-hero-h1"
               style={{
                 fontFamily: SERIF,
-                fontSize: 'clamp(42px, 5.2vw, 74px)',
+                fontSize: 'clamp(36px, 5.2vw, 74px)',
                 fontWeight: 400,
-                lineHeight: 1.08,
+                lineHeight: 1.1,
                 color: ink,
                 margin: '0 0 16px',
                 letterSpacing: '-0.01em',
               }}
             >
-              You weren't taught how emotions work.
+              Why do you snap at the people you love?
               <em style={{ fontStyle: 'italic', display: 'block', color: isDark ? '#C4913A' : '#6B5744', marginTop: 4, fontWeight: 500 }}>
-                That's why you keep fighting yourself.
+                Understand it, and choose differently.
               </em>
             </h1>
 
@@ -1166,118 +1200,692 @@ export default function EmotionFeelingsCourse() {
                 maxWidth: 480,
               }}
             >
-              This course will help you understand your inner world, break old patterns, and live with clarity, freedom and ease.
+              A short guided video course with Sim Katyal on feelings and emotions: what sets you off, where it comes from, and what to do in the moment.
             </p>
 
             <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
               <button
-                onClick={() => {
-                  setActiveVideoUrl('https://www.youtube.com/embed/nbyToUpT1_8?autoplay=1&rel=0');
-                  setShowVideoModal(true);
-                }}
-                className="si-btn-breathe"
-                style={{
-                  padding: '15px 32px',
-                  borderRadius: 999,
-                  cursor: 'pointer',
-                  background: '#4A3260',
-                  color: '#fff',
-                  border: 'none',
-                  fontFamily: SANS,
-                  fontSize: 14,
-                  fontWeight: 700,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 10,
-                  boxShadow: '0 8px 30px rgba(74,50,96,0.3)',
-                }}
+                onClick={() => openCheckout()}
+                className="si-btn-breathe si-course-hero-btn"
+                style={{ padding: '15px 32px', borderRadius: 999, cursor: 'pointer', background: '#50727A', color: '#fff', border: 'none', fontFamily: SANS, fontSize: 14, fontWeight: 800, boxShadow: '0 8px 30px rgba(80,114,122,0.3)' }}
               >
-                <Play size={16} fill="#fff" /> Watch the Course Intro (1 min)
+                Join the Course · {priceOf('emotion_feelings_course')}
               </button>
-
               <a
-                href="#guide"
-                style={{
-                  padding: '15px 24px',
-                  borderRadius: 999,
-                  color: inkSub,
-                  textDecoration: 'none',
-                  fontFamily: SANS,
-                  fontSize: 14,
-                  fontWeight: 600,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  transition: 'color 0.2s ease',
-                }}
+                href="#free-lesson"
+                className="si-course-hero-btn"
+                style={{ padding: '15px 24px', borderRadius: 999, color: inkSub, textDecoration: 'none', fontFamily: SANS, fontSize: 14, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8, border: `1px solid ${borderC}` }}
               >
-                Read the overview <ChevronDown size={16} />
+                <Play size={15} /> Watch the first lesson free
               </a>
             </div>
           </div>
         </div>
+      </section>
 
-        {/* Floating Watch Intro Badge — duplicates the "Watch the Course
-            Intro" button already in the text column (same onClick). Fine on
-            desktop where it floats clear in the empty right side of the
-            hero; on mobile the text column runs the full width and height,
-            so this fixed bottom/right offset landed directly on top of the
-            "Read the overview" link. Hidden below 860px rather than
-            repositioned, since the primary CTA already covers the action. */}
-        <button
-          className="si-hero-preview-badge"
-          onClick={() => {
-            setActiveVideoUrl('https://www.youtube.com/embed/nbyToUpT1_8?autoplay=1&rel=0');
-            setShowVideoModal(true);
-          }}
-          style={{
-            position: 'absolute',
-            bottom: 32,
-            right: 32,
-            zIndex: 3,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12,
-            padding: '12px 20px',
-            borderRadius: 999,
-            background: isDark ? 'rgba(20,16,24,0.85)' : 'rgba(255,255,255,0.88)',
-            backdropFilter: 'blur(16px)',
-            border: `1px solid ${borderC}`,
-            cursor: 'pointer',
-            boxShadow: '0 12px 40px rgba(0,0,0,0.2)',
-            transition: 'transform 0.3s ease',
-          }}
-          onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.04)'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.transform = 'none'; }}
-        >
-          <span
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: '50%',
-              background: '#4A3260',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Play size={16} fill="#fff" style={{ marginLeft: 2 }} />
-          </span>
-          <div style={{ textAlign: 'left' }}>
-            <span style={{ display: 'block', fontFamily: SANS, fontSize: 10, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.12em', color: isDark ? '#C4913A' : '#7A5F44' }}>
-              Preview
-            </span>
-            <span style={{ display: 'block', fontFamily: SANS, fontSize: 13, fontWeight: 700, color: ink }}>
-              Watch Course Intro
-            </span>
-          </div>
+      {/* Free taste, with the buy button right after */}
+      <section id="free-lesson" style={{ padding: 'clamp(48px, 7vw, 88px) clamp(24px, 6vw, 96px)', position: 'relative', zIndex: 2, textAlign: 'center' }}>
+        <style>{`
+          .efc-free-veil{position:absolute;inset:0;z-index:-1;pointer-events:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .35s}
+          @media (hover:hover){#free-lesson:has(.efc-free-card:hover,.efc-free-card:focus-within) .efc-free-veil{opacity:1}}
+          @media (hover:none){.efc-free-veil{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:1}}
+        `}</style>
+        <div className="efc-free-veil" aria-hidden="true" />
+        <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(28px, 3.8vw, 44px)', fontWeight: 400, color: ink, margin: '0 0 10px' }}>Start with Episode 1, free</h2>
+        <p style={{ fontFamily: SANS, fontSize: 15, color: inkSub, margin: '0 auto 24px', maxWidth: 560 }}>What are feelings and emotions, and how do they show up in everyday life?</p>
+        <div className="efc-free-card" style={{ maxWidth: 800, margin: '0 auto 24px' }}>
+          <SneakPeekVideo videoId="fTrY9KMLhAo" title="What Are Feelings and Emotions? Episode 1" />
+        </div>
+        <button type="button" onClick={() => openCheckout()} style={{ fontFamily: SANS, fontSize: 14, fontWeight: 800, padding: '15px 32px', borderRadius: 999, border: 0, background: '#4A3260', color: '#fff', cursor: 'pointer' }}>
+          Get the full course · {priceOf('emotion_feelings_course')}
         </button>
+        <p style={{ fontFamily: SANS, fontSize: 12.5, color: inkSub, margin: '12px 0 0' }}>One payment. {refundOf('emotion_feelings_course')}</p>
       </section>
 
       {/* Section Divider */}
       <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
 
 
+
+      {/* ════════════════════════════════════════════════════════════════════
+          2. DOES THIS SOUND FAMILIAR? (5 Symptoms)
+         ════════════════════════════════════════════════════════════════════ */}
+      <section
+        id="symptoms"
+        className="si-reveal"
+        style={{
+          padding: 'clamp(72px, 10vw, 120px) clamp(24px, 6vw, 96px)',
+          position: 'relative',
+          zIndex: 2,
+        }}
+      >
+        <div className="si-section-head" style={{ textAlign: 'center', marginBottom: 52 }}>
+          <p style={{ fontFamily: SANS, fontSize: 10, fontWeight: 800, letterSpacing: '0.24em', textTransform: 'uppercase', color: isDark ? '#C4913A' : '#7A5F44', marginBottom: 14 }}>
+            Recognize Yourself
+          </p>
+          <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(28px, 3.8vw, 48px)', fontWeight: 400, color: ink, marginBottom: 8 }}>
+            Does this sound familiar?
+          </h2>
+          <p style={{ fontFamily: SANS, fontSize: 14, color: inkSub }}>
+            You're not alone. You're human.
+          </p>
+        </div>
+
+        {/* Grid of 5 Cards + Note Card */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+            gap: 16,
+            maxWidth: 1100,
+            margin: '0 auto 32px',
+          }}
+        >
+          {SYMPTOMS.map((s) => {
+            const isSelected = selectedSymptom === s.id;
+            return (
+              <button
+                key={s.id}
+                onClick={() => setSelectedSymptom(isSelected ? null : s.id)}
+                style={{
+                  background: isSelected
+                    ? (isDark ? 'rgba(80,114,122,0.35)' : 'rgba(80,114,122,0.12)')
+                    : (isDark ? 'linear-gradient(145deg, rgba(38,30,22,0.85) 0%, rgba(24,18,14,0.9) 100%)' : 'linear-gradient(145deg, rgba(255,252,247,0.95) 0%, rgba(248,242,233,0.9) 100%)'),
+                  border: `1.5px solid ${isSelected ? '#C4913A' : (isDark ? 'rgba(196,145,58,0.25)' : 'rgba(196,181,160,0.5)')}`,
+                  borderRadius: 22,
+                  padding: '28px 18px',
+                  textAlign: 'center',
+                  cursor: 'pointer',
+                  transition: 'all 0.35s cubic-bezier(0.16,1,0.3,1)',
+                  backdropFilter: 'blur(12px)',
+                  boxShadow: isSelected ? '0 12px 32px rgba(196,145,58,0.25)' : '0 8px 24px rgba(0,0,0,0.04)',
+                }}
+              >
+                <div
+                  style={{
+                    width: 68,
+                    height: 68,
+                    borderRadius: '50%',
+                    margin: '0 auto 16px',
+                    boxShadow: isSelected ? '0 8px 24px rgba(196,145,58,0.35)' : '0 6px 18px rgba(0,0,0,0.08)',
+                    transition: 'all 0.3s ease',
+                    border: `1.5px solid ${isSelected ? '#C4913A' : 'rgba(196,145,58,0.3)'}`,
+                  }}
+                >
+                  <SymptomWatercolorIcon symptomId={s.id} />
+                </div>
+
+                <p style={{ fontFamily: SERIF, fontSize: 18, fontWeight: 500, color: ink, margin: '0 0 6px', lineHeight: 1.25 }}>
+                  "{s.title}"
+                </p>
+                <p style={{ fontFamily: SANS, fontSize: 11.5, color: inkSub, margin: '0 0 14px', lineHeight: 1.35 }}>
+                  {s.sub}
+                </p>
+
+                {/* Click Me Interactive Badge */}
+                <div
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    padding: '5px 14px',
+                    borderRadius: 999,
+                    background: isSelected
+                      ? 'linear-gradient(135deg, #50727A 0%, #3F5C63 100%)'
+                      : (isDark ? 'rgba(196,145,58,0.14)' : 'rgba(196,145,58,0.1)'),
+                    border: `1px solid ${isSelected ? '#C4913A' : 'rgba(196,145,58,0.35)'}`,
+                    fontSize: 10.5,
+                    fontWeight: 800,
+                    letterSpacing: '0.08em',
+                    textTransform: 'uppercase',
+                    color: isSelected ? '#FFDF9E' : (isDark ? '#C4913A' : '#7A5F44'),
+                    boxShadow: isSelected ? '0 4px 14px rgba(80,114,122,0.3)' : 'none',
+                    transition: 'all 0.3s ease',
+                  }}
+                >
+                  <Sparkles size={11} /> {isSelected ? 'Exploring' : 'Tap to explore'}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Insight Reveal Panel */}
+        <AnimatePresence>
+          {selectedSymptom && (
+            <motion.div
+              initial={{ opacity: 0, height: 0, y: 12 }}
+              animate={{ opacity: 1, height: 'auto', y: 0 }}
+              exit={{ opacity: 0, height: 0, y: -8 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              style={{ maxWidth: 760, margin: '0 auto', overflow: 'hidden' }}
+            >
+              {(() => {
+                const s = SYMPTOMS.find((item) => item.id === selectedSymptom);
+                if (!s) return null;
+                return (
+                  <div
+                    style={{
+                      background: isDark ? 'rgba(80,114,122,0.18)' : 'rgba(80,114,122,0.06)',
+                      border: '1px solid rgba(80,114,122,0.25)',
+                      borderRadius: 24,
+                      padding: '28px 36px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 12,
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <span style={{ fontFamily: SANS, fontSize: 11, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', color: isDark ? '#C4913A' : '#8B6A1A' }}>
+                        {s.moduleLink}
+                      </span>
+                      <button
+                        onClick={() => setSelectedSymptom(null)}
+                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: inkSub }}
+                      >
+                        <X size={18} />
+                      </button>
+                    </div>
+                    <h3 style={{ fontFamily: SERIF, fontSize: 24, fontWeight: 400, color: ink, margin: 0 }}>
+                      {s.insightTitle}
+                    </h3>
+                    <p style={{ fontFamily: SANS, fontSize: 14.5, lineHeight: 1.65, color: inkSub, margin: 0 }}>
+                      {s.insightText}
+                    </p>
+                  </div>
+                );
+              })()}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </section>
+
+      {/* Section Divider */}
+      <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
+
+      {/* ════════════════════════════════════════════════════════════════════
+          2b. WHERE DO YOU FEEL IT — body-emotion map (from the journal)
+         ════════════════════════════════════════════════════════════════════ */}
+      <BodyMapShowcase isDark={isDark} />
+
+      {/* Section Divider */}
+      <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
+
+      {/* What you'll be able to do */}
+      <section style={{ padding: 'clamp(40px, 6vw, 72px) clamp(24px, 6vw, 96px)', position: 'relative', zIndex: 2 }}>
+        <div style={{ maxWidth: 640, margin: '0 auto' }}>
+          <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(28px, 3.8vw, 44px)', fontWeight: 400, color: ink, margin: '0 0 20px', textAlign: 'center' }}>What you'll practise</h2>
+          {[
+            'Notice a feeling in your body before it turns into a reaction',
+            'See which old patterns and triggers are running the moment',
+            'Catch when you are taking it out on the wrong person',
+            'Stay with a hard feeling instead of escaping it, and let it pass',
+          ].map((t) => (
+            <p key={t} style={{ display: 'flex', gap: 10, fontFamily: SANS, fontSize: 15, lineHeight: 1.6, color: ink, margin: '0 0 12px' }}>
+              <Check size={18} color="#C4913A" style={{ flexShrink: 0, marginTop: 3 }} />
+              {t}
+            </p>
+          ))}
+        </div>
+      </section>
+
+      {/* ════════════════════════════════════════════════════════════════════
+          3. WHY EMOTIONS WORK THIS WAY (Conditioning Model)
+         ════════════════════════════════════════════════════════════════════ */}
+      <section
+        className="si-reveal"
+        style={{
+          padding: 'clamp(64px, 8vw, 96px) clamp(24px, 6vw, 96px)',
+          position: 'relative',
+          zIndex: 2,
+        }}
+      >
+        <div
+          style={{
+            maxWidth: 1240,
+            margin: '0 auto',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'clamp(24px, 4vw, 48px)',
+            flexWrap: 'wrap',
+          }}
+        >
+          {/* Left Column: Heading + Subhead + Button */}
+          <div style={{ flex: '1 1 280px', maxWidth: 340 }}>
+            <h2
+              style={{
+                fontFamily: SERIF,
+                fontSize: 'clamp(32px, 3.8vw, 48px)',
+                fontWeight: 400,
+                lineHeight: 1.15,
+                color: ink,
+                margin: '0 0 16px',
+                letterSpacing: '-0.01em',
+              }}
+            >
+              Why emotions work<br />this way
+            </h2>
+            <p style={{ fontFamily: SANS, fontSize: 15, color: inkSub, lineHeight: 1.5, margin: '0 0 28px' }}>
+              We're not broken.<br />We're just conditioned.
+            </p>
+            <a
+              href="#journey"
+              className="si-btn-breathe"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '12px 26px',
+                borderRadius: 999,
+                background: '#50727A',
+                color: '#fff',
+                textDecoration: 'none',
+                fontFamily: SANS,
+                fontSize: 13.5,
+                fontWeight: 700,
+                boxShadow: '0 8px 24px rgba(80,114,122,0.25)',
+              }}
+            >
+              Learn the simple model
+            </a>
+          </div>
+
+          {/* Right Column: 6 Watercolor Circle Steps Flow */}
+          <div
+            style={{
+              flex: '3 1 600px',
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(115px, 1fr))',
+              gap: 12,
+              alignItems: 'start',
+            }}
+          >
+            {CONDITIONING_MODEL.map((m, idx) => (
+              <div key={m.step} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div style={{ flex: 1, textAlign: 'center' }}>
+                  <div
+                    style={{
+                      width: 92,
+                      height: 92,
+                      borderRadius: '50%',
+                      margin: '0 auto 12px',
+                      boxShadow: '0 8px 20px rgba(0,0,0,0.08)',
+                      transition: 'transform 0.3s ease',
+                    }}
+                  >
+                    <ConditioningWatercolorIcon step={m.step} />
+                  </div>
+                  <p style={{ fontFamily: SANS, fontSize: 13.5, fontWeight: 800, color: ink, margin: '0 0 2px' }}>
+                    {m.title}
+                  </p>
+                  <p style={{ fontFamily: SANS, fontSize: 11, color: inkSub, margin: 0, lineHeight: 1.3 }}>
+                    {m.sub}
+                  </p>
+                </div>
+                {idx < CONDITIONING_MODEL.length - 1 && (
+                  <span style={{ fontSize: 16, color: inkSub, opacity: 0.4, marginTop: -32 }} className="si-hide-sm">
+                    →
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Section Divider */}
+      <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
+
+      {/* ════════════════════════════════════════════════════════════════════
+          4. THE 7-STEP JOURNEY FROM REACTING TO FREEDOM (Course Chapters)
+         ════════════════════════════════════════════════════════════════════ */}
+      <section
+        id="journey"
+        className="si-reveal"
+        style={{
+          padding: 'clamp(72px, 10vw, 120px) clamp(24px, 6vw, 96px)',
+          position: 'relative',
+          zIndex: 2,
+        }}
+      >
+        {/* Centered Header */}
+        <div className="si-section-head" style={{ textAlign: 'center', marginBottom: 56 }}>
+          <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(32px, 4.2vw, 54px)', fontWeight: 400, color: ink, margin: '0 0 12px' }}>
+            The 7-step journey from reacting to freedom
+          </h2>
+          <p style={{ fontFamily: SANS, fontSize: 15, color: inkSub, margin: 0 }}>
+            A structured path. <strong>Deep inner shifts.</strong> Lasting transformation.
+          </p>
+        </div>
+
+        {/* 7-Step Horizontal Flow Timeline Track (Exact Mockup Match) */}
+        <div style={{ maxWidth: 1240, margin: '0 auto 64px', position: 'relative' }}>
+          {/* Connecting Horizontal Line */}
+          <div
+            style={{
+              position: 'absolute',
+              top: 20,
+              left: '5%',
+              right: '5%',
+              height: 1.5,
+              background: isDark ? 'rgba(196,145,58,0.3)' : 'rgba(196,145,58,0.25)',
+              zIndex: 1,
+            }}
+          />
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
+              gap: 16,
+              position: 'relative',
+              zIndex: 2,
+            }}
+          >
+            {CHAPTERS.map((ch) => (
+              <div
+                key={ch.num}
+                onClick={() => setSelectedChapter(selectedChapter === ch.num ? null : ch.num)}
+                style={{
+                  textAlign: 'center',
+                  cursor: 'pointer',
+                  position: 'relative',
+                }}
+              >
+                {/* Step Number Circle Node */}
+                <div
+                  style={{
+                    width: 38,
+                    height: 38,
+                    borderRadius: '50%',
+                    background: selectedChapter === ch.num ? '#50727A' : isDark ? '#1C1524' : '#FFFDF9',
+                    border: `1.5px solid ${selectedChapter === ch.num ? '#C4913A' : borderC}`,
+                    color: selectedChapter === ch.num ? '#FFF' : ink,
+                    fontFamily: SERIF,
+                    fontSize: 16,
+                    fontWeight: 600,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    margin: '0 auto 16px',
+                    boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+                    transition: 'all 0.3s ease',
+                  }}
+                >
+                  {ch.num}
+                </div>
+
+                {/* Step Thumbnail Card */}
+                <div
+                  style={{
+                    position: 'relative',
+                    width: '100%',
+                    aspectRatio: '4 / 4.8',
+                    borderRadius: 16,
+                    overflow: 'hidden',
+                    marginBottom: 14,
+                    boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
+                    border: `1.5px solid ${selectedChapter === ch.num ? '#C4913A' : 'transparent'}`,
+                  }}
+                >
+                  <img
+                    src={ch.imgUrl}
+                    alt={`Step ${ch.num} - ${ch.artworkTitle}`}
+                    loading="lazy"
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                      objectPosition: 'center',
+                      transition: 'transform 0.4s ease',
+                    }}
+                  />
+                  <div
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      background: 'linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.45) 100%)',
+                    }}
+                  />
+                </div>
+
+                {/* Step Title & Description (Direct 1-to-1 match with Vertical Cards below) */}
+                <h4 style={{ fontFamily: SANS, fontSize: 13.5, fontWeight: 800, color: ink, margin: '0 0 4px' }}>
+                  {ch.artworkTitle}
+                </h4>
+                <p style={{ fontFamily: SANS, fontSize: 11, color: inkSub, margin: 0, lineHeight: 1.3 }}>
+                  {ch.badgeKicker}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Detailed Episode Drawer (Opens when user clicks any of the 7 steps) */}
+        <div style={{ maxWidth: 980, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 48 }}>
+          {CHAPTERS.map((ch, idx) => {
+            const isEven = idx % 2 === 0;
+            const isOpen = selectedChapter === ch.num;
+
+            // Artwork Card Component
+            const ImageCard = (
+              <div
+                style={{
+                  flex: 1,
+                  minWidth: 260,
+                  minHeight: 280,
+                  borderRadius: 24,
+                  background: ch.bgGradient,
+                  border: `1px solid ${borderC}`,
+                  padding: 32,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  position: 'relative',
+                  overflow: 'hidden',
+                  boxShadow: '0 20px 50px rgba(0,0,0,0.18)',
+                }}
+              >
+                {/* Real Episode WebP Artwork Image */}
+                <img
+                  src={ch.imgUrl}
+                  alt={`Episode ${ch.num} — ${ch.title}`}
+                  loading="lazy"
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    objectPosition: 'center',
+                    transition: 'transform 0.8s ease',
+                  }}
+                />
+              </div>
+            );
+
+            // Text Content Component
+            const TextBlock = (
+              <div style={{ flex: 1, minWidth: 260, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                <p style={{ fontFamily: SANS, fontSize: 10.5, fontWeight: 800, letterSpacing: '0.2em', textTransform: 'uppercase', color: isDark ? '#C4913A' : '#7A5F44', marginBottom: 8 }}>
+                  {ch.badgeKicker}
+                </p>
+                <h3 style={{ fontFamily: SERIF, fontSize: 'clamp(24px, 2.8vw, 32px)', fontWeight: 400, color: ink, margin: '0 0 12px', lineHeight: 1.25 }}>
+                  {ch.title}
+                </h3>
+                <div style={{ width: 40, height: 1.5, background: borderC, marginBottom: 16 }} />
+                <p style={{ fontFamily: SANS, fontSize: 14, lineHeight: 1.65, color: inkSub, margin: '0 0 20px' }}>
+                  {ch.desc}
+                </p>
+
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+                  {ch.teasers ? (
+                    ch.teasers.map((t, tIdx) => (
+                      <motion.button
+                        key={tIdx}
+                        whileHover={{ scale: 1.04 }}
+                        whileTap={{ scale: 0.98 }}
+                        onClick={() => startTeaser(t.videoId, `${ch.title} — ${t.label}`, ch.num, t.startTime)}
+                        style={{
+                          padding: '8px 16px',
+                          borderRadius: 999,
+                          background: 'linear-gradient(135deg, #50727A 0%, #3F5C63 100%)',
+                          color: '#fff',
+                          border: '1px solid #C4913A',
+                          fontFamily: SANS,
+                          fontSize: 11.5,
+                          fontWeight: 800,
+                          cursor: 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 6,
+                          boxShadow: '0 6px 20px rgba(80,114,122,0.3)',
+                        }}
+                      >
+                        <Play size={12} fill="#fff" /> {t.label}
+                      </motion.button>
+                    ))
+                  ) : ch.teaserVideoId ? (
+                    <motion.button
+                      whileHover={{ scale: 1.04 }}
+                      whileTap={{ scale: 0.98 }}
+                      onClick={() => startTeaser(ch.teaserVideoId!, ch.title, ch.num, ch.teaserStartTime)}
+                      style={{
+                        padding: '9px 20px',
+                        borderRadius: 999,
+                        background: 'linear-gradient(135deg, #50727A 0%, #3F5C63 100%)',
+                        color: '#fff',
+                        border: '1px solid #C4913A',
+                        fontFamily: SANS,
+                        fontSize: 12,
+                        fontWeight: 800,
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 8,
+                        boxShadow: '0 6px 20px rgba(80,114,122,0.3)',
+                      }}
+                    >
+                      <Play size={14} fill="#fff" /> Watch 60s Free Teaser
+                    </motion.button>
+                  ) : null}
+
+                  <button
+                    onClick={() => setSelectedChapter(isOpen ? null : ch.num)}
+                    style={{
+                      alignSelf: 'flex-start',
+                      padding: '8px 18px',
+                      borderRadius: 999,
+                      background: isOpen ? (isDark ? 'rgba(80,114,122,0.3)' : '#50727A') : 'transparent',
+                      color: isOpen ? '#fff' : ink,
+                      border: `1px solid ${borderC}`,
+                      fontFamily: SANS,
+                      fontSize: 12,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                    }}
+                  >
+                    {isOpen ? 'Close Practice' : '✨ View Practice & Prompt'}
+                  </button>
+                </div>
+
+                <AnimatePresence>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      style={{ overflow: 'hidden', marginTop: 14 }}
+                    >
+                      <div style={{ padding: 14, borderRadius: 14, background: isDark ? 'rgba(196,145,58,0.1)' : 'rgba(196,145,58,0.06)', border: '1px solid rgba(196,145,58,0.25)', fontSize: 12.5, fontFamily: SANS, color: ink }}>
+                        <span style={{ fontWeight: 800, color: isDark ? '#C4913A' : '#7A5F44', display: 'block', marginBottom: 4 }}>
+                          Guided Practice: {ch.keyPractice}
+                        </span>
+                        Watch the lesson inside your Mind Gym account.
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+
+            return (
+              <div key={ch.num} style={{ display: 'flex', flexDirection: 'column', gap: 48 }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: isEven ? 'row' : 'row-reverse',
+                    gap: 'clamp(24px, 5vw, 64px)',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  {isEven ? (
+                    <>
+                      {ImageCard}
+                      {TextBlock}
+                    </>
+                  ) : (
+                    <>
+                      {TextBlock}
+                      {ImageCard}
+                    </>
+                  )}
+                </div>
+
+                {/* Dotted Vertical Connector Arrow */}
+                {idx < CHAPTERS.length - 1 && (
+                  <div style={{ textAlign: 'center', color: borderC, fontSize: 18, margin: '-16px 0 -16px' }}>
+                    <span style={{ display: 'block', letterSpacing: 4, opacity: 0.5 }}>┊</span>
+                    <span style={{ color: isDark ? '#C4913A' : '#7A5F44', opacity: 0.6, fontSize: 14 }}>↓</span>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        {/* Free promo: the Episode 5 self-inquiry, playable in full */}
+        <div id="self-inquiry" style={{ textAlign: 'center', maxWidth: 720, margin: '64px auto 0' }}>
+          <style>{`
+            .efc-promo-veil{position:absolute;inset:0;z-index:-1;pointer-events:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .35s}
+            @media (hover:hover){#self-inquiry:has(.efc-promo-card:hover,.efc-promo-card:focus-within) .efc-promo-veil{opacity:1}}
+            @media (hover:none){.efc-promo-veil{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:1}}
+          `}</style>
+          <div className="efc-promo-veil" aria-hidden="true" />
+          <p style={{ fontFamily: SANS, fontSize: 10, fontWeight: 800, letterSpacing: '0.24em', textTransform: 'uppercase', color: isDark ? '#C4913A' : '#7A5F44', margin: '0 0 10px' }}>
+            Free 3-minute self-inquiry
+          </p>
+          <h3 style={{ fontFamily: SERIF, fontSize: 'clamp(24px, 3vw, 34px)', fontWeight: 400, color: ink, margin: '0 0 18px' }}>
+            Are you wearing a mask?
+          </h3>
+          <div className="efc-promo-card">
+            <SneakPeekVideo videoId="YOhxNo9dL9E" title="Are You Wearing a Mask? Take This 3-Minute Self-Inquiry" />
+          </div>
+        </div>
+
+        {/* Bonus video — unlisted on YouTube, so only the 60s teaser is offered here */}
+        <div style={{ textAlign: 'center', maxWidth: 640, margin: '48px auto 0' }}>
+          <p style={{ fontFamily: SANS, fontSize: 10, fontWeight: 800, letterSpacing: '0.24em', textTransform: 'uppercase', color: isDark ? '#C4913A' : '#7A5F44', margin: '0 0 10px' }}>
+            Bonus video
+          </p>
+          <h3 style={{ fontFamily: SERIF, fontSize: 'clamp(24px, 3vw, 34px)', fontWeight: 400, color: ink, margin: '0 0 18px' }}>
+            What to do when you feel hurt or angry: 4 simple steps
+          </h3>
+          <button
+            type="button"
+            onClick={() => startTeaser('5-7L-f_hBB0', 'Bonus: 4 Simple Steps', 0)}
+            style={{ fontFamily: SANS, fontSize: 13, fontWeight: 800, padding: '12px 26px', borderRadius: 999, border: 0, background: '#4A3260', color: '#fff', cursor: 'pointer' }}
+          >
+            Watch 60s Free Teaser
+          </button>
+        </div>
+      </section>
+
+      {/* Section Divider */}
+      <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
 
       {/* ════════════════════════════════════════════════════════════════════
           MEET YOUR GUIDE — SIM KATYAL
@@ -1317,7 +1925,7 @@ export default function EmotionFeelingsCourse() {
                 position: 'absolute',
                 inset: -20,
                 borderRadius: 40,
-                background: 'radial-gradient(circle, rgba(196,145,58,0.4) 0%, rgba(74,50,96,0.2) 60%, transparent 80%)',
+                background: 'radial-gradient(circle, rgba(196,145,58,0.4) 0%, rgba(80,114,122,0.2) 60%, transparent 80%)',
                 filter: 'blur(30px)',
                 pointerEvents: 'none',
               }}
@@ -1336,7 +1944,7 @@ export default function EmotionFeelingsCourse() {
                 overflow: 'hidden',
                 boxShadow: isDark
                   ? '0 30px 80px rgba(0,0,0,0.6), 0 0 40px rgba(196,145,58,0.15)'
-                  : '0 24px 60px rgba(74,50,96,0.15), 0 0 30px rgba(196,145,58,0.2)',
+                  : '0 24px 60px rgba(80,114,122,0.15), 0 0 30px rgba(196,145,58,0.2)',
                 border: '1.5px solid rgba(196,145,58,0.35)',
                 background: isDark ? '#14101A' : '#FAF6F0',
               }}
@@ -1482,7 +2090,7 @@ export default function EmotionFeelingsCourse() {
                 padding: '16px 36px',
                 borderRadius: 999,
                 cursor: 'pointer',
-                background: 'linear-gradient(135deg, #4A3260 0%, #362248 100%)',
+                background: 'linear-gradient(135deg, #50727A 0%, #3F5C63 100%)',
                 color: '#fff',
                 border: 'none',
                 fontFamily: SANS,
@@ -1491,599 +2099,12 @@ export default function EmotionFeelingsCourse() {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 12,
-                boxShadow: '0 10px 32px rgba(74,50,96,0.35)',
+                boxShadow: '0 10px 32px rgba(80,114,122,0.35)',
               }}
             >
               <Play size={18} fill="#fff" /> Watch Sim's Personal Welcome (1 min)
             </motion.button>
           </div>
-        </div>
-      </section>
-
-      {/* Section Divider */}
-      <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
-
-      {/* ════════════════════════════════════════════════════════════════════
-          2. DOES THIS SOUND FAMILIAR? (5 Symptoms)
-         ════════════════════════════════════════════════════════════════════ */}
-      <section
-        id="symptoms"
-        className="si-reveal"
-        style={{
-          padding: 'clamp(72px, 10vw, 120px) clamp(24px, 6vw, 96px)',
-          position: 'relative',
-          zIndex: 2,
-        }}
-      >
-        <div className="si-section-head" style={{ textAlign: 'center', marginBottom: 52 }}>
-          <p style={{ fontFamily: SANS, fontSize: 10, fontWeight: 800, letterSpacing: '0.24em', textTransform: 'uppercase', color: isDark ? '#C4913A' : '#7A5F44', marginBottom: 14 }}>
-            Recognize Yourself
-          </p>
-          <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(28px, 3.8vw, 48px)', fontWeight: 400, color: ink, marginBottom: 8 }}>
-            Does this sound familiar?
-          </h2>
-          <p style={{ fontFamily: SANS, fontSize: 14, color: inkSub }}>
-            You're not alone. You're human.
-          </p>
-        </div>
-
-        {/* Grid of 5 Cards + Note Card */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-            gap: 16,
-            maxWidth: 1100,
-            margin: '0 auto 32px',
-          }}
-        >
-          {SYMPTOMS.map((s) => {
-            const isSelected = selectedSymptom === s.id;
-            return (
-              <button
-                key={s.id}
-                onClick={() => setSelectedSymptom(isSelected ? null : s.id)}
-                style={{
-                  background: isSelected
-                    ? (isDark ? 'rgba(74,50,96,0.35)' : 'rgba(74,50,96,0.12)')
-                    : (isDark ? 'linear-gradient(145deg, rgba(38,30,22,0.85) 0%, rgba(24,18,14,0.9) 100%)' : 'linear-gradient(145deg, rgba(255,252,247,0.95) 0%, rgba(248,242,233,0.9) 100%)'),
-                  border: `1.5px solid ${isSelected ? '#C4913A' : (isDark ? 'rgba(196,145,58,0.25)' : 'rgba(196,181,160,0.5)')}`,
-                  borderRadius: 22,
-                  padding: '28px 18px',
-                  textAlign: 'center',
-                  cursor: 'pointer',
-                  transition: 'all 0.35s cubic-bezier(0.16,1,0.3,1)',
-                  backdropFilter: 'blur(12px)',
-                  boxShadow: isSelected ? '0 12px 32px rgba(196,145,58,0.25)' : '0 8px 24px rgba(0,0,0,0.04)',
-                }}
-              >
-                <div
-                  style={{
-                    width: 68,
-                    height: 68,
-                    borderRadius: '50%',
-                    margin: '0 auto 16px',
-                    boxShadow: isSelected ? '0 8px 24px rgba(196,145,58,0.35)' : '0 6px 18px rgba(0,0,0,0.08)',
-                    transition: 'all 0.3s ease',
-                    border: `1.5px solid ${isSelected ? '#C4913A' : 'rgba(196,145,58,0.3)'}`,
-                  }}
-                >
-                  <SymptomWatercolorIcon symptomId={s.id} />
-                </div>
-
-                <p style={{ fontFamily: SERIF, fontSize: 18, fontWeight: 500, color: ink, margin: '0 0 6px', lineHeight: 1.25 }}>
-                  "{s.title}"
-                </p>
-                <p style={{ fontFamily: SANS, fontSize: 11.5, color: inkSub, margin: '0 0 14px', lineHeight: 1.35 }}>
-                  {s.sub}
-                </p>
-
-                {/* Click Me Interactive Badge */}
-                <div
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    padding: '5px 14px',
-                    borderRadius: 999,
-                    background: isSelected
-                      ? 'linear-gradient(135deg, #4A3260 0%, #362248 100%)'
-                      : (isDark ? 'rgba(196,145,58,0.14)' : 'rgba(196,145,58,0.1)'),
-                    border: `1px solid ${isSelected ? '#C4913A' : 'rgba(196,145,58,0.35)'}`,
-                    fontSize: 10.5,
-                    fontWeight: 800,
-                    letterSpacing: '0.08em',
-                    textTransform: 'uppercase',
-                    color: isSelected ? '#FFDF9E' : (isDark ? '#C4913A' : '#7A5F44'),
-                    boxShadow: isSelected ? '0 4px 14px rgba(74,50,96,0.3)' : 'none',
-                    transition: 'all 0.3s ease',
-                  }}
-                >
-                  <Sparkles size={11} /> {isSelected ? 'Exploring' : 'Tap to explore'}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Insight Reveal Panel */}
-        <AnimatePresence>
-          {selectedSymptom && (
-            <motion.div
-              initial={{ opacity: 0, height: 0, y: 12 }}
-              animate={{ opacity: 1, height: 'auto', y: 0 }}
-              exit={{ opacity: 0, height: 0, y: -8 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              style={{ maxWidth: 760, margin: '0 auto', overflow: 'hidden' }}
-            >
-              {(() => {
-                const s = SYMPTOMS.find((item) => item.id === selectedSymptom);
-                if (!s) return null;
-                return (
-                  <div
-                    style={{
-                      background: isDark ? 'rgba(74,50,96,0.18)' : 'rgba(74,50,96,0.06)',
-                      border: '1px solid rgba(74,50,96,0.25)',
-                      borderRadius: 24,
-                      padding: '28px 36px',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 12,
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <span style={{ fontFamily: SANS, fontSize: 11, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', color: isDark ? '#C4913A' : '#8B6A1A' }}>
-                        {s.moduleLink}
-                      </span>
-                      <button
-                        onClick={() => setSelectedSymptom(null)}
-                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: inkSub }}
-                      >
-                        <X size={18} />
-                      </button>
-                    </div>
-                    <h3 style={{ fontFamily: SERIF, fontSize: 24, fontWeight: 400, color: ink, margin: 0 }}>
-                      {s.insightTitle}
-                    </h3>
-                    <p style={{ fontFamily: SANS, fontSize: 14.5, lineHeight: 1.65, color: inkSub, margin: 0 }}>
-                      {s.insightText}
-                    </p>
-                  </div>
-                );
-              })()}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </section>
-
-      {/* Section Divider */}
-      <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
-
-      {/* ════════════════════════════════════════════════════════════════════
-          2b. WHERE DO YOU FEEL IT — body-emotion map (from the journal)
-         ════════════════════════════════════════════════════════════════════ */}
-      <BodyMapShowcase isDark={isDark} />
-
-      {/* Section Divider */}
-      <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
-
-      {/* ════════════════════════════════════════════════════════════════════
-          3. WHY EMOTIONS WORK THIS WAY (Conditioning Model)
-         ════════════════════════════════════════════════════════════════════ */}
-      <section
-        className="si-reveal"
-        style={{
-          padding: 'clamp(64px, 8vw, 96px) clamp(24px, 6vw, 96px)',
-          position: 'relative',
-          zIndex: 2,
-        }}
-      >
-        <div
-          style={{
-            maxWidth: 1240,
-            margin: '0 auto',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 'clamp(24px, 4vw, 48px)',
-            flexWrap: 'wrap',
-          }}
-        >
-          {/* Left Column: Heading + Subhead + Button */}
-          <div style={{ flex: '1 1 280px', maxWidth: 340 }}>
-            <h2
-              style={{
-                fontFamily: SERIF,
-                fontSize: 'clamp(32px, 3.8vw, 48px)',
-                fontWeight: 400,
-                lineHeight: 1.15,
-                color: ink,
-                margin: '0 0 16px',
-                letterSpacing: '-0.01em',
-              }}
-            >
-              Why emotions work<br />this way
-            </h2>
-            <p style={{ fontFamily: SANS, fontSize: 15, color: inkSub, lineHeight: 1.5, margin: '0 0 28px' }}>
-              We're not broken.<br />We're just conditioned.
-            </p>
-            <a
-              href="#journey"
-              className="si-btn-breathe"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                padding: '12px 26px',
-                borderRadius: 999,
-                background: '#4A3260',
-                color: '#fff',
-                textDecoration: 'none',
-                fontFamily: SANS,
-                fontSize: 13.5,
-                fontWeight: 700,
-                boxShadow: '0 8px 24px rgba(74,50,96,0.25)',
-              }}
-            >
-              Learn the simple model
-            </a>
-          </div>
-
-          {/* Right Column: 6 Watercolor Circle Steps Flow */}
-          <div
-            style={{
-              flex: '3 1 600px',
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(115px, 1fr))',
-              gap: 12,
-              alignItems: 'start',
-            }}
-          >
-            {CONDITIONING_MODEL.map((m, idx) => (
-              <div key={m.step} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <div style={{ flex: 1, textAlign: 'center' }}>
-                  <div
-                    style={{
-                      width: 92,
-                      height: 92,
-                      borderRadius: '50%',
-                      margin: '0 auto 12px',
-                      boxShadow: '0 8px 20px rgba(0,0,0,0.08)',
-                      transition: 'transform 0.3s ease',
-                    }}
-                  >
-                    <ConditioningWatercolorIcon step={m.step} />
-                  </div>
-                  <p style={{ fontFamily: SANS, fontSize: 13.5, fontWeight: 800, color: ink, margin: '0 0 2px' }}>
-                    {m.title}
-                  </p>
-                  <p style={{ fontFamily: SANS, fontSize: 11, color: inkSub, margin: 0, lineHeight: 1.3 }}>
-                    {m.sub}
-                  </p>
-                </div>
-                {idx < CONDITIONING_MODEL.length - 1 && (
-                  <span style={{ fontSize: 16, color: inkSub, opacity: 0.4, marginTop: -32 }} className="si-hide-sm">
-                    →
-                  </span>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Section Divider */}
-      <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
-
-      {/* ════════════════════════════════════════════════════════════════════
-          4. THE 7-STEP JOURNEY FROM REACTING TO FREEDOM (Course Chapters)
-         ════════════════════════════════════════════════════════════════════ */}
-      <section
-        id="journey"
-        className="si-reveal"
-        style={{
-          padding: 'clamp(72px, 10vw, 120px) clamp(24px, 6vw, 96px)',
-          position: 'relative',
-          zIndex: 2,
-        }}
-      >
-        {/* Centered Header */}
-        <div className="si-section-head" style={{ textAlign: 'center', marginBottom: 56 }}>
-          <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(32px, 4.2vw, 54px)', fontWeight: 400, color: ink, margin: '0 0 12px' }}>
-            The 7-step journey from reacting to freedom
-          </h2>
-          <p style={{ fontFamily: SANS, fontSize: 15, color: inkSub, margin: 0 }}>
-            A structured path. <strong>Deep inner shifts.</strong> Lasting transformation.
-          </p>
-        </div>
-
-        {/* 7-Step Horizontal Flow Timeline Track (Exact Mockup Match) */}
-        <div style={{ maxWidth: 1240, margin: '0 auto 64px', position: 'relative' }}>
-          {/* Connecting Horizontal Line */}
-          <div
-            style={{
-              position: 'absolute',
-              top: 20,
-              left: '5%',
-              right: '5%',
-              height: 1.5,
-              background: isDark ? 'rgba(196,145,58,0.3)' : 'rgba(196,145,58,0.25)',
-              zIndex: 1,
-            }}
-          />
-
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
-              gap: 16,
-              position: 'relative',
-              zIndex: 2,
-            }}
-          >
-            {CHAPTERS.map((ch) => (
-              <div
-                key={ch.num}
-                onClick={() => setSelectedChapter(selectedChapter === ch.num ? null : ch.num)}
-                style={{
-                  textAlign: 'center',
-                  cursor: 'pointer',
-                  position: 'relative',
-                }}
-              >
-                {/* Step Number Circle Node */}
-                <div
-                  style={{
-                    width: 38,
-                    height: 38,
-                    borderRadius: '50%',
-                    background: selectedChapter === ch.num ? '#4A3260' : isDark ? '#1C1524' : '#FFFDF9',
-                    border: `1.5px solid ${selectedChapter === ch.num ? '#C4913A' : borderC}`,
-                    color: selectedChapter === ch.num ? '#FFF' : ink,
-                    fontFamily: SERIF,
-                    fontSize: 16,
-                    fontWeight: 600,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    margin: '0 auto 16px',
-                    boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
-                    transition: 'all 0.3s ease',
-                  }}
-                >
-                  {ch.num}
-                </div>
-
-                {/* Step Thumbnail Card */}
-                <div
-                  style={{
-                    position: 'relative',
-                    width: '100%',
-                    aspectRatio: '4 / 4.8',
-                    borderRadius: 16,
-                    overflow: 'hidden',
-                    marginBottom: 14,
-                    boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
-                    border: `1.5px solid ${selectedChapter === ch.num ? '#C4913A' : 'transparent'}`,
-                  }}
-                >
-                  <img
-                    src={ch.imgUrl}
-                    alt={`Step ${ch.num} - ${ch.artworkTitle}`}
-                    loading="lazy"
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'cover',
-                      objectPosition: 'center',
-                      transition: 'transform 0.4s ease',
-                    }}
-                  />
-                  <div
-                    style={{
-                      position: 'absolute',
-                      inset: 0,
-                      background: 'linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.45) 100%)',
-                    }}
-                  />
-                </div>
-
-                {/* Step Title & Description (Direct 1-to-1 match with Vertical Cards below) */}
-                <h4 style={{ fontFamily: SANS, fontSize: 13.5, fontWeight: 800, color: ink, margin: '0 0 4px' }}>
-                  {ch.artworkTitle}
-                </h4>
-                <p style={{ fontFamily: SANS, fontSize: 11, color: inkSub, margin: 0, lineHeight: 1.3 }}>
-                  {ch.badgeKicker}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Detailed Episode Drawer (Opens when user clicks any of the 7 steps) */}
-        <div style={{ maxWidth: 980, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 48 }}>
-          {CHAPTERS.map((ch, idx) => {
-            const isEven = idx % 2 === 0;
-            const isOpen = selectedChapter === ch.num;
-
-            // Artwork Card Component
-            const ImageCard = (
-              <div
-                style={{
-                  flex: 1,
-                  minWidth: 260,
-                  minHeight: 280,
-                  borderRadius: 24,
-                  background: ch.bgGradient,
-                  border: `1px solid ${borderC}`,
-                  padding: 32,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  position: 'relative',
-                  overflow: 'hidden',
-                  boxShadow: '0 20px 50px rgba(0,0,0,0.18)',
-                }}
-              >
-                {/* Real Episode WebP Artwork Image */}
-                <img
-                  src={ch.imgUrl}
-                  alt={`Episode ${ch.num} — ${ch.title}`}
-                  loading="lazy"
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                    objectPosition: 'center',
-                    transition: 'transform 0.8s ease',
-                  }}
-                />
-              </div>
-            );
-
-            // Text Content Component
-            const TextBlock = (
-              <div style={{ flex: 1, minWidth: 260, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                <p style={{ fontFamily: SANS, fontSize: 10.5, fontWeight: 800, letterSpacing: '0.2em', textTransform: 'uppercase', color: isDark ? '#C4913A' : '#7A5F44', marginBottom: 8 }}>
-                  {ch.badgeKicker}
-                </p>
-                <h3 style={{ fontFamily: SERIF, fontSize: 'clamp(24px, 2.8vw, 32px)', fontWeight: 400, color: ink, margin: '0 0 12px', lineHeight: 1.25 }}>
-                  {ch.title}
-                </h3>
-                <div style={{ width: 40, height: 1.5, background: borderC, marginBottom: 16 }} />
-                <p style={{ fontFamily: SANS, fontSize: 14, lineHeight: 1.65, color: inkSub, margin: '0 0 20px' }}>
-                  {ch.desc}
-                </p>
-
-                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-                  {ch.teasers ? (
-                    ch.teasers.map((t, tIdx) => (
-                      <motion.button
-                        key={tIdx}
-                        whileHover={{ scale: 1.04 }}
-                        whileTap={{ scale: 0.98 }}
-                        onClick={() => startTeaser(t.videoId, `${ch.title} — ${t.label}`, ch.num, t.startTime)}
-                        style={{
-                          padding: '8px 16px',
-                          borderRadius: 999,
-                          background: 'linear-gradient(135deg, #4A3260 0%, #362248 100%)',
-                          color: '#fff',
-                          border: '1px solid #C4913A',
-                          fontFamily: SANS,
-                          fontSize: 11.5,
-                          fontWeight: 800,
-                          cursor: 'pointer',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 6,
-                          boxShadow: '0 6px 20px rgba(74,50,96,0.3)',
-                        }}
-                      >
-                        <Play size={12} fill="#fff" /> {t.label}
-                      </motion.button>
-                    ))
-                  ) : ch.teaserVideoId ? (
-                    <motion.button
-                      whileHover={{ scale: 1.04 }}
-                      whileTap={{ scale: 0.98 }}
-                      onClick={() => startTeaser(ch.teaserVideoId!, ch.title, ch.num, ch.teaserStartTime)}
-                      style={{
-                        padding: '9px 20px',
-                        borderRadius: 999,
-                        background: 'linear-gradient(135deg, #4A3260 0%, #362248 100%)',
-                        color: '#fff',
-                        border: '1px solid #C4913A',
-                        fontFamily: SANS,
-                        fontSize: 12,
-                        fontWeight: 800,
-                        cursor: 'pointer',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 8,
-                        boxShadow: '0 6px 20px rgba(74,50,96,0.3)',
-                      }}
-                    >
-                      <Play size={14} fill="#fff" /> Watch 60s Free Teaser
-                    </motion.button>
-                  ) : null}
-
-                  <button
-                    onClick={() => setSelectedChapter(isOpen ? null : ch.num)}
-                    style={{
-                      alignSelf: 'flex-start',
-                      padding: '8px 18px',
-                      borderRadius: 999,
-                      background: isOpen ? (isDark ? 'rgba(74,50,96,0.3)' : '#4A3260') : 'transparent',
-                      color: isOpen ? '#fff' : ink,
-                      border: `1px solid ${borderC}`,
-                      fontFamily: SANS,
-                      fontSize: 12,
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 6,
-                    }}
-                  >
-                    {isOpen ? 'Close Practice' : '✨ View Practice & Prompt'}
-                  </button>
-                </div>
-
-                <AnimatePresence>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      style={{ overflow: 'hidden', marginTop: 14 }}
-                    >
-                      <div style={{ padding: 14, borderRadius: 14, background: isDark ? 'rgba(196,145,58,0.1)' : 'rgba(196,145,58,0.06)', border: '1px solid rgba(196,145,58,0.25)', fontSize: 12.5, fontFamily: SANS, color: ink }}>
-                        <span style={{ fontWeight: 800, color: isDark ? '#C4913A' : '#7A5F44', display: 'block', marginBottom: 4 }}>
-                          Guided Practice: {ch.keyPractice}
-                        </span>
-                        Watch the lesson and complete the reflection workbook inside your Mind Gym account.
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            );
-
-            return (
-              <div key={ch.num} style={{ display: 'flex', flexDirection: 'column', gap: 48 }}>
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: isEven ? 'row' : 'row-reverse',
-                    gap: 'clamp(24px, 5vw, 64px)',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                  }}
-                >
-                  {isEven ? (
-                    <>
-                      {ImageCard}
-                      {TextBlock}
-                    </>
-                  ) : (
-                    <>
-                      {TextBlock}
-                      {ImageCard}
-                    </>
-                  )}
-                </div>
-
-                {/* Dotted Vertical Connector Arrow */}
-                {idx < CHAPTERS.length - 1 && (
-                  <div style={{ textAlign: 'center', color: borderC, fontSize: 18, margin: '-16px 0 -16px' }}>
-                    <span style={{ display: 'block', letterSpacing: 4, opacity: 0.5 }}>┊</span>
-                    <span style={{ color: isDark ? '#C4913A' : '#7A5F44', opacity: 0.6, fontSize: 14 }}>↓</span>
-                  </div>
-                )}
-              </div>
-            );
-          })}
         </div>
       </section>
 
@@ -2163,7 +2184,7 @@ export default function EmotionFeelingsCourse() {
                         padding: '12px 28px',
                         borderRadius: 999,
                         cursor: reflectionInput.trim() ? 'pointer' : 'default',
-                        background: reflectionInput.trim() ? '#4A3260' : (isDark ? 'rgba(255,255,255,0.08)' : 'rgba(60,40,20,0.08)'),
+                        background: reflectionInput.trim() ? '#50727A' : (isDark ? 'rgba(255,255,255,0.08)' : 'rgba(60,40,20,0.08)'),
                         color: reflectionInput.trim() ? '#fff' : inkSub,
                         border: 'none',
                         fontFamily: SANS,
@@ -2201,168 +2222,6 @@ export default function EmotionFeelingsCourse() {
               )}
             </AnimatePresence>
           </div>
-        </div>
-      </section>
-
-      {/* Section Divider */}
-      <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
-
-      {/* ════════════════════════════════════════════════════════════════════
-          5b. ABOUT THE GUIDE (Sim Katyal)
-         ════════════════════════════════════════════════════════════════════ */}
-      {/* NOT id="guide": the "MEET YOUR GUIDE" section above already owns that
-          id, and the hero's "Read the overview" CTA links to it. Two elements
-          sharing an id is invalid, and getElementById resolves to the FIRST —
-          so the header's "About the Guide" item silently jumped to the short
-          blurb near the top instead of landing here. */}
-      <section
-        id="about-the-guide"
-        className="si-reveal"
-        style={{
-          padding: 'clamp(64px, 8vw, 96px) clamp(24px, 6vw, 96px)',
-          position: 'relative',
-          zIndex: 2,
-          background: isDark ? 'rgba(13,10,18,0.85)' : 'rgba(249,245,239,0.88)',
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
-          borderTop: `1px solid ${borderC}`,
-          borderBottom: `1px solid ${borderC}`,
-        }}
-      >
-        <div
-          style={{
-            maxWidth: 1040,
-            margin: '0 auto',
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: 'clamp(32px, 5vw, 64px)',
-            alignItems: 'center',
-          }}
-        >
-          <div style={{ position: 'relative', textAlign: 'center' }}>
-            <div
-              style={{
-                width: 'clamp(200px, 24vw, 280px)',
-                height: 'clamp(200px, 24vw, 280px)',
-                borderRadius: '50%',
-                overflow: 'hidden',
-                margin: '0 auto',
-                border: '3px solid #C4913A',
-                boxShadow: '0 20px 50px rgba(0,0,0,0.2), 0 0 30px rgba(196,145,58,0.25)',
-              }}
-            >
-              <img
-                src="https://firebasestorage.googleapis.com/v0/b/awakened-path-2026.firebasestorage.app/o/EmotionAndFeelingsCourse%2FSimWriting.png?alt=media"
-                alt="Sim Katyal — Presence & Awareness Guide"
-                loading="lazy"
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-              />
-            </div>
-          </div>
-
-          <div>
-            <span style={{ fontFamily: SANS, fontSize: 11, fontWeight: 800, letterSpacing: '0.18em', textTransform: 'uppercase', color: isDark ? '#C4913A' : '#7A5F44' }}>
-              About the Guide
-            </span>
-            <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(28px, 3.5vw, 44px)', fontWeight: 400, color: ink, margin: '8px 0 16px', lineHeight: 1.2 }}>
-              Guided by Sim Katyal
-            </h2>
-            <p style={{ fontFamily: SERIF, fontSize: 18, fontStyle: 'italic', color: isDark ? '#EDE9E3' : '#4A3C2E', margin: '0 0 20px', lineHeight: 1.5 }}>
-              "From struggle to stillness — a life lived from the inside out."
-            </p>
-            <p style={{ fontFamily: SANS, fontSize: 14.5, lineHeight: 1.7, color: inkSub, margin: '0 0 24px' }}>
-              Sim is a Presence &amp; Awareness Guide and co-founder of Soulful Intelligence Studio. Having spent years walking the path of inner transformation, she created this course to share simple, grounded somatic practices that help you quiet overthinking, release emotional blockages, and live in deep presence.
-            </p>
-            <a
-              href="/twinsouls"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                padding: '10px 22px',
-                borderRadius: 999,
-                background: '#4A3260',
-                color: '#fff',
-                textDecoration: 'none',
-                fontFamily: SANS,
-                fontSize: 12.5,
-                fontWeight: 700,
-              }}
-            >
-              Learn More About Twin Souls →
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* Section Divider */}
-      <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
-
-      {/* ════════════════════════════════════════════════════════════════════
-          6. TESTIMONIALS & STATS GRID
-         ════════════════════════════════════════════════════════════════════ */}
-      <section
-        id="stories"
-        className="si-reveal"
-        style={{
-          padding: 'clamp(72px, 10vw, 120px) clamp(24px, 6vw, 96px)',
-          position: 'relative',
-          zIndex: 2,
-        }}
-      >
-        <div style={{ textAlign: 'center', maxWidth: 760, margin: '0 auto 48px' }}>
-          <p style={{ fontFamily: SANS, fontSize: 10, fontWeight: 800, letterSpacing: '0.24em', textTransform: 'uppercase', color: isDark ? '#C4913A' : '#7A5F44', marginBottom: 14 }}>
-            Honest &amp; grounded
-          </p>
-          <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(28px, 3.8vw, 48px)', fontWeight: 400, color: ink, marginBottom: 12 }}>
-            Real practice — not hype.
-          </h2>
-          <p style={{ fontFamily: SANS, fontSize: 15, lineHeight: 1.7, color: inkSub, margin: 0 }}>
-            No inflated numbers, no borrowed quotes. This course is built on lived experience and the
-            teachings that genuinely helped — and you can watch the first lessons free before you decide.
-          </p>
-        </div>
-
-        {/* Honest facts about the course — every figure here is true.
-            auto-fit with a 180px floor meant a single column on phone width
-            (375 < 2×180), so four tall cards stacked into a long scroll.
-            si-stat-grid forces two-up on mobile, with smaller padding/type
-            to match — desktop keeps the original auto-fit behavior. */}
-        <div
-          className="si-stat-grid"
-          style={{
-            maxWidth: 900,
-            margin: '0 auto',
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-            gap: 16,
-          }}
-        >
-          {[
-            { value: '7', label: 'Episodes, released weekly' },
-            { value: 'Free', label: 'First lessons to watch' },
-            { value: '15-day', label: 'Money-back guarantee' },
-            { value: 'Yours', label: 'Pay what you feel' },
-          ].map((s, i) => (
-            <div
-              key={i}
-              className="si-stat-card"
-              style={{
-                background: isDark ? 'rgba(74,50,96,0.18)' : 'rgba(74,50,96,0.06)',
-                border: '1px solid rgba(74,50,96,0.25)',
-                borderRadius: 18,
-                padding: '26px 20px',
-                textAlign: 'center',
-              }}
-            >
-              <p className="si-stat-value" style={{ fontFamily: SERIF, fontSize: 'clamp(26px,3vw,34px)', fontWeight: 500, color: isDark ? '#C4913A' : '#4A3260', margin: '0 0 6px' }}>
-                {s.value}
-              </p>
-              <p style={{ fontFamily: SANS, fontSize: 11.5, fontWeight: 700, color: inkSub, margin: 0 }}>
-                {s.label}
-              </p>
-            </div>
-          ))}
         </div>
       </section>
 
@@ -2411,15 +2270,7 @@ export default function EmotionFeelingsCourse() {
             </p>
 
             <div style={{ display: 'grid', gap: 14 }}>
-              {[
-                { ep: 'Ep 1', title: 'What Are Feelings & Emotions?', sub: 'Understand the difference and why it matters', available: true },
-                { ep: 'Ep 2', title: 'The Art of Witnessing', sub: 'Step back from the emotional storm', available: true },
-                { ep: 'Ep 3', title: 'The Body Knows First', sub: 'Reading somatic signals before the mind does', available: true },
-                { ep: 'Ep 4', title: 'Emotional Regulation', sub: 'Practical tools for nervous system ease', available: false },
-                { ep: 'Ep 5', title: 'Healing Old Patterns', sub: 'Working with stored emotional memory', available: false },
-                { ep: 'Ep 6', title: 'Relationships & Emotion', sub: 'Navigating connection with presence', available: false },
-                { ep: 'Ep 7', title: 'Living in Emotional Freedom', sub: 'Integration & your ongoing practice', available: false },
-              ].map((ep, idx) => (
+              {CHAPTERS.map((c) => ({ ep: `Ep ${c.num}`, title: c.title, sub: c.badgeKicker.split(' · ')[0].toLowerCase().replace(/^./, (m) => m.toUpperCase()), available: c.num < 7 })).map((ep, idx) => (
                 <div key={idx} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
                   <div style={{
                     minWidth: 38, height: 38, borderRadius: 10,
@@ -2444,7 +2295,7 @@ export default function EmotionFeelingsCourse() {
             </div>
 
             <p style={{ fontFamily: SANS, fontSize: 11, color: inkSub, margin: '20px 0 0', paddingTop: 16, borderTop: `1px solid ${borderC}` }}>
-              Episodes 4–7 unlock every week after you enrol.
+              Episodes 1–6 are ready to watch as soon as you join. One Episode 5 lesson and Episode 7 are still to come.
             </p>
           </div>
 
@@ -2513,16 +2364,21 @@ export default function EmotionFeelingsCourse() {
                   }}
                 >
                   <span style={{ position: 'absolute', top: -7, right: 6, fontSize: 8.5, fontWeight: 900, background: '#C4913A', color: '#1E1426', padding: '2px 6px', borderRadius: 999, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                    Whole App 🔥
+                    Whole app
                   </span>
                   <div style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', color: selectedPlan === 'allAccess' ? '#FFDF9E' : 'rgba(255,255,255,0.7)' }}>
                     App + Course
                   </div>
                   <div style={{ fontSize: 10, color: 'rgba(237,233,227,0.5)', marginTop: 2, fontWeight: 600 }}>
-                    All courses · Live updates
+                    All courses + Meditation Course
                   </div>
                 </button>
               </div>
+
+              <p style={{ fontFamily: SANS, fontSize: 11.5, lineHeight: 1.55, color: 'rgba(237,233,227,0.75)', margin: '0 0 18px' }}>
+                <strong>Course only:</strong> this course, one payment, yours to keep.<br />
+                <strong>App + Course:</strong> this course, the Meditation Course and the Mind Gym app, while you subscribe.
+              </p>
 
               {/* Subscription period toggle — only for App + Course */}
               {selectedPlan === 'allAccess' && (
@@ -2542,11 +2398,11 @@ export default function EmotionFeelingsCourse() {
                     >
                       <div style={{ fontSize: 11.5, fontWeight: 700 }}>
                         {period === 'monthly' ? 'Monthly' : (
-                          <span>Yearly <span style={{ fontSize: 9, fontWeight: 900, background: '#C4913A', color: '#1E1426', padding: '1px 5px', borderRadius: 99, marginLeft: 3 }}>SAVE 33%</span></span>
+                          <span>Yearly <span style={{ fontSize: 9, fontWeight: 900, background: '#C4913A', color: '#1E1426', padding: '1px 5px', borderRadius: 99, marginLeft: 3 }}>SAVE 17%</span></span>
                         )}
                       </div>
                       <div style={{ fontSize: 9.5, opacity: 0.65, marginTop: 2 }}>
-                        {period === 'monthly' ? 'Try it, cancel anytime' : isINR ? '≈ ₹22/day' : '≈ $0.27/day'}
+                        {period === 'monthly' ? 'Cancel anytime' : '12 months for the price of 10'}
                       </div>
                     </button>
                   ))}
@@ -2557,19 +2413,13 @@ export default function EmotionFeelingsCourse() {
                 {selectedPlan === 'allAccess' ? (
                   <>
                     <span style={{ fontFamily: SERIF, fontSize: 44, fontWeight: 500, color: '#EDE9E3' }}>
-                      {symbol}{(appSubPeriod === 'monthly' ? appMonthlyPrice : appYearlyPrice).toLocaleString()}
-                    </span>
-                    <span style={{ fontFamily: SANS, fontSize: 15, textDecoration: 'line-through', opacity: 0.45 }}>
-                      {symbol}{(appSubPeriod === 'monthly' ? (isINR ? 1499 : 20) : (isINR ? 11988 : 168)).toLocaleString()}
+                      {priceOf(appSubPeriod === 'monthly' ? 'membership_monthly' : 'membership_yearly')}
                     </span>
                   </>
                 ) : (
                   <>
                     <span style={{ fontFamily: SERIF, fontSize: 44, fontWeight: 500, color: '#EDE9E3' }}>
-                      {activePricingConfig.symbol}{customAmount.toLocaleString()}
-                    </span>
-                    <span style={{ fontFamily: SANS, fontSize: 15, textDecoration: 'line-through', opacity: 0.45 }}>
-                      {activePricingConfig.symbol}{activePricingConfig.strike.toLocaleString()}
+                      {priceOf('emotion_feelings_course')}
                     </span>
                   </>
                 )}
@@ -2577,39 +2427,22 @@ export default function EmotionFeelingsCourse() {
               <p style={{ fontFamily: SANS, fontSize: 11, color: 'rgba(237,233,227,0.6)', margin: '0 0 20px' }}>
                 {selectedPlan === 'allAccess'
                   ? appSubPeriod === 'yearly'
-                    ? `${symbol}${appYearlyMonthly}/month · billed annually · cancel anytime`
-                    : `Billed monthly · full app access · cancel anytime`
-                  : 'One-time payment · yours forever · no recurring fees'
+                    ? 'Adult Mind Gym · billed once a year · cancel anytime'
+                    : 'Adult Mind Gym · billed monthly · cancel anytime'
+                  : 'One-time payment · yours to keep · no recurring fees'
                 }
               </p>
-
-              {/* Price Slider — course only */}
-              {selectedPlan === 'course' && (
-                <div style={{ marginBottom: 24, textAlign: 'left' }}>
-                  <PriceSlider
-                    currency={activePricingConfig.currency}
-                    min={activePricingConfig.min}
-                    suggested={activePricingConfig.suggested}
-                    max={activePricingConfig.max}
-                    value={customAmount}
-                    onChange={(val) => setCustomAmount(val)}
-                    dark={true}
-                  />
-                </div>
-              )}
 
               <div style={{ display: 'grid', gap: 10, textAlign: 'left', marginBottom: 28 }}>
                 {(selectedPlan === 'course' ? [
                   '7 in-depth episodes — lifetime access',
-                  '3 episodes available now — Episodes 4, 5, 6 & 7 unlock weekly after enrollment',
-                  'Ebooks & PDF reference course materials',
+                  'Episodes 1–6 ready to watch as soon as you join',
                   'Free guided meditations to practice what is taught',
-                  'Personal WhatsApp support available',
+                  'Personal WhatsApp support: +91 821 758 1238',
                   'Access to Inner Circle community support',
-                  'Body-map & emotion practice library in Mind Gym app with unlimited music & meditations',
-                  'Watch on any device, forever'
+                                  'Watch on any device, forever'
                 ] : [
-                  '✨ Access every course while you subscribe — this one & all future releases',
+                  '✨ Access every course for as long as you subscribe, including the flagship Meditation Course and all future releases',
                   '🧠 Full MindGym App — journal, breathwork, audio meditations & somatic practices',
                   '🏆 Personal growth analytics, streak tracking & daily check-ins',
                   '⚡ New content added every month — you always get it first',
@@ -2624,7 +2457,7 @@ export default function EmotionFeelingsCourse() {
             </div>
 
             <button
-              onClick={() => openCheckout()}
+              onClick={() => openCheckout(true)}
               className="si-btn-breathe"
               style={{
                 width: '100%',
@@ -2827,7 +2660,6 @@ export default function EmotionFeelingsCourse() {
 
       {/* Kids Challenge cross-sell — parents already here for their own
           emotional-intelligence work are the natural audience for this. */}
-      <KidsChallengeCrossSell palette={palette} source="course" />
 
       {/* Section Divider */}
       <div style={{ padding: '0 24px' }}><div className="si-divider" /></div>
@@ -2901,7 +2733,7 @@ export default function EmotionFeelingsCourse() {
               padding: '16px 40px',
               borderRadius: 999,
               cursor: 'pointer',
-              background: '#4A3260',
+              background: '#50727A',
               color: '#fff',
               border: 'none',
               fontFamily: SANS,
@@ -2910,7 +2742,7 @@ export default function EmotionFeelingsCourse() {
               display: 'inline-flex',
               alignItems: 'center',
               gap: 10,
-              boxShadow: '0 12px 40px rgba(74,50,96,0.3)',
+              boxShadow: '0 12px 40px rgba(80,114,122,0.3)',
             }}
           >
             Begin Your Journey Today <ArrowRight size={16} />
@@ -3153,7 +2985,7 @@ export default function EmotionFeelingsCourse() {
             >
               <div style={{
                 width: 56, height: 56, borderRadius: '50%', margin: '0 auto 18px',
-                background: 'rgba(74,50,96,0.12)', border: '1px solid rgba(196,145,58,0.4)',
+                background: 'rgba(80,114,122,0.12)', border: '1px solid rgba(196,145,58,0.4)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontSize: 26,
               }}>
@@ -3200,13 +3032,13 @@ export default function EmotionFeelingsCourse() {
                   padding: '15px 28px',
                   borderRadius: 999,
                   cursor: 'pointer',
-                  background: '#4A3260',
+                  background: '#50727A',
                   color: '#fff',
                   border: 'none',
                   fontFamily: SANS,
                   fontSize: 14,
                   fontWeight: 800,
-                  boxShadow: '0 8px 30px rgba(74,50,96,0.3)',
+                  boxShadow: '0 8px 30px rgba(80,114,122,0.3)',
                 }}
               >
                 Open Mind Gym →
@@ -3277,22 +3109,26 @@ export default function EmotionFeelingsCourse() {
           <button
             onClick={() => openCheckout()}
             style={{
-              display: 'block',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
               width: '100%',
               maxWidth: 480,
               margin: '0 auto',
-              padding: '14px',
+              minHeight: 50,
+              padding: '14px 24px',
               borderRadius: 999,
               cursor: 'pointer',
-              background: '#4A3260',
+              background: '#50727A',
               color: '#fff',
               border: 'none',
               fontFamily: SANS,
-              fontSize: 14,
+              fontSize: 16,
               fontWeight: 800,
+              boxShadow: '0 8px 24px rgba(80,114,122,0.35)',
             }}
           >
-            Join the Course
+            Join the Course · {priceOf('emotion_feelings_course')}
           </button>
         </div>
       )}

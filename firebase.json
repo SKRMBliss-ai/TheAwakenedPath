@@ -20,6 +20,13 @@
       ]
     }
   ],
+  "emulators": {
+    "auth": { "port": 9099 },
+    "firestore": { "port": 8080 },
+    "functions": { "port": 5001 },
+    "ui": { "enabled": true },
+    "singleProjectMode": true
+  },
   "hosting": {
     "public": "dist",
     "trailingSlash": false,
@@ -34,6 +41,11 @@
         "source": "/simplypiano{,/**}",
         "destination": "https://simplypiano.web.app",
         "type": 302
+      },
+      {
+        "source": "/tiny-kids-transformations/register{,/**}",
+        "destination": "/tiny-kids-transformations",
+        "type": 301
       },
       {
         "source": "/kidschallenge{,/**}",
@@ -77,6 +89,15 @@
         ]
       },
       {
+        "source": "**/*.@(mp4|webm|m4a|ogg|avif|ttf)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=604800"
+          }
+        ]
+      },
+      {
         "source": "/sw.js",
         "headers": [
           {
@@ -91,6 +112,13 @@
         "source": "/api/witness",
         "function": {
           "functionId": "witnessPresence",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/api/mind-guide",
+        "function": {
+          "functionId": "mindGuide",
           "region": "us-central1"
         }
       },
@@ -228,11 +256,29 @@
         }
       },
       {
+        "source": "/api/guided-videos",
+        "function": {
+          "functionId": "getGuidedVideos",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/api/wisdom-videos",
+        "function": {
+          "functionId": "getWisdomVideos",
+          "region": "us-central1"
+        }
+      },
+      {
         "source": "/api/latest-videos",
         "function": {
           "functionId": "getLatestVideos",
           "region": "us-central1"
         }
+      },
+      {
+        "source": "/twinsouls/**",
+        "destination": "/twinsouls/index.html"
       },
       {
         "source": "**/!(*.*)",

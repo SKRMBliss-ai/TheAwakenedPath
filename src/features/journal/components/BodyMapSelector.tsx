@@ -178,7 +178,7 @@ export function BodyMapSelector({
                                 style={{
                                     background: 'var(--accent-primary)',
                                     color: 'var(--bg-base)',
-                                    boxShadow: '0 4px 20px rgba(140,123,138,0.35)',
+                                    boxShadow: '0 4px 20px rgba(89,125,133,0.35)',
                                 }}>
                                 <span style={{ fontSize: 18 }}>👆</span>
                                 <span>Tap a circle — where do you feel it?</span>

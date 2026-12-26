@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { usePageSeo } from '../../lib/seo';
 import { useSiteTheme } from '../../lib/siteTheme';
 import { SiteHeader, SiteFooter } from '../../components/site/SiteChrome';
+import { siteNav } from '../../components/site/siteNav';
 import SiteBackdrop from '../../components/site/SiteBackdrop';
+import KidsChallengeCrossSell from './components/KidsChallengeCrossSell';
 import { usePageView } from '../../lib/analytics';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -21,9 +23,14 @@ import { usePageView } from '../../lib/analytics';
 const SERIF = "'Cormorant Garamond', Georgia, serif";
 const SANS = "'Outfit', system-ui, -apple-system, sans-serif";
 const GOLD = '#C4913A';
-const PLUM = '#4A3260';
+const PLUM = '#50727A';
 
 const TWINSOULS_URL = '/twinsouls/';
+/** Each founder's coin opens her own profile directly, not the shared /twinsouls page. */
+const FOUNDER_URL: Record<'shruti' | 'sim', string> = {
+  shruti: '/twinsouls/shrutikhungar',
+  sim: '/twinsouls/simkatyal',
+};
 
 interface Founder {
   key: 'shruti' | 'sim';
@@ -87,9 +94,9 @@ const LINEAGE = [
 
 const PROMISE = [
   { title: 'Nothing here is theory', body: 'Every practice was lived through before it was taught. If it did not work in the worst year of her life, it did not make it in.' },
-  { title: 'Pay what it is worth to you', body: 'Our courses are pay-what-you-feel with a real floor, not a fake discount. If money is the obstacle, it should not be the obstacle.' },
+  { title: 'Honest prices', body: 'Every price is on one page, paid in the open. No struck-through "was" prices and no countdown clocks.' },
   { title: 'We name our sources', body: 'The teachers named on this page did the original work. We point you to them rather than dressing their ideas up as our own.' },
-  { title: 'Leave whenever you want', body: 'No lock-in, no auto-renewing trap, and a 14-day refund on anything paid — asked for by email, granted without an interrogation.' },
+  { title: 'Leave whenever you want', body: 'Cancel when you like, and ask for a refund by email, granted without an interrogation. Each plan’s refund window is on our refund policy page.' },
 ];
 
 export default function AboutUs() {
@@ -98,10 +105,15 @@ export default function AboutUs() {
   const [flipped, setFlipped] = useState<Founder['key'] | null>(null);
 
   usePageSeo({
-    title: 'About Us — Shruti Khungar & Sim Katyal | Soulful Intelligence Studio',
+    title: 'About Us — Shruti Khungar & Sim Katyal | Soulful Mind Studio',
     description:
-      'The twin sisters behind Soulful Intelligence Studio and Mind Gym: twenty years of enterprise product engineering, and a lived journey through illness, loss and emotional recovery.',
+      'The twin sisters behind Soulful Mind Studio and Mind Gym: twenty years of enterprise product engineering, and a lived journey through illness, loss and emotional recovery.',
     url: 'https://www.skrmblissai.in/about-us',
+    jsonLd: ['Shruti Khungar', 'Sim Katyal'].map((name) => ({
+      '@context': 'https://schema.org', '@type': 'Person', name, jobTitle: 'Co-Founder',
+      worksFor: { '@type': 'Organization', '@id': 'https://www.skrmblissai.in/#organization', name: 'Soulful Mind Studio' },
+      url: 'https://www.skrmblissai.in/about-us',
+    })),
   });
 
   usePageView('PAGE_VISIT_ABOUT_US');
@@ -175,38 +187,8 @@ export default function AboutUs() {
         <SiteHeader
           palette={palette}
           onToggleTheme={toggleTheme}
-          links={[
-            { label: 'Home', href: '/' },
-            { label: 'Mind Gym', href: '/mindgym' },
-            {
-              label: 'Courses',
-              subItems: [
-                {
-                  label: 'Feelings & Emotions',
-                  sub: '7-Episode Guided Course',
-                  href: '/feelingsandemotioncourse',
-                },
-                {
-                  label: 'Power of Now',
-                  sub: 'Coming Soon',
-                  href: '#',
-                },
-                {
-                  label: 'Wisdom Untethered',
-                  sub: 'Coming Soon',
-                  href: '#',
-                },
-                {
-                  label: 'For Kids',
-                  sub: 'Let’s Be Our Best Every Day! (3-Day Challenge)',
-                  badge: 'NEW',
-                  href: '/tiny-kids-transformations',
-                },
-              ],
-            },
-            { label: 'Their worlds', href: TWINSOULS_URL, secondary: true },
-          ]}
-          cta={{ label: 'Enter Mind Gym →', href: '/mindgym' }}
+          links={[...siteNav(), { label: 'Their worlds', href: TWINSOULS_URL, secondary: true }]}
+          cta={{ label: 'Open the app', href: '/mindgym' }}
         />
       </div>
 
@@ -219,7 +201,7 @@ export default function AboutUs() {
             Built by two sisters.
           </h1>
           <p style={{ ...body, fontSize: 16.5, maxWidth: 620, margin: '24px auto 0' }}>
-            Soulful Intelligence Studio is run by twin sisters. Both carry decades of
+            Soulful Mind Studio is run by twin sisters. Both carry decades of
             meditation practice passed down from their parents — a tradition they inherited
             long before they built anything with it. What they have built here is that
             inheritance combined with modern, evidence-based method: understanding feelings,
@@ -240,7 +222,7 @@ export default function AboutUs() {
         </section>
 
         {/* ── 2. Why & how ───────────────────────────────────────────── */}
-        <section style={{ background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(74,50,96,0.04)', padding: `${sectionPad} 0` }}>
+        <section style={{ background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(80,114,122,0.04)', padding: `${sectionPad} 0` }}>
           <div style={{ ...shell, display: 'grid', gap: 'clamp(32px, 5vw, 64px)', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}>
             <div>
               <p style={eyebrow}>Our why</p>
@@ -313,10 +295,10 @@ export default function AboutUs() {
                             background: isDark
                               ? 'radial-gradient(circle at 50% 28%, #2A1B3D 0%, #14101B 78%)'
                               : 'radial-gradient(circle at 50% 28%, #FFFFFF 0%, #EFE7DA 82%)',
-                            border: `3px solid ${isDark ? 'rgba(196,145,58,0.45)' : 'rgba(74,50,96,0.28)'}`,
+                            border: `3px solid ${isDark ? 'rgba(196,145,58,0.45)' : 'rgba(80,114,122,0.28)'}`,
                             boxShadow: isDark
                               ? '0 24px 60px -22px rgba(0,0,0,0.75), inset 0 0 46px rgba(0,0,0,0.45)'
-                              : '0 24px 60px -22px rgba(74,50,96,0.35), inset 0 0 46px rgba(74,50,96,0.06)',
+                              : '0 24px 60px -22px rgba(80,114,122,0.35), inset 0 0 46px rgba(80,114,122,0.06)',
                             display: 'flex', alignItems: 'flex-end', justifyContent: 'center',
                           }}
                         >
@@ -357,7 +339,7 @@ export default function AboutUs() {
                             border: `3px solid ${accent}`,
                             boxShadow: isDark
                               ? '0 24px 60px -22px rgba(0,0,0,0.75)'
-                              : '0 24px 60px -22px rgba(74,50,96,0.35)',
+                              : '0 24px 60px -22px rgba(80,114,122,0.35)',
                             display: 'flex', flexDirection: 'column',
                             alignItems: 'center', justifyContent: 'center',
                             padding: '15%', textAlign: 'center', gap: 9,
@@ -411,7 +393,7 @@ export default function AboutUs() {
                     </ul>
 
                     <a
-                      href={TWINSOULS_URL}
+                      href={FOUNDER_URL[f.key]}
                       className="au-world-link"
                       style={{
                         marginTop: 26, display: 'inline-flex', alignItems: 'center', gap: 8,
@@ -431,7 +413,7 @@ export default function AboutUs() {
         </section>
 
         {/* ── 4. Lineage ─────────────────────────────────────────────── */}
-        <section style={{ background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(74,50,96,0.04)', padding: `${sectionPad} 0` }}>
+        <section style={{ background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(80,114,122,0.04)', padding: `${sectionPad} 0` }}>
           <div style={{ ...shell, textAlign: 'center' }}>
             <p style={eyebrow}>The work this stands on</p>
             <h2 style={{ ...h2, maxWidth: 620, margin: '14px auto 0' }}>We did not invent any of this.</h2>
@@ -500,13 +482,13 @@ export default function AboutUs() {
               fontFamily: SERIF, fontSize: 'clamp(18px, 2.2vw, 24px)', fontStyle: 'italic',
               color: ink, lineHeight: 1.6, textAlign: 'center', margin: '48px auto 0', maxWidth: 620,
             }}>
-              &ldquo;Take what you need. Give what you can. Everything here is offered pay-what-you-feel.&rdquo;
+              &ldquo;Take what you need. Try a practice free before you pay for anything.&rdquo;
             </p>
             <p style={{
               fontFamily: SANS, fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase',
               color: accent, textAlign: 'center', margin: '14px 0 0',
             }}>
-              — The Soulful Intelligence Promise
+              — The Soulful Mind Studio Promise
             </p>
           </div>
         </section>
@@ -517,7 +499,7 @@ export default function AboutUs() {
             style={{
               background: cardBg, border: `1px solid ${borderC}`, borderRadius: 24,
               padding: 'clamp(32px, 5vw, 56px)', textAlign: 'center',
-              boxShadow: isDark ? '0 20px 50px rgba(0,0,0,0.3)' : '0 20px 50px rgba(74,50,96,0.07)',
+              boxShadow: isDark ? '0 20px 50px rgba(0,0,0,0.3)' : '0 20px 50px rgba(80,114,122,0.07)',
             }}
           >
             <h2 style={{ ...h2, margin: '0 auto', maxWidth: 540 }}>Start where you are.</h2>
@@ -533,7 +515,7 @@ export default function AboutUs() {
                   padding: '15px 32px', borderRadius: 999, textDecoration: 'none',
                   background: PLUM, color: '#fff',
                   fontFamily: SANS, fontSize: 14, fontWeight: 800,
-                  boxShadow: '0 10px 28px rgba(74,50,96,0.3)',
+                  boxShadow: '0 10px 28px rgba(80,114,122,0.3)',
                 }}
               >
                 Start Free Practice
@@ -555,6 +537,7 @@ export default function AboutUs() {
       </main>
 
       <div style={{ position: 'relative', zIndex: 2 }}>
+        <KidsChallengeCrossSell palette={palette} source="about" />
         <SiteFooter palette={palette} />
       </div>
     </div>

@@ -2,9 +2,10 @@
 // sync-twinsouls — rebuild the /twinsouls portfolio and copy it into public/.
 //
 // WHY THIS EXISTS
-// The portfolio lives in a separate repo (ShrutiPortfolio) and is mirrored into
-// AwakenedPath/public/twinsouls so Hosting serves it at /twinsouls. That copy
-// used to be done by hand, and because Vite emits content-hashed filenames,
+// The portfolio's source lives in this repo under portfolio/ (it used to be a
+// separate ShrutiPortfolio repo, now retired) and is built and mirrored into
+// public/twinsouls so Hosting serves it at /twinsouls. That copy used to be
+// done by hand, and because Vite emits content-hashed filenames,
 // every rebuild dropped a NEW bundle beside the old ones without removing them.
 // They accumulated: 6 JS bundles + 3 stylesheets, ~3.4 MB of files that were
 // committed to git and shipped on every deploy but never served, since
@@ -15,13 +16,15 @@
 //
 // SAFE TO WIPE: everything under public/twinsouls is reproducible from the
 // build (verified: dist-twinsouls contains index.html, assets/, and every
-// static file from ShrutiPortfolio/public). Nothing there is hand-maintained.
-// If that ever stops being true, add the file to ShrutiPortfolio/public/ rather
+// static file from portfolio/public). Nothing there is hand-maintained.
+// If that ever stops being true, add the file to portfolio/public/ rather
 // than dropping it into public/twinsouls directly.
 //
 // Usage:  node scripts/sync-twinsouls.mjs [--no-build]
 //   --no-build   reuse an existing dist-twinsouls instead of rebuilding
-//   PORTFOLIO_DIR=<path>  override the ShrutiPortfolio location
+//   PORTFOLIO_DIR=<path>  override the portfolio source location
+//                         (default: ./portfolio in this repo)
+// First time on a machine: cd portfolio && npm ci
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { execSync } from 'node:child_process';
@@ -34,7 +37,7 @@ const repoRoot = path.resolve(here, '..');
 
 const portfolioDir = process.env.PORTFOLIO_DIR
   ? path.resolve(process.env.PORTFOLIO_DIR)
-  : path.resolve(repoRoot, '..', 'ShrutiPortfolio');
+  : path.resolve(repoRoot, 'portfolio');
 
 const distDir = path.join(portfolioDir, 'dist-twinsouls');
 const targetDir = path.join(repoRoot, 'public', 'twinsouls');
@@ -59,7 +62,11 @@ function dirSizeMB(dir) {
 }
 
 if (!existsSync(portfolioDir)) {
-  bail(`portfolio repo not found at ${portfolioDir}. Set PORTFOLIO_DIR to override.`);
+  bail(`portfolio source not found at ${portfolioDir}. Set PORTFOLIO_DIR to override.`);
+}
+
+if (shouldBuild && !existsSync(path.join(portfolioDir, 'node_modules'))) {
+  bail(`dependencies missing — run "npm ci" in ${portfolioDir} first.`);
 }
 
 if (shouldBuild) {

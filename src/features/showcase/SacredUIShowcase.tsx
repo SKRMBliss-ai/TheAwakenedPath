@@ -7,7 +7,7 @@ const tokens = {
     deep: "#160020",
     mid: "#2D1040",
     magenta: "#D16BA5",
-    teal: "#CFC2CD",
+    teal: "#9DC3CA",
     muted: "rgba(255,255,255,0.08)",
     border: "rgba(255,255,255,0.07)",
 };
@@ -381,9 +381,9 @@ const EpochCard = ({ date, preview, bucket = "today", emotions }: any) => {
                         {emotions.map((e: string) => (
                             <span key={e} style={{
                                 padding: "3px 10px", borderRadius: 100,
-                                border: `1px solid rgba(207,194,205,${0.2 * intensity})`,
+                                border: `1px solid rgba(157,195,202,${0.2 * intensity})`,
                                 fontSize: 8, letterSpacing: "0.3em", textTransform: "uppercase",
-                                color: `rgba(207,194,205,${0.5 * intensity})`,
+                                color: `rgba(157,195,202,${0.5 * intensity})`,
                                 fontFamily: "'Outfit', sans-serif",
                             } as any}>{e}</span>
                         ))}

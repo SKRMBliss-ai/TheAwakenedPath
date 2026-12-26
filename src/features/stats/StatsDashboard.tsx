@@ -219,7 +219,7 @@ const StatsDashboard = ({ onNavigate }: { onNavigate?: (id: string) => void }) =
 
     if (loading) {
         return (
-            <div className="min-h-screen pt-32 px-6 flex items-center justify-center">
+            <div className="min-h-[50vh] pt-6 px-6 flex items-center justify-center">
                 <div className="flex flex-col items-center gap-4">
                     <RefreshCw className="w-8 h-8 text-[var(--accent-secondary)] animate-spin" />
                     <p className="text-[var(--text-muted)] font-medium animate-pulse">Syncing your progress...</p>
@@ -230,14 +230,14 @@ const StatsDashboard = ({ onNavigate }: { onNavigate?: (id: string) => void }) =
 
     if (error) {
         return (
-            <div className="min-h-screen pt-32 px-6 flex items-center justify-center">
+            <div className="min-h-[50vh] pt-6 px-6 flex items-center justify-center">
                 <div className="card-refined max-w-md w-full bg-red-500/5 border-red-500/20 text-center p-8">
                     <AlertCircle className="w-12 h-12 text-red-400 mx-auto mb-4" />
-                    <h2 className="text-xl font-medium text-white mb-2">Connection Issue</h2>
+                    <h2 className="text-xl font-medium text-[var(--text-primary)] mb-2">Connection Issue</h2>
                     <p className="text-[var(--text-muted)] mb-6 text-sm">{error}</p>
                     <button 
                         onClick={() => window.location.reload()}
-                        className="px-6 py-2.5 bg-white/10 hover:bg-white/20 rounded-full text-sm font-semibold transition-all border border-white/10"
+                        className="px-6 py-2.5 bg-white/10 hover:bg-white/20 rounded-full text-sm font-semibold transition-all border border-[var(--border-subtle)]"
                     >
                         Try Again
                     </button>
@@ -247,7 +247,7 @@ const StatsDashboard = ({ onNavigate }: { onNavigate?: (id: string) => void }) =
     }
 
     return (
-        <div className="min-h-screen pt-32 pb-24 px-6 md:px-12 max-w-7xl mx-auto space-y-12">
+        <div className="pt-2 pb-24 px-6 md:px-12 max-w-7xl mx-auto space-y-12">
             {/* Header / Summary */}
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16">
                 <div className="space-y-4">
@@ -255,7 +255,7 @@ const StatsDashboard = ({ onNavigate }: { onNavigate?: (id: string) => void }) =
                         <div className="p-2.5 bg-[#ABCEC920] rounded-xl border border-[#ABCEC930]">
                             <TrendingUp className="w-5 h-5 text-[#ABCEC9]" />
                         </div>
-                        <h1 className="text-4xl font-light tracking-tight text-white m-0">Journey <span className="opacity-40 italic">Insight</span></h1>
+                        <h1 className="text-4xl font-light tracking-tight text-[var(--text-primary)] m-0">Journey <span className="opacity-40 italic">Insight</span></h1>
                     </div>
                 </div>
                 
@@ -263,14 +263,14 @@ const StatsDashboard = ({ onNavigate }: { onNavigate?: (id: string) => void }) =
                     <div className="text-right flex flex-col items-end">
                         <div className="flex items-center gap-2 mb-1">
                             <Zap className="w-4 h-4 text-orange-400 fill-orange-400" />
-                            <span className="text-2xl font-medium tracking-tight text-white">{profile?.streak || 0}</span>
+                            <span className="text-2xl font-medium tracking-tight text-[var(--text-primary)]">{profile?.streak || 0}</span>
                         </div>
                         <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--text-muted)] opacity-60">Day Streak</span>
                     </div>
                     <div className="text-right flex flex-col items-end">
                         <div className="flex items-center gap-2 mb-1">
                             <Heart className="w-4 h-4 text-rose-400 fill-rose-400" />
-                            <span className="text-2xl font-medium tracking-tight text-white">{profile?.xp || 0}</span>
+                            <span className="text-2xl font-medium tracking-tight text-[var(--text-primary)]">{profile?.xp || 0}</span>
                         </div>
                         <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--text-muted)] opacity-60">Insight XP</span>
                     </div>
@@ -286,11 +286,11 @@ const StatsDashboard = ({ onNavigate }: { onNavigate?: (id: string) => void }) =
                             <div className="p-2 bg-blue-500/10 rounded-lg">
                                 <Activity className="w-5 h-5 text-blue-400" />
                             </div>
-                            <h2 className="text-xs font-bold uppercase tracking-[0.15em] text-white opacity-80 m-0">Weekly Momentum</h2>
+                            <h2 className="text-xs font-bold uppercase tracking-[0.15em] text-[var(--text-primary)] opacity-80 m-0">Weekly Momentum</h2>
                             <Info className="w-3.5 h-3.5 text-[var(--text-muted)] cursor-help opacity-40 ml-1" aria-label="Daily activity breakdown across different modalities." />
                         </div>
                         <div className="flex items-center gap-4">
-                            <div className="flex items-center gap-1.5 px-3 py-1 bg-white/5 rounded-full border border-white/10">
+                            <div className="flex items-center gap-1.5 px-3 py-1 bg-[var(--border-subtle)] rounded-full border border-[var(--border-subtle)]">
                                 <div className="w-1.5 h-1.5 rounded-full bg-[var(--accent-secondary)]" />
                                 <span className="text-[9px] font-bold text-[var(--text-muted)] uppercase tracking-wider">Target(4)</span>
                             </div>
@@ -304,7 +304,7 @@ const StatsDashboard = ({ onNavigate }: { onNavigate?: (id: string) => void }) =
 
                     <div className="h-64 flex items-end justify-between relative pt-8">
                         {/* Target Line */}
-                        <div className="absolute left-0 right-0 top-[40%] border-t border-dashed border-white/10 z-0">
+                        <div className="absolute left-0 right-0 top-[40%] border-t border-dashed border-[var(--border-subtle)] z-0">
                             <span className="absolute -top-2.5 right-0 text-[8px] font-bold text-[var(--text-muted)] uppercase opacity-40 tracking-widest">Goal: 4</span>
                         </div>
                         
@@ -336,7 +336,7 @@ const StatsDashboard = ({ onNavigate }: { onNavigate?: (id: string) => void }) =
                                         )}
 
                                         {/* Bar Container */}
-                                        <div className="w-10 h-48 bg-white/5 rounded-lg border border-white/10 flex flex-col justify-end overflow-hidden group-hover:bg-white/10 transition-colors">
+                                        <div className="w-10 h-48 bg-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)] flex flex-col justify-end overflow-hidden group-hover:bg-white/10 transition-colors">
                                             <div 
                                                 className="w-full transition-all duration-1000 ease-out flex flex-col-reverse relative"
                                                 style={{ height: `${height}%` }}
@@ -363,7 +363,7 @@ const StatsDashboard = ({ onNavigate }: { onNavigate?: (id: string) => void }) =
                     </div>
 
                     {/* Legend */}
-                    <div className="mt-12 pt-8 border-t border-white/5 flex flex-wrap gap-6">
+                    <div className="mt-12 pt-8 border-t border-[var(--border-subtle)] flex flex-wrap gap-6">
                         {[
                             { label: 'Learn', color: 'bg-blue-500' },
                             { label: 'Practice', color: 'bg-emerald-500' },
@@ -385,14 +385,14 @@ const StatsDashboard = ({ onNavigate }: { onNavigate?: (id: string) => void }) =
                             <div className="p-2 bg-emerald-500/10 rounded-lg">
                                 <Calendar className="w-5 h-5 text-emerald-400" />
                             </div>
-                            <h2 className="text-xs font-bold uppercase tracking-[0.15em] text-white opacity-80 m-0">Practice Consistency</h2>
+                            <h2 className="text-xs font-bold uppercase tracking-[0.15em] text-[var(--text-primary)] opacity-80 m-0">Practice Consistency</h2>
                             <Info className="w-3.5 h-3.5 text-[var(--text-muted)] cursor-help opacity-40 ml-1" aria-label="Consistency over the last 4 weeks. Solid boxes represent days where you met your practice depth goal." />
                         </div>
                     </div>
 
                     <StreakGrid streakArr={streakData} />
 
-                    <div className="mt-10 pt-8 border-t border-white/5 flex items-center gap-8">
+                    <div className="mt-10 pt-8 border-t border-[var(--border-subtle)] flex items-center gap-8">
                         <div className="flex items-center gap-2.5">
                             <div className="w-3 h-3 rounded-sm bg-[var(--accent-secondary-dim)] border border-[var(--accent-secondary)]" />
                             <span className="text-[11px] italic text-[var(--text-muted)]">Practiced</span>
@@ -410,41 +410,39 @@ const StatsDashboard = ({ onNavigate }: { onNavigate?: (id: string) => void }) =
                 {/* 3. Success Rate / Metrics */}
                 <div className="card-refined p-8 flex flex-col justify-between">
                     <div>
-                        <h2 className="text-xs font-bold uppercase tracking-[0.15em] text-white opacity-40 mb-10">Integration Focus</h2>
-                        <div className="space-y-8">
-                            <div className="space-y-2">
-                                <div className="flex justify-between items-end">
-                                    <span className="text-[11px] font-medium text-white/60">Practice Depth</span>
-                                    <span className="text-[12px] font-bold text-white">82%</span>
+                        <h2 className="text-xs font-bold uppercase tracking-[0.15em] text-[var(--text-primary)] opacity-40 mb-10">Your last four weeks</h2>
+                        {/* Real numbers from your own activity (this used to show fixed, made-up percentages). */}
+                        {(() => {
+                            const activeDays = streakData.filter((n) => n > 0).length;
+                            const moments = streakData.reduce((a, n) => a + n, 0);
+                            const thisWeek = activities.reduce((a, d) => a + d.total, 0);
+                            const rows = [
+                                { label: 'Days you practised', value: `${activeDays} of 28`, pct: Math.round((activeDays / 28) * 100), color: 'bg-emerald-500/50' },
+                                { label: 'Practice moments', value: String(moments), pct: Math.min(100, moments * 4), color: 'bg-blue-500/50' },
+                                { label: 'This week', value: String(thisWeek), pct: Math.min(100, thisWeek * 10), color: 'bg-rose-500/50' },
+                            ];
+                            return (
+                                <div className="space-y-8">
+                                    {rows.map((r) => (
+                                        <div key={r.label} className="space-y-2">
+                                            <div className="flex justify-between items-end">
+                                                <span className="text-[11px] font-medium text-[var(--text-secondary)]">{r.label}</span>
+                                                <span className="text-[12px] font-bold text-[var(--text-primary)]">{r.value}</span>
+                                            </div>
+                                            <div className="h-1.5 w-full bg-[var(--border-subtle)] rounded-full overflow-hidden" aria-hidden="true">
+                                                <div className={`h-full ${r.color} rounded-full`} style={{ width: `${r.pct}%` }} />
+                                            </div>
+                                        </div>
+                                    ))}
+                                    {moments === 0 && <p className="text-[12px] text-[var(--text-secondary)] m-0">Your numbers appear here after your first practice.</p>}
                                 </div>
-                                <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
-                                    <div className="h-full bg-emerald-500/40 rounded-full" style={{ width: '82%' }} />
-                                </div>
-                            </div>
-                            <div className="space-y-2">
-                                <div className="flex justify-between items-end">
-                                    <span className="text-[11px] font-medium text-white/60">Mindful Awareness</span>
-                                    <span className="text-[12px] font-bold text-white">65%</span>
-                                </div>
-                                <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
-                                    <div className="h-full bg-blue-500/40 rounded-full" style={{ width: '65%' }} />
-                                </div>
-                            </div>
-                            <div className="space-y-2">
-                                <div className="flex justify-between items-end">
-                                    <span className="text-[11px] font-medium text-white/60">Journal Consistency</span>
-                                    <span className="text-[12px] font-bold text-white">45%</span>
-                                </div>
-                                <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
-                                    <div className="h-full bg-rose-500/40 rounded-full" style={{ width: '45%' }} />
-                                </div>
-                            </div>
-                        </div>
+                            );
+                        })()}
                     </div>
                     
                     <button 
                         onClick={() => onNavigate?.('journey')}
-                        className="mt-12 w-full py-3.5 bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 rounded-xl transition-all flex items-center justify-center gap-3 group"
+                        className="mt-12 w-full py-3.5 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-subtle)] rounded-xl transition-all flex items-center justify-center gap-3 group"
                     >
                         <span className="text-xs font-bold uppercase tracking-widest text-[#ABCEC9]">Full Journey Report</span>
                         <ChevronRight className="w-4 h-4 text-[#ABCEC9] transition-transform group-hover:translate-x-1" />
@@ -453,10 +451,10 @@ const StatsDashboard = ({ onNavigate }: { onNavigate?: (id: string) => void }) =
 
                 {/* 4. Activity Feed */}
                 <div className="card-refined p-0 lg:col-span-2 flex flex-col overflow-hidden">
-                    <div className="p-8 border-b border-white/5 flex items-center justify-between bg-white/[0.01]">
+                    <div className="p-8 border-b border-[var(--border-subtle)] flex items-center justify-between ">
                         <div className="flex items-center gap-3">
                             <Search className="w-4 h-4 text-[var(--text-muted)] opacity-40" />
-                            <h2 className="text-xs font-bold uppercase tracking-[0.15em] text-white opacity-80 m-0">Recent Awareness Moments</h2>
+                            <h2 className="text-xs font-bold uppercase tracking-[0.15em] text-[var(--text-primary)] opacity-80 m-0">Recent Awareness Moments</h2>
                         </div>
                     </div>
                     
@@ -478,12 +476,12 @@ const StatsDashboard = ({ onNavigate }: { onNavigate?: (id: string) => void }) =
                                                  <Activity className="w-4 h-4" />}
                                             </div>
                                             <div>
-                                                <h4 className="text-[13px] font-medium text-white mb-0.5 group-hover:text-[#ABCEC9] transition-colors">{log.title}</h4>
+                                                <h4 className="text-[13px] font-medium text-[var(--text-primary)] mb-0.5 group-hover:text-[#ABCEC9] transition-colors">{log.title}</h4>
                                                 <p className="text-[10px] text-[var(--text-muted)] font-medium uppercase tracking-wider opacity-40 m-0">{log.source || 'General Practice'}</p>
                                             </div>
                                         </div>
                                         <div className="text-right">
-                                            <div className="text-[11px] text-white/50 mb-0.5 font-medium">
+                                            <div className="text-[11px] text-[var(--text-muted)] mb-0.5 font-medium">
                                                 {log.timestamp.toDate().toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}
                                             </div>
                                             <div className="text-[9px] text-[var(--text-muted)] uppercase tracking-widest opacity-40">

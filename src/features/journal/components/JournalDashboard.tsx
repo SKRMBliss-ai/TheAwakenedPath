@@ -23,9 +23,9 @@ interface JournalDashboardProps {
 const EMOTION_COLORS: Record<string, string> = {
   ANXIETY: '#FF7043', 
   SADNESS: '#5C6BC0', 
-  INSECURITY: '#8C7B8A',
+  INSECURITY: '#50727A',
   ANGER: '#E53935', 
-  PEACE: '#CFC2CD', 
+  PEACE: '#9DC3CA', 
   JOY: '#C9AE8E', 
   GUILT: '#9575CD', 
   SHAME: '#7986CB',

@@ -26,7 +26,7 @@ import {
   onSnapshot,
   increment,
 } from 'firebase/firestore';
-import { hasWisdomAccess, isMonitoredEmail, shouldBlockAnalytics } from '../../config/admin';
+import { hasWisdomAccess, isAdminEmail, isMonitoredEmail, shouldBlockAnalytics } from '../../config/admin';
 import { deductTokens as _deductTokens, buildInitialTokenFields } from '../tokens/tokenService';
 import type { FeatureName, DeductResult } from '../tokens/tokenService';
 import { useTokenToastStore } from '../../stores/tokenToastStore';
@@ -47,6 +47,11 @@ export interface UserProfile {
   // Pay-what-you-want Mind Gym membership — extended (not replaced) by each
   // membership_monthly/yearly purchase; premium while this is in the future.
   membershipUntil?: any;
+  // Mind Gym for Kids membership — its own expiry, sold separately from the
+  // adult membership. kidsExtrasUntil is set only by the yearly kids plan and
+  // unlocks the live 3-day challenge place and Sim's personal guidance.
+  kidsMembershipUntil?: any;
+  kidsExtrasUntil?: any;
   trialUntil?: any;
   createdAt?: any;
   visitCount?: number;
@@ -85,6 +90,10 @@ interface AuthContextType {
    *  users bypass the token system entirely; trial users do not, even while
    *  isAccessValid is still true from time remaining. */
   isPremiumUser: boolean;
+  /** Active Mind Gym for Kids membership (or admin). Separate from adult premium. */
+  hasKidsMembership: boolean;
+  /** Yearly kids plan extras: live challenge place + Sim's personal guidance. */
+  hasKidsExtras: boolean;
   // ── Token system ──
   tokenBalance: number;
   deductTokens: (cost: number, featureName: FeatureName) => Promise<DeductResult>;
@@ -107,6 +116,8 @@ const AuthContext = createContext<AuthContextType>({
   activateTrial: async () => {},
   isAccessValid: false,
   isPremiumUser: false,
+  hasKidsMembership: false,
+  hasKidsExtras: false,
   tokenBalance: 0,
   deductTokens: async () => ({ success: false, newBalance: 0, error: 'USER_NOT_FOUND' }),
   beginAnonymousPath: async () => {},
@@ -122,6 +133,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  // Auth resolves before the profile (which holds the membership) arrives from its own
+  // listener. Until that first snapshot, "signed in but not a member" is not yet known,
+  // so we keep reporting loading: otherwise access guards bounce paying members off paid
+  // screens, or out to /pricing, on every refresh. uid of the last profile received:
+  const [profileFor, setProfileFor] = useState<string | null>(null);
+  const [profileWaitOverFor, setProfileWaitOverFor] = useState<string | null>(null);
 
   // ── Activity logger (monitored accounts only) ─────────────────────────────
   const logActivity = async (currentUser: User, type = 'SESSION_START', overrideEmail?: string) => {
@@ -215,6 +232,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
           let userDocCreated = false;
           unsubscribeProfile = onSnapshot(userRef, async (snapshot) => {
+            setProfileFor(currentUser.uid);
             if (snapshot.exists()) {
               const d = snapshot.data();
               setProfile({
@@ -229,6 +247,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 subscriptionStatus: d.subscriptionStatus,
                 subscriptionId: d.subscriptionId,
                 membershipUntil: d.membershipUntil,
+                kidsMembershipUntil: d.kidsMembershipUntil,
+                kidsExtrasUntil: d.kidsExtrasUntil,
+                kid: d.kid,
                 trialUntil: d.trialUntil,
                 createdAt: d.createdAt,
                 visitCount: d.visitCount ?? 0,
@@ -403,6 +424,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return false;
   }, [user, profile]);
 
+  // ── Mind Gym for Kids membership — deliberately NOT implied by all_access,
+  // an adult subscription or adult membership: it is sold separately. Admins
+  // pass so the team can always open the app.
+  const stampInFuture = (t: any) => {
+    if (!t) return false;
+    const ms = typeof t.toDate === 'function' ? t.toDate().getTime() : new Date(t).getTime();
+    return ms > Date.now();
+  };
+  const hasKidsMembership = React.useMemo(() => {
+    if (!user || !profile) return false;
+    if (isAdminEmail(user.email)) return true;
+    return stampInFuture(profile.kidsMembershipUntil);
+  }, [user, profile]);
+  const hasKidsExtras = React.useMemo(() => {
+    if (!user || !profile) return false;
+    if (isAdminEmail(user.email)) return true;
+    return stampInFuture(profile.kidsExtrasUntil);
+  }, [user, profile]);
+
   // ── Computed token balance ────────────────────────────────────────────────
   const tokenBalance = profile?.tokensRemaining ?? 0;
 
@@ -542,12 +582,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await updateDoc(doc(db, 'users', user.uid), { trialUntil: trialEndDate });
   };
 
+  // Never wait for the profile forever (offline, blocked storage): give up after 8s.
+  React.useEffect(() => {
+    const uid = user?.uid;
+    if (!uid) return;
+    const t = setTimeout(() => setProfileWaitOverFor(uid), 8000);
+    return () => clearTimeout(t);
+  }, [user?.uid]);
+  const awaitingProfile = !!user && profileFor !== user.uid && profileWaitOverFor !== user.uid;
+
   return (
     <AuthContext.Provider
       value={{
         user,
         profile,
-        loading,
+        loading: loading || awaitingProfile,
         signInWithGoogle,
         signInWithEmail,
         signUpWithEmail,
@@ -556,6 +605,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         activateTrial,
         isAccessValid,
         isPremiumUser,
+        hasKidsMembership,
+        hasKidsExtras,
         tokenBalance,
         deductTokens,
         beginAnonymousPath,

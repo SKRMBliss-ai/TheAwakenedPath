@@ -105,11 +105,11 @@ const getScript = (tab: string, isAccessValid: boolean, assignment: any, timezon
   // Progress / Stats / Dashboard
   if (tab === 'stats' || tab === 'progress') {
     return `
-      Welcome to your Journey Reflection. Here, you can witness the expansion of your awareness through the metrics of consistency. 
+      Welcome to your progress page. Here you can see how often you have practised. 
       At the top, your Course Progress cards show how much of the internal curriculum you have explored—from the Power of Now to the Wisdom of the Untethered Soul.
       
       The Practice Consistency grid represents your last 28 days. Each glowing box is a moment you chose presence over distraction. 
-      As you engage, you will earn Medals—sacred milestones that honor your dedication. These are found in the Achievement section, representing the growth of your inner fire.
+      As you practise, you earn medals. You can find them in the Achievement section.
       
       To revisit your past insights, scroll to the bottom of this screen. There, in the Practice Ledger and Past Reflections, you can witness the evolution of your own consciousness through your previous journal entries. 
       Every step is a victory. Let these charts remind you that while the destination is here and now, the path is a beautiful unfolding.
@@ -119,24 +119,24 @@ const getScript = (tab: string, isAccessValid: boolean, assignment: any, timezon
   // Music Hub
   if (tab === 'music') {
     return `
-      Welcome to Sacred Soundscapes. Please note that these individual journeys are not included in the standard membership. 
+      Welcome to meditation music. These tracks are not included in the standard membership. 
       Each track can be purchased separately to become part of your permanent collection.
       If you require a continuous experience—such as one hour, three hours, or even ten hours for deep meditation or sleep—simply reach out to us via the WhatsApp link at the bottom of the screen. 
-      Let these sacred vibrations guide you into the depth of your soul.
+      Enjoy listening.
     `;
   }
 
   // Fallback to Paywall/Upgrade script if not premium OR on paywall tab
   if (!isAccessValid || tab === 'paywall') {
     return `
-      Welcome to the threshold of your transformation. Currently, you are experiencing our limited portals, but the full depth of Mind Gym is waiting for you.
-      To begin your immersion, we invite you to activate your three-day gift of awareness. 
+      Welcome. You are using the free part of Mind Gym, and there is much more inside.
+      You can start with a free three day trial. 
       On this screen, scroll down to the section titled 'Choose Your Commitment.' 
       Look for the 'Begin Trial' card—the one glowing with a golden dashed border. 
       You will see it offers full access with no credit card required. 
       Simply click the 'Start 3-Day Trial' button to begin.
-      If you are ready for a deeper commitment, we also offer our Monthly Flow at ${pricing.monthly}, our annual Sacred Commitment at ${pricing.annual}, or the Eternal Traveler Lifetime pass at ${pricing.lifetime}.
-      Choose the path that resonates with your spirit. We are honored to walk beside you.
+      If you are ready for a deeper commitment, we also offer our Monthly Flow at ${pricing.monthly}, our annual plan at ${pricing.annual}, or the lifetime pass at ${pricing.lifetime}.
+      Choose the plan that suits you.
     `;
   }
 
@@ -442,7 +442,7 @@ export const VoiceGuidance = ({
               {/* Speaking: teal overlay with pause icon */}
               {(isSpeaking || isPaused) && (
                 <div className="absolute inset-0 rounded-full flex items-center justify-center"
-                  style={{ background: 'rgba(140,123,138,0.72)' }}>
+                  style={{ background: 'rgba(89,125,133,0.72)' }}>
                   {isSpeaking
                     ? <Pause size={22} className="text-white drop-shadow" fill="white" />
                     : <Play  size={22} className="text-white drop-shadow" fill="white" />}

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { ShieldCheck, Lock, LogIn } from 'lucide-react';
 import { usePageSeo } from '../../lib/seo';
 import { SiteHeader, SiteFooter } from '../../components/site/SiteChrome';
+import { siteNav } from '../../components/site/siteNav';
 import SiteBackdrop from '../../components/site/SiteBackdrop';
 import { useSiteTheme } from '../../lib/siteTheme';
 import { useAuth } from '../auth/AuthContext';
@@ -35,6 +36,8 @@ export default function EditorialIntelligenceView() {
     title: 'AI Editorial Director Intelligence Hub | SKRM Bliss AI',
     description: 'Autonomous Content Intelligence Dashboard monitoring topical authority scores, AI citation readiness, entity registries, and quality audits.',
     url: 'https://www.skrmblissai.in/editorial',
+    // An internal admin dashboard, not content for visitors.
+    noindex: true,
   });
 
   // Not the shared usePageView: auth resolves asynchronously (useAuth starts
@@ -55,7 +58,7 @@ export default function EditorialIntelligenceView() {
     return (
       <div style={{ background: bg, color: ink, fontFamily: SANS, minHeight: '100vh', position: 'relative' }}>
         <SiteBackdrop />
-        <SiteHeader palette={palette} onToggleTheme={toggleTheme} links={[{ label: 'Home', href: '/' }]} />
+        <SiteHeader palette={palette} onToggleTheme={toggleTheme} links={siteNav()} />
         <main style={{ maxWidth: 560, margin: '80px auto', padding: '0 24px', textAlign: 'center' }}>
           <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(196,145,58,0.15)', border: '1.5px solid #C4913A', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
             <Lock size={28} color="#C4913A" />
@@ -98,12 +101,7 @@ export default function EditorialIntelligenceView() {
       <SiteHeader
         palette={palette}
         onToggleTheme={toggleTheme}
-        links={[
-          { label: 'Home', href: '/' },
-          { label: 'Knowledge Hub', href: '/knowledge' },
-          { label: 'MindGym App', href: '/mindgym' },
-          { label: 'Feelings Course', href: '/feelingsandemotioncourse' },
-        ]}
+        links={siteNav()}
       />
 
       <main style={{ maxWidth: 1160, margin: '0 auto', padding: 'clamp(40px, 6vw, 80px) 24px' }}>
@@ -171,7 +169,7 @@ export default function EditorialIntelligenceView() {
                     <span style={{ fontSize: 10, fontWeight: 800, color: inkSub, textTransform: 'uppercase', display: 'block' }}>AI Citation</span>
                     <span style={{ fontFamily: SANS, fontSize: 20, fontWeight: 800, color: '#4ADE80' }}>{aud.aiCitationScore}/100</span>
                   </div>
-                  <a href={`/guides/${aud.slug}`} style={{ padding: '8px 16px', borderRadius: 999, background: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(74,50,96,0.08)', color: ink, textDecoration: 'none', fontSize: 12.5, fontWeight: 700 }}>
+                  <a href={`/guides/${aud.slug}`} style={{ padding: '8px 16px', borderRadius: 999, background: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(80,114,122,0.08)', color: ink, textDecoration: 'none', fontSize: 12.5, fontWeight: 700 }}>
                     Inspect →
                   </a>
                 </div>
@@ -191,7 +189,7 @@ export default function EditorialIntelligenceView() {
               <div key={ent.id} style={{ background: cardBg, border: `1px solid ${borderC}`, borderRadius: 20, padding: 24 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                   <h3 style={{ fontFamily: SERIF, fontSize: 22, color: ink, margin: 0, fontWeight: 600 }}>{ent.name}</h3>
-                  <span style={{ fontSize: 10, fontWeight: 800, color: gold, textTransform: 'uppercase', background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(74,50,96,0.06)', padding: '4px 8px', borderRadius: 6 }}>{ent.schemaType}</span>
+                  <span style={{ fontSize: 10, fontWeight: 800, color: gold, textTransform: 'uppercase', background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(80,114,122,0.06)', padding: '4px 8px', borderRadius: 6 }}>{ent.schemaType}</span>
                 </div>
                 <p style={{ fontFamily: SANS, fontSize: 13, color: inkSub, margin: '0 0 14px', lineHeight: 1.5 }}>{ent.shortDefinition}</p>
                 <div style={{ fontSize: 12, color: inkSub, borderTop: `1px dashed ${borderC}`, paddingTop: 12 }}>

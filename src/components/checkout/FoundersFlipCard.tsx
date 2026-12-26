@@ -12,7 +12,7 @@ const FOUNDERS = [
   {
     key: 'shruti',
     name: 'Shruti Khungar',
-    role: 'Co-founder · Soulful Intelligence',
+    role: 'Co-founder · Soulful Mind Studio',
     photo: '/marketing/shruti.webp',
     quote: 'You are not behind. You are exactly where the work begins.',
   },
@@ -41,7 +41,7 @@ export function FoundersFlipCard({
   inkSub = isDark ? 'rgba(237,233,227,0.6)' : '#6B5744',
   cardBg = isDark ? 'rgba(255,255,255,0.035)' : '#FFFFFF',
   borderC = isDark ? 'rgba(255,255,255,0.09)' : 'rgba(196,181,160,0.4)',
-  accent = isDark ? '#C4913A' : '#4A3260',
+  accent = isDark ? '#C4913A' : '#50727A',
 }: FoundersFlipCardProps) {
   const [flipped, setFlipped] = useState(false);
   const showing = flipped ? 1 : 0;
@@ -102,7 +102,7 @@ export function FoundersFlipCard({
                   width: 300, height: 300, borderRadius: '50%',
                   background: isDark
                     ? 'radial-gradient(circle, rgba(196,145,58,0.16) 0%, rgba(196,145,58,0) 70%)'
-                    : 'radial-gradient(circle, rgba(74,50,96,0.09) 0%, rgba(74,50,96,0) 70%)',
+                    : 'radial-gradient(circle, rgba(80,114,122,0.09) 0%, rgba(80,114,122,0) 70%)',
                 }}
               />
 
@@ -114,7 +114,7 @@ export function FoundersFlipCard({
                   position: 'relative', height: 196, width: 'auto', objectFit: 'contain',
                   filter: isDark
                     ? 'drop-shadow(0 10px 24px rgba(0,0,0,0.45))'
-                    : 'drop-shadow(0 10px 24px rgba(74,50,96,0.16))',
+                    : 'drop-shadow(0 10px 24px rgba(80,114,122,0.16))',
                 }}
               />
 

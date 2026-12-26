@@ -18,7 +18,7 @@ import { useTheme } from '../../theme/ThemeSystem';
 
 
 // ─── Per-step fixed colors (Learn · Practice · Reflect · Live It) ─────────────
-const STEP_COLORS = ['#7A5F44', '#9575CD', '#C65F9D', '#8C7B8A'] as const;
+const STEP_COLORS = ['#7A5F44', '#9575CD', '#C65F9D', '#50727A'] as const;
 
 const CARD_IMAGES_DARK = [
   'learn_dark.webp',

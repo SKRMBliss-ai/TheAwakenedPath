@@ -36,3 +36,12 @@
 @media (prefers-reduced-motion: reduce) {
   .child-badge { transition: none; }
 }
+
+/* Where "Talk to a grown-up" is up, it owns the corner and the name tag waits for home. */
+body:has(.grownup-exit) .child-badge-pinned { display: none; }
+
+.child-badge{font-size:max(13px,1.1vw)}
+.child-badge-pinned{min-height:44px}
+/* In a room's own corner the tag stays small; its touch area does not. */
+.child-badge-inline{position:relative}
+.child-badge-inline::after{content:'';position:absolute;inset:-7px -4px}

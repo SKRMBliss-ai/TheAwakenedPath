@@ -5,9 +5,9 @@
 .mg-tools{display:flex;gap:8px;align-items:flex-start}.mg-points,.mg-month{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#171641e8;border:1px solid #b8a5d5;border-radius:15px;font-size:12px}.mg-points>span:first-child{font-size:30px}.mg-points b{font-size:20px}.mg-tools small{display:block}.mg-month>b{border:1px solid #cbbef2;padding:6px;border-radius:6px}.mg-month span>span{display:block;color:#71dbff;letter-spacing:2px}
 
 .mg-stats-box{display:flex;flex-direction:column;gap:8px;padding:12px 16px;background:#171641d9;border:1px solid #a898d0;border-radius:16px;font-size:12px;text-align:left;min-height:44px;backdrop-filter:blur(4px);transition:all .25s ease}.mg-stats-box:hover{background:#2a1d52ec;border-color:#c8b8e8}.mg-stats-header{display:flex;gap:8px;align-items:baseline}.mg-stats-name{font-weight:900;font-size:15px;color:#fff}.mg-stats-age{font-size:11px;color:#b8a5d5}.mg-stats-info{display:flex;justify-content:space-between;align-items:center;gap:12px}.mg-stats-stars{display:flex;align-items:center;gap:4px;font-weight:800;color:#fff}.mg-stats-stars span:first-child{font-size:16px}.mg-stats-egg{font-size:14px;letter-spacing:2px}.mg-diary-flag{display:block;font-size:11px;font-weight:700;color:#71dbff;letter-spacing:.5px}.mg-diary-flag.is-done{color:#a8ffb3}
-.mg-feelings{position:absolute;left:11%;top:15%;width:31%;height:76%;border:0;border-radius:46% 46% 20% 20% / 15% 15% 8% 8%;background:radial-gradient(ellipse at 45% 40%,#1356bcdc,#122960ba 65%,#081b5680);box-shadow:inset 0 0 25px #59ddff99,0 0 20px #30acff88;padding:25px 18px;display:flex;flex-direction:column;align-items:center;text-shadow:0 2px 4px #102357}
+.mg-feelings{position:absolute;left:6%;top:15%;width:31%;height:76%;border:0;border-radius:46% 46% 20% 20% / 15% 15% 8% 8%;background:radial-gradient(ellipse at 45% 40%,#1356bcdc,#122960ba 65%,#081b5680);box-shadow:inset 0 0 25px #59ddff99,0 0 20px #30acff88;padding:25px 18px;display:flex;flex-direction:column;align-items:center;text-shadow:0 2px 4px #102357}
 .mg-feelings h1{font-size:clamp(28px,3vw,53px);font-weight:1000;white-space:nowrap;color:#f3fcff;text-shadow:0 0 10px #55dfff;line-height:1.15}.mg-feelings h2{font-size:clamp(17px,1.6vw,28px);font-weight:800}.mg-invitation{margin:14px 0 5px;border:1px solid #72e1ff;border-radius:30px;padding:8px 14px;font-size:clamp(12px,1.05vw,18px);line-height:1.2;text-align:center;background:#123b9a99;box-shadow:0 0 12px #158bff}
-.mg-steps{display:none;flex-direction:column;flex:1;min-height:0;width:100%;padding:0;margin:0;list-style:none}.mg-steps li{display:flex;flex:1;align-items:center;gap:8px;min-height:0}.mg-steps li:nth-child(even){margin-left:14%}.mg-steps img{width:25%;height:100%;min-height:0;object-fit:contain;filter:drop-shadow(0 0 5px #80dfff)}.mg-steps b{display:block;font-size:clamp(14px,1.25vw,22px);line-height:1.1}.mg-steps span{display:block;font-size:clamp(11px,.95vw,16px);line-height:1.15;margin-top:4px}
+.mg-steps{display:flex;flex-direction:column;flex:1;min-height:0;width:100%;padding:0;margin:0;list-style:none}.mg-steps li{display:flex;flex:1;align-items:center;gap:8px;min-height:0}.mg-steps li:nth-child(even){margin-left:14%}.mg-steps img{width:25%;height:100%;min-height:0;object-fit:contain;filter:drop-shadow(0 0 5px #80dfff)}.mg-steps b{display:block;font-size:clamp(14px,1.25vw,22px);line-height:1.1}.mg-steps span{display:block;font-size:clamp(11px,.95vw,16px);line-height:1.15;margin-top:4px}
 .mg-start{flex-shrink:0;width:95%;min-height:54px;border:2px solid #adffff;border-radius:38px;background:linear-gradient(#298bff,#002bd0);box-shadow:0 0 15px #6ffcff,inset 0 0 12px #71eeff;font-size:clamp(18px,1.8vw,30px);font-weight:900}.mg-start span{font-size:30px;margin-left:8px}
 .mg-character{position:absolute;left:48%;top:7%;width:21%;height:85%;pointer-events:none}.mg-greeting{position:relative;z-index:3;background:linear-gradient(#fff,#e4edff);border:0;border-radius:25px;padding:16px 12px;display:flex;gap:10px;color:#1622ab;width:116%;margin-left:-8%;box-shadow:0 7px 20px #201a6855}.mg-greeting:after{content:'';position:absolute;right:20%;top:100%;border:13px solid transparent;border-top-color:#e4edff;border-left-color:#e4edff}.mg-greeting>img{width:42px;height:65px;object-fit:cover;object-position:top;border-radius:50%}.mg-greeting b{font-size:clamp(15px,1.35vw,23px);line-height:1.12;display:block}.mg-greeting p{font-size:clamp(11px,.95vw,16px);line-height:1.15;margin-top:7px}.mg-boy-wrap{position:absolute;bottom:0;width:100%;height:76%}.mg-boy{position:absolute;bottom:0;width:100%;height:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 8px 7px #25102855)}.mg-chirpy{position:absolute;left:-6%;top:27%;width:35%;filter:drop-shadow(0 0 5px #6b3489)}.mg-chirpy-line{position:absolute;right:-1%;top:5%;transform:rotate(-12deg);font-size:clamp(12px,1.05vw,18px);font-weight:800;text-shadow:0 2px 6px #241144}
 .mg-choices{position:absolute;right:1.3%;top:12%;width:41%;height:79%}.mg-shelf-title{height:14%;min-height:85px;text-align:center;background:repeating-linear-gradient(3deg,#583016,#683b1b 18px,#38200f 20px,#653715 25px);border:0;border-radius:45% 38% 12% 14%;box-shadow:0 7px 7px #1c0b1599;position:relative;display:flex;flex-direction:column;justify-content:center}.mg-shelf-title>span{position:absolute;top:-28px;left:45%;font-size:44px;color:#ffda57;text-shadow:0 0 12px #ffaa00}.mg-shelf-title h2{font-size:clamp(25px,2.8vw,48px);font-weight:1000;color:#fff3b1;text-shadow:0 0 6px #ffa509,0 0 18px #f46900;line-height:1.05}.mg-shelf-title p{font-size:clamp(10px,.95vw,16px);margin:5px 0}
@@ -623,3 +623,902 @@
 .mg-feelings .mg-start{width:72%;min-height:40px;font-size:clamp(13px,1.1vw,18px);border-width:1.5px;padding:4px 10px}
 .mg-feelings .mg-start span{font-size:20px;margin-left:5px}
 @media(max-width:760px){.mg-feelings.mg-mobile-open .mg-start{width:70%;font-size:18px;min-height:44px}}
+
+/* ===== HOME SCREEN REBUILD: three cards on the treehouse deck =====
+   A 16:9 stage; everything is placed in % of it and sized in --u (1% of its
+   width), so the picture scales as one piece. The art in environment.webp has
+   a transparent sky, so the dusk is painted behind it here. */
+.mg-home{display:grid;place-items:center;background:#1b0f33}
+.hs-stage{--u:1cqw;position:relative;container-type:inline-size;width:min(100vw,calc(100svh*16/9));aspect-ratio:16/9;overflow:hidden;isolation:isolate}
+@media(min-width:761px) and (min-aspect-ratio:1/1){.hs-stage:after{content:'';position:absolute;inset:0;z-index:-1;background:url('/mind-gym/home/environment.webp') center/100% 100% no-repeat,
+    radial-gradient(ellipse at 50% 62%,#ffb067 0,#c0629f 22%,#5b3aa8 48%,#271a63 80%);}}
+.hs-stage .mg-top{inset:1.6% 1.4% auto}
+.hs-stage .mg-logo{font-size:calc(var(--u)*3.2)}
+.hs-stage:before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .35s ease;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);background:linear-gradient(#150a3033,#150a3045 55%,#150a3066)}
+.hs-stage:has(.hs-card:hover,.hs-card:focus-within,.hs-corner:hover,.hs-corner:focus-visible):before{opacity:1}
+.mg-still .hs-stage:before{transition:none}
+.hs-guide{position:absolute;inset:0;pointer-events:none;z-index:3}
+.hs-bubble{position:absolute;left:57.8%;top:13.5%;width:17.4%;min-height:12%;display:grid;place-items:center;padding:1% 1.4%;text-align:center;
+  background:#fffdf6;color:#1f2a9c;border-radius:calc(var(--u)*2.4);font-weight:800;font-size:calc(var(--u)*1.7);line-height:1.2;box-shadow:0 .5cqw 1.6cqw #1a0b4a66}
+.hs-bubble:before{content:'';position:absolute;left:-1.6cqw;bottom:20%;border:1cqw solid transparent;border-right-color:#fffdf6;border-left:0;transform:rotate(-12deg)}
+.hs-boy-wrap{position:absolute;inset:0;border:0;background:none;padding:0;pointer-events:none}
+.hs-stage .hs-boy{position:absolute;left:40.5%;top:11.6%;width:20.5%;height:auto;bottom:auto;object-fit:contain;pointer-events:auto;cursor:pointer}
+.hs-chirpy{position:absolute;left:37.4%;top:22.6%;width:7.4%;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 .3cqw .5cqw #25102855);animation:hs-bob 3.2s ease-in-out infinite}
+@keyframes hs-bob{50%{transform:translateY(-2.5%)}}
+.hs-card{position:absolute;top:35.5%;width:24%;aspect-ratio:1212/1298;z-index:2;color:#fff}
+.hs-card-1{left:13.3%}.hs-card-2{left:38.9%}.hs-card-3{left:64.7%}
+.hs-card>*{position:absolute}
+.hs-card-art{inset:0;width:100%;height:100%;pointer-events:none}
+.hs-card-icon{left:50%;top:9%;height:29%;width:auto;max-width:56%;object-fit:contain;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 0 .8cqw #ffd87a88)}
+.hs-card-3 .hs-card-icon{height:auto;width:62%;max-width:none;top:11%}
+.hs-card h2{left:9%;width:82%;top:42.5%;height:11%;display:grid;place-items:center;margin:0;color:#2b2a8f;font-weight:900;font-size:calc(var(--u)*1.8);line-height:1;text-align:center;white-space:nowrap;transform:rotate(-1.2deg)}
+.hs-card p{left:8%;width:84%;top:60%;margin:0;text-align:center;font-weight:700;font-size:calc(var(--u)*1.15);line-height:1.25;text-shadow:0 .1cqw .3cqw #2a1206}
+.hs-go{left:11%;width:78%;top:76%;height:12%;border-radius:99px;color:#fff;font-weight:900;font-size:calc(var(--u)*1.55);border:.2cqw solid #fff8;cursor:pointer}
+.hs-go-blue{background:linear-gradient(#3a7bff,#1a3fd0);box-shadow:0 0 1.2cqw #4f8dffcc,inset 0 0 .9cqw #7fb0ff}
+.hs-go-green{background:linear-gradient(#35d070,#15823c);box-shadow:0 0 1.2cqw #4cf08acc,inset 0 0 .9cqw #8cf5b0}
+.hs-go-purple{background:linear-gradient(#8f4aff,#5420c8);box-shadow:0 0 1.2cqw #a56bffcc,inset 0 0 .9cqw #c5a0ff}
+.hs-go:hover,.hs-go:focus-visible{transform:scale(1.04)}
+.hs-sofa{position:absolute;left:0;top:63%;width:22%;height:26%;z-index:1;pointer-events:none;opacity:0;transition:opacity .35s ease;
+  background:url('/mind-gym/home/environment.webp') 0% 84%/454.5% 385%,radial-gradient(ellipse at 45% 55%,#ffd98a66,transparent 70%);
+  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%);
+  filter:brightness(1.1) saturate(1.12)}
+.hs-stage:has(.hs-corner:hover,.hs-corner:focus-visible) .hs-sofa{opacity:1}
+.mg-still .hs-sofa{transition:none}
+@media(max-width:760px),(max-aspect-ratio:1/1){.hs-sofa{display:none}}
+.hs-today{left:62%;top:-3%;width:54%;padding:2% 4%;border-radius:99px;background:linear-gradient(#ffe27a,#ffc94a);color:#4a2a05;font-weight:800;font-size:calc(var(--u)*1.1);line-height:1.15;box-shadow:0 .3cqw 1cqw #0006;pointer-events:none}
+.hs-today span{color:#e0368e;margin-right:.3cqw}
+.hs-corner{position:absolute;left:10.5%;bottom:-.5%;width:21%;aspect-ratio:1292/620;z-index:2;background:none;border:0;padding:0}
+.hs-corner img:not(.hs-bean){position:absolute;inset:0;width:100%;height:100%}
+.hs-corner span{position:absolute;left:25%;width:58%;top:50%;height:32%;display:grid;align-content:center;justify-items:center;color:#2b2a8f;text-align:center}
+.hs-corner b{font-size:calc(var(--u)*1.9);line-height:1}.hs-corner small{font-size:calc(var(--u)*.95);font-weight:700}
+.hs-corner:hover,.hs-corner:focus-visible{transform:scale(1.04)}
+.hs-stage .mg-safety{position:absolute;right:1.4%;bottom:2%;left:auto}
+.hs-stage .mg-safety button{font-size:calc(var(--u)*1.2);min-height:0;padding:.9cqw 1.8cqw;background:#1d1446e6;border:1px solid #8f84d8}
+.hs-rooms{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#12091dd9;backdrop-filter:blur(4px)}
+.hs-rooms .hs-rooms-panel{position:relative;display:block;inset:auto;right:auto;top:auto;width:min(1040px,96vw);height:min(94svh,820px);padding:14px 16px;border-radius:24px;background:linear-gradient(#3b2150,#20123a);border:2px solid #e3b667;box-shadow:0 12px 60px #000a}
+.hs-rooms-close{position:absolute;right:10px;top:8px;z-index:6;width:44px;height:44px;border:0;border-radius:50%;background:#39234fe8;color:#fff;font-size:28px}
+
+.hs-card h2.hs-arc{left:4%;width:92%;top:41%;height:13%;display:block;transform:none}
+.hs-arc svg{width:100%;height:100%;overflow:visible}
+.hs-arc text{fill:#2b2a8f;font-weight:900;font-size:7.8px;font-family:inherit}
+.hs-plain{display:none}
+.hs-side{display:none}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+  .mg-home{display:block}
+  .hs-stage:after{display:none}
+  .hs-stage{--u:3.58vw;container-type:normal;width:100%;aspect-ratio:auto;min-height:100svh;display:flex;flex-direction:column;align-items:center;gap:0;padding:28vw 0 4vw;overflow:visible;background:url('/mind-gym/home/Phone/PhoneMainScreenBackground.webp') center top/cover no-repeat fixed}
+  .hs-guide{position:relative;inset:auto;width:100%;height:24vw;flex:none}
+  .hs-bubble{left:58%;top:4vw;width:38%;min-height:0;font-size:3.5vw;padding:2vw;border-radius:5vw}.hs-bubble:before{left:-2.4vw;bottom:24%;border-width:2vw}
+  .hs-stage .hs-boy{left:25%;top:auto;bottom:-1.8vw;width:42%}.hs-chirpy{left:6%;top:auto;bottom:-1.5vw;width:18%}
+  .hs-card{position:relative;left:auto!important;top:auto;width:75vw;aspect-ratio:2172/724;flex:none;margin:-1vw 2vw 0 auto;display:grid;grid-template-columns:20vw 1fr 11vw;grid-template-areas:"icon title go" "icon sub go";align-items:center;column-gap:1.5vw;padding:6.6vw 3.4vw 3.8vw 0;background:url('/mind-gym/home/Phone/PhoneTextPLank.webp') center/100% 100% no-repeat}
+  .hs-card>*{position:static}
+  .hs-card-art{display:none}
+  .hs-card-icon,.hs-card-3 .hs-card-icon{grid-area:icon;justify-self:center;width:auto;height:auto;max-width:21vw;max-height:20vw;transform:none;margin:-4vw 0 0 -2vw}
+  .hs-card h2.hs-arc{grid-area:title;left:auto;width:auto;height:auto;margin:0;text-align:left;align-self:end;display:block;place-items:unset}
+  .hs-arc svg{display:none}.hs-plain{display:block;color:#2b2a8f;font-weight:900;font-size:4.1vw;line-height:1.1}
+  .hs-card p{grid-area:sub;margin:.6vw 0 0;text-align:left;color:#5a3a1a;text-shadow:none;font-weight:700;font-size:2.6vw;line-height:1.2;align-self:start}
+  .hs-br{display:none}
+  .hs-go{grid-area:go;position:static;width:9.5vw;height:9.5vw;padding:0;font-size:0;border-width:.6vw;justify-self:end}
+  .hs-go:before{content:'';position:absolute;inset:0;z-index:1}
+  .hs-go:after{content:'→';font-size:5.4vw;line-height:1;color:#fff}
+  .hs-today{position:absolute;left:auto;right:2vw;top:-3vw;width:auto;font-size:3vw;padding:1.2vw 3vw;z-index:2}
+  .hs-corner{position:relative;left:auto;bottom:auto;width:52vw;flex:none;margin:auto 2vw 0 auto}.hs-corner b{font-size:4.8vw}.hs-corner small{font-size:2.6vw}
+  .hs-stage .mg-safety{position:relative;inset:auto;display:block;align-self:flex-end;margin:3vw 3vw 0 0;z-index:6}.hs-stage .mg-safety button{font-size:3.1vw;min-height:0;padding:1.8vw 3.4vw}
+  .hs-boy-wrap{display:none}
+  .hs-stage .hb-floor{display:none}
+  .hs-stage:before{content:'';position:fixed;inset:0;z-index:0;opacity:1;pointer-events:none;-webkit-backdrop-filter:blur(1.6px);backdrop-filter:blur(1.6px);background:linear-gradient(#150a3022,#150a3030 55%,#150a3048)}
+  .hs-bubble{left:59.6%;transform:translateX(-50%);width:72%;top:8vw;font-size:4.2vw}.hs-bubble:before{display:none}
+  .hs-side{display:block;position:fixed;bottom:-4vw;z-index:5;width:39vw;padding:0;border:0;background:none;pointer-events:auto}
+  .hs-side img{display:block;width:100%;height:auto;filter:drop-shadow(0 1.5vw 2vw #0008)}
+  .hs-side-l{left:-4vw}
+  .hs-card{z-index:2}.hs-corner,.hs-guide{z-index:2}
+  .hs-stage .mg-logo{font-size:30px}
+}
+
+/* ── Good Choices rooms: a lit treehouse bookcase ─────────────────────────── */
+.hs-rooms{background:radial-gradient(ellipse at 50% 40%,#2c1a5acc,#0b0620f2 70%),url(/mind-gym/home/background_environment.webp) center/cover;backdrop-filter:blur(6px);overflow:auto}
+.hs-rooms .hs-rooms-panel{display:flex;flex-direction:column;height:auto;max-height:96svh;overflow:hidden;padding:12px 18px 20px;border-radius:28px;border:2px solid #e9c27a;
+  background:linear-gradient(180deg,#241347ee,#150b30f2) padding-box,url(/mind-gym/home/background_environment.webp) center/cover;
+  box-shadow:0 0 0 6px #6b3d1c,0 0 0 8px #e9c27a55,0 30px 80px #000c,0 0 90px #7a4bd655}
+.hs-rooms .hs-rooms-panel:before{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:.9;
+  background:radial-gradient(2px 2px at 12% 18%,#fff,transparent),radial-gradient(2px 2px at 83% 12%,#ffe9a6,transparent),radial-gradient(1.5px 1.5px at 32% 30%,#fff,transparent),radial-gradient(2px 2px at 66% 26%,#fff,transparent),radial-gradient(1.5px 1.5px at 92% 38%,#ffe9a6,transparent),radial-gradient(2px 2px at 6% 52%,#fff,transparent),radial-gradient(240px 160px at 12% 8%,#ffcf7a33,transparent),radial-gradient(240px 160px at 90% 8%,#b78bff33,transparent);
+  animation:hs-twinkle 5s ease-in-out infinite alternate}
+@keyframes hs-twinkle{from{opacity:.55}to{opacity:1}}
+.hs-rooms .hs-rooms-panel>*{position:relative;z-index:1}
+.hs-rooms .mg-shelf-title{height:auto;min-height:0;flex:0 0 auto;margin:0 auto 14px;padding:12px 56px 12px;width:min(560px,100%);border-radius:18px 18px 40% 40%/18px 18px 22px 22px}
+.hs-rooms .mg-shelf-title>span{top:-26px;left:50%;transform:translateX(-50%)}
+.hs-rooms .mg-shelf-title h2{font-size:clamp(24px,3vw,40px)}
+
+.hs-rooms .mg-shelf{height:auto;flex:0 0 auto;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,clamp(150px,22svh,200px));gap:0;margin:6px 10px 0;
+  border-radius:14px;background:linear-gradient(#150c2fcc,#0b0620e6);
+  box-shadow:inset 0 0 50px #000b,0 0 0 8px #6b3d1c,0 0 0 10px #d9a15f88,0 18px 36px #000a}
+.hs-rooms .mg-shelf:before{display:none}
+.hs-rooms .mg-cabinet{box-shadow:inset -7px 0 0 #4a2814,inset -9px 0 8px -5px #0008}
+.hs-rooms .mg-cabinet:nth-child(4n){box-shadow:none}
+.hs-rooms .mg-cabinet:before{content:'';position:absolute;inset:4% 6% 12px;pointer-events:none;background:radial-gradient(ellipse at 50% 72%,#ffc87a40,transparent 68%)}
+.hs-rooms .mg-cabinet:after{left:0;right:0;height:14px}
+.hs-rooms .mg-cabinet-door{inset:3% 12% 12px 10%}
+.hs-rooms .mg-cabinet-door img{object-fit:contain;object-position:center bottom;transform:none}
+.hs-rooms .mg-cabinet.is-hovered{transform:translateY(-4px) scale(1.04);filter:drop-shadow(0 0 12px #ffd877)}
+.hs-rooms .mg-cabinet.is-open{position:static;transform:none;filter:none;box-shadow:none;z-index:8}
+.hs-rooms .mg-cabinet.is-open:before{display:none}
+.hs-rooms .mg-cabinet-preview{inset:auto;left:50%;top:50%;width:min(68%,660px);aspect-ratio:295/175;translate:-50% -50%;filter:drop-shadow(0 18px 40px #000)}
+.hs-rooms .mg-open-art{object-fit:cover}
+.hs-rooms .mg-shelf-note{align-self:end;justify-self:stretch;height:64%;margin:0 12px 18px;border-radius:10px}
+.hs-rooms .mg-shelf-note button{min-height:44px}
+
+@media(max-width:760px),(max-aspect-ratio:1/1){
+  .hs-rooms .hs-rooms-panel{max-height:94svh;overflow:auto}
+  .hs-rooms .mg-shelf{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,clamp(150px,22svh,200px))}
+  .hs-rooms .mg-cabinet:nth-child(4n){box-shadow:inset -7px 0 0 #4a2814,inset -9px 0 8px -5px #0008}
+  .hs-rooms .mg-cabinet:nth-child(2n){box-shadow:none}
+  .hs-rooms .mg-cabinet-preview{width:min(92%,420px)}
+}
+@media(prefers-reduced-motion:reduce){.hs-rooms .hs-rooms-panel:before{animation:none}}
+.hs-rooms .mg-open-invitation{gap:10px;padding:12px;border-radius:12px}
+.hs-rooms .mg-open-invitation p{font-size:clamp(15px,1.5vw,21px);line-height:1.2}
+.hs-rooms .mg-open-invitation button{min-height:46px;font-size:clamp(15px,1.3vw,19px)}
+
+/* The guide keeps his old behaviour: a shift of weight that quickens on hover,
+   Chirpy's bobbing and changing moods, the "Tap me" label and his saying line. */
+.hs-boy-wrap:hover .hs-boy,.hs-boy-wrap:focus-visible .hs-boy{animation-duration:1.5s}
+.hs-boy-said .hs-boy,.mg-boy-said .hs-boy{animation-duration:1.1s}
+.hs-chirpy{animation:mg-chirpy-bob 2.4s ease-in-out infinite;transition:opacity .3s}
+.hs-chirpy-line{position:absolute;left:33.5%;top:15%;right:auto;transform:rotate(-12deg);font-size:calc(var(--u)*1.05);pointer-events:none;color:#fff;white-space:nowrap}
+.hs-tapme{left:50.5%;top:34.5%;bottom:auto;font-size:calc(var(--u)*.95);pointer-events:none}
+.hs-bubble small{display:block;margin-top:.5cqw;font-size:.62em;font-weight:700;opacity:.75}
+.hs-side{cursor:pointer}
+.hs-side img{animation:mg-shift 3.4s ease-in-out infinite;transform-origin:50% 100%}
+.hs-side:hover img,.hs-side:focus-visible img{animation-duration:1.5s}
+.hs-side.mg-boy-said img{animation-duration:1.1s}
+.hs-side .hs-tapme{position:absolute;left:58%;bottom:7vw;top:auto;font-size:3vw;padding:1vw 2.4vw;translate:-50% 0}
+.mg-still .hs-chirpy,.mg-still .hs-side img{animation:none}
+@media(prefers-reduced-motion:reduce){.hs-chirpy,.hs-side img{animation:none!important}}
+@media(max-width:760px),(max-aspect-ratio:1/1){.hs-chirpy-line{display:none}.hs-bubble small{font-size:.6em}}
+
+/* Each card is lit on its own: the one under the pointer lifts and glows, its
+   neighbours settle back, so it is always clear which one is about to open. */
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-card{transition:transform .3s ease,filter .3s ease}
+  .hs-card:hover,.hs-card:focus-within{transform:translateY(-1.2%) scale(1.045);z-index:4;filter:brightness(1.1) saturate(1.1) drop-shadow(0 0 1.4cqw #ffd98acc)}
+  .hs-stage:has(.hs-card:hover,.hs-card:focus-within) .hs-card:not(:hover):not(:focus-within){filter:brightness(.7) saturate(.8);transform:scale(.97)}
+  .mg-still .hs-card{transition:none}
+}
+
+/* A soft scrim behind the logo so "Mind Gym" stays readable over the bright
+   branches and lanterns, without darkening the picture anywhere else. */
+.hs-stage .mg-brand{position:relative;isolation:isolate}
+.hs-stage .mg-brand:before{content:'';position:absolute;z-index:-1;left:-12%;top:-8%;width:124%;height:116%;pointer-events:none;border-radius:40%;
+  background:radial-gradient(ellipse at 50% 50%,#1b1456aa 0,#1b145670 55%,transparent 80%);filter:blur(6px)}
+.hs-stage .mg-logo{text-shadow:0 2px 3px #2a1409,0 0 14px #2a1409cc}
+.hs-stage .mg-logo small{text-shadow:0 1px 2px #000,0 0 6px #2a1409;font-weight:900}
+
+/* On a window wider than 16:9 the stage keeps its shape, and the scene is
+   carried out to the edges with mirrored, sharp copies of itself (the art's
+   own branches and lanterns continue), so the picture runs full bleed. */
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .mg-home{--W:min(100vw,calc(100svh*16/9));position:relative;overflow:hidden;isolation:isolate}
+  .mg-home:before,.mg-home:after{content:'';position:absolute;z-index:-2;pointer-events:none;top:50%;width:var(--W);height:calc(var(--W)*9/16);
+    background:url('/mind-gym/home/environment.webp') center/100% 100% no-repeat,radial-gradient(ellipse at 50% 62%,#ffb067 0,#c0629f 22%,#5b3aa8 48%,#271a63 80%)}
+  .mg-home:before{right:calc(50% + var(--W)/2 - 1px);transform:translateY(-50%) scaleX(-1)}
+  .mg-home:after{left:calc(50% + var(--W)/2 - 1px);transform:translateY(-50%) scaleX(-1)}
+}
+/* The same soft scrim behind the sound button and level chip, so they stay
+   readable over the branches and lanterns. */
+.hs-stage .mg-tools{position:relative;isolation:isolate}
+.hs-stage .mg-tools:before{content:'';position:absolute;z-index:-1;left:-14%;top:-45%;width:128%;height:190%;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 50%,#1a0b3ce6 0,#1a0b3caa 50%,transparent 76%)}
+.hs-stage .mg-tools .mg-sound{background:#1d1446f2;border-color:#d4c4f2}
+
+/* The hover blur is full bleed too: this veil spans the whole window (the
+   mirrored sides included); the stage blurs its own scene on top of it. */
+.hs-veil{display:none}
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-veil{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .35s ease;
+    -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);background:linear-gradient(#150a3033,#150a3045 55%,#150a3066)}
+  .mg-home:has(.hs-card:hover,.hs-card:focus-within,.hs-corner:hover,.hs-corner:focus-visible) .hs-veil{opacity:1}
+  .mg-still .hs-veil{transition:none}
+}
+
+/* WEB: the standing boy (Chirpy on his shoulder) stands on the right at the
+   old layout's size; the cards move left to make room, the bubble beside him. */
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-boy-wrap{display:none}
+  .hs-side{display:block;position:absolute;right:.5%;bottom:-2%;width:23%;z-index:5;padding:0;border:0;background:none}
+  .hs-side img{display:block;width:100%;height:auto;filter:drop-shadow(0 .6cqw .9cqw #1a0b3caa)}
+  .hs-side .hs-tapme{position:absolute;left:50%;bottom:10%;top:auto;font-size:calc(var(--u)*.95);padding:.4cqw .9cqw;translate:-50% 0}
+  .hs-card-1{left:3.5%}.hs-card-2{left:28.8%}.hs-card-3{left:54.1%}
+  .hs-bubble{left:auto;right:6%;transform:none;top:6%;width:17.4%}
+  .hs-bubble:before{left:auto;right:12%;top:100%;bottom:auto;border:1cqw solid transparent;border-top-color:#fffdf6;border-bottom:0;transform:none}
+  .hs-chirpy,.hs-chirpy-line{display:none}
+}
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-side{right:0;bottom:-3%;width:29%}
+  .hs-bubble{right:23.5%;top:19%;width:16.5%}
+  .hs-bubble:before{right:-1.5cqw;top:30%;left:auto;bottom:auto;border:1cqw solid transparent;border-left-color:#fffdf6;border-right:0;transform:rotate(12deg)}
+  .hs-stage .mg-safety{right:30%;bottom:2%}
+}
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-side{right:-5%}
+  .hs-bubble{right:19%}
+  .hs-stage .mg-safety{right:26%}
+}
+
+.hs-wide{display:none}
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-side,.hs-stage .hs-bubble:not(.hs-wide-bubble){display:none}
+  .hs-wide{display:block;position:fixed;inset:0;z-index:5;pointer-events:none;--S:calc(var(--W)/100)}
+  .hs-wide-boy{position:absolute;right:-4.8vw;bottom:calc(var(--S)*-1.7);width:calc(var(--S)*29);padding:0;border:0;background:none;cursor:pointer;pointer-events:auto}
+  .hs-wide-boy img{display:block;width:100%;height:auto;filter:drop-shadow(0 .6vw .9vw #1a0b3caa);animation:mg-shift 3.4s ease-in-out infinite;transform-origin:50% 100%}
+  .hs-wide-boy:hover img,.hs-wide-boy:focus-visible img{animation-duration:1.5s}
+  .hs-wide-boy.mg-boy-said img{animation-duration:1.1s}
+  .hs-wide-boy .hs-tapme{position:absolute;left:50%;bottom:10%;top:auto;translate:-50% 0;font-size:calc(var(--S)*.95);padding:calc(var(--S)*.4) calc(var(--S)*.9)}
+  .hs-wide-bubble{position:absolute;display:grid;place-items:center;right:calc(var(--S)*24 - 4.8vw);top:calc(var(--S)*9/16*19);left:auto;width:calc(var(--S)*16.5);min-height:0;padding:calc(var(--S)*1) calc(var(--S)*1.4);transform:none;pointer-events:auto;
+    background:#fffdf6;color:#1f2a9c;border-radius:calc(var(--S)*2.4);font-weight:800;font-size:calc(var(--S)*1.7);line-height:1.2;text-align:center;box-shadow:0 .5vw 1.6vw #1a0b4a66}
+  .hs-wide-bubble:before{content:'';position:absolute;right:calc(var(--S)*-1.5);top:30%;border:calc(var(--S)*1) solid transparent;border-left-color:#fffdf6;border-right:0;transform:rotate(12deg)}
+  .hs-wide-bubble small{display:block;margin-top:.5vw;font-size:.62em;font-weight:700;opacity:.75}
+  .mg-still .hs-wide-boy img{animation:none}
+  .hs-stage .mg-safety{right:26%}
+}
+@media(min-width:761px) and (min-aspect-ratio:1/1) and (prefers-reduced-motion:reduce){.hs-wide-boy img{animation:none!important}}
+
+/* WEB: the three cards are centred on the screen again (slightly smaller so the
+   boy at the right edge only brushes the last one). */
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-card{transform:scale(.9)}
+  .hs-card-1{left:14%}.hs-card-2{left:38%}.hs-card-3{left:62%}
+  .hs-card:hover,.hs-card:focus-within{transform:translateY(-1.2%) scale(.94)}
+  .hs-stage:has(.hs-card:hover,.hs-card:focus-within) .hs-card:not(:hover):not(:focus-within){transform:scale(.87)}
+}
+
+/* ===== WEB: the new 21:9 environment, full bleed =====
+   The picture covers the whole window (no mirrored sides); the 16:9 stage of
+   cards and characters sits over its middle. */
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .mg-home{--iw:max(100vw,calc(100svh*1915/821));--ih:calc(var(--iw)*821/1915);
+    background:url('/mind-gym/home/environment.webp') center/cover no-repeat,#271a63}
+  .mg-home:before,.mg-home:after{display:none}
+  .hs-stage{background:none}
+  .hs-stage:after,.hs-stage:before{display:none}
+  .hs-sofa{display:block;position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .35s ease;
+    background:url('/mind-gym/home/environment.webp') center/cover no-repeat;filter:brightness(1.12) saturate(1.12);
+    -webkit-mask-image:radial-gradient(ellipse calc(var(--iw)*.15) calc(var(--ih)*.22) at calc(50vw - var(--iw)/2 + var(--iw)*.135) calc(50svh - var(--ih)/2 + var(--ih)*.72),#000 55%,transparent 100%);
+    mask-image:radial-gradient(ellipse calc(var(--iw)*.15) calc(var(--ih)*.22) at calc(50vw - var(--iw)/2 + var(--iw)*.135) calc(50svh - var(--ih)/2 + var(--ih)*.72),#000 55%,transparent 100%)}
+}
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-sofa{z-index:0;left:0;top:0;width:100vw;height:100svh}
+  .mg-home:has(.hs-corner:hover,.hs-corner:focus-visible) .hs-sofa{opacity:1}
+}
+
+/* ===== 1. A LIVING SCENE ===== */
+.hs-bg{display:none}
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .mg-home{--px:0;--py:0;background:#271a63}
+  .hs-bg{display:block;position:fixed;left:50%;top:50%;width:var(--iw);height:var(--ih);z-index:-3;pointer-events:none;
+    background:url('/mind-gym/home/environment.webp') center/100% 100% no-repeat;
+    transform:translate(-50%,-50%) scale(1.06) translate(calc(var(--px)*-1.1%),calc(var(--py)*-1.1%));transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+  .hs-sofa{transform:scale(1.06) translate(calc(var(--px)*-1.1%),calc(var(--py)*-1.1%));transition:opacity .35s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
+  .hs-glow{position:absolute;width:11%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;mix-blend-mode:screen;
+    background:radial-gradient(circle,#ffc65e99 0,#ff9a3a44 38%,transparent 70%);animation:hs-flicker 3.4s ease-in-out infinite}
+  .hs-fly{position:absolute;width:7px;height:7px;border-radius:50%;background:#fffbd0;box-shadow:0 0 10px 4px #ffe27acc,0 0 26px 10px #ffb23e77;opacity:0;animation:hs-drift 10s ease-in-out infinite}
+  .hs-card,.hs-wide-boy{translate:calc(var(--px)*.35cqw) calc(var(--py)*.25cqw)}
+  .hs-wide-boy{translate:calc(var(--px)*-.5vw) calc(var(--py)*-.3vw)}
+  .hs-card{transition:transform .3s ease,filter .3s ease,translate .5s cubic-bezier(.2,.7,.2,1)}
+}
+@keyframes hs-flicker{0%,100%{opacity:.75;scale:1}20%{opacity:1;scale:1.07}45%{opacity:.7;scale:.96}70%{opacity:.95;scale:1.04}}
+@keyframes hs-drift{0%{opacity:0;transform:translate(0,0)}15%{opacity:.95}50%{opacity:.7;transform:translate(var(--r),calc(var(--r)*-1.4))}85%{opacity:.9}100%{opacity:0;transform:translate(calc(var(--r)*-.6),calc(var(--r)*-2.4))}}
+/* Arrival: the cards rise in one after another, the boy slides in from the edge. */
+@keyframes hs-rise{from{opacity:0;translate:0 7%;scale:.94}60%{scale:1.025}to{opacity:1;scale:1}}
+@keyframes hs-slide{from{opacity:0;transform:translateX(18%)}to{opacity:1;transform:none}}
+@keyframes hs-pop{from{opacity:0;scale:.6}70%{scale:1.08}to{opacity:1;scale:1}}
+.hs-card{animation:hs-rise .7s cubic-bezier(.2,.8,.25,1) both}
+.hs-card-1{animation-delay:.15s}.hs-card-2{animation-delay:.3s}.hs-card-3{animation-delay:.45s}
+.hs-corner{animation:hs-pop .6s .7s cubic-bezier(.2,.8,.25,1) both}
+.hs-wide-boy,.hs-side{animation:hs-slide .8s .55s cubic-bezier(.2,.8,.25,1) both}
+.hs-wide-bubble,.hs-bubble{animation:hs-pop .5s 1.1s cubic-bezier(.2,.8,.25,1) both}
+/* Idle: one visible hop. Two classes that alternate so the animation restarts. */
+@keyframes hs-hop{0%,100%{translate:0 0}30%{translate:0 -3.5%}55%{translate:0 0}75%{translate:0 -1.5%}}
+.hs-hop-a img,.hs-hop-b img{animation:mg-shift 3.4s ease-in-out infinite,hs-hop .9s ease-out 1}
+.hs-hop-a,.hs-hop-b{animation:none}
+.mg-still .hs-card,.mg-still .hs-corner,.mg-still .hs-wide-boy,.mg-still .hs-side,.mg-still .hs-wide-bubble,.mg-still .hs-bubble,.mg-still .hs-glow,.mg-still .hs-fly,.mg-still .hs-bg{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.hs-card,.hs-corner,.hs-wide-boy,.hs-side,.hs-wide-bubble,.hs-bubble,.hs-glow,.hs-fly{animation:none!important}.hs-bg{transition:none}}
+
+/* ===== 2. CHARACTER ACTING ===== */
+.hs-tod{display:none}
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-tod{display:block;position:fixed;inset:0;z-index:-2;pointer-events:none}
+  .hs-wide-boy{transform-origin:50% 100%;rotate:0deg;transition:rotate .45s cubic-bezier(.2,.8,.25,1)}
+  .hs-wide-boy.hs-look-1{rotate:-4deg}.hs-wide-boy.hs-look-2{rotate:-3deg}.hs-wide-boy.hs-look-3{rotate:-1.8deg}
+}
+.mg-still .hs-wide-boy{transition:none;rotate:0deg!important}
+
+/* ===== 3. CARD POLISH ===== */
+.hs-go{transition:transform .16s cubic-bezier(.3,1.6,.5,1),filter .2s}
+.hs-go:active{transform:scale(.94,.88)}
+.hs-card:active{transition-duration:.1s}
+.hs-chip{position:absolute;right:3%;top:-2%;padding:.35em .9em;border-radius:99px;background:linear-gradient(#ffe27a,#ffc94a);color:#4a2a05;font-weight:800;font-size:calc(var(--u)*1);line-height:1.1;box-shadow:0 .3cqw 1cqw #0006;pointer-events:none;z-index:2;white-space:nowrap}
+.hs-chip-streak{top:auto;bottom:-3%;background:linear-gradient(#ffb36b,#ff7a3d);color:#fff}
+/* Living icons. */
+@keyframes hs-heart{0%,100%{scale:1}14%{scale:1.1}28%{scale:1}42%{scale:1.07}}
+@keyframes hs-float{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -3.5%;rotate:1.4deg}}
+@keyframes hs-flutter{0%,100%{rotate:0deg}25%{rotate:-1.6deg}75%{rotate:1.6deg}}
+.hs-card-1 .hs-card-icon{animation:hs-heart 2.6s ease-in-out infinite;transform-origin:50% 60%}
+.hs-card-2 .hs-card-icon{animation:hs-float 3.6s ease-in-out infinite}
+.hs-card-3 .hs-card-icon{animation:hs-flutter 4.2s ease-in-out infinite;transform-origin:50% 90%}
+.hs-card:hover .hs-card-icon{animation-duration:1.4s}
+/* Sparkles from the pressed button. */
+.hs-burst{position:absolute;left:50%;top:84%;width:0;height:0;z-index:5;pointer-events:none}
+.hs-burst i{position:absolute;left:-.4cqw;top:-.4cqw;width:.8cqw;height:.8cqw;border-radius:50%;background:#fff6b0;box-shadow:0 0 .8cqw .3cqw #ffd86a;animation:hs-spark .65s ease-out forwards}
+@keyframes hs-spark{from{transform:rotate(var(--a)) translateX(0) scale(1);opacity:1}to{transform:rotate(var(--a)) translateX(6cqw) scale(.2);opacity:0}}
+/* Entering a room: the world leans in. */
+.mg-home{transition:opacity .3s ease}
+.hs-leaving .hs-stage{transform:scale(1.07);transition:transform .32s cubic-bezier(.4,0,.2,1)}
+.hs-leaving{opacity:.1}
+.hs-leaving .hs-bg{transform:translate(-50%,-50%) scale(1.14)!important;transition:transform .32s cubic-bezier(.4,0,.2,1)}
+@media(max-width:760px),(max-aspect-ratio:1/1){.hs-burst i{width:2vw;height:2vw;left:-1vw;top:-1vw}@keyframes hs-spark{from{transform:rotate(var(--a)) translateX(0) scale(1);opacity:1}to{transform:rotate(var(--a)) translateX(16vw) scale(.2);opacity:0}}
+  .hs-card-icon{animation:none!important}.hs-chip{right:6vw;top:-2vw;font-size:2.8vw}.hs-chip-streak{bottom:-2vw;top:auto}.hs-burst{top:50%;left:auto;right:7vw}}
+.mg-still .hs-card-icon,.mg-still .hs-burst{animation:none!important}
+@media(prefers-reduced-motion:reduce){.hs-card-icon{animation:none!important}.hs-leaving,.hs-leaving .hs-stage{transition:none;opacity:1;transform:none}}
+
+/* ===== 4. TYPOGRAPHY: one rounded display face, carved into the wood ===== */
+.hs-arc text{font-family:'Fredoka','Outfit',system-ui,sans-serif;font-weight:700;letter-spacing:.01em}
+.hs-arc-ink{fill:#2a2587;stroke:#2a2587;stroke-width:.25px;paint-order:stroke}
+.hs-arc-hi{fill:#fff7dc;stroke:#fff7dc;stroke-width:.25px;transform:translateY(.55px);opacity:.9}
+.hs-plain{font-family:'Fredoka','Outfit',system-ui,sans-serif;font-weight:700;text-shadow:0 .25vw 0 #fff7dc99}
+.hs-stage .mg-logo,.hs-stage .mg-logo span{font-family:'Fredoka','Outfit',system-ui,sans-serif;font-weight:700;letter-spacing:.01em}
+.hs-stage .mg-logo{text-shadow:0 .15em 0 #2a1409,0 0 14px #2a1409cc,0 .25em .35em #0007}
+.hs-stage .mg-logo span{background:linear-gradient(#fff3a0,#ffc93f);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 .12em 0 #6b3a05) drop-shadow(0 .2em .3em #0008)}
+.hs-bubble,.hs-wide-bubble{font-family:'Fredoka','Outfit',system-ui,sans-serif;font-weight:600}
+.hs-card p,.hs-corner small{font-family:'Outfit',system-ui,sans-serif}
+.hs-corner b,.hs-go{font-family:'Fredoka','Outfit',system-ui,sans-serif;font-weight:700}
+
+/* The environment art now has a transparent sky and a see-through rail, so the
+   dusk is painted behind it, laid out in the picture's own proportions. */
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-bg{background:url('/mind-gym/home/environment.webp') center/100% 100% no-repeat}
+  .hs-sky{background:
+      radial-gradient(1.5px 1.5px at 22% 8%,#fff,transparent),radial-gradient(1.5px 1.5px at 41% 14%,#fff9,transparent),radial-gradient(2px 2px at 56% 6%,#fff,transparent),
+      radial-gradient(1.5px 1.5px at 68% 18%,#fffc,transparent),radial-gradient(1.5px 1.5px at 33% 24%,#fff8,transparent),radial-gradient(2px 2px at 78% 11%,#fff,transparent),
+      linear-gradient(180deg,#1b1456 0%,#2f2290 22%,#6a3aa8 38%,#c0629f 47%,#ff9a6a 54%,#ffc07a 58%,#7a4a8e 62%,#3b2a70 72%,#241a58 100%)}
+}
+@media(min-width:761px){.hs-sofa{display:none!important}} /* the 21:9 art has no sofa to light up */
+
+/* The star beanbag belongs to My Corner: it sits beside the sign and lights up with it. */
+.hs-bean{position:absolute;left:-43%;bottom:8%;width:84%;z-index:-1;height:auto;pointer-events:none;filter:drop-shadow(0 .6cqw .8cqw #1a0b3caa);transition:transform .3s ease,filter .3s ease;transform-origin:50% 100%}
+.hs-corner:hover .hs-bean,.hs-corner:focus-visible .hs-bean{transform:scale(1.06) translateY(-2%);filter:brightness(1.18) saturate(1.1) drop-shadow(0 0 1.4cqw #ffd98acc) drop-shadow(0 .6cqw .8cqw #1a0b3caa)}
+.hs-corner:hover,.hs-corner:focus-visible{transform:none}
+.mg-still .hs-bean{transition:none}
+@media(max-width:760px),(max-aspect-ratio:1/1){.hs-bean{display:none}}
+
+/* Expressions: the resting picture sets the size; each pose is stacked above and faded in. */
+.hs-poses{position:relative;display:block;width:100%}
+.hs-poses img{display:block;width:100%;height:auto}
+.hs-poses img.p{position:absolute;left:0;top:0;opacity:0;transition:opacity .16s ease-out}
+.hs-poses img.p.on{opacity:1}
+.mg-still .hs-poses img.p{transition:none}
+
+/* Phone lantern flicker: warm glows laid over the painted lanterns. */
+.hs-bg-m{display:none}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+  .hs-bg-m{display:block;position:fixed;inset:0;z-index:0;pointer-events:none}
+  .hs-glow-m{position:absolute;width:30vw;aspect-ratio:1;translate:-50% -50%;border-radius:50%;mix-blend-mode:screen;
+    background:radial-gradient(circle,#ffc65ecc 0,#ff9a3a66 36%,transparent 68%);animation:hs-flicker 3.1s ease-in-out infinite}
+}
+.mg-still .hs-glow-m{animation:none}
+@media(prefers-reduced-motion:reduce){.hs-glow-m{animation:none}}
+/* A touch livelier on both layouts. */
+@keyframes hs-flicker{0%,100%{opacity:.7;scale:1}12%{opacity:1;scale:1.09}27%{opacity:.62;scale:.95}41%{opacity:.95;scale:1.05}58%{opacity:.72;scale:.97}74%{opacity:1;scale:1.08}88%{opacity:.8;scale:1}}
+
+
+/* ===== LANTERNS: off by default, they light up when something is hovered ===== */
+.hs-lanterns{display:none}
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-glow,.hs-sofa{display:none!important}
+  .hs-lanterns{display:block;position:fixed;left:50%;top:50%;width:var(--iw);height:var(--ih);z-index:-1;pointer-events:none;
+    transform:translate(-50%,-50%) scale(1.06) translate(calc(var(--px)*-1.1%),calc(var(--py)*-1.1%));transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+  .hs-lan{position:absolute;translate:-50% 0;aspect-ratio:344/700;transform-origin:50% 0;animation:hs-sway 6s ease-in-out infinite;animation-delay:var(--d)}
+  .hs-lan img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;transition:opacity .45s ease}
+  .hs-lan .on{opacity:0}
+  .mg-home:has(.hs-card:hover,.hs-card:focus-within,.hs-corner:hover,.hs-corner:focus-visible,.hs-wide-boy:hover) .hs-lan .on{opacity:1}
+  .mg-home:has(.hs-card:hover,.hs-card:focus-within,.hs-corner:hover,.hs-corner:focus-visible,.hs-wide-boy:hover) .hs-lan .on{animation:hs-lit 3.1s ease-in-out infinite;animation-delay:var(--d)}
+  .hs-veil{background:linear-gradient(#0a0524b3,#0a0524bf 55%,#0a0524d9)!important}
+}
+@keyframes hs-sway{0%,100%{rotate:-1.2deg}50%{rotate:1.2deg}}
+.mg-still .hs-lan,.mg-still .hs-lan .on{animation:none!important}
+@media(prefers-reduced-motion:reduce){.hs-lan,.hs-lan .on{animation:none!important}}
+@keyframes hs-lit{0%,100%{opacity:1}14%{opacity:.82}30%{opacity:1}52%{opacity:.88}74%{opacity:1}}
+
+.hs-stage .mg-logo small{text-shadow:0 1px 0 #1b1456,0 0 5px #1b1456,0 0 10px #1b1456}
+.hs-stage .mg-logo{text-shadow:0 .14em 0 #1b1456,0 0 12px #1b1456aa,0 .25em .35em #0006}
+
+/* ===== WHAT CAN I PRESS? Gentle invitations, in turn ===== */
+@keyframes hs-invite{0%,26%,100%{scale:1;box-shadow:0 0 1.2cqw #fff0}8%{scale:1.07;filter:brightness(1.25)}16%{scale:1;filter:brightness(1.1)}}
+@keyframes hs-ring{0%,30%,100%{opacity:0;scale:.9}6%{opacity:.9}24%{opacity:0;scale:1.22}}
+.hs-go{animation:hs-invite 9s ease-in-out infinite;animation-delay:var(--w,0s)}
+.hs-go:after{pointer-events:none}
+.hs-card-1 .hs-go{--w:0s}.hs-card-2 .hs-go{--w:3s}.hs-card-3 .hs-go{--w:6s}
+.hs-card:hover .hs-go,.hs-card:focus-within .hs-go{animation:none}
+/* The nudge: a card the boy is pointing at. */
+@keyframes hs-hint{0%,100%{translate:0 0}30%{translate:0 -2.4%}60%{translate:0 0}80%{translate:0 -1%}}
+.hs-card.hs-hint{animation:hs-hint 1.1s ease-in-out 4;filter:brightness(1.12) drop-shadow(0 0 1.6cqw #ffe27acc);z-index:4}
+/* My Corner says what it is. */
+.hs-tag{position:absolute;left:62%;top:-4%;translate:-50% 0;padding:.25em .8em;border-radius:99px;background:linear-gradient(#fff6c8,#ffd977);color:#5a3a06;font:800 calc(var(--u)*.85)/1.2 'Fredoka','Outfit',system-ui,sans-serif;font-style:normal;white-space:nowrap;box-shadow:0 .3cqw 1cqw #0006;pointer-events:none;animation:mg-tapme 2.6s ease-in-out infinite}
+.hs-corner:hover .hs-tag,.hs-corner:focus-visible .hs-tag{animation:none}
+.hs-corner{animation:hs-pop .6s .7s cubic-bezier(.2,.8,.25,1) both,hs-nudge 9s 4s ease-in-out infinite}
+@keyframes hs-nudge{0%,88%,100%{filter:none}94%{filter:brightness(1.2) drop-shadow(0 0 1cqw #ffd98a)}}
+.mg-sound:hover,.mg-sound:focus-visible,.hb-hud-open:hover{filter:brightness(1.2)}
+.mg-sound,.hb-hud-open{cursor:pointer}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+  .hs-tag{top:-5vw;bottom:auto;left:60%;font-size:2.6vw}
+  .hs-go{animation:hs-invite 9s ease-in-out infinite;animation-delay:var(--w,0s)}
+}
+.mg-still .hs-go,.mg-still .hs-tag,.mg-still .hs-corner,.mg-still .hs-card.hs-hint{animation:none!important}
+@media(prefers-reduced-motion:reduce){.hs-go,.hs-tag,.hs-card.hs-hint{animation:none!important}.hs-corner{animation:none!important}}
+
+/* Hovering My Corner: the three main cards drop back, soft and dim, so the corner is the focus. */
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-card{transition:transform .3s ease,filter .35s ease,translate .5s cubic-bezier(.2,.7,.2,1)}
+  .mg-home:has(.hs-corner:hover,.hs-corner:focus-visible) .hs-card{filter:blur(3.5px) brightness(.62) saturate(.85);transform:scale(.88)}
+  .mg-home:has(.hs-corner:hover,.hs-corner:focus-visible) .hs-chip,.mg-home:has(.hs-corner:hover,.hs-corner:focus-visible) .hs-today{opacity:.5}
+}
+.mg-still .hs-card{transition:none}
+
+/* ===== A SKY THAT MOVES, LIGHT THAT FOLLOWS, CARDS THAT TILT, A CAMERA THAT PUSHES IN ===== */
+.hs-sky,.hs-pool{display:none}
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-sky{display:block;position:fixed;left:50%;top:50%;width:var(--iw);height:var(--ih);z-index:-4;pointer-events:none;overflow:hidden;
+    transform:translate(-50%,-50%) scale(1.06) translate(calc(var(--px)*-.5%),calc(var(--py)*-.5%));transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+  .hs-cloud{position:absolute;width:34%;height:9%;border-radius:50%;filter:blur(14px);opacity:.5;background:radial-gradient(ellipse,#ffd2e8cc 0,#c58be0aa 45%,transparent 72%);animation:hs-cloud 70s linear infinite}
+  .hs-cloud.c1{top:12%;left:-30%;animation-duration:80s}.hs-cloud.c2{top:26%;left:-20%;width:26%;opacity:.4;animation-duration:110s;animation-delay:-45s}
+  .hs-cloud.c3{top:6%;left:-10%;width:20%;opacity:.35;animation-duration:95s;animation-delay:-20s}.hs-cloud.c4{top:34%;left:-25%;width:30%;opacity:.3;animation-duration:125s;animation-delay:-80s}
+  .hs-shoot{position:absolute;width:9%;height:2px;border-radius:2px;opacity:0;background:linear-gradient(90deg,transparent,#fff);rotate:18deg;animation:hs-shoot 14s ease-in infinite}
+  .hs-shoot.s1{top:10%;left:60%}.hs-shoot.s2{top:18%;left:28%;animation-delay:-7s;animation-duration:19s}
+  .hs-pool{display:block;position:absolute;left:50%;top:76%;width:34%;height:16%;translate:-50% -50%;z-index:1;pointer-events:none;border-radius:50%;opacity:0;
+    background:radial-gradient(ellipse,#ffc65e88 0,#ff9a3a33 45%,transparent 72%);transition:opacity .45s ease,left .5s cubic-bezier(.2,.7,.2,1);mix-blend-mode:screen}
+  .hs-stage:has(.hs-card-1:hover,.hs-card-1:focus-within) .hs-pool{left:26%;opacity:1}
+  .hs-stage:has(.hs-card-2:hover,.hs-card-2:focus-within) .hs-pool{left:50%;opacity:1}
+  .hs-stage:has(.hs-card-3:hover,.hs-card-3:focus-within) .hs-pool{left:74%;opacity:1}
+  .hs-card{--rx:0deg;--ry:0deg}
+  .hs-card:hover,.hs-card:focus-within{transform:perspective(900px) translateY(-1.2%) scale(.94) rotateX(var(--ry)) rotateY(var(--rx))}
+  .hs-card:before{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .3s;mix-blend-mode:soft-light;
+    background:radial-gradient(circle at var(--hx,50%) var(--hy,30%),#fff 0,#fff0 55%);-webkit-mask:url('/mind-gym/home/card-HomeScreen.webp') center/100% 100%;mask:url('/mind-gym/home/card-HomeScreen.webp') center/100% 100%}
+  .hs-card:hover:before{opacity:.85}
+  .hs-leaving-1 .hs-stage{transform-origin:26% 62%}.hs-leaving-2 .hs-stage{transform-origin:50% 62%}.hs-leaving-3 .hs-stage{transform-origin:74% 62%}
+  .hs-leaving .hs-stage{transform:scale(1.18)}
+}
+@keyframes hs-cloud{to{left:130%}}
+@keyframes hs-shoot{0%,86%,100%{opacity:0;translate:0 0}88%{opacity:1}96%{opacity:0;translate:-26vw 10vw}}
+.mg-still .hs-cloud,.mg-still .hs-shoot{animation:none!important}.mg-still .hs-shoot{display:none}
+@media(prefers-reduced-motion:reduce){.hs-cloud,.hs-shoot{animation:none!important}.hs-shoot{display:none}}
+
+/* ===== LOADING, TAP SPARKLES, PHONE TILT, FOCUS ===== */
+.hs-loading{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#2f2290,#150e3f 70%);opacity:1;transition:opacity .6s ease .1s;pointer-events:none}
+.hs-loading img{width:min(18vw,110px);animation:hs-lit 1.6s ease-in-out infinite,hs-sway 3s ease-in-out infinite;filter:drop-shadow(0 0 18px #ffb23e99)}
+.hs-loading.is-done{opacity:0}
+.mg-still .hs-loading img,.mg-still .hs-loading{animation:none;transition:none}
+.hs-tapspark{position:fixed;width:0;height:0;z-index:55;pointer-events:none}
+.hs-tapspark i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#fff6b0;box-shadow:0 0 10px 3px #ffd86a;animation:hs-tap .6s ease-out forwards}
+@keyframes hs-tap{from{transform:rotate(var(--a)) translateX(0) scale(1);opacity:1}to{transform:rotate(var(--a)) translateX(46px) scale(.2);opacity:0}}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+  .hs-side img{translate:calc(var(--px)*-1.6vw) calc(var(--py)*-.8vw)}
+  .hs-glow-m{translate:calc(-50% + var(--px)*-1.5vw) calc(-50% + var(--py)*-1vw)}
+}
+/* Keyboard: a clear gold ring that suits the scene, on everything pressable. */
+.mg-home .hs-go:focus-visible,.mg-home .hs-corner:focus-visible,.mg-home .hs-wide-boy:focus-visible,.mg-home .hs-side:focus-visible,.mg-home .mg-sound:focus-visible,.mg-home .hb-hud-open:focus-visible,.mg-home .mg-safety button:focus-visible{outline:3px solid #ffe27a;outline-offset:4px;box-shadow:0 0 0 6px #1b145688,0 0 18px 4px #ffd86acc}
+.mg-home .hs-card:focus-within{outline:none}
+
+/* ===== THE SCENE'S FRIENDS ===== */
+.hs-friends,.hs-friend-card{display:none}
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-friends{display:block;position:fixed;left:50%;top:50%;width:var(--iw);height:var(--ih);z-index:3;pointer-events:none;
+    transform:translate(-50%,-50%) scale(1.06) translate(calc(var(--px)*-1.1%),calc(var(--py)*-1.1%));transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+  .hs-friend{position:absolute;padding:0;border:0;background:none;pointer-events:auto;cursor:pointer;border-radius:18px;-webkit-tap-highlight-color:transparent}
+  .hs-f-lan{translate:-50% 0;aspect-ratio:344/700}
+  .hs-friend:hover,.hs-friend:focus-visible{background:radial-gradient(ellipse,#ffe27a30 0,transparent 70%);box-shadow:0 0 0 2px #ffe27a99,0 0 22px 4px #ffd86a77}
+  .hs-friend.is-calling{animation:hs-call 2.4s ease-in-out 1}
+  .hs-f-cloud{width:20%;height:8%;border-radius:50%;filter:blur(1px);background:radial-gradient(ellipse,#ffd2e8cc 0,#c58be099 48%,transparent 74%);animation:hs-cloud 80s linear infinite}
+  .hs-f-drift{top:10%;left:-30%}.hs-f-puff{top:25%;left:-20%;width:14%;height:6%;animation-duration:105s;animation-delay:-44s}
+  .hs-f-cloud:hover,.hs-f-cloud:focus-visible{filter:brightness(1.3);box-shadow:0 0 26px 6px #ffd2e899}
+  .hs-f-wish{display:grid;place-items:center;font-size:calc(var(--iw)*.022);color:#fff8c8;text-shadow:0 0 8px #ffe27a,0 0 18px #ffd86a;animation:hs-twinkle 2.8s ease-in-out infinite}
+  .hs-f-wish span{pointer-events:none}
+  .hs-friend-card{display:block;position:fixed;z-index:62;translate:-50% 0;width:min(340px,86vw);padding:16px 18px 14px;border-radius:22px;background:linear-gradient(#fffdf6,#fff1d2);color:#2a2587;
+    box-shadow:0 14px 40px #0009,0 0 0 3px #e9c27a;animation:hs-pop .35s cubic-bezier(.2,.9,.3,1.2) both}
+  .hs-friend-card header{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .hs-friend-card header b{font:700 1.35rem/1 'Fredoka','Outfit',system-ui,sans-serif}
+  .hs-friend-card header span{padding:.15em .7em;border-radius:99px;background:#ffd977;color:#5a3a06;font:700 .8rem/1.4 'Fredoka','Outfit',system-ui,sans-serif}
+  .hs-friend-card .say{margin:0 0 6px;font:600 1.05rem/1.3 'Fredoka','Outfit',system-ui,sans-serif}
+  .hs-friend-card .learn{margin:0;padding-top:8px;border-top:2px dotted #e9c27a;font:600 .95rem/1.3 'Outfit',system-ui,sans-serif;color:#5a3a1a}
+  .hs-friend-card .x{position:absolute;right:8px;top:6px;width:32px;height:32px;border:0;border-radius:50%;background:#e9c27a55;color:#2a2587;font-size:1.3rem;line-height:1;cursor:pointer}
+}
+@keyframes hs-call{0%,100%{filter:none}25%,60%{filter:drop-shadow(0 0 14px #ffe27a) brightness(1.2)}}
+@keyframes hs-twinkle{0%,100%{opacity:.55;scale:.9}50%{opacity:1;scale:1.18}}
+.mg-still .hs-friend,.mg-still .hs-f-cloud{animation:none!important}
+.mg-still .hs-f-cloud{left:40%}
+@media(prefers-reduced-motion:reduce){.hs-friend,.hs-f-cloud,.hs-friend-card{animation:none!important}}
+
+/* The rug sits ON the floor: a soft contact shadow just outside its edge, and the floor's
+   lantern light spilling over it, so the two read as one lit room. Aligned to the art. */
+.hs-rugfx{display:none}
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-rugfx{display:block;position:absolute;left:30.2%;top:80.6%;width:39.6%;height:18.4%;pointer-events:none;border-radius:50%;
+    background:
+      radial-gradient(ellipse at 50% 47%,transparent 0,transparent 84%,#2a0f0a99 93%,#2a0f0a55 100%);
+    mix-blend-mode:multiply;filter:blur(1.5px)}
+  .hs-rugfx:after{content:'';position:absolute;inset:6% 4% 8%;border-radius:50%;mix-blend-mode:soft-light;
+    background:radial-gradient(ellipse at 50% 35%,#ffcf8a66 0,#ff9a4a22 50%,transparent 78%)}
+}
+
+/* Hovering the rug: the whole rug is lit and sharp, everything else softens and dims. */
+.hs-rugpop{display:none}
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-rugpop{display:block;position:fixed;left:0;top:0;width:100vw;height:100svh;z-index:0;pointer-events:none;opacity:0;transition:opacity .35s ease;
+    background:url('/mind-gym/home/environment.webp') center/cover no-repeat;filter:brightness(1.15) saturate(1.15);
+    transform:scale(1.06) translate(calc(var(--px)*-1.1%),calc(var(--py)*-1.1%));
+    -webkit-mask-image:radial-gradient(ellipse calc(var(--iw)*.215) calc(var(--ih)*.105) at calc(50vw - var(--iw)/2 + var(--iw)*.5) calc(50svh - var(--ih)/2 + var(--ih)*.9),#000 62%,transparent 100%);
+    mask-image:radial-gradient(ellipse calc(var(--iw)*.215) calc(var(--ih)*.105) at calc(50vw - var(--iw)/2 + var(--iw)*.5) calc(50svh - var(--ih)/2 + var(--ih)*.9),#000 62%,transparent 100%)}
+  .mg-home:has(.hs-f-snug:hover,.hs-f-snug:focus-visible) .hs-rugpop{opacity:1}
+  .mg-home:has(.hs-f-snug:hover,.hs-f-snug:focus-visible) .hs-veil{opacity:1}
+  .mg-home:has(.hs-f-snug:hover,.hs-f-snug:focus-visible) .hs-lan .on{opacity:1}
+  .mg-home:has(.hs-f-snug:hover,.hs-f-snug:focus-visible) .hs-card{filter:blur(3.5px) brightness(.62) saturate(.85);transform:scale(.88)}
+  .hs-f-snug:hover,.hs-f-snug:focus-visible{background:none;box-shadow:none}
+}
+
+/* The invitation to meet the room's friends. */
+.hs-meet{display:none}
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-meet{display:flex;align-items:center;gap:.6em;position:fixed;left:50%;top:2.6vh;translate:-50% 0;transform:none;z-index:4;pointer-events:auto;cursor:pointer;
+    padding:.5em 1.1em;border-radius:99px;border:2px solid #e9c27a;background:linear-gradient(#2a1f78e6,#1b1456e6);color:#fff3c8;
+    font:700 clamp(12px,1.05vw,17px)/1.2 'Fredoka','Outfit',system-ui,sans-serif;box-shadow:0 .3vw 1.2vw #0008,0 0 1.4vw #ffd86a44;animation:mg-tapme 3.2s ease-in-out infinite}
+  .hs-meet span{color:#ffe27a;text-shadow:0 0 8px #ffd86a}
+  .hs-meet em{font-style:normal;padding:.1em .6em;border-radius:99px;background:#ffd977;color:#5a3a06;font-size:.85em}
+  .hs-meet.is-done{animation:none;border-color:#9be7a8;color:#d8ffe0}
+  .hs-meet:hover,.hs-meet:focus-visible{filter:brightness(1.2);animation:none}
+}
+.mg-still .hs-meet{animation:none!important}
+@media(prefers-reduced-motion:reduce){.hs-meet{animation:none!important}}
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-corner{transition:filter .35s ease,transform .3s ease}
+  .mg-home:has(.hs-f-snug:hover,.hs-f-snug:focus-visible) .hs-corner{filter:blur(3.5px) brightness(.62) saturate(.85)}
+}
+
+/* ===== TWO CLEAR SIGNALS: arrows open a place, sparkles are friends ===== */
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  /* My Corner is a door: a solid arrow button, like the three cards' buttons. */
+  .hs-tag{left:68%;top:30%;padding:.35em 1.1em;font:700 calc(var(--u)*1.1)/1.1 'Fredoka','Outfit',system-ui,sans-serif;color:#fff;border:2px solid #fff8;
+    background:linear-gradient(#ffb36b,#ff7a3d);box-shadow:0 .3cqw 1cqw #0007,0 0 1.2cqw #ff9a4a99;animation:hs-invite 9s ease-in-out infinite;animation-delay:1.5s}
+  .hs-tag b{display:inline-block;margin-left:.25em;font-size:1.2em;transition:transform .2s}
+  .hs-corner:hover .hs-tag b,.hs-corner:focus-visible .hs-tag b{transform:translateX(.35em)}
+  .hs-go span{display:inline-block;transition:transform .2s}
+  .hs-go:hover span,.hs-card:hover .hs-go span{transform:translateX(.3em)}
+  /* A little twinkle on every friend, so they can be told from scenery without hovering. */
+  .hs-spk{position:absolute;right:-4%;top:-2%;font-style:normal;font-size:calc(var(--iw)*.017);color:#fff6b0;text-shadow:0 0 6px #ffe27a,0 0 14px #ffd86a;pointer-events:none;animation:hs-twinkle 2.6s ease-in-out infinite}
+  .hs-f-lan .hs-spk{right:-22%;top:6%}
+  .hs-f-cloud .hs-spk{right:12%;top:-12%}
+  .hs-friend:nth-child(3n) .hs-spk{animation-delay:-.9s}.hs-friend:nth-child(3n+1) .hs-spk{animation-delay:-1.7s}
+  /* The key at the top. */
+  .hs-meet{gap:1.1em}
+  .hs-meet .k-door b{color:#ffb36b;text-shadow:0 0 8px #ff9a4a}
+  .hs-meet .k-friend b{color:#ffe27a;text-shadow:0 0 8px #ffd86a}
+  .hs-friend-card .kind{margin:0 0 6px;font:700 .72rem/1.2 'Outfit',system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#b5851f}
+}
+.hs-tag b{font-weight:700}
+.mg-still .hs-spk,.mg-still .hs-tag{animation:none!important}
+@media(prefers-reduced-motion:reduce){.hs-spk,.hs-tag{animation:none!important}}
+@media(max-width:760px),(max-aspect-ratio:1/1){.hs-tag{background:linear-gradient(#ffb36b,#ff7a3d);color:#fff;border:2px solid #fff8}}
+
+/* ===== REAL CLOUDS, from the painted cloud ===== */
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-f-cloud,.hs-cloud{height:auto;aspect-ratio:1100/386;border-radius:0;filter:none;box-shadow:none;
+    background:url('/mind-gym/home/Cloud.webp') center/100% 100% no-repeat}
+  .hs-f-drift{width:21%;top:7%;opacity:.95}
+  .hs-f-puff{width:12%;top:25%;opacity:.9;scale:-1 1}
+  .hs-cloud.c3{width:17%;height:auto;opacity:.55;scale:-1 1;top:3%}
+  .hs-cloud.c4{width:25%;height:auto;opacity:.4;top:33%}
+  .hs-f-cloud:hover,.hs-f-cloud:focus-visible{background-color:transparent;box-shadow:none;filter:brightness(1.12) drop-shadow(0 0 14px #ffd2e8cc)}
+}
+
+/* Hovering a lantern lights it, and the room dims around it like every other hover. */
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-f-lan:hover,.hs-f-lan:focus-visible{background:none;box-shadow:none;outline:none}
+  .mg-home:has(.hs-f-lan:hover,.hs-f-lan:focus-visible) .hs-veil{opacity:1}
+  .mg-home:has(.hs-f-lan:hover,.hs-f-lan:focus-visible) .hs-lan .on{opacity:1}
+  .mg-home:has(.hs-f-lan:hover,.hs-f-lan:focus-visible) .hs-card,.mg-home:has(.hs-f-lan:hover,.hs-f-lan:focus-visible) .hs-corner{filter:blur(3.5px) brightness(.62) saturate(.85);transform:scale(.9)}
+  .hs-lan{transition:filter .4s ease,scale .4s ease}
+  .hs-lan.is-hot{scale:1.08;filter:drop-shadow(0 0 22px #ffcf6aee) drop-shadow(0 0 48px #ff9a3a99);z-index:2}
+}
+
+/* The clouds are PAINTED behind everything (in the sky layer); the buttons that make them tappable
+   are invisible and fly on exactly the same path, so a tap lands on the cloud you can see. */
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-cloud.cv-drift{left:-30%;top:7%;width:21%;opacity:.95;animation-duration:80s;animation-delay:0s}
+  .hs-cloud.cv-puff{left:-20%;top:25%;width:12%;opacity:.9;scale:-1 1;animation-duration:105s;animation-delay:-44s}
+  .hs-f-cloud,.hs-f-cloud:hover,.hs-f-cloud:focus-visible{background:none!important;box-shadow:none;filter:none}
+  .hs-f-cloud .hs-spk{display:none}
+  .mg-home:has(.hs-f-drift:hover,.hs-f-drift:focus-visible) .cv-drift,.mg-home:has(.hs-f-puff:hover,.hs-f-puff:focus-visible) .cv-puff{filter:brightness(1.15) drop-shadow(0 0 14px #ffd2e8cc)}
+  .mg-still .hs-cloud.cv-drift,.mg-still .hs-f-drift{left:42%}.mg-still .hs-cloud.cv-puff,.mg-still .hs-f-puff{left:22%}
+}
+@media(min-width:761px) and (min-aspect-ratio:1/1) and (prefers-reduced-motion:reduce){
+  .hs-cloud.cv-drift,.hs-f-drift{left:42%}.hs-cloud.cv-puff,.hs-f-puff{left:22%}
+}
+
+/* Clouds start inside the sky (not off the edge), and a hovered cloud lights up above the dimmed room. */
+.hs-cloudpop{display:none}
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-cloud.cv-drift,.hs-f-drift{animation-delay:-24s}
+  .hs-cloud.cv-puff,.hs-f-puff{animation-delay:-52s}
+  .hs-cloudpop{display:block;position:fixed;left:50%;top:50%;width:var(--iw);height:var(--ih);z-index:-1;pointer-events:none;overflow:hidden;
+    transform:translate(-50%,-50%) scale(1.06) translate(calc(var(--px)*-.5%),calc(var(--py)*-.5%));transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+  .hs-cloudpop .hs-cloud{opacity:0;transition:opacity .35s ease;filter:brightness(1.18) drop-shadow(0 0 22px #ffd2e8dd) drop-shadow(0 0 46px #ff9ad288)}
+  .mg-home:has(.hs-f-drift:hover,.hs-f-drift:focus-visible) .hs-cloudpop .cv-drift,.mg-home:has(.hs-f-puff:hover,.hs-f-puff:focus-visible) .hs-cloudpop .cv-puff{opacity:1}
+  /* the same dim, light and blur as every other hover */
+  .mg-home:has(.hs-f-cloud:hover,.hs-f-cloud:focus-visible) .hs-veil{opacity:1}
+  .mg-home:has(.hs-f-cloud:hover,.hs-f-cloud:focus-visible) .hs-lan .on{opacity:1}
+  .mg-home:has(.hs-f-cloud:hover,.hs-f-cloud:focus-visible) .hs-card,.mg-home:has(.hs-f-cloud:hover,.hs-f-cloud:focus-visible) .hs-corner{filter:blur(3.5px) brightness(.62) saturate(.85);transform:scale(.9)}
+  .mg-home:has(.hs-f-cloud:hover,.hs-f-cloud:focus-visible) .hs-sky .cv-drift,.mg-home:has(.hs-f-cloud:hover,.hs-f-cloud:focus-visible) .hs-sky .cv-puff{filter:none}
+}
+@media(min-width:761px) and (min-aspect-ratio:1/1) and (prefers-reduced-motion:reduce){.hs-cloudpop .hs-cloud{left:42%}.hs-cloudpop .cv-puff{left:22%}}
+.mg-still .hs-cloudpop .cv-drift{left:42%}.mg-still .hs-cloudpop .cv-puff{left:22%}
+
+/* ===== NIGHT: a full moon, and moonlit clouds. By day there is no moon and the clouds are bright. ===== */
+.hs-moon{display:none}
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-moon{display:block;position:absolute;left:47.5%;top:9%;width:5.5%;aspect-ratio:1;border-radius:50%;
+    background:
+      radial-gradient(circle at 30% 34%,#cfc6a2 0 6%,transparent 7%),radial-gradient(circle at 62% 28%,#d8d0ae 0 4.5%,transparent 5.5%),
+      radial-gradient(circle at 55% 62%,#cbc29c 0 8%,transparent 9%),radial-gradient(circle at 28% 66%,#d6cdab 0 5%,transparent 6%),radial-gradient(circle at 72% 54%,#d2c9a6 0 3.5%,transparent 4.5%),
+      radial-gradient(circle at 38% 34%,#fffdf0 0,#f7f0d4 55%,#e4dab4 100%);
+    box-shadow:0 0 1.4vw .5vw #fff6c8aa,0 0 5vw 1.6vw #cfd8ff55,0 0 12vw 4vw #8aa0ff22;filter:brightness(1.3) saturate(1.1);animation:hs-moonglow 7s ease-in-out infinite}
+  .hs-night .hs-sky{background-blend-mode:normal}
+  /* clouds are lit by the moon: cooler, quieter */
+  .hs-night .hs-sky .hs-cloud{filter:brightness(.62) saturate(.55) hue-rotate(8deg);opacity:.8}
+  .hs-night .hs-sky .hs-cloud.cv-drift,.hs-night .hs-sky .hs-cloud.cv-puff{opacity:.85}
+  .hs-night .hs-cloudpop .hs-cloud{filter:brightness(1.05) saturate(.7) drop-shadow(0 0 22px #bfd0ffdd) drop-shadow(0 0 46px #7f9aff88)}
+  .hs-day .hs-shoot{display:none}
+  .hs-f-luna{border-radius:50%}
+  .mg-home:has(.hs-f-luna:hover,.hs-f-luna:focus-visible) .hs-moon{filter:brightness(1.12);box-shadow:0 0 2vw .8vw #fff6c8dd,0 0 7vw 2.4vw #cfd8ff88}
+}
+@keyframes hs-moonglow{0%,100%{box-shadow:0 0 1.4vw .5vw #fff6c8aa,0 0 5vw 1.6vw #cfd8ff55,0 0 12vw 4vw #8aa0ff22}50%{box-shadow:0 0 1.8vw .7vw #fff6c8cc,0 0 6vw 2vw #cfd8ff77,0 0 14vw 4.6vw #8aa0ff33}}
+.mg-still .hs-moon{animation:none}
+@media(prefers-reduced-motion:reduce){.hs-moon{animation:none}}
+
+/* The real moon (a painting) replaces the code-made one. */
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-moon{background:url('/mind-gym/home/moon.webp') center/100% 100% no-repeat;filter:brightness(1.05);border-radius:50%}
+}
+
+/* ===== A SKY FOR EVERY HOUR ===== */
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-morning .hs-sky{background:
+      radial-gradient(ellipse at 50% 60%,#fff2c8aa 0,transparent 45%),
+      linear-gradient(180deg,#5a8fd8 0%,#8fb8ec 24%,#cfd8f2 40%,#ffd2b0 50%,#ffb98a 56%,#d9a0a0 62%,#7a78b0 72%,#4a4a88 100%)}
+  .hs-midday .hs-sky{background:
+      radial-gradient(ellipse at 52% 52%,#ffffffaa 0,transparent 40%),
+      linear-gradient(180deg,#2f7fe0 0%,#58a4f0 28%,#9bd0fa 46%,#d6ecfb 54%,#cfe6f0 58%,#a9c4d8 64%,#6a7fae 74%,#46508a 100%)}
+  .hs-evening .hs-sky{background:
+      radial-gradient(1.5px 1.5px at 22% 8%,#fff,transparent),radial-gradient(1.5px 1.5px at 56% 6%,#fff9,transparent),radial-gradient(2px 2px at 78% 11%,#fff,transparent),
+      linear-gradient(180deg,#1b1456 0%,#2f2290 22%,#6a3aa8 38%,#c0629f 47%,#ff9a6a 54%,#ffc07a 58%,#7a4a8e 62%,#3b2a70 72%,#241a58 100%)}
+  /* no stars, fireflies or shooting stars in full daylight; the clouds keep their white */
+  .hs-midday .hs-fly,.hs-morning .hs-fly{display:none}
+  .hs-midday .hs-lan .on,.hs-morning .hs-lan .on{transition:opacity .45s ease}
+  .hs-midday .hs-tod,.hs-morning .hs-tod{background:none!important}
+  .hs-midday .hs-spk,.hs-morning .hs-spk{opacity:.85}
+}
+
+/* ===== DOCKED CHROME: small in the corners, so nothing covers the scene ===== */
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-stage .mg-top{inset:1% 1% auto}
+  .hs-stage .mg-tools{gap:6px;align-items:center;opacity:.92;transition:opacity .25s}
+  .hs-stage .mg-tools:before{display:none}
+  .hs-stage .mg-sound{min-width:34px;min-height:34px;width:34px;height:34px;border-radius:12px;font-size:15px}
+  .hs-stage .hb-hud{padding:3px 10px 3px 4px;gap:6px;border-radius:14px;min-width:0;background:#171641c0;backdrop-filter:blur(4px)}
+  .hs-stage .hb-badge{width:32px;height:32px;font-size:15px;padding-top:5px}
+  .hs-stage .hb-badge small{font-size:5.5px;top:5px}
+  .hs-stage .hb-name{font-size:11px}.hs-stage .hb-stars{font-size:12px}
+  .hs-stage .hb-left,.hs-stage .hb-hatch{display:none}
+  .hs-stage .hb-hud:hover .hb-left{display:block;position:absolute;right:0;top:100%;margin-top:4px;padding:3px 9px;border-radius:99px;background:#171641f0;white-space:nowrap;font-size:11px}
+  /* the key pill: slimmer, and tucked up against the top edge */
+  .hs-meet{top:1.2vh;padding:.3em .85em;font-size:clamp(10px,.85vw,13px);opacity:.88}
+  .hs-meet:hover,.hs-meet:focus-visible{opacity:1}
+  .hs-meet.is-done{display:none}
+}
+
+/* ===== PHONE: the same friends and the same sky ===== */
+.hs-friends-m{display:none}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+  .mg-home{position:relative;isolation:isolate;background:#1b0f33}
+  .hs-sky{display:block;position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;
+    background:
+      radial-gradient(1.5px 1.5px at 22% 8%,#fff,transparent),radial-gradient(1.5px 1.5px at 56% 6%,#fff9,transparent),radial-gradient(2px 2px at 78% 11%,#fff,transparent),radial-gradient(1.5px 1.5px at 33% 18%,#fff8,transparent),
+      linear-gradient(180deg,#1b1456 0%,#2f2290 22%,#6a3aa8 40%,#c0629f 52%,#ff9a6a 60%,#7a4a8e 68%,#3b2a70 80%,#241a58 100%)}
+  .hs-morning .hs-sky{background:radial-gradient(ellipse at 50% 56%,#fff2c8aa 0,transparent 50%),linear-gradient(180deg,#5a8fd8 0%,#8fb8ec 26%,#cfd8f2 44%,#ffd2b0 54%,#ffb98a 60%,#d9a0a0 66%,#7a78b0 76%,#4a4a88 100%)}
+  .hs-midday .hs-sky{background:radial-gradient(ellipse at 52% 50%,#ffffffaa 0,transparent 44%),linear-gradient(180deg,#2f7fe0 0%,#58a4f0 30%,#9bd0fa 50%,#d6ecfb 58%,#cfe6f0 62%,#a9c4d8 68%,#6a7fae 78%,#46508a 100%)}
+  .hs-night .hs-sky{background:
+      radial-gradient(1.5px 1.5px at 22% 8%,#fff,transparent),radial-gradient(1.5px 1.5px at 56% 6%,#fff9,transparent),radial-gradient(2px 2px at 40% 14%,#fff,transparent),radial-gradient(1.5px 1.5px at 66% 24%,#fffc,transparent),radial-gradient(2px 2px at 12% 30%,#fff,transparent),
+      linear-gradient(180deg,#0a0830 0%,#1a1458 30%,#2f2290 55%,#3d2a80 70%,#241a58 100%)}
+  .hs-cloud{position:absolute;aspect-ratio:1100/386;height:auto;border-radius:0;filter:none;background:url('/mind-gym/home/Cloud.webp') center/100% 100% no-repeat;animation:hs-cloud 70s linear infinite}
+  .hs-cloud.c3,.hs-cloud.c4{display:none}
+  .hs-cloud.cv-drift{left:-30%;top:16%;width:62%;opacity:.95;animation-duration:70s;animation-delay:-18s}
+  .hs-cloud.cv-puff{left:-20%;top:30%;width:38%;opacity:.9;scale:-1 1;animation-duration:95s;animation-delay:-50s}
+  .hs-night .hs-cloud{filter:brightness(.62) saturate(.55) hue-rotate(8deg);opacity:.8}
+  .hs-shoot{display:none}
+  .hs-moon{display:block;position:absolute;left:73%;top:3%;width:20%;aspect-ratio:1;border-radius:50%;background:url('/mind-gym/home/moon.webp') center/100% 100% no-repeat;
+    box-shadow:0 0 5vw 1.5vw #fff6c866,0 0 14vw 4vw #8aa0ff33;animation:hs-moonglow 7s ease-in-out infinite}
+  .hs-day .hs-moon{display:none}
+  .hs-midday .hs-fly,.hs-morning .hs-fly{display:none}
+  .hs-friends-m{display:block;position:fixed;inset:0;z-index:3;pointer-events:none}
+  .hs-friend-m{position:absolute;padding:0;border:0;background:none;pointer-events:auto;border-radius:14px;-webkit-tap-highlight-color:transparent}
+  .hs-friend-m.is-calling{animation:hs-call 2.4s ease-in-out 1}
+  .hs-spk-m{position:absolute;right:2%;top:-8%;font-style:normal;font-size:4.4vw;color:#fff6b0;text-shadow:0 0 6px #ffe27a,0 0 14px #ffd86a;pointer-events:none;animation:hs-twinkle 2.6s ease-in-out infinite}
+  .hs-meet-m{position:fixed;left:50%;top:21vw;translate:-50% 0;z-index:4;padding:1.2vw 3vw;border-radius:99px;border:.5vw solid #e9c27a;background:linear-gradient(#2a1f78e6,#1b1456e6);color:#fff3c8;
+    font:700 3.1vw/1.2 'Fredoka','Outfit',system-ui,sans-serif;display:flex;gap:2vw;align-items:center;pointer-events:auto}
+  .hs-meet-m em{font-style:normal;padding:0 2vw;border-radius:99px;background:#ffd977;color:#5a3a06;font-size:.9em}
+  .hs-friend-card{display:block;position:fixed;z-index:62;translate:-50% 0;left:50%!important;top:auto!important;bottom:5vw;width:min(92vw,360px);padding:4vw 4.5vw 3.5vw;border-radius:5vw;background:linear-gradient(#fffdf6,#fff1d2);color:#2a2587;
+    box-shadow:0 14px 40px #0009,0 0 0 .8vw #e9c27a;animation:hs-pop .35s cubic-bezier(.2,.9,.3,1.2) both}
+  .hs-friend-card header{display:flex;align-items:center;gap:2.4vw;margin-bottom:1.6vw}
+  .hs-friend-card header b{font:700 5.4vw/1 'Fredoka','Outfit',system-ui,sans-serif}
+  .hs-friend-card header span{padding:.2em .8em;border-radius:99px;background:#ffd977;color:#5a3a06;font:700 3.2vw/1.4 'Fredoka','Outfit',system-ui,sans-serif}
+  .hs-friend-card .kind{margin:0 0 1.6vw;font:700 2.7vw/1.2 'Outfit',system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#b5851f}
+  .hs-friend-card .say{margin:0 0 1.6vw;font:600 4.2vw/1.3 'Fredoka','Outfit',system-ui,sans-serif}
+  .hs-friend-card .learn{margin:0;padding-top:2vw;border-top:.6vw dotted #e9c27a;font:600 3.7vw/1.3 'Outfit',system-ui,sans-serif;color:#5a3a1a}
+  .hs-friend-card .x{position:absolute;right:2vw;top:1.6vw;width:9vw;height:9vw;border:0;border-radius:50%;background:#e9c27a55;color:#2a2587;font-size:5.4vw;line-height:1}
+}
+.mg-still .hs-friend-m,.mg-still .hs-spk-m{animation:none!important}
+
+/* Hovering the boy: he lights up and the room dims and softens around him, like every other hover. */
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .mg-home:has(.hs-wide-boy:hover,.hs-wide-boy:focus-visible) .hs-veil{opacity:1}
+  .mg-home:has(.hs-wide-boy:hover,.hs-wide-boy:focus-visible) .hs-card,.mg-home:has(.hs-wide-boy:hover,.hs-wide-boy:focus-visible) .hs-corner{filter:blur(3.5px) brightness(.62) saturate(.85);transform:scale(.9)}
+  .hs-wide-boy:hover .hs-poses,.hs-wide-boy:focus-visible .hs-poses{filter:brightness(1.12) saturate(1.1) drop-shadow(0 0 1.4vw #ffe27acc) drop-shadow(0 0 3.2vw #ffb23e88)}
+  .hs-wide-boy .hs-poses{transition:filter .3s ease}
+}
+
+@media(max-width:760px),(max-aspect-ratio:1/1){
+  .hs-friends-m{--pw:max(100vw,calc(100svh*972/1619));--ph:max(100svh,calc(100vw*1619/972))}
+  .hs-moon{left:auto;right:auto;left:calc(50vw - 10vw);top:calc(var(--ph,100svh) * .08);width:20vw}
+  .hs-meet-m{top:auto;bottom:4.5vw;left:27vw;translate:none;font-size:3vw}
+}
+
+/* The floor "Choose your buddy" silhouette is retired on this screen: it landed on top of the cards.
+   Choosing a buddy lives on the level chip instead, as a small button. */
+.hs-stage .hb-floor:has(.hb-mystery){display:none}
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-stage .hb-hatch{display:inline-flex;align-items:center;gap:.3em;min-height:20px;padding:1px 9px;font-size:11px;border-radius:99px;white-space:nowrap}
+  .hs-stage .hb-hatch .hb-long{display:inline}.hs-stage .hb-hatch .hb-short{display:none}
+  .hs-stage .hb-hud:has(.hb-hatch){padding-bottom:5px}
+}
+
+/* No frames around the friends: hovering just brightens its sparkle. */
+.hs-friend:hover,.hs-friend:focus-visible,.hs-friend-m:focus-visible{background:none!important;box-shadow:none!important;outline:none}
+.hs-friend:hover .hs-spk,.hs-friend:focus-visible .hs-spk{font-size:calc(var(--iw)*.026);text-shadow:0 0 10px #ffe27a,0 0 24px #ffd86a,0 0 40px #ffb23e}
+.hs-spk{transition:font-size .2s ease}
+
+/* Hovering the tree or the flowers (or the star): that thing stays sharp and lit, the rest of the room blurs and dims. */
+.hs-pop{display:none}
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-pop{display:block;position:fixed;left:0;top:0;width:100vw;height:100svh;z-index:0;pointer-events:none;opacity:0;transition:opacity .35s ease;
+    background:url('/mind-gym/home/environment.webp') center/cover no-repeat;filter:brightness(1.15) saturate(1.15);
+    transform:scale(1.06) translate(calc(var(--px)*-1.1%),calc(var(--py)*-1.1%))}
+  .hs-pop-rooty{-webkit-mask-image:radial-gradient(ellipse calc(var(--iw)*0.085) calc(var(--ih)*0.17) at calc(50vw - var(--iw)/2 + var(--iw)*0.15) calc(50svh - var(--ih)/2 + var(--ih)*0.36),#000 60%,transparent 100%);mask-image:radial-gradient(ellipse calc(var(--iw)*0.085) calc(var(--ih)*0.17) at calc(50vw - var(--iw)/2 + var(--iw)*0.15) calc(50svh - var(--ih)/2 + var(--ih)*0.36),#000 60%,transparent 100%)}
+  .hs-pop-bloom{-webkit-mask-image:radial-gradient(ellipse calc(var(--iw)*0.075) calc(var(--ih)*0.19) at calc(50vw - var(--iw)/2 + var(--iw)*0.142) calc(50svh - var(--ih)/2 + var(--ih)*0.64),#000 60%,transparent 100%);mask-image:radial-gradient(ellipse calc(var(--iw)*0.075) calc(var(--ih)*0.19) at calc(50vw - var(--iw)/2 + var(--iw)*0.142) calc(50svh - var(--ih)/2 + var(--ih)*0.64),#000 60%,transparent 100%)}
+  .mg-home:has(.hs-f-rooty:hover,.hs-f-rooty:focus-visible) .hs-pop-rooty,.mg-home:has(.hs-f-bloom:hover,.hs-f-bloom:focus-visible) .hs-pop-bloom{opacity:1}
+  .mg-home:has(.hs-f-spot:hover,.hs-f-spot:focus-visible) .hs-veil{opacity:1}
+  .mg-home:has(.hs-f-spot:hover,.hs-f-spot:focus-visible) .hs-lan .on{opacity:1}
+  .mg-home:has(.hs-f-spot:not(.hs-f-snug):hover,.hs-f-spot:not(.hs-f-snug):focus-visible) .hs-card,.mg-home:has(.hs-f-spot:not(.hs-f-snug):hover,.hs-f-spot:not(.hs-f-snug):focus-visible) .hs-corner{filter:blur(3.5px) brightness(.62) saturate(.85);transform:scale(.9)}
+}
+
+/* By day a friend's marker is a soft glowing dot, not a star; the sky has no stars either. */
+.hs-morning .hs-spk,.hs-midday .hs-spk,.hs-morning .hs-spk-m,.hs-midday .hs-spk-m{font-size:calc(var(--iw,100vw)*.011);color:#fffbe0;text-shadow:0 0 6px #fff,0 0 14px #ffe9a0;animation:hs-twinkle 2.6s ease-in-out infinite}
+.hs-morning .hs-friend:hover .hs-spk,.hs-midday .hs-friend:hover .hs-spk{font-size:calc(var(--iw,100vw)*.016)}
+.hs-morning .hs-shoot,.hs-midday .hs-shoot{display:none}
+
+/* A calmer day: paler, gentler blues so the wooden frames lead and the sky stays quiet. */
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-midday .hs-sky{background:
+      radial-gradient(ellipse at 52% 52%,#ffffffbb 0,transparent 42%),
+      linear-gradient(180deg,#7fa8dc 0%,#a6c3e8 30%,#c9dcf0 48%,#e3eef6 56%,#dbe7ee 60%,#b4c3d6 66%,#8393b4 76%,#5d6696 100%)}
+  .hs-morning .hs-sky{background:
+      radial-gradient(ellipse at 50% 60%,#fff2c8aa 0,transparent 45%),
+      linear-gradient(180deg,#86a6d8 0%,#a9c3e6 26%,#d6dcf0 42%,#ffdcc0 52%,#f5c3a2 58%,#d4a8b0 64%,#8a85b4 74%,#5a5a90 100%)}
+  .hs-midday .hs-cloud,.hs-morning .hs-cloud{opacity:.7}
+}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+  .hs-midday .hs-sky{background:radial-gradient(ellipse at 52% 50%,#ffffffbb 0,transparent 44%),linear-gradient(180deg,#7fa8dc 0%,#a6c3e8 32%,#c9dcf0 50%,#e3eef6 58%,#dbe7ee 62%,#b4c3d6 68%,#8393b4 78%,#5d6696 100%)}
+}
+
+/* ===== CHIRPY, as his own character on the boy's shoulder ===== */
+.hs-poses .hs-chirp{position:absolute;left:19%;top:21%;width:28%;height:auto;z-index:2;filter:drop-shadow(0 .5vw .8vw #1a0b3c99);transform-origin:50% 90%;
+  animation:hs-chirp-bob 2.6s ease-in-out infinite;transition:left .45s cubic-bezier(.3,1.4,.5,1),top .45s cubic-bezier(.3,1.4,.5,1),scale .3s}
+@keyframes hs-chirp-bob{0%,100%{translate:0 0;rotate:-2deg}50%{translate:0 -4%;rotate:3deg}}
+/* he leans toward whatever the boy looks at, and flaps up when something is said */
+.hs-chirp.hs-chirp-left{left:13%}.hs-chirp.hs-chirp-right{left:25%}.hs-chirp.hs-chirp-up{top:16%}.hs-chirp.hs-chirp-down{top:25%}
+.hs-chirp.hs-chirp-happy,.hs-chirp.hs-chirp-surprised{scale:1.12;top:15%}
+.hs-chirp.is-excited{animation-duration:.9s}
+.mg-still .hs-poses .hs-chirp{animation:none;transition:none}
+@media(prefers-reduced-motion:reduce){.hs-poses .hs-chirp{animation:none;transition:none}}
+
+/* ===== CHIRPY, a character of his own: perches on the boy, flies over the cards, never lands on them ===== */
+.hs-flyer{display:none}
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .hs-wide{--W:min(100vw,calc(100svh*16/9));--SL:calc(50vw - var(--W)/2);--ST:calc(50svh - var(--W)*9/32)}
+  .hs-flyer{display:block;position:absolute;width:calc(var(--S)*7.2);padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;z-index:1;translate:-50% -50%;
+    transition:left .9s cubic-bezier(.45,.05,.25,1),top .9s cubic-bezier(.45,.05,.25,1)}
+  .hs-flyer img{display:block;width:100%;height:auto;filter:drop-shadow(0 .5vw .8vw #1a0b3c99);animation:hs-chirp-bob 2.6s ease-in-out infinite;transform-origin:50% 90%}
+  .hs-flyer.is-flying img{animation:hs-flap .28s ease-in-out infinite}
+  .hs-flyer:hover img,.hs-flyer:focus-visible img{filter:brightness(1.12) drop-shadow(0 0 1.2vw #c9a5ff) drop-shadow(0 .5vw .8vw #1a0b3c99)}
+  /* shoulder: measured from the boy's own box (29S wide, right-aligned past the edge) */
+  .hs-at-shoulder{left:calc(104.8vw - var(--S)*29 + var(--S)*29*.28);top:calc(100svh + var(--S)*1.7 - var(--S)*43.5 + var(--S)*43.5*.3)}
+  .hs-at-sky{left:calc(var(--SL) + var(--W)*.5);top:calc(var(--ST) + var(--W)*9/16*.13)}
+  .hs-at-rail{left:calc(var(--SL) + var(--W)*.105);top:calc(var(--ST) + var(--W)*9/16*.355)}
+  .hs-at-c1{left:calc(var(--SL) + var(--W)*.255);top:calc(var(--ST) + var(--W)*9/16*.285)}
+  .hs-at-c2{left:calc(var(--SL) + var(--W)*.5);top:calc(var(--ST) + var(--W)*9/16*.285)}
+  .hs-at-c3{left:calc(var(--SL) + var(--W)*.745);top:calc(var(--ST) + var(--W)*9/16*.285)}
+}
+@keyframes hs-flap{0%,100%{translate:0 0;rotate:-6deg;scale:1}50%{translate:0 -7%;rotate:6deg;scale:1.06}}
+.mg-still .hs-flyer,.mg-still .hs-flyer img{transition:none;animation:none}
+@media(prefers-reduced-motion:reduce){.hs-flyer,.hs-flyer img{transition:none;animation:none}}
+.hs-poses img.hide{opacity:0}
+.hs-chirp-m{display:none}
+/* PHONE: Chirpy rides the boy's shoulder, in the boy's own box so they stay together. */
+@media(max-width:760px),(max-aspect-ratio:1/1){
+  .hs-side .hs-poses{display:block}
+  .hs-side .hs-chirp-m{display:block;position:absolute;left:60%;top:17%;width:34%!important;height:auto;z-index:3;filter:drop-shadow(0 1vw 1.4vw #1a0b3c99);animation:hs-chirp-bob 2.6s ease-in-out infinite;transform-origin:50% 90%}
+}
+/* "For grown-ups" — membership, the live challenge, Sim. Quieter than the
+   safety button beside it on purpose: it is not for the child. */
+.mg-safety{gap:8px}
+.mg-safety .mg-safety-parents,.hs-stage .mg-safety .mg-safety-parents{background:transparent;border:1px solid #8f84d866;color:#ffffffb3;font-weight:600}
+@media (max-width:760px){.hs-stage .mg-safety{display:flex;gap:2vw;justify-content:flex-end}}
+
+/* ===== Touch: every control at least 44px, and nothing over the grown-up button ===== */
+.mg-home .mg-safety button,.mg-home .mg-sound,.mg-home .hs-meet-m,.mg-home .hs-rooms-close{min-height:44px}
+.mg-home .mg-sound,.mg-home .hs-rooms-close{min-width:44px}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+  /* The friends counter sat on top of "Talk to a grown-up"; it lives under the logo now. */
+  .mg-home .hs-meet-m{top:calc(env(safe-area-inset-top) + 24.5vw);bottom:auto;left:3vw}
+}
+/* Web: the room blurs behind the quick buttons too, as it does behind the cards. */
+@media(hover:hover){
+  .mg-home:has(.hs-quick>button:hover,.hs-quick>button:focus-visible) .hs-veil{opacity:1}
+}
+
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+  .mg-home .hs-go,.mg-home .hb-hud-open{min-height:44px}
+  /* The key stays slim; its touch area does not. */
+  .mg-home .hs-meet::after{content:'';position:absolute;inset:-9px 0}
+}
+
+/* A grown-up's note: above the cards on a wide screen, first in the column on a phone. */
+.hs-note{position:absolute;left:50%;top:21%;translate:-50% 0;width:min(360px,80%);z-index:7}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+  .hs-note{position:relative;left:auto;top:auto;translate:none;width:auto;margin:0 4vw 2vw 24vw;flex:none}
+}
+
+/* ===== Readable text: nothing a child needs is under 12px ===== */
+.mg-home .hb-name,.mg-home .hb-left{font-size:12px}
+.mg-home .hb-badge small{font-size:8.5px}
+@media(max-width:760px){.mg-home .hs-meet-m,.mg-home .mg-tapme{font-size:max(13px,3vw)}.mg-home .hs-meet-m em{font-size:12px}}
+.mg-home .hs-meet,.mg-home .hs-meet em{font-size:max(12px,.85vw)}
+
+/* Rooms list on a phone: no sun over the title, no empty bands between the shelves. */
+@media(max-width:760px){
+  .mg-home .hs-card p{font-size:max(11.5px,3.1vw);line-height:1.2}
+  .mg-home .mg-logo small{display:none}
+  .hs-rooms .mg-shelf-title>span{display:none}
+  .hs-rooms .mg-shelf{grid-template-rows:repeat(4,clamp(112px,16svh,150px))}
+}
+
+/* Tablet held upright: the phone column drawn at 74%, so it fits the screen and
+   the explorer no longer covers the cards. Buttons are sized up to stay 44px+. */
+@media(min-width:600px) and (max-aspect-ratio:1/1){
+  .mg-home .hs-stage{zoom:.74;min-height:calc(100svh / .74)}
+  .mg-home .hs-side-l{width:28vw}
+  .mg-home .hs-quick>button,.mg-home .mg-sound,.mg-home .hb-hud-open,.mg-home .mg-safety button{min-height:60px}
+  .mg-home .mg-sound{min-width:60px}
+  .mg-home .hs-quick>button{font-size:20px}
+  .mg-home .hs-meet-m{top:14vw;font-size:19px}
+}
+/* Rooms list held upright: no sideways scroll, and no sun over the title. */
+@media(max-aspect-ratio:1/1){
+  .hs-rooms .hs-rooms-panel{overflow-x:hidden}
+  .hs-rooms .mg-shelf-title>span{display:none}
+}
