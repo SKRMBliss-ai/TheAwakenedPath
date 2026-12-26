@@ -11,19 +11,22 @@ export type Area = (typeof AREAS)[number];
 
 export interface BoxCard { id: string; day: string; text: string; image?: string }
 export interface Want { id: string; day: string; area: Area; want: string; because: string[] }
+/** Something liked during the day, waiting to be brought into the workshop. */
+export interface Like { id: string; day: string; text: string }
 export interface Page { id: string; day: string; desire: string; want: string[]; believe: string[] }
 export interface Segment { id: string; day: string; moment: string; intention: string }
 
 export interface GymData {
   /** Counts per day: relief moments gained and segments prepaved. */
   days: Record<string, { relief: number; segments: number }>;
+  likes: Like[];
   box: BoxCard[];
   wants: Want[];
   pages: Page[];
   segments: Segment[];
 }
 
-const EMPTY: GymData = { days: {}, box: [], wants: [], pages: [], segments: [] };
+const EMPTY: GymData = { days: {}, likes: [], box: [], wants: [], pages: [], segments: [] };
 const keyFor = (uid?: string | null) => `mg-alignment-gym:${uid || 'guest'}`;
 
 function read(key: string): GymData {

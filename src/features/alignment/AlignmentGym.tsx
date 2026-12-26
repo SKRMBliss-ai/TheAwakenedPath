@@ -6,6 +6,7 @@ import { isCrisis } from '../daily/safety';
 import { ANCHORS, EMOTIONS, GAMES, LOWEST, OPTIMISM, emotion, gentlerThan, isOpen, lifterFor, routeFor, shortEmotion, streak, warmth, type GameId } from './scale';
 import { useGymData, type Gym } from './store';
 import { Screen, Sun, type GameProps } from './kit';
+import { Collect } from './Collect';
 import { Rampage } from './games/Rampage';
 import { CreationBox } from './games/CreationBox';
 import { Workshop } from './games/Workshop';
@@ -112,14 +113,14 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
   /** Someone who feels better may have moved into games that were closed a minute ago. */
   const recheck = stale || (view.at === 'done' && view.feeling === 'better' && (level ?? LOWEST) > OPTIMISM);
   return (
-    <div className="ag" ref={top} tabIndex={-1} onInput={() => { lastKey.current = Date.now(); }}>
+    <div className={`ag${game === 'workshop' ? ' is-wide' : ''}`} ref={top} tabIndex={-1} onInput={() => { lastKey.current = Date.now(); }}>
       <header className="ag-top">
         <h1>The Alignment Gym</h1>
         {view.at === 'game' && <button type="button" className="ag-link" onClick={() => go(stale ? { at: 'checkin' } : { at: 'hub' })}>Leave this game</button>}
       </header>
 
       {view.at === 'checkin' && <CheckIn onPick={(l) => { setLevel(l); setStale(false); go({ at: 'hub' }); }} onSupport={() => go({ at: 'support' })} />}
-      {view.at === 'hub' && level !== null && <Hub level={level} gym={gym} onPlay={play} onMove={() => go({ at: 'checkin' })} />}
+      {view.at === 'hub' && level !== null && <Hub level={level} gym={gym} safe={safe} onPlay={play} onMove={() => go({ at: 'checkin' })} />}
 
       {view.at === 'game' && Game && (
         <div inert={!!check} className={check ? 'is-behind' : undefined}>
@@ -200,7 +201,7 @@ function GameButton({ id, onClick, closed }: { id: GameId; onClick: () => void; 
   );
 }
 
-function Hub({ level, gym, onPlay, onMove }: { level: number; gym: Gym; onPlay: (g: GameId) => void; onMove: () => void }) {
+function Hub({ level, gym, safe, onPlay, onMove }: { level: number; gym: Gym; safe: (text: string) => boolean; onPlay: (g: GameId) => void; onMove: () => void }) {
   const [tapped, setTapped] = useState<GameId | null>(null);
   const route = routeFor(level);
   const lifter = GAMES[lifterFor(level)];
@@ -223,6 +224,8 @@ function Hub({ level, gym, onPlay, onMove }: { level: number; gym: Gym; onPlay: 
           <div className="ag-list is-quiet">{route.closed.map((g) => <GameButton key={g} id={g} closed onClick={() => !isOpen(g, level) && setTapped(g)} />)}</div>
         </details>
       )}
+      {/* Not at the heavy end: nobody down there should be asked to find things to like. */}
+      {level <= 8 && <Collect gym={gym} safe={safe} />}
       <Tally gym={gym} />
     </Screen>
   );

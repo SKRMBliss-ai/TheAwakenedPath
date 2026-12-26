@@ -145,7 +145,7 @@ const HOW_WHEN = [
   /\bhow (?:will|would|do|does|can|could|should|am|is|are|on earth)\b/,
   /\bwhen (?:will|would|do|does|can|could|should|am|is|are)\b/,
   /\bwho (?:will|would|is going to)\b/,
-  /\bby when\b/, /\bwhat if\b/, /\bi (?:don't|do not) (?:know|see) how\b/,
+  /^by when\b/, /\bknow when\b/, /\b(?:how|when) i(?:'ll| will)\b/, /\bwhat if\b/, /\bi (?:don't|do not) (?:know|see) how\b/,
   /\bi (?:can't|cannot|can not|won't|will never|never will)\b/, /\bit (?:won't|will never|can't)\b/,
 ];
 export const isHowOrWhen = (text: string): boolean => HOW_WHEN.some((r) => r.test(clean(text)));

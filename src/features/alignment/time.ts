@@ -12,3 +12,7 @@ export function useSeconds(running: boolean): number {
 }
 
 export const clock = (s: number): string => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+/** What the workshop window shows. */
+export type Sky = 'dawn' | 'day' | 'dusk' | 'night';
+export const skyAt = (hour: number): Sky => (hour < 5 || hour >= 20 ? 'night' : hour < 9 ? 'dawn' : hour < 17 ? 'day' : 'dusk');
