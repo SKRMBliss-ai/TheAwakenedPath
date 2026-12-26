@@ -1,0 +1,276 @@
+import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { db } from '../../firebase';
+import { todayKey } from '../practice-path/dailyRhythm';
+import { isCrisis } from '../daily/safety';
+import { ANCHORS, EMOTIONS, GAMES, LOWEST, OPTIMISM, emotion, gentlerThan, isOpen, lifterFor, routeFor, shortEmotion, streak, warmth, type GameId } from './scale';
+import { useGymData, type Gym } from './store';
+import { Screen, Sun, type GameProps } from './kit';
+import { Rampage } from './games/Rampage';
+import { CreationBox } from './games/CreationBox';
+import { Workshop } from './games/Workshop';
+import { WantBelievePages } from './games/WantBelievePages';
+import { VirtualReality } from './games/VirtualReality';
+import { Segments } from './games/Segments';
+import { ReliefLadder } from './games/ReliefLadder';
+import { Meditation } from './games/Meditation';
+import './alignment.css';
+
+const PLAY: Record<GameId, ComponentType<GameProps>> = {
+  rampage: Rampage, box: CreationBox, workshop: Workshop, pages: WantBelievePages,
+  reality: VirtualReality, segments: Segments, ladder: ReliefLadder, meditation: Meditation,
+};
+
+/** The relief check comes after two and a half minutes, waits for a pause in typing, and never later than three. */
+const CHECK_AFTER = 150_000, CHECK_BY = 180_000, TYPING_PAUSE = 4_000;
+/** The ladder asks about relief at every rung, and an intention takes thirty seconds: neither needs a second question. */
+const NO_END_CHECK: GameId[] = ['ladder', 'segments'];
+
+type Feeling = 'better' | 'same' | 'worse';
+type View =
+  | { at: 'checkin' }
+  | { at: 'hub' }
+  | { at: 'game'; game: GameId; run: number }
+  | { at: 'gentle'; from: GameId }
+  | { at: 'done'; summary: string; feeling?: Feeling }
+  | { at: 'support' };
+
+export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onExit?: () => void }) {
+  const gym = useGymData(uid);
+  const [level, setLevel] = useState<number | null>(null);
+  /** After "worse" the old answer no longer holds: no hub, and no wanting games, until they check in again. */
+  const [stale, setStale] = useState(true);
+  const [view, setView] = useState<View>({ at: 'checkin' });
+  /** The relief check on top of a game; `then` holds the finished game's summary, if it has finished. */
+  const [check, setCheck] = useState<null | { then?: string }>(null);
+  const asked = useRef(false);
+  const lastKey = useRef(0);
+  const quiet = useRef(false);
+  const top = useRef<HTMLDivElement>(null);
+
+  const go = useCallback((next: View) => {
+    setCheck(null);
+    setView(next);
+    top.current?.scrollIntoView({ block: 'start' });
+    top.current?.focus({ preventScroll: true });
+  }, []);
+
+  const play = (game: GameId) => {
+    asked.current = false; quiet.current = false; lastKey.current = 0;
+    go({ at: 'game', game, run: Date.now() });
+  };
+
+  const run = view.at === 'game' ? view.run : 0;
+  const game = view.at === 'game' ? view.game : null;
+  useEffect(() => {
+    // Meditation lasts exactly three minutes and is asked about when it ends, not through the silence.
+    if (!run || game === 'meditation') return;
+    let poll = 0;
+    const start = window.setTimeout(() => {
+      const latest = Date.now() + CHECK_BY - CHECK_AFTER;
+      poll = window.setInterval(() => {
+        if (asked.current) { window.clearInterval(poll); return; }
+        if (Date.now() < latest && (quiet.current || Date.now() - lastKey.current < TYPING_PAUSE)) return;
+        window.clearInterval(poll);
+        asked.current = true;
+        setCheck({});
+      }, 500);
+    }, CHECK_AFTER);
+    return () => { window.clearTimeout(start); window.clearInterval(poll); };
+  }, [run, game]);
+
+  /** Counts as practice for the app's streak. The game's name only, never a word anyone wrote. */
+  const log = (played: GameId) => {
+    if (!uid) return;
+    addDoc(collection(db, 'users', uid, 'journey'), { type: 'alignment', game: played, createdAt: serverTimestamp() })
+      .catch((err) => console.warn('Could not log the alignment game', err));
+  };
+
+  const finish = (summary: string, landedAt?: number) => {
+    if (!game) return;
+    log(game);
+    if (landedAt) { setLevel(landedAt); setStale(false); }
+    if (!asked.current && !NO_END_CHECK.includes(game)) { asked.current = true; setCheck({ then: summary }); return; }
+    go({ at: 'done', summary });
+  };
+
+  const answer = (feeling: Feeling) => {
+    if (!game || !check) return;
+    if (feeling === 'worse') { setStale(true); go({ at: 'gentle', from: game }); return; }
+    if (feeling === 'better') gym.count('relief');
+    if (check.then !== undefined) go({ at: 'done', summary: check.then, feeling });
+    else setCheck(null);
+  };
+
+  const safe = (text: string): boolean => {
+    if (!isCrisis(text)) return true;
+    go({ at: 'support' });
+    return false;
+  };
+
+  const Game = game ? PLAY[game] : null;
+  /** Someone who feels better may have moved into games that were closed a minute ago. */
+  const recheck = stale || (view.at === 'done' && view.feeling === 'better' && (level ?? LOWEST) > OPTIMISM);
+  return (
+    <div className="ag" ref={top} tabIndex={-1} onInput={() => { lastKey.current = Date.now(); }}>
+      <header className="ag-top">
+        <h1>The Alignment Gym</h1>
+        {view.at === 'game' && <button type="button" className="ag-link" onClick={() => go(stale ? { at: 'checkin' } : { at: 'hub' })}>Leave this game</button>}
+      </header>
+
+      {view.at === 'checkin' && <CheckIn onPick={(l) => { setLevel(l); setStale(false); go({ at: 'hub' }); }} onSupport={() => go({ at: 'support' })} />}
+      {view.at === 'hub' && level !== null && <Hub level={level} gym={gym} onPlay={play} onMove={() => go({ at: 'checkin' })} />}
+
+      {view.at === 'game' && Game && (
+        <div inert={!!check} className={check ? 'is-behind' : undefined}>
+          <p className="ag-now">{GAMES[view.game].name}</p>
+          <Game key={view.run} gym={gym} level={level ?? LOWEST} paused={!!check} safe={safe}
+            onQuiet={(q) => { quiet.current = q; }} onRelief={() => gym.count('relief')} onFinish={finish} />
+        </div>
+      )}
+      {check && <ReliefCheck onAnswer={answer} />}
+
+      {view.at === 'gentle' && (
+        <Screen title="Then let’s put that one down." lead="Good to notice. Nothing to push through, and nothing went wrong. Something softer:">
+          <div className="ag-list">
+            {gentlerThan(view.from).map((g) => <GameButton key={g} id={g} onClick={() => play(g)} />)}
+          </div>
+          <button type="button" className="ag-link" onClick={() => go({ at: 'done', summary: 'You noticed what didn’t help and stopped. That’s the whole skill.' })}>That’s enough for now</button>
+          <button type="button" className="ag-link" onClick={() => go({ at: 'support' })}>I’d rather talk to someone</button>
+        </Screen>
+      )}
+
+      {view.at === 'done' && (
+        <Screen title={view.feeling === 'same' ? 'Same is fine.' : 'Lovely.'} lead={view.summary}>
+          <Tally gym={gym} />
+          <div className="ag-actions">
+            <button type="button" className="ag-main" onClick={() => go(recheck ? { at: 'checkin' } : { at: 'hub' })}>
+              {recheck ? 'Check in again' : 'Play another'}
+            </button>
+            {onExit && <button type="button" className="ag-soft" onClick={onExit}>That’s enough for today</button>}
+          </div>
+        </Screen>
+      )}
+
+      {view.at === 'support' && <Support onBack={() => go({ at: 'checkin' })} />}
+
+      <footer className="ag-credit">
+        Inspired by processes described in <i>Ask and It Is Given</i> and <i>The Law of Attraction</i> by Esther and Jerry Hicks. Not affiliated with or endorsed by the authors. What you write stays on this device.
+      </footer>
+    </div>
+  );
+}
+
+function CheckIn({ onPick, onSupport }: { onPick: (level: number) => void; onSupport: () => void }) {
+  const [level, setLevel] = useState<number | null>(null);
+  return (
+    <Screen title="Where are you right now?" lead="The first answer is usually the honest one. There’s no wrong place to start.">
+      <Sun warm={level === null ? 0.45 : warmth(level)} />
+      <div className="ag-reading" role="status">
+        <strong>{level === null ? 'Slide, or tap a word' : emotion(level)}</strong>
+        <span>{level === null ? '22 feelings, heaviest to lightest' : `${level} of ${LOWEST} on the scale`}</span>
+      </div>
+      {/* The slider runs heavy to light, so further right always means feeling better. */}
+      <input type="range" className="ag-slider" min={1} max={LOWEST} step={1} value={level === null ? 12 : LOWEST + 1 - level}
+        aria-label="How you feel, from heaviest to lightest" aria-valuetext={level === null ? 'Not chosen yet' : `${level}, ${emotion(level)}`}
+        onChange={(e) => setLevel(LOWEST + 1 - Number(e.target.value))}
+        onClick={(e) => { if (level === null) setLevel(LOWEST + 1 - Number(e.currentTarget.value)); }} />
+      <div className="ag-ends" aria-hidden="true"><span>Heavier</span><span>Lighter</span></div>
+      <div className="ag-chips" role="group" aria-label="Quick picks">
+        {[...ANCHORS].reverse().map((a) => (
+          <button key={a} type="button" aria-pressed={level === a} onClick={() => setLevel(a)}>{shortEmotion(a)}</button>
+        ))}
+      </div>
+      <button type="button" className="ag-main" disabled={level === null} onClick={() => level !== null && onPick(level)}>This is me</button>
+      <details className="ag-all">
+        <summary>See all 22 feelings</summary>
+        <ol>{EMOTIONS.map((e, i) => <li key={e}><button type="button" aria-pressed={level === i + 1} onClick={() => setLevel(i + 1)}><span>{i + 1}</span>{e}</button></li>)}</ol>
+      </details>
+      {level !== null && level >= 21 && <p className="ag-note">That’s a heavy place to be. The games ahead are gentle, and <button type="button" className="ag-inline" onClick={onSupport}>a real person is there too</button>.</p>}
+    </Screen>
+  );
+}
+
+function GameButton({ id, onClick, closed }: { id: GameId; onClick: () => void; closed?: boolean }) {
+  const g = GAMES[id];
+  return (
+    <button type="button" className={`ag-game${closed ? ' is-closed' : ''}`} onClick={onClick}>
+      <strong>{g.name}</strong><span>{g.line}</span><small>{closed ? 'Opens when you feel lighter' : g.time}</small>
+    </button>
+  );
+}
+
+function Hub({ level, gym, onPlay, onMove }: { level: number; gym: Gym; onPlay: (g: GameId) => void; onMove: () => void }) {
+  const [tapped, setTapped] = useState<GameId | null>(null);
+  const route = routeFor(level);
+  const lifter = GAMES[lifterFor(level)];
+  return (
+    <Screen title={route.title} lead={route.line}>
+      <Sun warm={warmth(level)} small />
+      <p className="ag-you">You’re at <b>{shortEmotion(level)}</b> ({level} of {LOWEST}) <button type="button" className="ag-inline" onClick={onMove}>I’ve moved</button></p>
+      <div className="ag-list">{route.recommended.map((g) => <GameButton key={g} id={g} onClick={() => onPlay(g)} />)}</div>
+      {route.alsoOpen.length > 0 && (
+        <section aria-label="Also open"><h3 className="ag-sub">Also open</h3>
+          <div className="ag-list is-quiet">{route.alsoOpen.map((g) => <GameButton key={g} id={g} onClick={() => onPlay(g)} />)}</div>
+        </section>
+      )}
+      {route.closed.length > 0 && (
+        <details className="ag-all">
+          <summary>{route.closed.length} more games, for a lighter moment</summary>
+          <div role="status">{tapped && (
+            <p className="ag-note">{GAMES[tapped].name} works best once you already feel good. Try a mood-lifter first? <button type="button" className="ag-inline" onClick={() => onPlay(lifter.id)}>Play {lifter.name}</button></p>
+          )}</div>
+          <div className="ag-list is-quiet">{route.closed.map((g) => <GameButton key={g} id={g} closed onClick={() => !isOpen(g, level) && setTapped(g)} />)}</div>
+        </details>
+      )}
+      <Tally gym={gym} />
+    </Screen>
+  );
+}
+
+function Tally({ gym }: { gym: Gym }) {
+  const days = Object.entries(gym.data.days);
+  const relief = days.reduce((n, [, d]) => n + d.relief, 0);
+  const segments = days.reduce((n, [, d]) => n + d.segments, 0);
+  if (!relief && !segments) return null;
+  const run = streak(days.filter(([, d]) => d.relief + d.segments > 0).map(([k]) => k), todayKey());
+  return (
+    <dl className="ag-tally">
+      {relief > 0 && <div><dt>{relief === 1 ? 'Relief moment' : 'Relief moments'} gained</dt><dd>{relief}</dd></div>}
+      {segments > 0 && <div><dt>{segments === 1 ? 'Segment' : 'Segments'} prepaved</dt><dd>{segments}</dd></div>}
+      {run > 1 && <p>{run} days of play in this run. A day off doesn’t break it.</p>}
+    </dl>
+  );
+}
+
+function ReliefCheck({ onAnswer }: { onAnswer: (f: Feeling) => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { box.current?.focus(); }, []);
+  return (
+    <div className="ag-check" role="dialog" aria-modal="true" aria-labelledby="ag-check-q">
+      <div ref={box} tabIndex={-1}>
+        <h2 id="ag-check-q" className="ag-title">Do you feel the same, better, or worse?</h2>
+        <div className="ag-three">
+          <button type="button" onClick={() => onAnswer('better')}>Better</button>
+          <button type="button" onClick={() => onAnswer('same')}>The same</button>
+          <button type="button" onClick={() => onAnswer('worse')}>Worse</button>
+        </div>
+        <p className="ag-lead">Any answer is a good answer. If it’s “worse”, we’ll switch to something softer.</p>
+      </div>
+    </div>
+  );
+}
+
+/** The same people to call as the daily session. */
+function Support({ onBack }: { onBack: () => void }) {
+  return (
+    <Screen title="Let’s stop the game here." lead="What you’re feeling matters, and you deserve support from a real person right now.">
+      <div className="ag-help">
+        <p>Tele-MANAS (India), free, any time:</p>
+        <p className="ag-number"><a href="tel:14416">14416</a></p>
+        <p>or <a href="tel:18008914416">1-800-891-4416</a>. If you are in immediate danger, call <a href="tel:112">112</a>. Outside India, contact your local emergency number.</p>
+      </div>
+      <button type="button" className="ag-soft" onClick={onBack}>Back to the check-in</button>
+    </Screen>
+  );
+}

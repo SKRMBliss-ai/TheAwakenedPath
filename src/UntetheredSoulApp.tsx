@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
-import { Flame, Sparkles, Sun, Moon, BookOpen, User, BarChart2, ArrowLeft, Clock, Menu, X, Lock, Headphones, LogOut, LogIn, Mail, Youtube, Eye, CheckSquare, Wind, ChevronLeft, ChevronRight, Download, Trophy, Users, CalendarDays, GraduationCap } from 'lucide-react';
+import { Flame, Sparkles, Sun, Moon, BookOpen, User, BarChart2, ArrowLeft, Clock, Menu, X, Lock, Headphones, LogOut, LogIn, Mail, Youtube, Eye, CheckSquare, Wind, ChevronLeft, ChevronRight, Download, Trophy, Users, CalendarDays, GraduationCap, Sunrise } from 'lucide-react';
 import { usePageSeo } from './lib/seo';
 import { db } from './firebase';
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from 'framer-motion';
@@ -57,6 +57,7 @@ const Journal = lazy(() => import('./features/journal/components/Journal'));
 import { BreathworkCard } from './features/breath/components/BreathworkCard';
 const BreathPractice = lazy(() => import('./features/breath/components/BreathPractice').then(m => ({ default: m.BreathPractice })));
 const BreathTimer = lazy(() => import('./features/breath/components/BreathTimer'));
+const AlignmentGym = lazy(() => import('./features/alignment/AlignmentGym'));
 const MasterPranayamApp = lazy(() => import('./components/domain/pranayam/MasterPranayamApp').then(m => ({ default: m.MasterPranayamApp })));
 const StatsDashboard = lazy(() => import('./features/stats/StatsDashboard'));
 const SituationalPractices = lazy(() => import('./features/practices/SituationalPractices').then(m => ({ default: m.SituationalPractices })));
@@ -559,7 +560,7 @@ const PremiumPaywall = ({ user, checkOut, isProcessing, onSuccess }: any) => {
 const COMMUNITY_OPEN = false;
 
 const FREE_TABS = [
-  'start', 'home', 'profile', 'paywall', 'music', 'mantras', 'guided', 'wisdom_sim', 'breathe', 'wisdom_untethered',
+  'start', 'home', 'profile', 'paywall', 'music', 'mantras', 'guided', 'wisdom_sim', 'breathe', 'alignment', 'wisdom_untethered',
   'courses', 'intelligence', 'learn', 'chapters', 'situations', 'meditation',
   'members', 'calendar', 'today', 'mybest',
   // The Meditation Course page itself is reachable by everyone so unpaid visitors
@@ -797,12 +798,12 @@ export default function UntetheredApp() {
     if (activeTab === 'paywall') window.location.href = '/pricing';
   }, [activeTab]);
 
-  // ?tab=music | ?tab=mantras | ?tab=guided — the home page's "Meditation Music" card opens
+  // ?tab=music | ?tab=mantras | ?tab=guided | ?tab=alignment — the home page's "Meditation Music" card opens
   // the Sacred Sounds library directly. Both tabs are free to open.
   useEffect(() => {
     if (loading) return;
     const tab = new URLSearchParams(window.location.search).get('tab');
-    if (tab === 'music' || tab === 'mantras' || tab === 'guided' || tab === 'wisdom_sim') {
+    if (tab === 'music' || tab === 'mantras' || tab === 'guided' || tab === 'wisdom_sim' || tab === 'alignment') {
       setActiveTab(tab);
       const url = new URL(window.location.href);
       url.searchParams.delete('tab');
@@ -2146,6 +2147,11 @@ export default function UntetheredApp() {
                 <Wind size={14} strokeWidth={1.5} className="flex-shrink-0 text-[var(--text-muted)]" />
                 <span className="text-[12px] tracking-[0.12em] font-sans font-medium flex-1 text-left whitespace-nowrap text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">Breathwork</span>
               </button>
+              <button type="button" onClick={() => onNavigate('alignment')} aria-current={activeTab === 'alignment' ? 'page' : undefined}
+                className={cn("w-full flex items-center gap-2 px-3 py-[min(6px,0.8vh)] rounded-xl transition-all hover:bg-[var(--bg-surface)]/40 group", activeTab === 'alignment' && "bg-[var(--bg-surface)]")}>
+                <Sunrise size={14} strokeWidth={1.5} className="flex-shrink-0 text-[var(--text-muted)]" />
+                <span className="text-[12px] tracking-[0.12em] font-sans font-medium flex-1 text-left whitespace-nowrap text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">Alignment Gym</span>
+              </button>
               {/* Habit Tracker lives on its own site, so it stays an external link */}
               <a href={isPremiumUser ? 'https://www.skrmblissai.in/habitquest2026' : '/pricing?select=membership_monthly'}
                 {...(isPremiumUser ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
@@ -2514,6 +2520,15 @@ export default function UntetheredApp() {
                       )}
                     </>
                   )}
+                </Suspense>
+              </motion.div>
+            )}
+
+            {activeTab === 'alignment' && (
+              <motion.div key="alignment-screen" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                <Suspense fallback={<TabFallback />}>
+                  {/* Keyed by account, so one person's entries never show under another's. */}
+                  <AlignmentGym key={currentUser?.uid ?? 'guest'} uid={currentUser?.uid} onExit={() => setActiveTab('start')} />
                 </Suspense>
               </motion.div>
             )}
@@ -3052,12 +3067,15 @@ export default function UntetheredApp() {
                   </div>
                 </header>
 
-                {/* The phone's "Extra tools": the side menu's two tools, one tap from You. */}
+                {/* The phone's "Extra tools": the side menu's tools, one tap from You. */}
                 <section aria-labelledby="more-tools" className="lg:hidden">
                   <h2 id="more-tools" className="font-serif text-2xl text-[var(--text-primary)] mb-3">More tools</h2>
                   <div className="grid grid-cols-2 gap-3">
                     <button type="button" onClick={() => onNavigate('breathe')} className="flex min-h-[64px] items-center justify-center gap-2 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 text-base font-semibold text-[var(--text-primary)]">
                       <Wind size={18} aria-hidden="true" /> Breathwork
+                    </button>
+                    <button type="button" onClick={() => onNavigate('alignment')} className="flex min-h-[64px] items-center justify-center gap-2 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 text-base font-semibold text-[var(--text-primary)]">
+                      <Sunrise size={18} aria-hidden="true" /> Alignment Gym
                     </button>
                     <a href={isPremiumUser ? 'https://www.skrmblissai.in/habitquest2026' : '/pricing?select=membership_monthly'}
                       {...(isPremiumUser ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
