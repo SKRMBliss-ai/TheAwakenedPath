@@ -8,6 +8,7 @@ import { useGymData, type Gym } from './store';
 import { Screen, Sun, type GameProps } from './kit';
 import { Collect } from './Collect';
 import { FeelingSky } from './FeelingSky';
+import { GameGuide, InfoButton } from './GameGuide';
 import { Rampage } from './games/Rampage';
 import { CreationBox } from './games/CreationBox';
 import { Workshop } from './games/Workshop';
@@ -45,6 +46,10 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
   const [view, setView] = useState<View>({ at: 'checkin' });
   /** The relief check on top of a game; `then` holds the finished game's summary, if it has finished. */
   const [check, setCheck] = useState<null | { then?: string }>(null);
+  /** The game whose "why and when" is open. */
+  const [guide, setGuide] = useState<GameId | null>(null);
+  const reading = useRef(false);
+  useEffect(() => { reading.current = guide !== null; }, [guide]);
   const asked = useRef(false);
   const lastKey = useRef(0);
   const quiet = useRef(false);
@@ -52,6 +57,7 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
 
   const go = useCallback((next: View) => {
     setCheck(null);
+    setGuide(null);
     setView(next);
     top.current?.scrollIntoView({ block: 'start' });
     top.current?.focus({ preventScroll: true });
@@ -72,6 +78,7 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
       const latest = Date.now() + CHECK_BY - CHECK_AFTER;
       poll = window.setInterval(() => {
         if (asked.current) { window.clearInterval(poll); return; }
+        if (reading.current) return;
         if (Date.now() < latest && (quiet.current || Date.now() - lastKey.current < TYPING_PAUSE)) return;
         window.clearInterval(poll);
         asked.current = true;
@@ -121,12 +128,12 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
       </header>
 
       {view.at === 'checkin' && <CheckIn onPick={(l) => { setLevel(l); setStale(false); go({ at: 'hub' }); }} onSupport={() => go({ at: 'support' })} />}
-      {view.at === 'hub' && level !== null && <Hub level={level} gym={gym} safe={safe} onPlay={play} onMove={() => go({ at: 'checkin' })} />}
+      {view.at === 'hub' && level !== null && <Hub level={level} gym={gym} safe={safe} onPlay={play} onGuide={setGuide} onMove={() => go({ at: 'checkin' })} />}
 
       {view.at === 'game' && Game && (
         <div inert={!!check} className={check ? 'is-behind' : undefined}>
-          <p className="ag-now">{GAMES[view.game].name}</p>
-          <Game key={view.run} gym={gym} level={level ?? LOWEST} paused={!!check} safe={safe}
+          <div className="ag-now-row"><p className="ag-now">{GAMES[view.game].name}</p><InfoButton game={view.game} onClick={() => setGuide(view.game)} /></div>
+          <Game key={view.run} gym={gym} level={level ?? LOWEST} paused={!!check || guide !== null} safe={safe}
             onQuiet={(q) => { quiet.current = q; }} onRelief={() => gym.count('relief')} onFinish={finish} />
         </div>
       )}
@@ -135,7 +142,7 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
       {view.at === 'gentle' && (
         <Screen title="Then let’s put that one down." lead="Good to notice. Nothing to push through, and nothing went wrong. Something softer:">
           <div className="ag-list">
-            {gentlerThan(view.from).map((g) => <GameButton key={g} id={g} onClick={() => play(g)} />)}
+            {gentlerThan(view.from).map((g) => <GameButton key={g} id={g} onClick={() => play(g)} onGuide={setGuide} />)}
           </div>
           <button type="button" className="ag-link" onClick={() => go({ at: 'done', summary: 'You noticed what didn’t help and stopped. That’s the whole skill.' })}>That’s enough for now</button>
           <button type="button" className="ag-link" onClick={() => go({ at: 'support' })}>I’d rather talk to someone</button>
@@ -155,6 +162,8 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
       )}
 
       {view.at === 'support' && <Support onBack={() => go({ at: 'checkin' })} />}
+
+      {guide && <GameGuide key={guide} game={guide} level={level} playing={view.at === 'game'} onStart={play} onClose={() => setGuide(null)} />}
 
       <footer className="ag-credit">
         Inspired by processes described in <i>Ask and It Is Given</i> and <i>The Law of Attraction</i> by Esther and Jerry Hicks. Not affiliated with or endorsed by the authors. What you write stays on this device.
@@ -180,19 +189,22 @@ function CheckIn({ onPick, onSupport }: { onPick: (level: number) => void; onSup
   );
 }
 
-function GameButton({ id, onClick, closed }: { id: GameId; onClick: () => void; closed?: boolean }) {
+function GameButton({ id, onClick, onGuide, closed }: { id: GameId; onClick: () => void; onGuide: (g: GameId) => void; closed?: boolean }) {
   const g = GAMES[id];
   return (
+    <div className="ag-tile">
     <button type="button" className={`ag-game${closed ? ' is-closed' : ''}`} onClick={onClick}>
       <strong>{g.name}</strong><span>{g.line}</span><small>{closed ? 'Opens when you feel lighter' : g.time}</small>
     </button>
+    <InfoButton game={id} onClick={() => onGuide(id)} />
+    </div>
   );
 }
 
 /** Scrolls a note that has just appeared fully into view. */
 const reveal = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'nearest' });
 
-function Hub({ level, gym, safe, onPlay, onMove }: { level: number; gym: Gym; safe: (text: string) => boolean; onPlay: (g: GameId) => void; onMove: () => void }) {
+function Hub({ level, gym, safe, onPlay, onGuide, onMove }: { level: number; gym: Gym; safe: (text: string) => boolean; onPlay: (g: GameId) => void; onGuide: (g: GameId) => void; onMove: () => void }) {
   const [tapped, setTapped] = useState<GameId | null>(null);
   const route = routeFor(level);
   const lifter = GAMES[lifterFor(level)];
@@ -200,10 +212,10 @@ function Hub({ level, gym, safe, onPlay, onMove }: { level: number; gym: Gym; sa
     <Screen title={route.title} lead={route.line}>
       <Sun warm={warmth(level)} small />
       <p className="ag-you">You’re at <b>{shortEmotion(level)}</b> ({level} of {LOWEST}) <button type="button" className="ag-inline" onClick={onMove}>I’ve moved</button></p>
-      <div className="ag-list">{route.recommended.map((g) => <GameButton key={g} id={g} onClick={() => onPlay(g)} />)}</div>
+      <div className="ag-list">{route.recommended.map((g) => <GameButton key={g} id={g} onClick={() => onPlay(g)} onGuide={onGuide} />)}</div>
       {route.alsoOpen.length > 0 && (
         <section aria-label="Also open"><h3 className="ag-sub">Also open</h3>
-          <div className="ag-list is-quiet">{route.alsoOpen.map((g) => <GameButton key={g} id={g} onClick={() => onPlay(g)} />)}</div>
+          <div className="ag-list is-quiet">{route.alsoOpen.map((g) => <GameButton key={g} id={g} onClick={() => onPlay(g)} onGuide={onGuide} />)}</div>
         </section>
       )}
       {route.closed.length > 0 && (
@@ -211,7 +223,7 @@ function Hub({ level, gym, safe, onPlay, onMove }: { level: number; gym: Gym; sa
           <summary>{route.closed.length} more games, for a lighter moment</summary>
           <div className="ag-list is-quiet">{route.closed.map((g) => (
             <div key={g}>
-              <GameButton id={g} closed onClick={() => !isOpen(g, level) && setTapped(g)} />
+              <GameButton id={g} closed onClick={() => !isOpen(g, level) && setTapped(g)} onGuide={onGuide} />
               {/* The answer opens under the card that was tapped, where the eyes already are. */}
               <div role="status">{tapped === g && (
                 <p className="ag-note" ref={reveal}>
