@@ -1,21 +1,24 @@
-import { collection, deleteDoc, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc, type Timestamp } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, type Timestamp } from 'firebase/firestore';
 import { auth, db } from '../../firebase';
+import { todayKey } from '../practice-path/dailyRhythm';
+import { GAMES, type GameId } from './scale';
 import type { GymData } from './store';
 import { dropInvite } from './invite';
 
 /**
  * Sharing with friends. Each person has a circle: gymCircles/{uid}, holding a
- * secret invite code, the friends let in, and the entries chosen to be shown.
+ * secret invite code, the friends let in, and which exercises were done.
  * firestore.rules is what keeps it private; nothing here is trusted to.
  */
 export interface Keep { id: string; day: string; kind: string; title: string; lines: string[] }
-export interface Post extends Keep { from: string; name: string; at: number }
+export interface Post { id: string; from: string; name: string; day: string; kind: string; at: number }
 export interface Friend { uid: string; name: string; seesMine: boolean }
 
 const KIND = { reality: 'Virtual Reality', lens: 'Visionary Lens' };
 /** Everything pictured, newest first, in one shape. */
 export function keepsOf(d: GymData): Keep[] {
   return [
+    ...d.book.map((p) => ({ id: p.id, day: p.day, kind: GAMES.aspects.name, title: p.subject, lines: p.aspects })),
     ...d.wants.map((w) => ({ id: w.id, day: w.day, kind: w.area, title: `I want ${w.want}`, lines: w.because.map((b) => `…because ${b}`) })),
     ...d.pages.map((p) => ({ id: p.id, day: p.day, kind: 'Want and Believe', title: p.desire, lines: [...p.want.map((x) => `I want this: ${x}`), ...p.believe.map((x) => `I believe: ${x}`)] })),
     ...d.box.filter((c) => c.text).map((c) => ({ id: c.id, day: c.day, kind: 'Creation Box', title: c.text, lines: [] })),
@@ -76,23 +79,34 @@ export async function removeFriend(me: string, them: string): Promise<void> {
   await deleteDoc(doc(friends(them), me)).catch(() => {});
 }
 
-/** The newest things my friends chose to show. Someone who hasn't let me in is simply skipped. */
+/** What my friends have been doing lately. Someone who hasn't let me in is simply skipped. */
 export async function friendsFeed(list: Friend[]): Promise<Post[]> {
   const each = await Promise.all(list.map(async (f) => {
     try {
       const snap = await getDocs(query(posts(f.uid), orderBy('at', 'desc'), limit(20)));
-      return snap.docs.map((d): Post => {
-        const v = d.data() as Omit<Post, 'id' | 'from' | 'at'> & { at: Timestamp | null };
-        return { ...v, name: f.name, id: d.id, from: f.uid, at: v.at?.toMillis() ?? 0 };
+      return snap.docs.filter((d) => !d.data().title).map((d): Post => {
+        // Only the name of the exercise is ever taken from here.
+        const v = d.data() as { day: string; kind: string; at: Timestamp | null };
+        return { id: d.id, from: f.uid, name: f.name, day: v.day, kind: v.kind, at: v.at?.toMillis() ?? 0 };
       });
     } catch { return []; }
   }));
   return each.flat().sort((a, b) => b.at - a.at).slice(0, 50);
 }
 
-export const share = (uid: string, k: Keep): Promise<void> => setDoc(doc(posts(uid), k.id), {
-  name: myName(), day: k.day, kind: k.kind.slice(0, 60), title: k.title.slice(0, 300), lines: k.lines.slice(0, 12).map((l) => l.slice(0, 300)), at: serverTimestamp(),
-});
-export const unshare = (uid: string, id: string): Promise<void> => deleteDoc(doc(posts(uid), id));
-export const watchShared = (uid: string, on: (ids: Set<string>) => void): (() => void) =>
-  onSnapshot(posts(uid), (s) => on(new Set(s.docs.map((d) => d.id))), () => on(new Set()));
+/** These are for hard moments. Naming them would tell friends how someone is feeling. */
+const QUIET: GameId[] = ['ladder', 'tuner', 'priority', 'lens', 'sift'];
+/** Lets friends know an exercise was done today: its name, and never a word written in it. */
+export function tellFriends(uid: string, game: GameId): Promise<void> {
+  const quiet = QUIET.includes(game);
+  const day = todayKey();
+  // The empty title and lines are required by firestore.rules, which refuses anything else.
+  return setDoc(doc(posts(uid), `${day}-${quiet ? 'quiet' : game}`), {
+    name: myName(), day, kind: quiet ? 'A quiet practice' : GAMES[game].name, title: '', lines: [], at: serverTimestamp(),
+  });
+}
+/** Takes back what friends can see: all of it, or only entries from when words could be shared. */
+export async function takeBack(uid: string, onlyWords = false): Promise<void> {
+  const mine = await getDocs(posts(uid));
+  await Promise.all(mine.docs.filter((d) => !onlyWords || d.data().title).map((d) => deleteDoc(d.ref)));
+}

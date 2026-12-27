@@ -10,7 +10,7 @@ import { Collect } from './Collect';
 import { FeelingSky } from './FeelingSky';
 import { Invite, Keeps } from './Keeps';
 import { pendingInvite } from './invite';
-import { GameGuide, InfoButton, PracticeGuide } from './GameGuide';
+import { BookGuide, GameGuide, InfoButton, PracticeGuide } from './GameGuide';
 import { isPractice, type PracticeId } from './teachings';
 import { Rampage } from './games/Rampage';
 import { CreationBox } from './games/CreationBox';
@@ -26,18 +26,20 @@ import { Lens } from './games/Lens';
 import { Priority } from './games/Priority';
 import { Tuner } from './games/Tuner';
 import { Sift } from './games/Sift';
+import { Aspects } from './games/Aspects';
+import { takeBack, tellFriends } from './sharing';
 import './alignment.css';
 
 const PLAY: Record<GameId, ComponentType<GameProps>> = {
   rampage: Rampage, box: CreationBox, workshop: Workshop, pages: WantBelievePages,
   reality: VirtualReality, segments: Segments, ladder: ReliefLadder, meditation: Meditation,
-  vision: Vision, focus: Focus, lens: Lens, priority: Priority, tuner: Tuner, sift: Sift,
+  vision: Vision, focus: Focus, lens: Lens, priority: Priority, tuner: Tuner, sift: Sift, aspects: Aspects,
 };
 
 /** The relief check comes after two and a half minutes, waits for a pause in typing, and never later than three. */
 const CHECK_AFTER = 150_000, CHECK_BY = 180_000, TYPING_PAUSE = 4_000;
 /** These ask about relief as they go, or take thirty seconds: neither needs a second question. */
-const NO_END_CHECK: GameId[] = ['ladder', 'segments', 'tuner', 'lens', 'priority', 'vision'];
+const NO_END_CHECK: GameId[] = ['ladder', 'segments', 'tuner', 'lens', 'priority', 'vision', 'aspects'];
 
 type Feeling = 'better' | 'same' | 'worse';
 type View =
@@ -99,11 +101,20 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
     return () => { window.clearTimeout(start); window.clearInterval(poll); };
   }, [run, game]);
 
+  /** Visions shared before friends saw only the exercise are taken back, once. */
+  useEffect(() => {
+    if (!uid) return;
+    const done = `mg-words-back:${uid}`;
+    if (localStorage.getItem(done)) return;
+    takeBack(uid, true).then(() => localStorage.setItem(done, '1')).catch(() => { /* tried again next time */ });
+  }, [uid]);
+
   /** Counts as practice for the app's streak. The game's name only, never a word anyone wrote. */
   const log = (played: GameId) => {
     if (!uid) return;
     addDoc(collection(db, 'users', uid, 'journey'), { type: 'alignment', game: played, createdAt: serverTimestamp() })
       .catch((err) => console.warn('Could not log the alignment game', err));
+    if (gym.data.tell) tellFriends(uid, played).catch((err) => console.warn('Could not let friends know', err));
   };
 
   const finish = (summary: string, landedAt?: number) => {
@@ -139,7 +150,7 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
       </header>
 
       {/* An invitation is answered first, whatever the mood. */}
-      {view.at === 'checkin' && uid && pendingInvite() && <Invite uid={uid} onJoined={() => go({ at: 'keeps', tab: 'friends' })} />}
+      {view.at === 'checkin' && uid && pendingInvite() && <Invite gym={gym} uid={uid} onJoined={() => go({ at: 'keeps', tab: 'friends' })} />}
       {view.at === 'keeps' && uid && <Keeps gym={gym} uid={uid} start={view.tab} onBack={() => go(stale ? { at: 'checkin' } : { at: 'hub' })} />}
       {view.at === 'checkin' && <CheckIn onPick={(l) => { setLevel(l); gym.update((d) => ({ ...d, states: [...d.states, { id: newId(), day: todayKey(), level: l }].slice(-200) })); setStale(false); go({ at: 'hub' }); }} onSupport={() => go({ at: 'support' })} onInfo={() => setGuide('tuner')} />}
       {view.at === 'hub' && level !== null && <Hub level={level} gym={gym} safe={safe} onPlay={play} onGuide={setGuide} onKeeps={uid ? (tab) => go({ at: 'keeps', tab }) : undefined} onMove={() => go({ at: 'checkin' })} />}
@@ -149,7 +160,8 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
           <div className="ag-now-row"><p className="ag-now">{GAMES[view.game].name}</p><InfoButton game={view.game} onClick={() => setGuide(view.game)} /></div>
           <Game key={view.run} gym={gym} level={level ?? LOWEST} paused={!!check || guide !== null} safe={safe}
             onQuiet={(q) => { quiet.current = q; }} onRelief={() => gym.count('relief')} onFinish={finish}
-            seed={view.seed} onInfo={setGuide} onNext={(next, seed) => { log(view.game); play(next, seed); }} />
+            seed={view.seed} onInfo={setGuide} onNext={(next, seed) => { log(view.game); play(next, seed); }}
+            onWorse={() => { log(view.game); setStale(true); go({ at: 'gentle', from: view.game }); }} />
         </div>
       )}
       {check && <ReliefCheck onAnswer={answer} />}
@@ -179,10 +191,11 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
       {view.at === 'support' && <Support onBack={() => go({ at: 'checkin' })} />}
 
       {guide && isPractice(guide) && <PracticeGuide key={guide} id={guide} onClose={() => setGuide(null)} />}
-      {guide && !isPractice(guide) && <GameGuide key={guide} game={guide} level={level} playing={view.at === 'game'} onStart={play} onClose={() => setGuide(null)} />}
+      {guide === 'aspects' && <BookGuide playing={view.at === 'game'} onStart={play} onClose={() => setGuide(null)} />}
+      {guide && guide !== 'aspects' && !isPractice(guide) && <GameGuide key={guide} game={guide} level={level} playing={view.at === 'game'} onStart={play} onClose={() => setGuide(null)} />}
 
       <footer className="ag-credit">
-        Inspired by processes described in <i>Ask and It Is Given</i> and <i>The Law of Attraction</i> by Esther and Jerry Hicks. Not affiliated with or endorsed by the authors. Only how you felt at each check-in, and what you pictured or chose to keep, is saved to your account. Your other answers are not. Friends see only what you choose to share.
+        Inspired by processes described in <i>Ask and It Is Given</i> and <i>The Law of Attraction</i> by Esther and Jerry Hicks. Not affiliated with or endorsed by the authors. Only how you felt at each check-in, and what you pictured or chose to keep, is saved to your account. Your other answers are not. Friends you invite can see which exercises you do, if you let them, and never your words.
       </footer>
     </div>
   );

@@ -49,8 +49,28 @@ export function PracticeGuide({ id, onClose }: { id: PracticeId; onClose: () => 
   );
 }
 
+export function BookGuide({ playing, onStart, onClose }: { playing: boolean; onStart: (game: GameId) => void; onClose: () => void }) {
+  return (
+    <Drawer name="The Book of Positive Aspects (Process #8)" onClose={onClose}>
+      <Part title="Ideal Set-Point"><p>Lower-numbered Alignment Range (#1–#12): best when you feel neutral, hopeful, or good, and want to sharpen your focus.</p></Part>
+      <Part title="What It’s All About"><ul>
+        <li>Whatever you give your attention to grows larger. By deliberately choosing a subject that matters to you and listing its <i>positive aspects</i>, the Law of Attraction draws in more matching thoughts, turning a gentle appreciation into a powerful point of attraction.</li>
+        <li>Staying focused on <i>one</i> chosen subject builds far more momentum than jumping randomly from topic to topic.</li>
+        <li>Appreciation of yourself and others is the closest match to Source Energy and naturally dissolves resistance.</li></ul></Part>
+      <Part title="When to Play"><ul>
+        <li>When you want to improve how you feel about a specific person, situation, place, or yourself</li>
+        <li>When you are feeling neutral to good and want to build strong positive momentum on an important area of your life</li></ul></Part>
+      <p className="ag-rule">If you don’t feel as good or better after a few minutes, pause and switch to a gentler, higher-numbered process.</p>
+      <div className="ag-guide-go">
+        {!playing && <button type="button" className="ag-main" onClick={(e) => { shut(e); onStart('aspects'); }}>Open My Book</button>}
+        <GotIt main={playing} />
+      </div>
+    </Drawer>
+  );
+}
+
 export function GameGuide({ game, level, playing, onStart, onClose }: {
-  game: Exclude<GameId, PracticeId>; level: number | null;
+  game: Exclude<GameId, PracticeId | 'aspects'>; level: number | null;
   /** True when opened from inside the game, so nothing restarts. */
   playing: boolean;
   onStart: (game: GameId) => void; onClose: () => void;

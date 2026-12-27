@@ -282,8 +282,8 @@ service cloud.firestore {
     }
 
     // ── ALIGNMENT GYM · sharing with friends ──────────────────────────────────
-    // A member's circle. Nothing is here unless they chose to share it, and only
-    // people they invited can read it. The invite code is the key: joining
+    // A member's circle: which exercises they did, if they chose to let friends
+    // know. Never their words. Only people they invited can read it. The invite code is the key: joining
     // requires writing it, and the server compares it to the owner's.
     match /gymCircles/{owner} {
       function isFriend() {
@@ -313,9 +313,9 @@ service cloud.firestore {
         allow create, update: if isOwner(owner)
           && request.resource.data.keys().hasOnly(['name', 'day', 'kind', 'title', 'lines', 'at'])
           && request.resource.data.name is string && request.resource.data.name.size() <= 40
-          && request.resource.data.kind is string && request.resource.data.kind.size() <= 60
-          && request.resource.data.title is string && request.resource.data.title.size() <= 300
-          && request.resource.data.lines is list && request.resource.data.lines.size() <= 12
+          && request.resource.data.kind is string && request.resource.data.kind.size() <= 40
+          // Friends learn that an exercise was done, never what was written in it.
+          && request.resource.data.title == '' && request.resource.data.lines == []
           && request.resource.data.at == request.time;
         allow delete: if isOwner(owner);
       }

@@ -2,15 +2,14 @@ import { useEffect } from 'react';
 import { collection, deleteDoc, doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { EMPTY, type GymData } from './store';
-import { unshare } from './sharing';
 
 /**
  * One document per entry under users/{uid}/alignment, which only that account
  * may read or write. One each, so a box full of pictures never outgrows the
  * size limit of a single document.
  */
-const LISTS = ['states', 'likes', 'box', 'wants', 'pages', 'sessions'] as const;
-type Kind = (typeof LISTS)[number] | 'days';
+const LISTS = ['book', 'states', 'likes', 'box', 'wants', 'pages', 'sessions'] as const;
+type Kind = (typeof LISTS)[number] | 'days' | 'tell';
 interface Entry { kind: Kind; value: unknown }
 
 /** Older entries on a device may still hold reasons. Those stay on that device. */
@@ -23,17 +22,19 @@ function flatten(full: GymData): Map<string, Entry> {
   const all = new Map<string, Entry>();
   for (const kind of LISTS) for (const item of d[kind]) all.set(item.id, { kind, value: item });
   for (const [day, counts] of Object.entries(d.days)) all.set(`day-${day}`, { kind: 'days', value: { day, ...counts } });
+  if (d.tell !== undefined) all.set('tell', { kind: 'tell', value: d.tell });
   return all;
 }
 
 function rebuild(entries: [string, Entry][], local: GymData): GymData {
-  const out: GymData = { states: [], days: {}, likes: [], box: [], wants: [], pages: [], segments: local.segments, sessions: [] };
+  const out: GymData = { book: [], states: [], days: {}, likes: [], box: [], wants: [], pages: [], segments: local.segments, sessions: [] };
   // Ids begin with the time they were made, so sorting by id keeps the order.
   for (const [, { kind, value }] of [...entries].sort(([a], [b]) => a.localeCompare(b))) {
     if (kind === 'days') {
       const { day, relief, segments } = value as { day: string; relief: number; segments: number };
       out.days[day] = { relief, segments };
-    } else if (LISTS.includes(kind)) (out[kind] as unknown[]).push(value);
+    } else if (kind === 'tell') out.tell = value as boolean;
+    else if (LISTS.includes(kind)) (out[kind] as unknown[]).push(value);
   }
   out.wants = out.wants.map((w) => ({ ...w, because: local.wants.find((x) => x.id === w.id)?.because ?? [] }));
   out.pages = out.pages.map((p) => { const l = local.pages.find((x) => x.id === p.id); return l ? { ...p, want: l.want, believe: l.believe } : p; });
@@ -53,12 +54,7 @@ export function pushChanges(uid: string, before: GymData, after: GymData): void 
   const was = flatten(before);
   const is = flatten(after);
   for (const [id, entry] of is) if (JSON.stringify(was.get(id)) !== JSON.stringify(entry)) write(uid, id, entry);
-  for (const [id, entry] of was) {
-    if (is.has(id)) continue;
-    void deleteDoc(doc(mine(uid), id)).catch(warn('Could not remove from your account'));
-    // Something taken back must not stay on show to friends.
-    if (entry.kind !== 'days' && entry.kind !== 'states') void unshare(uid, id).catch(warn('Could not stop sharing'));
-  }
+  for (const id of was.keys()) if (!is.has(id)) void deleteDoc(doc(mine(uid), id)).catch(warn('Could not remove from your account'));
 }
 
 /**

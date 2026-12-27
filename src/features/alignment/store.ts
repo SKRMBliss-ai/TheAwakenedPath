@@ -4,10 +4,11 @@ import { pushChanges, useAccountSync } from './sync';
 
 /**
  * Only two things are kept from a session: how the person felt when they
- * checked in, and what they pictured (visions, scenes, box cards, and things
- * they saved on purpose). Reasons, thoughts and other answers are never stored.
- * What is kept is copied to their account when signed in (see sync.ts), and
- * friends see only the single entries someone chooses to share (sharing.ts).
+ * checked in, and what they pictured (visions, scenes, box cards, pages of
+ * their Book, and things they saved on purpose). Reasons, thoughts and other answers are never stored.
+ * What is kept is copied to their account when signed in (see sync.ts) and
+ * nobody else sees it. Friends can learn only which exercises were done
+ * (sharing.ts).
  */
 export const AREAS = ['My Body', 'My Home', 'My Relationships', 'My Work'] as const;
 export type Area = (typeof AREAS)[number];
@@ -31,7 +32,13 @@ export interface Session { id: string; day: string; game: 'reality' | 'lens'; ti
 /** One check-in on the 22-level scale. */
 export interface State { id: string; day: string; level: number }
 
+/** One page of the Book of Positive Aspects. */
+export interface BookPage { id: string; day: string; kind: string; subject: string; aspects: string[] }
+
 export interface GymData {
+  book: BookPage[];
+  /** True when friends may know which exercises were done. */
+  tell?: boolean;
   states: State[];
   /** Counts per day: relief moments gained and segments prepaved. */
   days: Record<string, { relief: number; segments: number }>;
@@ -44,7 +51,7 @@ export interface GymData {
   sessions: Session[];
 }
 
-export const EMPTY: GymData = { states: [], days: {}, likes: [], box: [], wants: [], pages: [], segments: [], sessions: [] };
+export const EMPTY: GymData = { book: [], states: [], days: {}, likes: [], box: [], wants: [], pages: [], segments: [], sessions: [] };
 const keyFor = (uid?: string | null) => `mg-alignment-gym:${uid || 'guest'}`;
 
 function read(key: string): GymData {

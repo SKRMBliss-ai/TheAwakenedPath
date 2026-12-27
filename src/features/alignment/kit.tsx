@@ -18,6 +18,8 @@ export interface GameProps {
   seed?: string;
   onNext: (game: GameId, seed?: string) => void;
   onInfo: (id: 'coach') => void;
+  /** For a game that asks about relief itself: the answer was "worse". */
+  onWorse: () => void;
 }
 
 export function Screen({ title, lead, children }: { title: string; lead?: ReactNode; children?: ReactNode }) {
