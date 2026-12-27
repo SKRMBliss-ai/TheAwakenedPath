@@ -4,7 +4,7 @@ import { db } from '../../firebase';
 import { todayKey } from '../practice-path/dailyRhythm';
 import { isCrisis } from '../daily/safety';
 import { GAMES, LOWEST, OPTIMISM, gentlerThan, isOpen, lifterFor, practicesAt, routeFor, shortEmotion, streak, warmth, type GameId } from './scale';
-import { useGymData, type Gym } from './store';
+import { newId, useGymData, type Gym } from './store';
 import { Screen, Sun, type GameProps } from './kit';
 import { Collect } from './Collect';
 import { FeelingSky } from './FeelingSky';
@@ -141,7 +141,7 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
       {/* An invitation is answered first, whatever the mood. */}
       {view.at === 'checkin' && uid && pendingInvite() && <Invite uid={uid} onJoined={() => go({ at: 'keeps', tab: 'friends' })} />}
       {view.at === 'keeps' && uid && <Keeps gym={gym} uid={uid} start={view.tab} onBack={() => go(stale ? { at: 'checkin' } : { at: 'hub' })} />}
-      {view.at === 'checkin' && <CheckIn onPick={(l) => { setLevel(l); setStale(false); go({ at: 'hub' }); }} onSupport={() => go({ at: 'support' })} onInfo={() => setGuide('tuner')} />}
+      {view.at === 'checkin' && <CheckIn onPick={(l) => { setLevel(l); gym.update((d) => ({ ...d, states: [...d.states, { id: newId(), day: todayKey(), level: l }].slice(-200) })); setStale(false); go({ at: 'hub' }); }} onSupport={() => go({ at: 'support' })} onInfo={() => setGuide('tuner')} />}
       {view.at === 'hub' && level !== null && <Hub level={level} gym={gym} safe={safe} onPlay={play} onGuide={setGuide} onKeeps={uid ? (tab) => go({ at: 'keeps', tab }) : undefined} onMove={() => go({ at: 'checkin' })} />}
 
       {view.at === 'game' && Game && (
@@ -182,7 +182,7 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
       {guide && !isPractice(guide) && <GameGuide key={guide} game={guide} level={level} playing={view.at === 'game'} onStart={play} onClose={() => setGuide(null)} />}
 
       <footer className="ag-credit">
-        Inspired by processes described in <i>Ask and It Is Given</i> and <i>The Law of Attraction</i> by Esther and Jerry Hicks. Not affiliated with or endorsed by the authors. What you write is saved to your account. Friends see only what you choose to share.
+        Inspired by processes described in <i>Ask and It Is Given</i> and <i>The Law of Attraction</i> by Esther and Jerry Hicks. Not affiliated with or endorsed by the authors. Only how you felt at each check-in, and what you pictured or chose to keep, is saved to your account. Your other answers are not. Friends see only what you choose to share.
       </footer>
     </div>
   );
@@ -267,7 +267,7 @@ function Hub({ level, gym, safe, onPlay, onGuide, onKeeps, onMove }: { level: nu
         </details>
       )}
       {onKeeps && <div className="ag-actions">
-        <button type="button" className="ag-soft" onClick={() => onKeeps('mine')}>My answers</button>
+        <button type="button" className="ag-soft" onClick={() => onKeeps('mine')}>My state and visions</button>
         <button type="button" className="ag-soft" onClick={() => onKeeps('friends')}>Friends</button>
       </div>}
       {/* Not at the heavy end: nobody down there should be asked to find things to like. */}

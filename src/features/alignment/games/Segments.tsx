@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { BriefcaseBusiness, Car, MoonStar, Phone, Sunrise } from 'lucide-react';
-import { todayKey } from '../../practice-path/dailyRhythm';
 import { wordCount } from '../scale';
-import { newId } from '../store';
 import { Field, Screen, type GameProps } from '../kit';
 import { DiceTray, InspireButton } from '../Dice';
 import { inThirds, useDice, type Pip } from '../dice';
@@ -25,16 +23,12 @@ export function Segments({ gym, safe, onFinish }: GameProps) {
   const [nudge, setNudge] = useState<string | null>(null);
   const dice = useDice<Idea>();
   const roll = () => dice.roll(inThirds(IDEAS));
-  const today = gym.data.segments.filter((s) => s.day === todayKey());
 
   const prepave = () => {
     const intention = text.trim().replace(/^in this segment,?\s*i intend\s*/i, '');
     if (!moment) return;
     if (wordCount(intention) < 2) { setNudge('One short sentence is plenty.'); return; }
     if (!safe(intention)) return;
-    // Only the newest few weeks are kept: these are for the next hour, not the archive.
-    const kept = gym.update((d) => ({ ...d, segments: [...d.segments, { id: newId(), day: todayKey(), moment: moment.name, intention }].slice(-200) }));
-    if (!kept) { setNudge('This device is out of room, so this one can’t be saved. Say it to yourself, it works just as well.'); return; }
     gym.count('segments');
     onFinish(`${moment.name}: “In this segment, I intend ${intention}”. Off you go.`);
   };
@@ -46,7 +40,6 @@ export function Segments({ gym, safe, onFinish }: GameProps) {
         {dice.rows
           ? <DiceTray dice={dice} onAgain={roll} label={(i) => i.moment.name} onPick={(i) => { setMoment(i.moment); setText(i.text); setNudge(null); }} />
           : <InspireButton onClick={roll} />}
-        {today.length > 0 && <><h3 className="ag-sub">Prepaved today</h3><ul className="ag-sheet">{today.map((s) => <li key={s.id}><p><b>{s.moment}</b></p><p>I intend {s.intention}</p></li>)}</ul></>}
       </Screen>
     );
   }

@@ -1,7 +1,5 @@
 import { useState } from 'react';
-import { todayKey } from '../../practice-path/dailyRhythm';
 import { Field, Screen, type GameProps } from '../kit';
-import { newId } from '../store';
 
 const PULLS = ['to win this', 'to be right', 'to be heard', 'to be respected', 'harmony', 'to feel close to them', 'to understand them', 'to stay calm', 'to be finished with it'];
 
@@ -21,8 +19,6 @@ export function Priority({ gym, safe, onFinish }: GameProps) {
     if (all.length === 1) { setMost(all[0]); setStep('go'); } else setStep('most');
   };
   const enter = () => {
-    // Losing this one to a full device is no reason to hold someone up before a hard conversation.
-    gym.update((d) => ({ ...d, segments: [...d.segments, { id: newId(), day: todayKey(), moment: 'Tense moment', intention: most }].slice(-200) }));
     gym.count('segments');
     onFinish(`What you want most: ${most}. Take that in with you.`);
   };

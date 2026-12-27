@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Field, Screen, type GameProps } from '../kit';
-import { AREAS, keepSession, type Area } from '../store';
+import { AREAS, type Area } from '../store';
 
 type Answer = 'enduring' | 'good';
 
 /** A weekly look at the four pillars: what is only being put up with, and what feels good there. */
-export function Sift({ gym, safe, onFinish }: GameProps) {
+export function Sift({ safe, onFinish }: GameProps) {
   const [answers, setAnswers] = useState<Partial<Record<Area, Answer>>>({});
   const [at, setAt] = useState<number | null>(null);
   const [good, setGood] = useState<Partial<Record<Area, string>>>({});
@@ -13,8 +13,6 @@ export function Sift({ gym, safe, onFinish }: GameProps) {
   const heavy = AREAS.filter((a) => answers[a] === 'enduring');
 
   const finish = () => {
-    const lines = AREAS.filter((a) => answers[a]).map((a) => (answers[a] === 'good' ? `${a}: feels good` : `${a}: ${good[a]?.trim() ? `I like ${good[a]!.trim()}` : 'putting up with something'}`));
-    keepSession(gym, 'sift', 'My weekly sift', lines);
     onFinish(heavy.length ? 'You noticed what you were only putting up with, and looked for the good beside it.' : 'All four feel good this week. Enjoy that.');
   };
   const start = () => {

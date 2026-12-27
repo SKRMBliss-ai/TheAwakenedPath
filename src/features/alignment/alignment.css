@@ -220,3 +220,9 @@
 .ag-dial span { position: absolute; top: 8px; bottom: 6px; width: 4px; margin-left: -2px; border-radius: 4px; background: #d9652b; transition: left .8s cubic-bezier(.3, 1.4, .5, 1); }
 .ag-dial-name { font-family: var(--font-serif); font-size: 24px; text-align: center; }
 .ag-pillar { display: grid; gap: 8px; }
+
+.ag-state { display: grid; gap: 6px; padding: 18px 20px; border-radius: 22px; background: var(--done-accent-soft); border: 1px solid var(--done-accent-line); }
+.ag-state p { margin: 0; }
+.ag-state ol { display: flex; gap: 4px; height: 72px; margin: 8px 0 12px; padding: 14px 0 0; list-style: none; border-bottom: 1px solid var(--done-accent-line); }
+.ag-state li { position: relative; flex: 1; max-width: 32px; }
+.ag-state i { position: absolute; left: 50%; width: 14px; height: 14px; margin: 0 0 -7px -7px; border-radius: 50%; background: #f5a300; }

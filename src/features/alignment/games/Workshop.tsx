@@ -78,7 +78,7 @@ export function Workshop({ gym, paused, safe, onFinish, onInfo, onNext }: GamePr
     const all = withOwn();
     if (!all || corner === null) return;
     if (all.length < ENOUGH) { setReasons(all); setOwn(''); setNudge(all.length ? 'One more reason and it comes to life. What else would you love about it?' : 'Two reasons bring it to life. What would you love about it?'); return; }
-    const kept = gym.update((d) => ({ ...d, wants: [...d.wants, { id: newId(), day: todayKey(), area: AREAS[corner], want, because: all.slice(0, MOST) }] }));
+    const kept = gym.update((d) => ({ ...d, wants: [...d.wants, { id: newId(), day: todayKey(), area: AREAS[corner], want, because: [] }] }));
     if (!kept) { setNudge('This device is out of room. Remove an older entry and try again.'); return; }
     setReasons(all.slice(0, MOST)); setOwn(''); setNudge(null); setMade((n) => n + 1); setStep('painted'); show();
   };

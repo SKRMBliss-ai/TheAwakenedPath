@@ -12,18 +12,16 @@ export interface Keep { id: string; day: string; kind: string; title: string; li
 export interface Post extends Keep { from: string; name: string; at: number }
 export interface Friend { uid: string; name: string; seesMine: boolean }
 
-const KIND = { rampage: 'Appreciation', reality: 'Virtual Reality', ladder: 'Relief Ladder', lens: 'Visionary Lens', sift: 'Weekly sift' };
-/** Everything saved, newest first, in one shape. Ladder climbs and weekly sifts are never offered for sharing. */
+const KIND = { reality: 'Virtual Reality', lens: 'Visionary Lens' };
+/** Everything pictured, newest first, in one shape. */
 export function keepsOf(d: GymData): Keep[] {
   return [
     ...d.wants.map((w) => ({ id: w.id, day: w.day, kind: w.area, title: `I want ${w.want}`, lines: w.because.map((b) => `…because ${b}`) })),
     ...d.pages.map((p) => ({ id: p.id, day: p.day, kind: 'Want and Believe', title: p.desire, lines: [...p.want.map((x) => `I want this: ${x}`), ...p.believe.map((x) => `I believe: ${x}`)] })),
     ...d.box.filter((c) => c.text).map((c) => ({ id: c.id, day: c.day, kind: 'Creation Box', title: c.text, lines: [] })),
-    ...d.segments.map((s) => ({ id: s.id, day: s.day, kind: `Intention: ${s.moment}`, title: `I intend ${s.intention}`, lines: [] })),
     ...d.sessions.map((s) => ({ id: s.id, day: s.day, kind: KIND[s.game], title: s.title, lines: s.lines })),
   ].sort((a, b) => b.id.localeCompare(a.id));
 }
-export const canShare = (k: Keep): boolean => k.kind !== KIND.ladder && k.kind !== KIND.sift;
 
 const NAME = 'mg-friend-name';
 const accountName = () => auth.currentUser?.displayName?.trim().split(/\s+/)[0] ?? '';

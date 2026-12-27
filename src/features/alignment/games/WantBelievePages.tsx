@@ -39,7 +39,7 @@ export function WantBelievePages({ gym, safe, onFinish, onInfo }: GameProps) {
     setLine(''); setNudge(null);
   };
   const save = () => {
-    const kept = gym.update((d) => ({ ...d, pages: [...d.pages, { id: newId(), day: todayKey(), desire: desire.trim(), want, believe }] }));
+    const kept = gym.update((d) => ({ ...d, pages: [...d.pages, { id: newId(), day: todayKey(), desire: desire.trim(), want: [], believe: [] }] }));
     if (!kept) { setNudge('This device is out of room. Remove an older page and try again.'); return; }
     setWritten((n) => n + 1); setSide('turned');
   };
@@ -54,7 +54,7 @@ export function WantBelievePages({ gym, safe, onFinish, onInfo }: GameProps) {
         <button type="button" className="ag-main" onClick={name}>Start the front</button>
         {written === 0 && gym.data.pages.length > 0 && <details className="ag-all"><summary>Your earlier pages ({gym.data.pages.length})</summary>
           <ul className="ag-sheet">{[...gym.data.pages].reverse().map((p) => <li key={p.id}><p><b>{p.desire}</b></p>
-            <p>I want this: {p.want.join('; ')}</p><p>I believe I will have this: {p.believe.join('; ')}</p>
+            {p.want.length > 0 && <p>I want this: {p.want.join('; ')}</p>}{p.believe.length > 0 && <p>I believe I will have this: {p.believe.join('; ')}</p>}
             <button type="button" aria-label={`Remove page: ${p.desire}`} onClick={() => gym.update((d) => ({ ...d, pages: d.pages.filter((x) => x.id !== p.id) }))}><X size={18} /></button></li>)}</ul></details>}
       </Screen>
     );

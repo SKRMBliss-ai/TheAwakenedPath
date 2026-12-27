@@ -3,9 +3,11 @@ import { todayKey } from '../practice-path/dailyRhythm';
 import { pushChanges, useAccountSync } from './sync';
 
 /**
- * What a person writes is kept on the device and, when signed in, copied to
- * their own account (see sync.ts) so it is there next time. Friends see only
- * the single entries someone chooses to share (see sharing.ts).
+ * Only two things are kept from a session: how the person felt when they
+ * checked in, and what they pictured (visions, scenes, box cards, and things
+ * they saved on purpose). Reasons, thoughts and other answers are never stored.
+ * What is kept is copied to their account when signed in (see sync.ts), and
+ * friends see only the single entries someone chooses to share (sharing.ts).
  */
 export const AREAS = ['My Body', 'My Home', 'My Relationships', 'My Work'] as const;
 export type Area = (typeof AREAS)[number];
@@ -23,21 +25,26 @@ export interface Like { id: string; day: string; text: string }
 export interface Page { id: string; day: string; desire: string; want: string[]; believe: string[] }
 export interface Segment { id: string; day: string; moment: string; intention: string }
 
-/** What was written in a game that keeps no list of its own. */
-export interface Session { id: string; day: string; game: 'rampage' | 'reality' | 'ladder' | 'lens' | 'sift'; title: string; lines: string[] }
+/** Something pictured: a Virtual Reality scene, or what they would prefer to see. */
+export interface Session { id: string; day: string; game: 'reality' | 'lens'; title: string; lines: string[] }
+
+/** One check-in on the 22-level scale. */
+export interface State { id: string; day: string; level: number }
 
 export interface GymData {
+  states: State[];
   /** Counts per day: relief moments gained and segments prepaved. */
   days: Record<string, { relief: number; segments: number }>;
   likes: Like[];
   box: BoxCard[];
   wants: Want[];
   pages: Page[];
+  /** From before answers stopped being kept. Never added to, never uploaded. */
   segments: Segment[];
   sessions: Session[];
 }
 
-const EMPTY: GymData = { days: {}, likes: [], box: [], wants: [], pages: [], segments: [], sessions: [] };
+export const EMPTY: GymData = { states: [], days: {}, likes: [], box: [], wants: [], pages: [], segments: [], sessions: [] };
 const keyFor = (uid?: string | null) => `mg-alignment-gym:${uid || 'guest'}`;
 
 function read(key: string): GymData {

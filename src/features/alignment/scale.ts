@@ -179,6 +179,14 @@ const FIXING = [
 ];
 export const isFixing = (text: string): boolean => FIXING.some((r) => r.test(clean(text)));
 
+/** The feeling that has come up most in the last `take` check-ins; the more recent one wins a tie. */
+export function predominant(levels: number[], take = 14): number | null {
+  const recent = levels.slice(-take).reverse();
+  let best: number | null = null, most = 0;
+  for (const l of new Set(recent)) { const n = recent.filter((x) => x === l).length; if (n > most) { most = n; best = l; } }
+  return best;
+}
+
 /* ── Streak ────────────────────────────────────────────────────────────── */
 
 const dayNumber = (key: string): number => {
