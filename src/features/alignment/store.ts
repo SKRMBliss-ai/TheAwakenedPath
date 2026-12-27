@@ -1,10 +1,11 @@
 import { useCallback, useState } from 'react';
 import { todayKey } from '../practice-path/dailyRhythm';
+import { pushChanges, useAccountSync } from './sync';
 
 /**
- * Everything a person writes in the Alignment Gym stays on their own device,
- * under their own account. Only the fact that a game was played is ever logged
- * to the server (see AlignmentGym's `log`), never the words.
+ * What a person writes is kept on the device and, when signed in, copied to
+ * their own account (see sync.ts) so it is there next time. Friends see only
+ * the single entries someone chooses to share (see sharing.ts).
  */
 export const AREAS = ['My Body', 'My Home', 'My Relationships', 'My Work'] as const;
 export type Area = (typeof AREAS)[number];
@@ -16,6 +17,9 @@ export interface Like { id: string; day: string; text: string }
 export interface Page { id: string; day: string; desire: string; want: string[]; believe: string[] }
 export interface Segment { id: string; day: string; moment: string; intention: string }
 
+/** What was written in a game that keeps no list of its own. */
+export interface Session { id: string; day: string; game: 'rampage' | 'reality' | 'ladder'; title: string; lines: string[] }
+
 export interface GymData {
   /** Counts per day: relief moments gained and segments prepaved. */
   days: Record<string, { relief: number; segments: number }>;
@@ -24,9 +28,10 @@ export interface GymData {
   wants: Want[];
   pages: Page[];
   segments: Segment[];
+  sessions: Session[];
 }
 
-const EMPTY: GymData = { days: {}, likes: [], box: [], wants: [], pages: [], segments: [] };
+const EMPTY: GymData = { days: {}, likes: [], box: [], wants: [], pages: [], segments: [], sessions: [] };
 const keyFor = (uid?: string | null) => `mg-alignment-gym:${uid || 'guest'}`;
 
 function read(key: string): GymData {
@@ -44,11 +49,15 @@ export function useGymData(uid?: string | null) {
 
   /** Returns false when the device has no room left; nothing changes in that case. */
   const update = useCallback((change: (d: GymData) => GymData): boolean => {
-    const next = change(read(key));
+    const before = read(key);
+    const next = change(before);
     try { localStorage.setItem(key, JSON.stringify(next)); } catch { return false; }
     setData(next);
+    if (uid) pushChanges(uid, before, next);
     return true;
-  }, [key]);
+  }, [key, uid]);
+
+  useAccountSync(uid, key, setData);
 
   const count = useCallback((what: 'relief' | 'segments') => {
     const day = todayKey();

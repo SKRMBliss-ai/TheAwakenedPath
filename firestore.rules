@@ -64,7 +64,12 @@ service cloud.firestore {
     // permissive write would otherwise override the entitlement guard).
     match /users/{userId}/{coll}/{doc=**} {
       // `meditationCourse` is excluded here and handled by the stricter rule below.
-      allow read, write: if (isOwner(userId) || isAdmin()) && coll != 'meditationCourse';
+      allow read, write: if (isOwner(userId) || isAdmin()) && coll != 'meditationCourse' && coll != 'alignment';
+    }
+
+    // What a member wrote in the Alignment Gym is theirs alone, admins included.
+    match /users/{userId}/alignment/{doc=**} {
+      allow read, write: if isOwner(userId);
     }
 
     // Meditation Course progress (state, rounds, resets, history). Owner may READ
@@ -274,6 +279,46 @@ service cloud.firestore {
         && request.resource.data.kind in ['insight', 'question'];
       allow update, delete: if request.auth != null
         && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+
+    // ── ALIGNMENT GYM · sharing with friends ──────────────────────────────────
+    // A member's circle. Nothing is here unless they chose to share it, and only
+    // people they invited can read it. The invite code is the key: joining
+    // requires writing it, and the server compares it to the owner's.
+    match /gymCircles/{owner} {
+      function isFriend() {
+        return request.auth != null
+          && exists(/databases/$(database)/documents/gymCircles/$(owner)/friends/$(request.auth.uid));
+      }
+      // `get` only: nobody may list circles, and only the owner and invited friends may open one.
+      allow get: if isOwner(owner) || isFriend();
+      allow create, update: if isOwner(owner)
+        && request.resource.data.keys().hasOnly(['name', 'code'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.code is string && request.resource.data.code.size() >= 16;
+
+      match /friends/{friend} {
+        allow get: if isOwner(owner) || isOwner(friend);
+        allow list: if isOwner(owner);
+        allow create, update: if request.resource.data.name is string && request.resource.data.name.size() <= 40
+          && ((isOwner(owner) && request.resource.data.keys().hasOnly(['name']))
+            || (isOwner(friend)
+              && request.resource.data.keys().hasOnly(['name', 'code'])
+              && request.resource.data.code == get(/databases/$(database)/documents/gymCircles/$(owner)).data.code));
+        allow delete: if isOwner(owner) || isOwner(friend);
+      }
+
+      match /posts/{postId} {
+        allow read: if isOwner(owner) || isFriend();
+        allow create, update: if isOwner(owner)
+          && request.resource.data.keys().hasOnly(['name', 'day', 'kind', 'title', 'lines', 'at'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 40
+          && request.resource.data.kind is string && request.resource.data.kind.size() <= 60
+          && request.resource.data.title is string && request.resource.data.title.size() <= 300
+          && request.resource.data.lines is list && request.resource.data.lines.size() <= 12
+          && request.resource.data.at == request.time;
+        allow delete: if isOwner(owner);
+      }
     }
 
     // Scoped grant for curating Practice of the Week — deliberately NOT the

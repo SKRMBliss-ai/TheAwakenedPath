@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { CONTENTMENT, EMOTIONS, emotion, shortEmotion, thoughtsAbove, warmth, wordCount } from '../scale';
+import { newId } from '../store';
+import { todayKey } from '../../practice-path/dailyRhythm';
 import { Field, Screen, Sun, type GameProps } from '../kit';
 
 interface Rung { level: number; thought: string }
 const NEAR = 6;
 
 /** One thought at a time, each only a little lighter than the last. Any relief counts, and stopping is always fine. */
-export function ReliefLadder({ level, safe, onRelief, onFinish }: GameProps) {
+export function ReliefLadder({ gym, level, safe, onRelief, onFinish }: GameProps) {
   const [step, setStep] = useState<'what' | 'reach' | 'land' | 'relief'>('what');
   const [bother, setBother] = useState('');
   const [start, setStart] = useState(level);
@@ -31,9 +33,13 @@ export function ReliefLadder({ level, safe, onRelief, onFinish }: GameProps) {
   };
   const land = (to: number) => { setClimb([...climb, { level: to, thought: thought.trim() }]); onRelief(); setStep('relief'); };
   const again = () => { setTried([...tried, thought.trim()]); setThought(''); setNudge(null); setStep('reach'); };
-  const done = () => onFinish(climb.length
-    ? `From ${shortEmotion(start)} to ${shortEmotion(now)}, ${climb.length === 1 ? 'one thought' : `${climb.length} thoughts`} at a time.`
-    : 'You showed up and looked. That counts too.', now);
+  const done = () => {
+    // The thoughts are kept; what was bothering them never is.
+    if (climb.length) gym.update((d) => ({ ...d, sessions: [...d.sessions, { id: newId(), day: todayKey(), game: 'ladder' as const, title: `From ${shortEmotion(start)} to ${shortEmotion(now)}`, lines: climb.map((c) => c.thought) }].slice(-100) }));
+    onFinish(climb.length
+      ? `From ${shortEmotion(start)} to ${shortEmotion(now)}, ${climb.length === 1 ? 'one thought' : `${climb.length} thoughts`} at a time.`
+      : 'You showed up and looked. That counts too.', now);
+  };
 
   const rail = <ol className="ag-rail" aria-label="Your climb">
     <li><b>{shortEmotion(start)}</b><span>Where you started</span></li>
@@ -42,7 +48,7 @@ export function ReliefLadder({ level, safe, onRelief, onFinish }: GameProps) {
 
   if (step === 'what') {
     return (
-      <Screen title="What’s bothering you?" lead="Say it however it comes. Nobody else will read this, and it isn’t saved.">
+      <Screen title="What’s bothering you?" lead="Say it however it comes. This part isn’t saved.">
         <Field label="It’s about" rows={3} max={600} value={bother} onChange={setBother} />
         <div className="ag-field"><label htmlFor="ag-start">And right now it feels like</label>
           <select id="ag-start" value={start} onChange={(e) => setStart(Number(e.target.value))}>{EMOTIONS.map((e, i) => <option key={e} value={i + 1}>{i + 1}. {e}</option>)}</select></div>

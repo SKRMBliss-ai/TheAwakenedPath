@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { wordCount } from '../scale';
+import { newId } from '../store';
+import { todayKey } from '../../practice-path/dailyRhythm';
 import { Field, Screen, SoftTimer, type GameProps } from '../kit';
 import { Sparks } from '../Sparks';
 import { NOTICE_SPARKS } from '../ideas';
@@ -8,8 +10,9 @@ import { useSeconds } from '../time';
 const MIN = 3, MAX = 5;
 
 /** Spot one pleasing thing, say why, notice the lift. Only then does the next one open. */
-export function Rampage({ paused, safe, onFinish }: GameProps) {
+export function Rampage({ gym, paused, safe, onFinish }: GameProps) {
   const [chain, setChain] = useState<string[]>([]);
+  const [reasons, setReasons] = useState<string[]>([]);
   const [item, setItem] = useState('');
   const [why, setWhy] = useState('');
   const [step, setStep] = useState<'spot' | 'notice' | 'linger' | 'next'>('spot');
@@ -24,10 +27,14 @@ export function Rampage({ paused, safe, onFinish }: GameProps) {
   };
   const lifted = () => {
     const next = [...chain, item.trim()];
-    setChain(next); setItem(''); setWhy('');
-    if (next.length === MAX) done(next); else setStep('next');
+    const because = [...reasons, `${item.trim()}: ${why.trim()}`];
+    setChain(next); setReasons(because); setItem(''); setWhy('');
+    if (next.length === MAX) done(next, because); else setStep('next');
   };
-  const done = (all: string[]) => onFinish(`You found ${all.length} pleasing things: ${all.join(', ')}.`);
+  const done = (all: string[], because: string[]) => {
+    gym.update((d) => ({ ...d, sessions: [...d.sessions, { id: newId(), day: todayKey(), game: 'rampage' as const, title: `I appreciate ${all.join(', ')}`, lines: because }].slice(-100) }));
+    onFinish(`You found ${all.length} pleasing things: ${all.join(', ')}.`);
+  };
 
   const beads = chain.length > 0 && <ol className="ag-chain" aria-label="Your chain so far">{chain.map((c, i) => <li key={i}>{c}</li>)}</ol>;
 
@@ -53,7 +60,7 @@ export function Rampage({ paused, safe, onFinish }: GameProps) {
         lead={enough ? 'Stop here while it’s fun, or add one more.' : `${MIN - chain.length} more to go. They come easier now.`}>
         {beads}
         <div className="ag-actions">
-          {enough && <button type="button" className="ag-main" onClick={() => done(chain)}>Finish on a high</button>}
+          {enough && <button type="button" className="ag-main" onClick={() => done(chain, reasons)}>Finish on a high</button>}
           <button type="button" className={enough ? 'ag-soft' : 'ag-main'} onClick={() => setStep('spot')}>Spot another</button>
         </div>
       </Screen>

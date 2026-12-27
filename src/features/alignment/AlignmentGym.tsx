@@ -8,6 +8,8 @@ import { useGymData, type Gym } from './store';
 import { Screen, Sun, type GameProps } from './kit';
 import { Collect } from './Collect';
 import { FeelingSky } from './FeelingSky';
+import { Invite, Keeps } from './Keeps';
+import { pendingInvite } from './invite';
 import { GameGuide, InfoButton } from './GameGuide';
 import { Rampage } from './games/Rampage';
 import { CreationBox } from './games/CreationBox';
@@ -33,6 +35,7 @@ type Feeling = 'better' | 'same' | 'worse';
 type View =
   | { at: 'checkin' }
   | { at: 'hub' }
+  | { at: 'keeps'; tab: 'mine' | 'friends' }
   | { at: 'game'; game: GameId; run: number }
   | { at: 'gentle'; from: GameId }
   | { at: 'done'; summary: string; feeling?: Feeling }
@@ -127,8 +130,11 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
         {view.at === 'game' && <button type="button" className="ag-link" onClick={() => go(stale ? { at: 'checkin' } : { at: 'hub' })}>Leave this game</button>}
       </header>
 
+      {/* An invitation is answered first, whatever the mood. */}
+      {view.at === 'checkin' && uid && pendingInvite() && <Invite uid={uid} onJoined={() => go({ at: 'keeps', tab: 'friends' })} />}
+      {view.at === 'keeps' && uid && <Keeps gym={gym} uid={uid} start={view.tab} onBack={() => go(stale ? { at: 'checkin' } : { at: 'hub' })} />}
       {view.at === 'checkin' && <CheckIn onPick={(l) => { setLevel(l); setStale(false); go({ at: 'hub' }); }} onSupport={() => go({ at: 'support' })} />}
-      {view.at === 'hub' && level !== null && <Hub level={level} gym={gym} safe={safe} onPlay={play} onGuide={setGuide} onMove={() => go({ at: 'checkin' })} />}
+      {view.at === 'hub' && level !== null && <Hub level={level} gym={gym} safe={safe} onPlay={play} onGuide={setGuide} onKeeps={uid ? (tab) => go({ at: 'keeps', tab }) : undefined} onMove={() => go({ at: 'checkin' })} />}
 
       {view.at === 'game' && Game && (
         <div inert={!!check} className={check ? 'is-behind' : undefined}>
@@ -166,7 +172,7 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
       {guide && <GameGuide key={guide} game={guide} level={level} playing={view.at === 'game'} onStart={play} onClose={() => setGuide(null)} />}
 
       <footer className="ag-credit">
-        Inspired by processes described in <i>Ask and It Is Given</i> and <i>The Law of Attraction</i> by Esther and Jerry Hicks. Not affiliated with or endorsed by the authors. What you write stays on this device.
+        Inspired by processes described in <i>Ask and It Is Given</i> and <i>The Law of Attraction</i> by Esther and Jerry Hicks. Not affiliated with or endorsed by the authors. What you write is saved to your account. Friends see only what you choose to share.
       </footer>
     </div>
   );
@@ -204,7 +210,7 @@ function GameButton({ id, onClick, onGuide, closed }: { id: GameId; onClick: () 
 /** Scrolls a note that has just appeared fully into view. */
 const reveal = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'nearest' });
 
-function Hub({ level, gym, safe, onPlay, onGuide, onMove }: { level: number; gym: Gym; safe: (text: string) => boolean; onPlay: (g: GameId) => void; onGuide: (g: GameId) => void; onMove: () => void }) {
+function Hub({ level, gym, safe, onPlay, onGuide, onKeeps, onMove }: { level: number; gym: Gym; safe: (text: string) => boolean; onPlay: (g: GameId) => void; onGuide: (g: GameId) => void; onKeeps?: (tab: 'mine' | 'friends') => void; onMove: () => void }) {
   const [tapped, setTapped] = useState<GameId | null>(null);
   const route = routeFor(level);
   const lifter = GAMES[lifterFor(level)];
@@ -237,6 +243,10 @@ function Hub({ level, gym, safe, onPlay, onGuide, onMove }: { level: number; gym
           ))}</div>
         </details>
       )}
+      {onKeeps && <div className="ag-actions">
+        <button type="button" className="ag-soft" onClick={() => onKeeps('mine')}>My answers</button>
+        <button type="button" className="ag-soft" onClick={() => onKeeps('friends')}>Friends</button>
+      </div>}
       {/* Not at the heavy end: nobody down there should be asked to find things to like. */}
       {level <= 8 && <Collect gym={gym} safe={safe} />}
       <Tally gym={gym} />

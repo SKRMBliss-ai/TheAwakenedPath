@@ -77,6 +77,7 @@ const AdultGym = lazy(() => import('./features/practise/Adult').then(m => ({ def
 const DailyPractice = lazy(() => import('./features/daily/DailyPractice'));
 import { DailySoundToggle } from './features/daily/DailySoundToggle';
 import { StartHerePortal } from './features/portal/StartHerePortal';
+import { stashInvite } from './features/alignment/invite';
 const MeditationPracticeRoom = lazy(() => import('./features/practise/MeditationPracticeRoom'));
 const VirtuesView = lazy(() => import('./features/practice-path/VirtuesView').then(m => ({ default: m.VirtuesView })));
 const CircleView = lazy(() => import('./features/practice-path/CircleView').then(m => ({ default: m.CircleView })));
@@ -625,6 +626,8 @@ export default function UntetheredApp() {
   }, [profile, currentUser?.email]);
   /** Followed a link to the Alignment Gym. Signed out, that goes straight to signing in, not to the start page. */
   const [wantsAlignment] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('tab') === 'alignment');
+  // A friend's invite link is set aside before signing in can lose it.
+  useState(() => stashInvite());
   const [showSignIn, setShowSignIn] = useState(wantsAlignment);
   const [showPortalForGuest, setShowPortalForGuest] = useState(() => {
     if (typeof window === 'undefined') return true;

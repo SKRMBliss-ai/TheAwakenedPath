@@ -181,3 +181,17 @@
 .ag-guide-go .ag-main { justify-self: stretch; }
 @media (max-width: 639px) { .ag-guide { margin: auto 0 0; width: 100%; border-radius: 28px 28px 0 0; border-bottom: 0; } }
 @keyframes ag-rise { from { opacity: 0; transform: translateY(40px); } }
+
+/* Saved answers and friends */
+.ag-keeps { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ag-keep { display: grid; gap: 4px; padding: 16px 18px; border: 1px solid var(--border-default); border-radius: 20px; background: var(--bg-surface); overflow-wrap: anywhere; }
+.ag-keep p { margin: 0; }
+.ag-keep-kind { font-size: 16px; color: var(--accent-text); }
+.ag-keep-title { font-family: var(--font-serif); font-size: 21px; font-weight: 600; line-height: 1.3; }
+.ag-keep button { justify-self: start; margin-top: 8px; min-height: 48px; font-size: 16px; }
+.ag-invite { display: grid; gap: 12px; margin-bottom: 18px; padding: 18px 20px; border-radius: 22px; border: 2px solid var(--accent-text); background: var(--bg-surface); }
+.ag-invite p { margin: 0; }
+.ag-invite label { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.ag-invite input { flex: none; width: 24px; height: 24px; }
+.ag-invite label.ag-name, .ag-name { display: grid; gap: 6px; }
+.ag-invite input.ag-link-box, .ag-link-box { width: 100%; min-height: 52px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--border-default); background: var(--bg-surface); color: inherit; font-size: 16px; }

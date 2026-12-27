@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { isFixing } from '../scale';
+import { newId } from '../store';
+import { todayKey } from '../../practice-path/dailyRhythm';
 import { Sparks } from '../Sparks';
 import { SCENE_SPARKS, type Spark } from '../ideas';
 import { Field, Screen, Sun, type GameProps } from '../kit';
@@ -14,7 +16,7 @@ const STEPS = [
 const SCENE_SECONDS = 60;
 
 /** A pleasant scene for its own sake. Nothing in it needs fixing. */
-export function VirtualReality({ paused, safe, onQuiet, onFinish }: GameProps) {
+export function VirtualReality({ gym, paused, safe, onQuiet, onFinish }: GameProps) {
   const [at, setAt] = useState(0);
   const [scene, setScene] = useState<string[]>(['', '', '', '']);
   /** The scene they stepped into, so its other lines can be offered along the way. */
@@ -34,6 +36,8 @@ export function VirtualReality({ paused, safe, onQuiet, onFinish }: GameProps) {
     if (isFixing(now)) { setNudge('No repairs in here. Leave the problem outside and pick something that’s simply nice.'); return; }
     if (!safe(now)) return;
     setNudge(null); setAt(at + 1);
+    // Saved on the way in, so leaving early doesn't lose the scene.
+    if (at === STEPS.length - 1) gym.update((d) => ({ ...d, sessions: [...d.sessions, { id: newId(), day: todayKey(), game: 'reality' as const, title: scene[0].trim(), lines: scene.slice(1).map((l) => l.trim()) }].slice(-100) }));
   };
 
   if (inside) {
