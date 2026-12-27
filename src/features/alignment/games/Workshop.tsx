@@ -4,7 +4,9 @@ import { todayKey } from '../../practice-path/dailyRhythm';
 import { Atelier } from '../atelier/Atelier';
 import type { Example } from '../examples';
 import { MoodBoard } from '../Sparks';
-import { sparksFor } from '../ideas';
+import { DiceTray, InspireButton } from '../Dice';
+import { useDice } from '../dice';
+import { sparksFor, type Spark } from '../ideas';
 import { WHY_NOT_HOW, isHowOrWhen, wordCount } from '../scale';
 import { AREAS, newId, type Area } from '../store';
 import { Field, SoftTimer, type GameProps } from '../kit';
@@ -36,6 +38,8 @@ export function Workshop({ gym, paused, safe, onFinish }: GameProps) {
   const [walking, setWalking] = useState(false);
   const top = useRef<HTMLDivElement>(null);
   const seconds = useSeconds(!paused);
+  const dice = useDice<Spark>();
+  const roll = () => dice.roll(AREAS.map((_, i) => sparksFor(i)));
 
   const { wants, likes } = gym.data;
   const today = AREAS.map((a) => wants.filter((w) => w.area === a && w.day === todayKey()).length);
@@ -95,6 +99,9 @@ export function Workshop({ gym, paused, safe, onFinish }: GameProps) {
             </button>
           ))}
         </div>
+        {dice.rows
+          ? <DiceTray dice={dice} onAgain={roll} label={(s) => AREAS[s.corner]} onPick={(s) => { visit(s.corner); name(s.value, s.example ?? null); }} />
+          : <InspireButton onClick={roll} />}
         <div className="ag-actions">
           {made > 0 && <button type="button" className="ag-main" onClick={close}>Close the workshop</button>}
           <button type="button" className="ag-soft" onClick={() => setWalking(true)}>See the whole life first (1 min)</button>

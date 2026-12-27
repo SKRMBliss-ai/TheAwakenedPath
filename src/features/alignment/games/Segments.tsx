@@ -4,6 +4,8 @@ import { todayKey } from '../../practice-path/dailyRhythm';
 import { wordCount } from '../scale';
 import { newId } from '../store';
 import { Field, Screen, type GameProps } from '../kit';
+import { DiceTray, InspireButton } from '../Dice';
+import { inThirds, useDice, type Pip } from '../dice';
 
 const MOMENTS = [
   { name: 'Waking Up', icon: Sunrise, ideas: ['to ease into the day', 'to notice one good thing before my phone', 'to wake up rested and clear-headed', 'to start calm and unhurried'] },
@@ -13,10 +15,16 @@ const MOMENTS = [
   { name: 'Sleep', icon: MoonStar, ideas: ['to let the day go', 'to wake up rested', 'to love how my bed feels', 'to drift off thinking of something nice'] },
 ];
 
+type Idea = Pip & { moment: (typeof MOMENTS)[number] };
+/** Every intention with the moment it belongs to, one moment after another. */
+const IDEAS: Idea[] = MOMENTS.flatMap((m, n) => m.ideas.map((text) => ({ key: `${m.name} ${text}`, text, corner: n % 4, moment: m })));
+
 export function Segments({ gym, safe, onFinish }: GameProps) {
   const [moment, setMoment] = useState<(typeof MOMENTS)[number] | null>(null);
   const [text, setText] = useState('');
   const [nudge, setNudge] = useState<string | null>(null);
+  const dice = useDice<Idea>();
+  const roll = () => dice.roll(inThirds(IDEAS));
   const today = gym.data.segments.filter((s) => s.day === todayKey());
 
   const prepave = () => {
@@ -35,6 +43,9 @@ export function Segments({ gym, safe, onFinish }: GameProps) {
     return (
       <Screen title="What’s next in your day?" lead="Pick the part you’re about to walk into.">
         <div className="ag-moments">{MOMENTS.map((m) => <button key={m.name} type="button" onClick={() => setMoment(m)}><m.icon size={24} aria-hidden="true" />{m.name}</button>)}</div>
+        {dice.rows
+          ? <DiceTray dice={dice} onAgain={roll} label={(i) => i.moment.name} onPick={(i) => { setMoment(i.moment); setText(i.text); setNudge(null); }} />
+          : <InspireButton onClick={roll} />}
         {today.length > 0 && <><h3 className="ag-sub">Prepaved today</h3><ul className="ag-sheet">{today.map((s) => <li key={s.id}><p><b>{s.moment}</b></p><p>I intend {s.intention}</p></li>)}</ul></>}
       </Screen>
     );
