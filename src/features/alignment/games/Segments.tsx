@@ -6,11 +6,11 @@ import { newId } from '../store';
 import { Field, Screen, type GameProps } from '../kit';
 
 const MOMENTS = [
-  { name: 'Waking Up', icon: Sunrise, ideas: ['to ease into the day', 'to notice one good thing before my phone'] },
-  { name: 'Commute', icon: Car, ideas: ['a safe, smooth trip', 'to arrive refreshed'] },
-  { name: 'Phone Call', icon: Phone, ideas: ['to understand and be understood', 'to leave them feeling better'] },
-  { name: 'Meeting', icon: BriefcaseBusiness, ideas: ['to be clear and calm', 'to enjoy the people in the room'] },
-  { name: 'Sleep', icon: MoonStar, ideas: ['to let the day go', 'to wake up rested'] },
+  { name: 'Waking Up', icon: Sunrise, ideas: ['to ease into the day', 'to notice one good thing before my phone', 'to wake up rested and clear-headed', 'to start calm and unhurried'] },
+  { name: 'Commute', icon: Car, ideas: ['a safe, smooth trip', 'to arrive refreshed', 'to enjoy the music, or the quiet', 'to notice something I’d love to have or do'] },
+  { name: 'Phone Call', icon: Phone, ideas: ['to understand and be understood', 'to leave them feeling better', 'to listen without hurrying', 'to laugh at least once'] },
+  { name: 'Meeting', icon: BriefcaseBusiness, ideas: ['to be clear and calm', 'to enjoy the people in the room', 'to help one idea along', 'to leave with energy to spare'] },
+  { name: 'Sleep', icon: MoonStar, ideas: ['to let the day go', 'to wake up rested', 'to love how my bed feels', 'to drift off thinking of something nice'] },
 ];
 
 export function Segments({ gym, safe, onFinish }: GameProps) {

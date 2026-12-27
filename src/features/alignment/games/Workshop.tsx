@@ -2,7 +2,9 @@ import { useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { todayKey } from '../../practice-path/dailyRhythm';
 import { Atelier } from '../atelier/Atelier';
-import { EXAMPLES, type Example } from '../examples';
+import type { Example } from '../examples';
+import { MoodBoard } from '../Sparks';
+import { sparksFor } from '../ideas';
 import { WHY_NOT_HOW, isHowOrWhen, wordCount } from '../scale';
 import { AREAS, newId, type Area } from '../store';
 import { Field, SoftTimer, type GameProps } from '../kit';
@@ -13,7 +15,7 @@ const HINT: Record<Area, string> = {
   'My Body': 'to feel strong on the stairs', 'My Home': 'a quiet corner to read in',
   'My Relationships': 'easy, laughing dinners', 'My Work': 'to do the part I’m best at',
 };
-const ENOUGH = 2, MOST = 3, FIRST_LOOK = 4;
+const ENOUGH = 2, MOST = 3;
 const DAB = 'M8 24C4 10 18 2 30 6c14-2 16 14 11 23-4 12-20 13-27 8C6 36 10 30 8 24Z';
 
 /**
@@ -29,7 +31,6 @@ export function Workshop({ gym, paused, safe, onFinish }: GameProps) {
   const [own, setOwn] = useState('');
   /** The borrowed example, so its reasons can be offered. */
   const [spark, setSpark] = useState<Example | null>(null);
-  const [allIdeas, setAllIdeas] = useState(false);
   const [nudge, setNudge] = useState<string | null>(null);
   const [made, setMade] = useState(0);
   const [walking, setWalking] = useState(false);
@@ -41,7 +42,7 @@ export function Workshop({ gym, paused, safe, onFinish }: GameProps) {
   const spread = step === 'why' ? 0.42 + reasons.length * 0.15 : want.trim() ? 0.3 : 0;
   const paint = today.map((n, i) => (n ? 1 : i === corner ? spread : 0));
 
-  const clear = () => { setStep('want'); setWant(''); setReasons([]); setOwn(''); setSpark(null); setAllIdeas(false); setNudge(null); };
+  const clear = () => { setStep('want'); setWant(''); setReasons([]); setOwn(''); setSpark(null); setNudge(null); };
   const show = () => { top.current?.scrollIntoView({ block: 'start' }); top.current?.focus({ preventScroll: true }); };
   const visit = (i: number | null) => { clear(); setCorner(i); show(); };
 
@@ -105,7 +106,6 @@ export function Workshop({ gym, paused, safe, onFinish }: GameProps) {
 
   const area = AREAS[corner];
   const mine = wants.filter((w) => w.area === area);
-  const ideas = allIdeas ? EXAMPLES[area] : EXAMPLES[area].slice(0, FIRST_LOOK);
   const offered = [...(spark?.because ?? []), ...reasons.filter((r) => !spark?.because.includes(r))];
   const full = reasons.length >= MOST;
   return (
@@ -123,9 +123,8 @@ export function Workshop({ gym, paused, safe, onFinish }: GameProps) {
               <p className="ag-timer" id="ag-liked">Something you liked:</p>
               <div className="ag-chips" role="group" aria-labelledby="ag-liked">{likes.slice(-5).reverse().map((l) => <button key={l.id} type="button" onClick={() => { setWant(`something like this: ${l.text}`); setNudge(null); }}>{l.text}</button>)}</div>
             </>}
-            <p className="ag-timer" id="ag-ideas">Or borrow one:</p>
-            <div className="ag-slips" role="group" aria-labelledby="ag-ideas">{ideas.map((e) => <button key={e.want} type="button" onClick={() => name(e.want, e)}><i aria-hidden="true" />{e.want}</button>)}</div>
-            {!allIdeas && <button type="button" className="ag-link" onClick={() => setAllIdeas(true)}>More ideas</button>}
+            <p className="ag-timer" id="ag-ideas">Or let a picture start you off:</p>
+            <MoodBoard labelledBy="ag-ideas" items={sparksFor(corner)} onUse={(s) => name(s.value, s.example ?? null)} />
             {mine.length > 0 && <details className="ag-all"><summary>Everything on this sheet ({mine.length})</summary>
               <ul className="ag-sheet">{[...mine].reverse().map((w) => (
                 <li key={w.id}><p><b>I want {w.want}</b></p>{w.because.map((b) => <p key={b}>…because {b}</p>)}

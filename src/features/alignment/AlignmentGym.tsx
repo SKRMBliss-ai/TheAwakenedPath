@@ -3,10 +3,11 @@ import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { todayKey } from '../practice-path/dailyRhythm';
 import { isCrisis } from '../daily/safety';
-import { ANCHORS, EMOTIONS, GAMES, LOWEST, OPTIMISM, emotion, gentlerThan, isOpen, lifterFor, routeFor, shortEmotion, streak, warmth, type GameId } from './scale';
+import { GAMES, LOWEST, OPTIMISM, gentlerThan, isOpen, lifterFor, routeFor, shortEmotion, streak, warmth, type GameId } from './scale';
 import { useGymData, type Gym } from './store';
 import { Screen, Sun, type GameProps } from './kit';
 import { Collect } from './Collect';
+import { FeelingSky } from './FeelingSky';
 import { Rampage } from './games/Rampage';
 import { CreationBox } from './games/CreationBox';
 import { Workshop } from './games/Workshop';
@@ -165,29 +166,16 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
 function CheckIn({ onPick, onSupport }: { onPick: (level: number) => void; onSupport: () => void }) {
   const [level, setLevel] = useState<number | null>(null);
   return (
-    <Screen title="Where are you right now?" lead="The first answer is usually the honest one. There’s no wrong place to start.">
-      <Sun warm={level === null ? 0.45 : warmth(level)} />
-      <div className="ag-reading" role="status">
-        <strong>{level === null ? 'Slide, or tap a word' : emotion(level)}</strong>
-        <span>{level === null ? '22 feelings, heaviest to lightest' : `${level} of ${LOWEST} on the scale`}</span>
-      </div>
-      {/* The slider runs heavy to light, so further right always means feeling better. */}
-      <input type="range" className="ag-slider" min={1} max={LOWEST} step={1} value={level === null ? 12 : LOWEST + 1 - level}
-        aria-label="How you feel, from heaviest to lightest" aria-valuetext={level === null ? 'Not chosen yet' : `${level}, ${emotion(level)}`}
-        onChange={(e) => setLevel(LOWEST + 1 - Number(e.target.value))}
-        onClick={(e) => { if (level === null) setLevel(LOWEST + 1 - Number(e.currentTarget.value)); }} />
-      <div className="ag-ends" aria-hidden="true"><span>Heavier</span><span>Lighter</span></div>
-      <div className="ag-chips" role="group" aria-label="Quick picks">
-        {[...ANCHORS].reverse().map((a) => (
-          <button key={a} type="button" aria-pressed={level === a} onClick={() => setLevel(a)}>{shortEmotion(a)}</button>
-        ))}
-      </div>
-      <button type="button" className="ag-main" disabled={level === null} onClick={() => level !== null && onPick(level)}>This is me</button>
-      <details className="ag-all">
-        <summary>See all 22 feelings</summary>
-        <ol>{EMOTIONS.map((e, i) => <li key={e}><button type="button" aria-pressed={level === i + 1} onClick={() => setLevel(i + 1)}><span>{i + 1}</span>{e}</button></li>)}</ol>
-      </details>
+    <Screen title="Where are you right now?" lead="Tap the sun that feels like you. There’s no wrong place to start.">
+      <FeelingSky level={level} onChange={setLevel} />
       {level !== null && level >= 21 && <p className="ag-note">That’s a heavy place to be. The games ahead are gentle, and <button type="button" className="ag-inline" onClick={onSupport}>a real person is there too</button>.</p>}
+      {/* Stays in reach wherever they are in the sky. */}
+      {level !== null && (
+        <div className="ag-chosen">
+          <p role="status"><b>{shortEmotion(level)}</b>{level} of {LOWEST}</p>
+          <button type="button" className="ag-main" onClick={() => onPick(level)}>This is me</button>
+        </div>
+      )}
     </Screen>
   );
 }

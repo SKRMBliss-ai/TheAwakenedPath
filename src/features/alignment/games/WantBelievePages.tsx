@@ -3,6 +3,9 @@ import { X } from 'lucide-react';
 import { todayKey } from '../../practice-path/dailyRhythm';
 import { WHY_NOT_HOW, isHowOrWhen, wordCount } from '../scale';
 import { newId } from '../store';
+import type { Example } from '../examples';
+import { Sparks } from '../Sparks';
+import { BELIEVE_SPARKS, WANT_SPARKS } from '../ideas';
 import { Field, Screen, type GameProps } from '../kit';
 
 const PAGES = 3;
@@ -15,9 +18,12 @@ export function WantBelievePages({ gym, safe, onFinish }: GameProps) {
   const [believe, setBelieve] = useState<string[]>([]);
   const [line, setLine] = useState('');
   const [nudge, setNudge] = useState<string | null>(null);
+  /** The borrowed idea, while its words are still the ones at the top of the page. */
+  const [spark, setSpark] = useState<Example | null>(null);
   const [written, setWritten] = useState(0);
   const front = side === 'front';
   const list = front ? want : believe;
+  const ideas = (front ? (spark?.want === desire ? spark.because : []) : BELIEVE_SPARKS).filter((r) => !list.includes(r));
 
   const name = () => {
     if (!desire.trim()) { setNudge('One thing you’d love. It can be small.'); return; }
@@ -36,11 +42,12 @@ export function WantBelievePages({ gym, safe, onFinish }: GameProps) {
     if (!kept) { setNudge('This device is out of room. Remove an older page and try again.'); return; }
     setWritten((n) => n + 1); setSide('turned');
   };
-  const fresh = () => { setDesire(''); setWant([]); setBelieve([]); setLine(''); setNudge(null); setSide('top'); };
+  const fresh = () => { setDesire(''); setSpark(null); setWant([]); setBelieve([]); setLine(''); setNudge(null); setSide('top'); };
 
   if (side === 'top') {
     return (
       <Screen title="A fresh page. What goes at the top?" lead="One desire. Up to three pages in a sitting.">
+        <Sparks items={WANT_SPARKS} ask="want" use="Put this at the top" onUse={(s) => { setDesire(s.value); setSpark(s.example ?? null); setNudge(null); }} />
         <Field label="At the top of this page" rows={1} max={120} value={desire} onChange={setDesire} placeholder="A home by the sea" nudge={nudge} onEnter={name} />
         <button type="button" className="ag-main" onClick={name}>Start the front</button>
         {written === 0 && gym.data.pages.length > 0 && <details className="ag-all"><summary>Your earlier pages ({gym.data.pages.length})</summary>
@@ -67,6 +74,8 @@ export function WantBelievePages({ gym, safe, onFinish }: GameProps) {
         <ul>{list.map((r, i) => <li key={i}>{r}</li>)}</ul>
         <Field label={list.length ? 'Another reason' : 'One reason'} rows={1} max={200} value={line} onChange={setLine} nudge={nudge} onEnter={add}
           placeholder={front ? 'I sleep so well near water' : 'I’ve found good places before'} />
+        {ideas.length > 0 && <div className="ag-chips" role="group" aria-label="Reasons to borrow">{ideas.map((r) => (
+          <button key={r} type="button" onClick={() => { (front ? setWant : setBelieve)([...list, r]); setNudge(null); }}>{r}</button>))}</div>}
       </div>
       <div className="ag-actions">
         <button type="button" className={list.length >= 2 ? 'ag-soft' : 'ag-main'} onClick={add}>Add it</button>

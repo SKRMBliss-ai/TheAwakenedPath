@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { wordCount } from '../scale';
 import { Field, Screen, SoftTimer, type GameProps } from '../kit';
+import { Sparks } from '../Sparks';
+import { NOTICE_SPARKS } from '../ideas';
 import { useSeconds } from '../time';
 
 const MIN = 3, MAX = 5;
@@ -61,6 +63,7 @@ export function Rampage({ paused, safe, onFinish }: GameProps) {
     <Screen title={chain.length ? 'What else is pleasing?' : 'Look around. What’s one pleasing thing?'} lead="Something you can see from where you are.">
       {beads}
       <SoftTimer seconds={seconds} of={120} over="That’s your two minutes. Carry on if you’re enjoying it." />
+      <Sparks items={NOTICE_SPARKS} ask="notice" use="Yes, I see one" onUse={(s) => { setItem(s.value); setNudge(null); }} />
       <Field label="I can see" rows={1} max={80} value={item} onChange={setItem} placeholder="the plant by the window" />
       <Field label="It’s beautiful or useful because" value={why} onChange={setWhy} placeholder="it keeps growing towards the light" nudge={nudge} onEnter={hold} />
       <button type="button" className="ag-main" onClick={hold}>Enjoy it</button>

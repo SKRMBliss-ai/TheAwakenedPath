@@ -2,6 +2,8 @@ import { useRef, useState } from 'react';
 import { ImagePlus, X } from 'lucide-react';
 import { todayKey } from '../../practice-path/dailyRhythm';
 import { newId, shrinkImage } from '../store';
+import { Sparks } from '../Sparks';
+import { WANT_SPARKS } from '../ideas';
 import { Field, Screen, type GameProps } from '../kit';
 
 const DAILY = 3;
@@ -39,6 +41,7 @@ export function CreationBox({ gym, safe, onFinish }: GameProps) {
       </div>
       <p className="ag-timer" role="status">{today.length} of {DAILY} dropped in today</p>
       {!full && <>
+        <Sparks items={WANT_SPARKS} ask="want" use="Put this on a card" onUse={(s) => { setText(s.value); setNudge(null); }} />
         <Field label="Describe it" value={text} onChange={setText} placeholder="A kitchen full of morning light" nudge={nudge} onEnter={drop} />
         {image
           ? <div className="ag-photo"><img src={image} alt="The picture you chose" /><button type="button" aria-label="Remove picture" onClick={() => setImage(undefined)}><X size={20} /></button></div>

@@ -42,9 +42,6 @@ export const shortEmotion = (level: number): string => emotion(level).split(',')
 /** 0 at the heaviest feeling, 1 at the lightest: how far the sun has risen. */
 export const warmth = (level: number): number => (LOWEST - level) / (LOWEST - 1);
 
-/** Quick picks on the check-in, one per region of the scale. */
-export const ANCHORS = [1, 5, 8, 10, 14, 17, 22];
-
 export type GameId =
   | 'rampage' | 'box' | 'workshop' | 'pages'
   | 'reality' | 'segments'
