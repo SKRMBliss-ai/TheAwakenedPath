@@ -11,14 +11,20 @@ export const AREAS = ['My Body', 'My Home', 'My Relationships', 'My Work'] as co
 export type Area = (typeof AREAS)[number];
 
 export interface BoxCard { id: string; day: string; text: string; image?: string }
-export interface Want { id: string; day: string; area: Area; want: string; because: string[] }
+export interface Want {
+  id: string; day: string; area: Area; want: string; because: string[];
+  /** Earlier wordings, oldest first. */
+  past?: { day: string; want: string }[];
+  /** Times held for the full 68 seconds. */
+  held?: number;
+}
 /** Something liked during the day, waiting to be brought into the workshop. */
 export interface Like { id: string; day: string; text: string }
 export interface Page { id: string; day: string; desire: string; want: string[]; believe: string[] }
 export interface Segment { id: string; day: string; moment: string; intention: string }
 
 /** What was written in a game that keeps no list of its own. */
-export interface Session { id: string; day: string; game: 'rampage' | 'reality' | 'ladder'; title: string; lines: string[] }
+export interface Session { id: string; day: string; game: 'rampage' | 'reality' | 'ladder' | 'lens' | 'sift'; title: string; lines: string[] }
 
 export interface GymData {
   /** Counts per day: relief moments gained and segments prepaved. */
@@ -70,6 +76,9 @@ export function useGymData(uid?: string | null) {
   return { data, update, count };
 }
 export type Gym = ReturnType<typeof useGymData>;
+
+export const keepSession = (gym: Gym, game: Session['game'], title: string, lines: string[]): boolean =>
+  gym.update((d) => ({ ...d, sessions: [...d.sessions, { id: newId(), day: todayKey(), game, title, lines }].slice(-100) }));
 
 /** A photo small enough to keep on the device. */
 export async function shrinkImage(file: File, max = 640): Promise<string> {

@@ -45,7 +45,8 @@ export const warmth = (level: number): number => (LOWEST - level) / (LOWEST - 1)
 export type GameId =
   | 'rampage' | 'box' | 'workshop' | 'pages'
   | 'reality' | 'segments'
-  | 'ladder' | 'meditation';
+  | 'ladder' | 'meditation'
+  | 'vision' | 'focus' | 'lens' | 'priority' | 'tuner' | 'sift';
 
 export interface GameInfo { id: GameId; name: string; line: string; time: string }
 
@@ -58,11 +59,21 @@ export const GAMES: Record<GameId, GameInfo> = {
   segments: { id: 'segments', name: 'Segment Intending', line: 'One sentence before the next part of your day.', time: '30 sec' },
   ladder: { id: 'ladder', name: 'Relief Ladder', line: 'Find one thought that feels a little lighter.', time: 'As long as you like' },
   meditation: { id: 'meditation', name: 'Meditation', line: 'Put it all down and rest for a while.', time: '3 min' },
+  vision: { id: 'vision', name: 'Living Vision Memory', line: 'Revisit something you want, and say it clearer.', time: '2 min' },
+  focus: { id: 'focus', name: '68-Second Pure Focus', line: 'Hold one lovely thought, with no doubts in the way.', time: '17 or 68 sec' },
+  lens: { id: 'lens', name: 'Visionary Lens', line: 'Turn from what is to what you prefer.', time: '1 min' },
+  priority: { id: 'priority', name: 'Prioritize Your Intention', line: 'For a tense moment: what do you want most?', time: '30 sec' },
+  tuner: { id: 'tuner', name: 'Fuel Gauge & Radio Tuner', line: 'Read the needle, then one notch up.', time: '1 min' },
+  sift: { id: 'sift', name: 'Tolerating vs. Allowing', line: 'What are you only putting up with?', time: 'Once a week' },
 };
 
 const HIGH: GameId[] = ['rampage', 'box', 'workshop', 'pages'];
 const NEUTRAL: GameId[] = ['reality', 'segments'];
 const GENTLE: GameId[] = ['ladder', 'meditation'];
+
+/** Short practices that sit beside the games. The wanting ones wait for a lighter mood, like the Workshop does. */
+export const PRACTICES: GameId[] = ['tuner', 'lens', 'priority', 'sift', 'focus', 'vision'];
+export const practicesAt = (level: number): GameId[] => PRACTICES.filter((p) => (p === 'vision' ? level <= OPTIMISM : p === 'focus' || p === 'sift' ? level <= 8 : true));
 
 export interface Route { title: string; line: string; recommended: GameId[]; alsoOpen: GameId[]; closed: GameId[] }
 
@@ -88,7 +99,7 @@ export function routeFor(level: number): Route {
   };
 }
 
-export const isOpen = (game: GameId, level: number): boolean => !routeFor(level).closed.includes(game);
+export const isOpen = (game: GameId, level: number): boolean => (PRACTICES.includes(game) ? practicesAt(level).includes(game) : !routeFor(level).closed.includes(game));
 
 /** What to play first when a game is closed at this level. */
 export const lifterFor = (level: number): GameId => (level > 8 ? 'ladder' : 'reality');
@@ -148,6 +159,17 @@ const HOW_WHEN = [
 export const isHowOrWhen = (text: string): boolean => HOW_WHEN.some((r) => r.test(clean(text)));
 
 export const WHY_NOT_HOW = 'That’s a how or a when, and those can look after themselves. What would you love about having it?';
+
+export interface Leaning { said: string; /** The same sentence, turned towards the wanting, where that is a plain swap. */ swap?: string }
+const AWAY = /\b(?:(?:don't|do not|never) want|no more|no longer|get rid of|without|avoid(?:ing)?|to stop|not to|problems?)\b/i;
+/** Words that keep the unwanted thing, or the lack of the wanted one, in the picture. */
+export function leaning(text: string): Leaning | null {
+  const plain = text.replace(/[’‘]/g, "'");
+  const need = /\bi (?:really |just )?need\b/i.exec(plain) ?? /^\s*need\b/i.exec(plain);
+  if (need) return { said: need[0].trim(), swap: plain.replace(need[0], /i/i.test(need[0]) ? 'I want' : 'want') };
+  const away = AWAY.exec(plain);
+  return away ? { said: text.slice(away.index, away.index + away[0].length) } : null;
+}
 
 /** A scene that is really a repair job. */
 const FIXING = [

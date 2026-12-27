@@ -3,14 +3,15 @@ import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { todayKey } from '../practice-path/dailyRhythm';
 import { isCrisis } from '../daily/safety';
-import { GAMES, LOWEST, OPTIMISM, gentlerThan, isOpen, lifterFor, routeFor, shortEmotion, streak, warmth, type GameId } from './scale';
+import { GAMES, LOWEST, OPTIMISM, gentlerThan, isOpen, lifterFor, practicesAt, routeFor, shortEmotion, streak, warmth, type GameId } from './scale';
 import { useGymData, type Gym } from './store';
 import { Screen, Sun, type GameProps } from './kit';
 import { Collect } from './Collect';
 import { FeelingSky } from './FeelingSky';
 import { Invite, Keeps } from './Keeps';
 import { pendingInvite } from './invite';
-import { GameGuide, InfoButton } from './GameGuide';
+import { GameGuide, InfoButton, PracticeGuide } from './GameGuide';
+import { isPractice, type PracticeId } from './teachings';
 import { Rampage } from './games/Rampage';
 import { CreationBox } from './games/CreationBox';
 import { Workshop } from './games/Workshop';
@@ -19,24 +20,31 @@ import { VirtualReality } from './games/VirtualReality';
 import { Segments } from './games/Segments';
 import { ReliefLadder } from './games/ReliefLadder';
 import { Meditation } from './games/Meditation';
+import { Vision } from './games/Vision';
+import { Focus } from './games/Focus';
+import { Lens } from './games/Lens';
+import { Priority } from './games/Priority';
+import { Tuner } from './games/Tuner';
+import { Sift } from './games/Sift';
 import './alignment.css';
 
 const PLAY: Record<GameId, ComponentType<GameProps>> = {
   rampage: Rampage, box: CreationBox, workshop: Workshop, pages: WantBelievePages,
   reality: VirtualReality, segments: Segments, ladder: ReliefLadder, meditation: Meditation,
+  vision: Vision, focus: Focus, lens: Lens, priority: Priority, tuner: Tuner, sift: Sift,
 };
 
 /** The relief check comes after two and a half minutes, waits for a pause in typing, and never later than three. */
 const CHECK_AFTER = 150_000, CHECK_BY = 180_000, TYPING_PAUSE = 4_000;
-/** The ladder asks about relief at every rung, and an intention takes thirty seconds: neither needs a second question. */
-const NO_END_CHECK: GameId[] = ['ladder', 'segments'];
+/** These ask about relief as they go, or take thirty seconds: neither needs a second question. */
+const NO_END_CHECK: GameId[] = ['ladder', 'segments', 'tuner', 'lens', 'priority', 'vision'];
 
 type Feeling = 'better' | 'same' | 'worse';
 type View =
   | { at: 'checkin' }
   | { at: 'hub' }
   | { at: 'keeps'; tab: 'mine' | 'friends' }
-  | { at: 'game'; game: GameId; run: number }
+  | { at: 'game'; game: GameId; run: number; seed?: string }
   | { at: 'gentle'; from: GameId }
   | { at: 'done'; summary: string; feeling?: Feeling }
   | { at: 'support' };
@@ -50,7 +58,7 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
   /** The relief check on top of a game; `then` holds the finished game's summary, if it has finished. */
   const [check, setCheck] = useState<null | { then?: string }>(null);
   /** The game whose "why and when" is open. */
-  const [guide, setGuide] = useState<GameId | null>(null);
+  const [guide, setGuide] = useState<GameId | PracticeId | null>(null);
   const reading = useRef(false);
   useEffect(() => { reading.current = guide !== null; }, [guide]);
   const asked = useRef(false);
@@ -66,9 +74,9 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
     top.current?.focus({ preventScroll: true });
   }, []);
 
-  const play = (game: GameId) => {
+  const play = (game: GameId, seed?: string) => {
     asked.current = false; quiet.current = false; lastKey.current = 0;
-    go({ at: 'game', game, run: Date.now() });
+    go({ at: 'game', game, run: Date.now(), seed });
   };
 
   const run = view.at === 'game' ? view.run : 0;
@@ -133,14 +141,15 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
       {/* An invitation is answered first, whatever the mood. */}
       {view.at === 'checkin' && uid && pendingInvite() && <Invite uid={uid} onJoined={() => go({ at: 'keeps', tab: 'friends' })} />}
       {view.at === 'keeps' && uid && <Keeps gym={gym} uid={uid} start={view.tab} onBack={() => go(stale ? { at: 'checkin' } : { at: 'hub' })} />}
-      {view.at === 'checkin' && <CheckIn onPick={(l) => { setLevel(l); setStale(false); go({ at: 'hub' }); }} onSupport={() => go({ at: 'support' })} />}
+      {view.at === 'checkin' && <CheckIn onPick={(l) => { setLevel(l); setStale(false); go({ at: 'hub' }); }} onSupport={() => go({ at: 'support' })} onInfo={() => setGuide('tuner')} />}
       {view.at === 'hub' && level !== null && <Hub level={level} gym={gym} safe={safe} onPlay={play} onGuide={setGuide} onKeeps={uid ? (tab) => go({ at: 'keeps', tab }) : undefined} onMove={() => go({ at: 'checkin' })} />}
 
       {view.at === 'game' && Game && (
         <div inert={!!check} className={check ? 'is-behind' : undefined}>
           <div className="ag-now-row"><p className="ag-now">{GAMES[view.game].name}</p><InfoButton game={view.game} onClick={() => setGuide(view.game)} /></div>
           <Game key={view.run} gym={gym} level={level ?? LOWEST} paused={!!check || guide !== null} safe={safe}
-            onQuiet={(q) => { quiet.current = q; }} onRelief={() => gym.count('relief')} onFinish={finish} />
+            onQuiet={(q) => { quiet.current = q; }} onRelief={() => gym.count('relief')} onFinish={finish}
+            seed={view.seed} onInfo={setGuide} onNext={(next, seed) => { log(view.game); play(next, seed); }} />
         </div>
       )}
       {check && <ReliefCheck onAnswer={answer} />}
@@ -169,7 +178,8 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
 
       {view.at === 'support' && <Support onBack={() => go({ at: 'checkin' })} />}
 
-      {guide && <GameGuide key={guide} game={guide} level={level} playing={view.at === 'game'} onStart={play} onClose={() => setGuide(null)} />}
+      {guide && isPractice(guide) && <PracticeGuide key={guide} id={guide} onClose={() => setGuide(null)} />}
+      {guide && !isPractice(guide) && <GameGuide key={guide} game={guide} level={level} playing={view.at === 'game'} onStart={play} onClose={() => setGuide(null)} />}
 
       <footer className="ag-credit">
         Inspired by processes described in <i>Ask and It Is Given</i> and <i>The Law of Attraction</i> by Esther and Jerry Hicks. Not affiliated with or endorsed by the authors. What you write is saved to your account. Friends see only what you choose to share.
@@ -178,10 +188,11 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
   );
 }
 
-function CheckIn({ onPick, onSupport }: { onPick: (level: number) => void; onSupport: () => void }) {
+function CheckIn({ onPick, onSupport, onInfo }: { onPick: (level: number) => void; onSupport: () => void; onInfo: () => void }) {
   const [level, setLevel] = useState<number | null>(null);
   return (
     <Screen title="Where are you right now?" lead="Tap the sun that feels like you. There’s no wrong place to start.">
+      <div className="ag-now-row"><span className="ag-timer">Your fuel gauge</span><InfoButton game="tuner" onClick={onInfo} /></div>
       <FeelingSky level={level} onChange={setLevel} />
       {level !== null && level >= 21 && <p className="ag-note">That’s a heavy place to be. The games ahead are gentle, and <button type="button" className="ag-inline" onClick={onSupport}>a real person is there too</button>.</p>}
       {/* Stays in reach wherever they are in the sky. */}
@@ -210,20 +221,32 @@ function GameButton({ id, onClick, onGuide, closed }: { id: GameId; onClick: () 
 /** Scrolls a note that has just appeared fully into view. */
 const reveal = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'nearest' });
 
-function Hub({ level, gym, safe, onPlay, onGuide, onKeeps, onMove }: { level: number; gym: Gym; safe: (text: string) => boolean; onPlay: (g: GameId) => void; onGuide: (g: GameId) => void; onKeeps?: (tab: 'mine' | 'friends') => void; onMove: () => void }) {
+function Hub({ level, gym, safe, onPlay, onGuide, onKeeps, onMove }: { level: number; gym: Gym; safe: (text: string) => boolean; onPlay: (g: GameId, seed?: string) => void; onGuide: (g: GameId) => void; onKeeps?: (tab: 'mine' | 'friends') => void; onMove: () => void }) {
   const [tapped, setTapped] = useState<GameId | null>(null);
   const route = routeFor(level);
   const lifter = GAMES[lifterFor(level)];
+  const visions = gym.data.wants;
+  const last = isOpen('vision', level) ? visions[visions.length - 1] : undefined;
   return (
     <Screen title={route.title} lead={route.line}>
       <Sun warm={warmth(level)} small />
       <p className="ag-you">You’re at <b>{shortEmotion(level)}</b> ({level} of {LOWEST}) <button type="button" className="ag-inline" onClick={onMove}>I’ve moved</button></p>
+      {last && (
+        <section className="ag-vision" aria-label="Your living vision">
+          <div className="ag-now-row"><p className="ag-keep-kind">Last time you wanted · v{(last.past?.length ?? 0) + 1}</p><InfoButton game="vision" onClick={() => onGuide('vision')} /></div>
+          <p className="ag-keep-title">{last.want}</p>
+          <button type="button" className="ag-soft" onClick={() => onPlay('vision', last.id)}>See how it feels today</button>
+        </section>
+      )}
       <div className="ag-list">{route.recommended.map((g) => <GameButton key={g} id={g} onClick={() => onPlay(g)} onGuide={onGuide} />)}</div>
       {route.alsoOpen.length > 0 && (
         <section aria-label="Also open"><h3 className="ag-sub">Also open</h3>
           <div className="ag-list is-quiet">{route.alsoOpen.map((g) => <GameButton key={g} id={g} onClick={() => onPlay(g)} onGuide={onGuide} />)}</div>
         </section>
       )}
+      <section aria-label="Quick practices"><h3 className="ag-sub">Quick practices</h3>
+        <div className="ag-list is-quiet">{practicesAt(level).map((g) => <GameButton key={g} id={g} onClick={() => onPlay(g)} onGuide={onGuide} />)}</div>
+      </section>
       {route.closed.length > 0 && (
         <details className="ag-all">
           <summary>{route.closed.length} more games, for a lighter moment</summary>

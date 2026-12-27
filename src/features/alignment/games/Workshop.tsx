@@ -11,6 +11,7 @@ import { WHY_NOT_HOW, isHowOrWhen, wordCount } from '../scale';
 import { AREAS, newId, type Area } from '../store';
 import { Field, SoftTimer, type GameProps } from '../kit';
 import { useSeconds } from '../time';
+import { Coach } from '../Coach';
 import { WorkshopWalk } from './WorkshopWalk';
 
 const HINT: Record<Area, string> = {
@@ -25,7 +26,7 @@ const DAB = 'M8 24C4 10 18 2 30 6c14-2 16 14 11 23-4 12-20 13-27 8C6 36 10 30 8 
  * it. The want starts the colour, every "because" spreads it. The room is a
  * fresh sketch each day; the sheets keep everything.
  */
-export function Workshop({ gym, paused, safe, onFinish }: GameProps) {
+export function Workshop({ gym, paused, safe, onFinish, onInfo, onNext }: GameProps) {
   const [corner, setCorner] = useState<number | null>(null);
   const [step, setStep] = useState<'want' | 'why' | 'painted'>('want');
   const [want, setWant] = useState('');
@@ -125,6 +126,7 @@ export function Workshop({ gym, paused, safe, onFinish }: GameProps) {
           {step === 'want' && <>
             <h2 className="ag-title">I want…</h2>
             <Field label="What would be lovely?" rows={2} max={160} value={want} onChange={(t) => { setWant(t); setNudge(null); }} placeholder={HINT[area]} nudge={nudge} onEnter={() => name(want, null)} />
+            <Coach text={want} onChange={(t) => { setWant(t); setNudge(null); }} onInfo={onInfo} />
             <button type="button" className="ag-main" onClick={() => name(want, null)}>Now, why?</button>
             {likes.length > 0 && <>
               <p className="ag-timer" id="ag-liked">Something you liked:</p>
@@ -157,6 +159,7 @@ export function Workshop({ gym, paused, safe, onFinish }: GameProps) {
             {reasons.map((r) => <p key={r} className="ag-lead">…because {r}</p>)}
             <div className="ag-actions">
               <button type="button" className="ag-main" onClick={() => visit(null)}>See the whole room</button>
+              <button type="button" className="ag-soft" onClick={() => onNext('focus', wants[wants.length - 1]?.id)}>Hold it for 68 seconds</button>
               <button type="button" className="ag-soft" onClick={() => { clear(); show(); }}>Another for {area}</button>
             </div>
           </>}

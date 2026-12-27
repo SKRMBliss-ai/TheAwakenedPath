@@ -1,4 +1,5 @@
 import type { GameId } from './scale';
+import type { PracticeId } from './teachings';
 
 /** The "why and when" behind each game. `range` is [best-felt, heaviest] on the 22-level scale; null means any level. */
 export interface Guide {
@@ -13,7 +14,7 @@ export interface Guide {
 
 export const GOLDEN_RULE = 'The Golden Rule: If a game doesn’t make you feel as good or better within a few minutes, stop and switch to a gentler, higher-numbered game.';
 
-export const GUIDES: Record<GameId, Guide> = {
+export const GUIDES: Record<Exclude<GameId, PracticeId>, Guide> = {
   rampage: {
     range: [1, 5], kind: 'high', fromBook: true,
     why: 'Appreciation is the fastest, lowest-resistance way to align with what you want. Focusing on things that feel good shifts you into the “receiving mode” (the Art of Allowing) and trains you to spot negative thought patterns early, before they gain momentum.',

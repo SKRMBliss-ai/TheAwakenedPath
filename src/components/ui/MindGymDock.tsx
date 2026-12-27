@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X } from 'lucide-react';
+import { Sunrise, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { SOCIAL_LINKS } from './SocialFab';
 import GlobalKnowledgeDock from '../site/GlobalKnowledgeDock';
@@ -109,9 +109,11 @@ interface MindGymDockProps {
   hidden?: boolean;
   /** True while sound is playing, so the closed mobile button can show it. */
   active?: boolean;
+  /** Opens the Alignment Gym over the current screen. */
+  onGym?: () => void;
 }
 
-export function MindGymDock({ tools, hidden, active }: MindGymDockProps) {
+export function MindGymDock({ tools, hidden, active, onGym }: MindGymDockProps) {
   const isDesktop = useIsDesktop();
   const [open, setOpen] = useState(false);
   const [connectOpen, setConnectOpen] = useState(false);
@@ -127,6 +129,13 @@ export function MindGymDock({ tools, hidden, active }: MindGymDockProps) {
   // Shared by both shells, so the two never drift apart.
   const entries = (
     <>
+      {/* Named in full: it is a place to go, not a switch like the round ones. */}
+      {onGym && (
+        <button type="button" onClick={() => { onGym(); setOpen(false); }}
+          className="flex min-h-[52px] items-center gap-2.5 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] px-5 text-base font-semibold text-[var(--text-primary)] shadow-lg transition-transform hover:scale-105 active:scale-95">
+          <Sunrise size={20} aria-hidden="true" /> Alignment Gym
+        </button>
+      )}
       {tools}
       <DockItem label="Ask the studio assistant" onClick={() => { setChatOpen(true); setOpen(false); }}>
         <ChatIcon />
@@ -207,7 +216,7 @@ export function MindGymDock({ tools, hidden, active }: MindGymDockProps) {
         <button
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          aria-label={open ? 'Close helpers' : 'Open helpers: assistant, tools and ways to connect'}
+          aria-label={open ? 'Close helpers' : 'Open helpers: Alignment Gym, assistant, tools and ways to connect'}
           className={cn(
             'relative w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all',
             'border-2 active:scale-95 overflow-hidden',

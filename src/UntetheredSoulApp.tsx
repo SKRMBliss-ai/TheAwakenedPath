@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
-import { Flame, Sparkles, Sun, Moon, BookOpen, User, BarChart2, ArrowLeft, Clock, Menu, X, Lock, Headphones, LogOut, LogIn, Mail, Youtube, Eye, CheckSquare, Wind, ChevronLeft, ChevronRight, Download, Trophy, Users, CalendarDays, GraduationCap, Sunrise } from 'lucide-react';
+import { Flame, Sparkles, Sun, Moon, BookOpen, User, BarChart2, ArrowLeft, Clock, Menu, X, Lock, Headphones, LogOut, LogIn, Mail, Youtube, Eye, CheckSquare, Wind, ChevronLeft, ChevronRight, Download, Trophy, Users, CalendarDays, GraduationCap } from 'lucide-react';
 import { usePageSeo } from './lib/seo';
 import { db } from './firebase';
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from 'framer-motion';
@@ -8,7 +8,6 @@ import { useAuth } from './features/auth/AuthContext';
 import { MeditationPortal } from './components/ui/MeditationPortal';
 import { SacredCircle } from './components/ui/SacredCircle';
 import { SignInScreen } from './features/auth/SignInScreen';
-import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { EmailCaptureScreen } from './features/auth/EmailCaptureScreen';
 import { TrialBadge } from './components/ui/TrialBadge';
 import { AnchorButton, NoiseOverlay } from './components/ui/SacredUI';
@@ -58,7 +57,6 @@ const Journal = lazy(() => import('./features/journal/components/Journal'));
 import { BreathworkCard } from './features/breath/components/BreathworkCard';
 const BreathPractice = lazy(() => import('./features/breath/components/BreathPractice').then(m => ({ default: m.BreathPractice })));
 const BreathTimer = lazy(() => import('./features/breath/components/BreathTimer'));
-const AlignmentGym = lazy(() => import('./features/alignment/AlignmentGym'));
 const MasterPranayamApp = lazy(() => import('./components/domain/pranayam/MasterPranayamApp').then(m => ({ default: m.MasterPranayamApp })));
 const StatsDashboard = lazy(() => import('./features/stats/StatsDashboard'));
 const SituationalPractices = lazy(() => import('./features/practices/SituationalPractices').then(m => ({ default: m.SituationalPractices })));
@@ -78,6 +76,7 @@ const DailyPractice = lazy(() => import('./features/daily/DailyPractice'));
 import { DailySoundToggle } from './features/daily/DailySoundToggle';
 import { StartHerePortal } from './features/portal/StartHerePortal';
 import { stashInvite } from './features/alignment/invite';
+import { GymPanel } from './features/alignment/GymPanel';
 const MeditationPracticeRoom = lazy(() => import('./features/practise/MeditationPracticeRoom'));
 const VirtuesView = lazy(() => import('./features/practice-path/VirtuesView').then(m => ({ default: m.VirtuesView })));
 const CircleView = lazy(() => import('./features/practice-path/CircleView').then(m => ({ default: m.CircleView })));
@@ -562,7 +561,7 @@ const PremiumPaywall = ({ user, checkOut, isProcessing, onSuccess }: any) => {
 const COMMUNITY_OPEN = false;
 
 const FREE_TABS = [
-  'start', 'home', 'profile', 'paywall', 'music', 'mantras', 'guided', 'wisdom_sim', 'breathe', 'alignment', 'wisdom_untethered',
+  'start', 'home', 'profile', 'paywall', 'music', 'mantras', 'guided', 'wisdom_sim', 'breathe', 'wisdom_untethered',
   'courses', 'intelligence', 'learn', 'chapters', 'situations', 'meditation',
   'members', 'calendar', 'today', 'mybest',
   // The Meditation Course page itself is reachable by everyone so unpaid visitors
@@ -639,7 +638,10 @@ export default function UntetheredApp() {
   // ── Persisted navigation state — app resumes exactly where user left off ──
   const [activeTab, setActiveTab] = usePersistedState<string>('awakened-tab', 'start',
     // This tab leaves for /pricing. Restoring it would send the person back there on every visit.
-    (tab) => tab !== 'paywall');
+    // 'alignment' used to be a tab; it now opens from the floating icon.
+    (tab) => tab !== 'paywall' && tab !== 'alignment');
+  /** The Alignment Gym, over whatever tab is open. Kept, because signing in with Google can reload the page. */
+  const [gymOpen, setGymOpen] = usePersistedState('mg-alignment-open', false);
   /** Members can switch from the free timer to the guided pranayama sessions. */
   const [showPranayama, setShowPranayama] = useState(false);
   /** Bumped when "Start" is tapped, so the gym returns to its front door even if it is already open. */
@@ -810,7 +812,7 @@ export default function UntetheredApp() {
     if (loading) return;
     const tab = new URLSearchParams(window.location.search).get('tab');
     if (tab === 'music' || tab === 'mantras' || tab === 'guided' || tab === 'wisdom_sim' || tab === 'alignment') {
-      setActiveTab(tab);
+      if (tab === 'alignment') setGymOpen(true); else setActiveTab(tab);
       // Signing in with Google can reload the page. Without a chosen path, that reload would go back to the start page.
       if (tab === 'alignment') {
         try { if (!localStorage.getItem('user-path-chosen')) localStorage.setItem('user-path-chosen', 'adult'); } catch { /* storage unavailable */ }
@@ -819,7 +821,7 @@ export default function UntetheredApp() {
       url.searchParams.delete('tab');
       window.history.replaceState({}, document.title, url.pathname + url.search);
     }
-  }, [loading]);
+  }, [loading, setGymOpen]);
 
   // Handles ?practice=questionX&source=email — navigates directly into the
   // specific practice once auth resolves and access is confirmed.
@@ -2157,11 +2159,6 @@ export default function UntetheredApp() {
                 <Wind size={14} strokeWidth={1.5} className="flex-shrink-0 text-[var(--text-muted)]" />
                 <span className="text-[12px] tracking-[0.12em] font-sans font-medium flex-1 text-left whitespace-nowrap text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">Breathwork</span>
               </button>
-              <button type="button" onClick={() => onNavigate('alignment')} aria-current={activeTab === 'alignment' ? 'page' : undefined}
-                className={cn("w-full flex items-center gap-2 px-3 py-[min(6px,0.8vh)] rounded-xl transition-all hover:bg-[var(--bg-surface)]/40 group", activeTab === 'alignment' && "bg-[var(--bg-surface)]")}>
-                <Sunrise size={14} strokeWidth={1.5} className="flex-shrink-0 text-[var(--text-muted)]" />
-                <span className="text-[12px] tracking-[0.12em] font-sans font-medium flex-1 text-left whitespace-nowrap text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">Alignment Gym</span>
-              </button>
               {/* Habit Tracker lives on its own site, so it stays an external link */}
               <a href={isPremiumUser ? 'https://www.skrmblissai.in/habitquest2026' : '/pricing?select=membership_monthly'}
                 {...(isPremiumUser ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
@@ -2531,18 +2528,6 @@ export default function UntetheredApp() {
                     </>
                   )}
                 </Suspense>
-              </motion.div>
-            )}
-
-            {activeTab === 'alignment' && (
-              <motion.div key="alignment-screen" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                {/* Reloads by itself when the app was left open across an update and its old files are gone. */}
-                <ErrorBoundary featureName="Alignment Gym">
-                  <Suspense fallback={<TabFallback />}>
-                    {/* Keyed by account, so one person's entries never show under another's. */}
-                    <AlignmentGym key={currentUser?.uid ?? 'guest'} uid={currentUser?.uid} onExit={() => setActiveTab('start')} />
-                  </Suspense>
-                </ErrorBoundary>
               </motion.div>
             )}
 
@@ -3087,9 +3072,6 @@ export default function UntetheredApp() {
                     <button type="button" onClick={() => onNavigate('breathe')} className="flex min-h-[64px] items-center justify-center gap-2 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 text-base font-semibold text-[var(--text-primary)]">
                       <Wind size={18} aria-hidden="true" /> Breathwork
                     </button>
-                    <button type="button" onClick={() => onNavigate('alignment')} className="flex min-h-[64px] items-center justify-center gap-2 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 text-base font-semibold text-[var(--text-primary)]">
-                      <Sunrise size={18} aria-hidden="true" /> Alignment Gym
-                    </button>
                     <a href={isPremiumUser ? 'https://www.skrmblissai.in/habitquest2026' : '/pricing?select=membership_monthly'}
                       {...(isPremiumUser ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                       className="flex min-h-[64px] items-center justify-center gap-2 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 text-base font-semibold text-[var(--text-primary)]">
@@ -3187,7 +3169,8 @@ export default function UntetheredApp() {
       />
       {/* One dock for every floating tool — see MindGymDock. */}
       <MindGymDock
-        hidden={isChoosingPath || (activeTab === 'meditation' && isSidebarCollapsed)}
+        onGym={() => setGymOpen(true)}
+        hidden={gymOpen || isChoosingPath || (activeTab === 'meditation' && isSidebarCollapsed)}
         active={isAudioEnabled}
         tools={
           <>
@@ -3224,6 +3207,7 @@ export default function UntetheredApp() {
           </>
         }
       />
+      {gymOpen && <GymPanel uid={currentUser?.uid} onClose={() => setGymOpen(false)} />}
       <PhonePromptModal />
       <MusicMiniPlayer />
 

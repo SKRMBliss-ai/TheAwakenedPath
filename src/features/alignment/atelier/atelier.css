@@ -41,7 +41,7 @@
 
 /* A corner and the sheet of paper beside it */
 .ag-corner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); align-items: start; }
-.ag-corner .ag-stage { position: sticky; top: 96px; }
+.ag-corner .ag-stage { position: sticky; top: 72px; }
 .ag-paper { --text-primary: #2b2140; --text-secondary: #5a4f6e; --bg-primary: #fffdf8; --bg-input: #fff; --bg-surface: #fff; --border-default: #2b214059; --border-subtle: #2b214024; --accent-text: #9a3412;
   position: relative; z-index: 1; display: grid; gap: 18px; margin: 34px 0 34px -44px; padding: 40px 34px 34px; border-radius: 6px; background: #fffdf8; color: var(--text-primary); box-shadow: 0 24px 50px -24px #1b1030aa, 0 2px 6px #1b103022; animation: ag-sheet .7s cubic-bezier(.2, .9, .3, 1) both; }
 .ag-paper > * { margin: 0; min-width: 0; }

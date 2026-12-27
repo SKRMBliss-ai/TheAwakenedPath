@@ -1,5 +1,6 @@
 import { useId, type CSSProperties, type ReactNode } from 'react';
 import type { Gym } from './store';
+import type { GameId } from './scale';
 import { clock } from './time';
 
 export interface GameProps {
@@ -13,6 +14,10 @@ export interface GameProps {
   onQuiet: (quiet: boolean) => void;
   onRelief: () => void;
   onFinish: (summary: string, landedAt?: number) => void;
+  /** The entry to open with, when one practice leads into another. */
+  seed?: string;
+  onNext: (game: GameId, seed?: string) => void;
+  onInfo: (id: 'coach') => void;
 }
 
 export function Screen({ title, lead, children }: { title: string; lead?: ReactNode; children?: ReactNode }) {

@@ -1,11 +1,11 @@
 /* The Alignment Gym. Colours come from the app theme, so light and dark both follow it. */
-.ag { max-width: 620px; margin: 0 auto; padding: 8px 12px 40px; color: var(--text-primary); font-size: 17px; line-height: 1.55; outline: none; scroll-margin-top: 100px; }
+.ag { max-width: 620px; margin: 0 auto; padding: 8px 12px 40px; color: var(--text-primary); font-size: 17px; line-height: 1.55; outline: none; scroll-margin-top: 72px; }
 .ag button { cursor: pointer; font: inherit; color: inherit; }
 .ag :is(button, a, summary, textarea, select, input):focus-visible { outline: 3px solid var(--accent-text); outline-offset: 3px; }
 .ag-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
 .ag-top h1 { margin: 0; font-size: 16px; font-weight: 600; color: var(--text-secondary); }
 .ag-now { margin: 12px 0 -8px; font-size: 16px; font-weight: 600; color: var(--accent-text); }
-.ag-screen { outline: none; scroll-margin-top: 100px; display: grid; gap: 18px; padding-top: 16px; }
+.ag-screen { outline: none; scroll-margin-top: 72px; display: grid; gap: 18px; padding-top: 16px; }
 .ag-screen > * { min-width: 0; margin: 0; }
 .ag-title { margin: 0; font-family: var(--font-serif); font-size: clamp(30px, 6vw, 40px); font-weight: 600; line-height: 1.12; text-wrap: balance; overflow-wrap: anywhere; }
 .ag-lead { margin: 0; font-size: 18px; color: var(--text-secondary); overflow-wrap: anywhere; }
@@ -53,11 +53,11 @@
 .ag-veil { fill: #8b83b8; }
 .ag-bigsun { position: absolute; z-index: -1; top: -150px; left: 50%; width: 300px; height: 300px; margin-left: -150px; border-radius: 50%; background: #fff3bd; box-shadow: 0 0 0 46px #fff3bd66, 0 0 0 104px #fff3bd40, 0 0 0 176px #fff3bd26; }
 .ag-stars { position: absolute; z-index: -1; inset: 66% 0 0; background: radial-gradient(circle at 12% 30%, #fff 1.5px, transparent 2px), radial-gradient(circle at 48% 18%, #fff 1px, transparent 2px), radial-gradient(circle at 50% 74%, #fff 1.5px, transparent 2px), radial-gradient(circle at 94% 44%, #fff 1.5px, transparent 2px), radial-gradient(circle at 6% 88%, #fff 1px, transparent 2px), radial-gradient(circle at 96% 92%, #fff 1px, transparent 2px); }
-.ag-chosen { position: fixed; bottom: 24px; left: calc(50% + 128px); width: 400px; margin-left: -200px !important; z-index: 60; animation: ag-in .25s ease; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 10px 10px 22px; border-radius: 40px; background: var(--bg-primary); border: 1px solid var(--border-default); box-shadow: 0 12px 34px -12px #0007; }
+.ag-chosen { position: fixed; bottom: 24px; left: 50%; width: 400px; margin-left: -200px !important; z-index: 60; animation: ag-in .25s ease; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 10px 10px 22px; border-radius: 40px; background: var(--bg-primary); border: 1px solid var(--border-default); box-shadow: 0 12px 34px -12px #0007; }
 .ag-chosen p { margin: 0; line-height: 1.25; } .ag-chosen b { display: block; font-size: 19px; }
 .ag-chosen .ag-main { width: auto; flex: none; }
 @media (min-width: 600px) { .ag-heaven { padding: 30px 30px 40px; } .ag-heaven button { gap: 10px; padding: 4px 8px; } .ag-heaven b { font-size: 17px; } .ag-little { width: 52px; height: 52px; } .ag-heaven small { display: block; } }
-@media (max-width: 1023px) { .ag-chosen { bottom: calc(80px + env(safe-area-inset-bottom)); left: 12px; right: 84px; width: auto; margin-left: 0 !important; } }
+@media (max-width: 1023px) { .ag-chosen { bottom: calc(12px + env(safe-area-inset-bottom)); left: 12px; right: 12px; width: auto; margin-left: 0 !important; } }
 @media (max-width: 383px) { .ag-heaven { grid-template-columns: 1fr; } .ag-heaven button { min-height: 52px; } .ag-heaven button:nth-of-type(even) { top: 0; } .ag-chosen { padding-left: 16px; gap: 6px; } .ag-chosen .ag-main { padding: 12px 16px; } }
 @keyframes ag-turnsun { to { transform: rotate(360deg); } }
 
@@ -155,9 +155,11 @@
 /* The (i) on each card, and the guide it opens */
 .ag-tile { position: relative; }
 .ag-tile .ag-game { padding-right: 68px; }
-.ag-info { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; color: var(--accent-text); border: 1px solid var(--border-default); background: var(--bg-primary); box-shadow: 0 4px 10px -6px #0006; transition: transform .15s ease; }
+.ag-info { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; color: var(--text-secondary); opacity: .75; transition: transform .15s ease, opacity .15s; }
+.ag-info:is(:hover, :focus-visible) { opacity: 1; }
 .ag-info:active { transform: scale(.92); }
 .ag-tile .ag-info { position: absolute; top: 10px; right: 10px; }
+.ag-now-row .ag-now { margin: 0; }
 .ag-now-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ag-guide { width: min(560px, 100%); max-width: 100%; max-height: min(88dvh, 760px); margin: auto; padding: 0; border: 1px solid var(--border-default); border-radius: 28px; background: var(--bg-primary); color: var(--text-primary); overscroll-behavior: contain; animation: ag-rise .35s cubic-bezier(.2, .8, .3, 1); }
 .ag-guide::backdrop { background: #14102499; backdrop-filter: blur(4px); }
@@ -195,3 +197,26 @@
 .ag-invite input { flex: none; width: 24px; height: 24px; }
 .ag-invite label.ag-name, .ag-name { display: grid; gap: 6px; }
 .ag-invite input.ag-link-box, .ag-link-box { width: 100%; min-height: 52px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--border-default); background: var(--bg-surface); color: inherit; font-size: 16px; }
+
+/* Quick practices */
+.ag-vision { display: grid; gap: 6px; padding: 10px 12px 18px 20px; border-radius: 22px; background: var(--done-accent-soft); border: 1px solid var(--done-accent-line); overflow-wrap: anywhere; }
+.ag-vision p { margin: 0; } .ag-vision .ag-soft { margin-top: 8px; }
+.ag-because { margin: 0; padding: 0; list-style: none; color: var(--text-secondary); }
+.ag-principle { font-family: var(--font-serif); font-size: 21px; font-weight: 600; line-height: 1.35; }
+.ag-coach { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; padding-left: 16px; border-radius: 16px; background: var(--bg-surface); border: 1px solid var(--border-subtle); font-size: 16px; }
+.ag-coach p { margin: 0; padding: 10px 0; color: var(--text-secondary); }
+.ag-coach > button:not(.ag-info) { grid-column: 1 / -1; grid-row: 2; min-height: 48px; margin: 0 16px 12px 0; padding: 8px 16px; border: 1px solid var(--border-default); border-radius: 24px; text-align: left; overflow-wrap: anywhere; }
+.ag-ring { position: relative; justify-self: center; width: min(240px, 70vw); }
+.ag-ring svg { display: block; width: 100%; }
+.ag-ring circle { fill: none; stroke: var(--border-subtle); stroke-width: 8; }
+.ag-ring .is-held { stroke: #e9a23b; stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; transition: stroke-dashoffset 1s linear; }
+.ag-ring line { stroke: var(--text-secondary); stroke-width: 2; }
+.ag-ring p { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; text-align: center; font-size: 16px; color: var(--text-secondary); }
+.ag-ring b { font-family: var(--font-serif); font-size: 56px; line-height: 1; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.ag-was { padding-left: 16px; border-left: 3px solid var(--border-default); color: var(--text-secondary); overflow-wrap: anywhere; }
+.ag-dial { position: relative; padding: 24px 0 14px; }
+.ag-dial div { display: flex; justify-content: space-between; align-items: flex-end; height: 44px; border-bottom: 2px solid var(--border-default); }
+.ag-dial i { width: 2px; height: 18px; background: var(--text-secondary); opacity: .5; } .ag-dial i:nth-child(3n + 1) { height: 32px; } .ag-dial .is-on { opacity: 0; }
+.ag-dial span { position: absolute; top: 8px; bottom: 6px; width: 4px; margin-left: -2px; border-radius: 4px; background: #d9652b; transition: left .8s cubic-bezier(.3, 1.4, .5, 1); }
+.ag-dial-name { font-family: var(--font-serif); font-size: 24px; text-align: center; }
+.ag-pillar { display: grid; gap: 8px; }

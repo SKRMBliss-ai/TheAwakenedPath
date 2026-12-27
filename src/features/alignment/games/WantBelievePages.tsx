@@ -6,12 +6,13 @@ import { newId } from '../store';
 import type { Example } from '../examples';
 import { Sparks } from '../Sparks';
 import { BELIEVE_SPARKS, WANT_SPARKS } from '../ideas';
+import { Coach } from '../Coach';
 import { Field, Screen, type GameProps } from '../kit';
 
 const PAGES = 3;
 
 /** One desire a page. Front: why I want it. Back: why I believe I will have it. */
-export function WantBelievePages({ gym, safe, onFinish }: GameProps) {
+export function WantBelievePages({ gym, safe, onFinish, onInfo }: GameProps) {
   const [desire, setDesire] = useState('');
   const [side, setSide] = useState<'top' | 'front' | 'back' | 'turned'>('top');
   const [want, setWant] = useState<string[]>([]);
@@ -49,6 +50,7 @@ export function WantBelievePages({ gym, safe, onFinish }: GameProps) {
       <Screen title="A fresh page. What goes at the top?" lead="One desire. Up to three pages in a sitting.">
         <Sparks items={WANT_SPARKS} ask="want" use="Put this at the top" onUse={(s) => { setDesire(s.value); setSpark(s.example ?? null); setNudge(null); }} />
         <Field label="At the top of this page" rows={1} max={120} value={desire} onChange={setDesire} placeholder="A home by the sea" nudge={nudge} onEnter={name} />
+        <Coach text={desire} onChange={setDesire} onInfo={onInfo} />
         <button type="button" className="ag-main" onClick={name}>Start the front</button>
         {written === 0 && gym.data.pages.length > 0 && <details className="ag-all"><summary>Your earlier pages ({gym.data.pages.length})</summary>
           <ul className="ag-sheet">{[...gym.data.pages].reverse().map((p) => <li key={p.id}><p><b>{p.desire}</b></p>
