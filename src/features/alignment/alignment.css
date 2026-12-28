@@ -262,3 +262,16 @@
 .ag-behind blockquote { margin: 0; font-family: var(--font-serif); font-size: 21px; font-style: italic; line-height: 1.45; text-wrap: pretty; }
 .ag-behind p { margin: 0; font-size: 16px; color: var(--text-secondary); }
 .ag-behind-foot { margin: 0; font-family: var(--font-serif); font-size: 18px; font-style: italic; line-height: 1.45; color: var(--text-secondary); }
+
+/* Finding the feeling: two suns to lean between, and the stretch of scale still in play. */
+.ag-find { outline: none; }
+.ag-stretch { display: grid; grid-template-columns: repeat(22, 1fr); gap: 3px; }
+.ag-stretch i { height: 10px; border-radius: 5px; background: var(--border-subtle); transition: background .5s ease, transform .5s ease; }
+.ag-stretch .is-in { background: var(--sun); transform: scaleY(1.6); }
+.ag-ends { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ag-ends button { display: grid; justify-items: center; align-content: center; gap: 10px; min-height: 168px; padding: 18px 8px; border-radius: 26px; background: linear-gradient(#fff0b8, #ffd27a); color: #2b2140; font-size: 18px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.ag-ends button:last-child { background: linear-gradient(#8a5f97, #4c3a78); color: #fff; }
+.ag-ends .ag-little { width: 76px; height: 76px; }
+.ag-words { display: grid; gap: 10px; }
+.ag-words button { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 8px 18px 8px 10px; border: 1px solid var(--border-default); border-radius: 22px; background: var(--bg-surface); text-align: left; font-size: 18px; font-weight: 600; }
+@media (max-width: 383px) { .ag-ends button { padding: 18px 2px; font-size: 16px; } }

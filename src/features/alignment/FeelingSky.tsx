@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { EMOTIONS, LOWEST, emotion, shortEmotion, warmth } from './scale';
 
 /** One small sun. Lighter feelings have more rays and a wider smile; heavy ones rest behind a cloud. */
-function LittleSun({ level }: { level: number }) {
+export function LittleSun({ level }: { level: number }) {
   const warm = warmth(level);
   const rays = level <= 16 ? Math.round(5 + warm * 9) : 0;
   const smile = (warm - 0.42) * 13;
