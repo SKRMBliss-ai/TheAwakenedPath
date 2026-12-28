@@ -255,3 +255,10 @@
 .ag-tell b { display: block; font-size: 18px; color: var(--text-primary); } .ag-tell input { flex: none; width: 26px; height: 26px; margin-top: 2px; }
 .ag-feed { display: grid; margin: 0; padding: 0; list-style: none; }
 .ag-feed li { display: flex; align-items: center; gap: 14px; min-height: 60px; border-bottom: 1px solid var(--border-subtle); font-size: 18px; } .ag-feed p { margin: 0; } .ag-feed svg { flex: none; color: #d98b1f; }
+
+/* Behind the Scenes: the books' own words, quiet and warm. */
+.ag-behind { display: grid; gap: 10px; margin: 0; padding: 20px 22px; border-radius: 22px; background: color-mix(in srgb, #ffc866 16%, var(--bg-surface)); color: var(--text-primary); }
+.ag-behind figcaption { font-size: 16px; font-weight: 700; color: var(--accent-text); }
+.ag-behind blockquote { margin: 0; font-family: var(--font-serif); font-size: 21px; font-style: italic; line-height: 1.45; text-wrap: pretty; }
+.ag-behind p { margin: 0; font-size: 16px; color: var(--text-secondary); }
+.ag-behind-foot { margin: 0; font-family: var(--font-serif); font-size: 18px; font-style: italic; line-height: 1.45; color: var(--text-secondary); }

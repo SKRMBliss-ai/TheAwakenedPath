@@ -72,7 +72,7 @@ export function Aspects({ gym, paused, safe, onQuiet, onRelief, onWorse, onFinis
       <Screen title={`Do you feel lighter or more appreciative about ${page.subject}?`} lead="Any answer is a good answer.">
         <div className="ag-three">
           <button type="button" onClick={() => { onRelief(); onFinish(saved); }}>Yes, a little</button>
-          <button type="button" onClick={() => onFinish(saved)}>About the same</button>
+          <button type="button" onClick={() => onFinish(saved, undefined, 'same')}>About the same</button>
           <button type="button" onClick={onWorse}>Heavier</button>
         </div>
       </Screen>

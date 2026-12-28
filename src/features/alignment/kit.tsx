@@ -1,3 +1,4 @@
+import type { Evidence } from './evidence';
 import { useId, type CSSProperties, type ReactNode } from 'react';
 import type { Gym } from './store';
 import type { GameId } from './scale';
@@ -13,7 +14,7 @@ export interface GameProps {
   /** Keep the relief check from landing in the middle of a quiet minute. */
   onQuiet: (quiet: boolean) => void;
   onRelief: () => void;
-  onFinish: (summary: string, landedAt?: number) => void;
+  onFinish: (summary: string, landedAt?: number, feeling?: 'same') => void;
   /** The entry to open with, when one practice leads into another. */
   seed?: string;
   onNext: (game: GameId, seed?: string) => void;
@@ -63,5 +64,16 @@ export function Sun({ warm, small }: { warm: number; small?: boolean }) {
     <div className={`ag-sky${small ? ' is-small' : ''}`} style={{ '--ag-warm': `${Math.round(warm * 100)}%`, '--ag-rise': warm } as CSSProperties} aria-hidden="true">
       <span className="ag-sun" /><span className="ag-hill ag-hill-back" /><span className="ag-hill" />
     </div>
+  );
+}
+
+/** Why it works, in the books' own words. */
+export function Behind({ of }: { of: Evidence }) {
+  return (
+    <figure className="ag-behind">
+      <figcaption>Behind the Scenes</figcaption>
+      <blockquote>“{of.quote}”</blockquote>
+      <p>Abraham-Hicks · {of.from}</p>
+    </figure>
   );
 }

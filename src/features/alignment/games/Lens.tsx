@@ -46,7 +46,7 @@ export function Lens({ gym, safe, onInfo, onRelief, onFinish }: GameProps) {
     <Screen title="Rest your eyes here." lead="Stay as long as it feels good.">
       <Sun warm={0.9} /><p className="ag-scene">{prefer.trim()}</p>
       <div className="ag-actions"><button type="button" className="ag-main" onClick={() => { onRelief(); onFinish('You turned from what is to what you prefer.'); }}>That feels lighter</button>
-        <button type="button" className="ag-soft" onClick={() => onFinish('You looked, and that’s plenty for now.')}>About the same</button></div>
+        <button type="button" className="ag-soft" onClick={() => onFinish('You looked, and that’s plenty for now.', undefined, 'same')}>About the same</button></div>
     </Screen>
   );
 }

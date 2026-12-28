@@ -5,7 +5,8 @@ import { todayKey } from '../practice-path/dailyRhythm';
 import { isCrisis } from '../daily/safety';
 import { GAMES, LOWEST, OPTIMISM, gentlerThan, isOpen, lifterFor, practicesAt, routeFor, shortEmotion, streak, warmth, type GameId } from './scale';
 import { newId, useGymData, type Gym } from './store';
-import { Screen, Sun, type GameProps } from './kit';
+import { GRADUAL, UNIVERSAL, evidenceFor } from './evidence';
+import { Behind, Screen, Sun, type GameProps } from './kit';
 import { Collect } from './Collect';
 import { FeelingSky } from './FeelingSky';
 import { Invite, Keeps } from './Keeps';
@@ -48,7 +49,7 @@ type View =
   | { at: 'keeps'; tab: 'mine' | 'friends' }
   | { at: 'game'; game: GameId; run: number; seed?: string }
   | { at: 'gentle'; from: GameId }
-  | { at: 'done'; summary: string; feeling?: Feeling }
+  | { at: 'done'; summary: string; feeling?: Feeling; /** Missing when they stopped because it felt worse. */ game?: GameId }
   | { at: 'support' };
 
 export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onExit?: () => void }) {
@@ -117,19 +118,19 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
     if (gym.data.tell) tellFriends(uid, played).catch((err) => console.warn('Could not let friends know', err));
   };
 
-  const finish = (summary: string, landedAt?: number) => {
+  const finish = (summary: string, landedAt?: number, feeling?: 'same') => {
     if (!game) return;
     log(game);
     if (landedAt) { setLevel(landedAt); setStale(false); }
     if (!asked.current && !NO_END_CHECK.includes(game)) { asked.current = true; setCheck({ then: summary }); return; }
-    go({ at: 'done', summary });
+    go({ at: 'done', summary, feeling, game });
   };
 
   const answer = (feeling: Feeling) => {
     if (!game || !check) return;
     if (feeling === 'worse') { setStale(true); go({ at: 'gentle', from: game }); return; }
     if (feeling === 'better') gym.count('relief');
-    if (check.then !== undefined) go({ at: 'done', summary: check.then, feeling });
+    if (check.then !== undefined) go({ at: 'done', summary: check.then, feeling, game });
     else setCheck(null);
   };
 
@@ -178,6 +179,7 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
 
       {view.at === 'done' && (
         <Screen title={view.feeling === 'same' ? 'Same is fine.' : 'Lovely.'} lead={view.summary}>
+          {view.game && <Behind of={view.feeling === 'same' && evidenceFor(view.game) === UNIVERSAL ? GRADUAL : evidenceFor(view.game)} />}
           <Tally gym={gym} />
           <div className="ag-actions">
             <button type="button" className="ag-main" onClick={() => go(recheck ? { at: 'checkin' } : { at: 'hub' })}>
@@ -185,6 +187,7 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
             </button>
             {onExit && <button type="button" className="ag-soft" onClick={onExit}>That’s enough for today</button>}
           </div>
+          {view.game && view.feeling !== 'same' && evidenceFor(view.game) !== UNIVERSAL && <p className="ag-behind-foot">“{UNIVERSAL.quote}”</p>}
         </Screen>
       )}
 
@@ -286,6 +289,7 @@ function Hub({ level, gym, safe, onPlay, onGuide, onKeeps, onMove }: { level: nu
       {/* Not at the heavy end: nobody down there should be asked to find things to like. */}
       {level <= 8 && <Collect gym={gym} safe={safe} />}
       <Tally gym={gym} />
+      <Behind of={UNIVERSAL} />
     </Screen>
   );
 }

@@ -2,6 +2,8 @@ import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react';
 import { Info, X } from 'lucide-react';
 import { GAMES, LOWEST, isOpen, lifterFor, shortEmotion, type GameId } from './scale';
 import { GOLDEN_RULE, GUIDES } from './guides';
+import { evidenceFor } from './evidence';
+import { Behind } from './kit';
 import { TEACHINGS, isPractice, type PracticeId } from './teachings';
 
 export function InfoButton({ game, onClick }: { game: GameId | PracticeId; onClick: () => void }) {
@@ -44,6 +46,7 @@ export function PracticeGuide({ id, onClose }: { id: PracticeId; onClose: () => 
       <Part title="Why We Do This"><p>{t.why}</p></Part>
       <Part title="When to Use It"><p>{t.when}</p></Part>
       <Part title="Key Principle to Remember"><p className="ag-principle">{t.principle}</p></Part>
+      {id !== 'coach' && <Behind of={evidenceFor(id)} />}
       <div className="ag-guide-go"><GotIt main /></div>
     </Drawer>
   );
@@ -60,6 +63,7 @@ export function BookGuide({ playing, onStart, onClose }: { playing: boolean; onS
       <Part title="When to Play"><ul>
         <li>When you want to improve how you feel about a specific person, situation, place, or yourself</li>
         <li>When you are feeling neutral to good and want to build strong positive momentum on an important area of your life</li></ul></Part>
+      <Behind of={evidenceFor('aspects')} />
       <p className="ag-rule">If you don’t feel as good or better after a few minutes, pause and switch to a gentler, higher-numbered process.</p>
       <div className="ag-guide-go">
         {!playing && <button type="button" className="ag-main" onClick={(e) => { shut(e); onStart('aspects'); }}>Open My Book</button>}
@@ -90,6 +94,7 @@ export function GameGuide({ game, level, playing, onStart, onClose }: {
           {level !== null && <p className="ag-guide-you">The ringed mark is you: {shortEmotion(level)} ({level}).</p>}
         </Part>
         <Part title={g.fromBook ? 'Pro tip from the book' : 'Pro tip'}><p>{g.tip}</p></Part>
+        <Behind of={evidenceFor(game)} />
         <p className="ag-rule">{GOLDEN_RULE}</p>
         <div className="ag-guide-go">
           {locked ? <>
