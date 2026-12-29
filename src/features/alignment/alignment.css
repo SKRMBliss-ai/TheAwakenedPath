@@ -266,8 +266,9 @@
 /* Finding the feeling: one slide from night to morning. Everything follows --w, 0 at powerless and 1 at powerful. */
 .ag-find { display: grid; gap: 16px; padding-top: 12px; outline: none; scroll-margin-top: 84px; }
 .ag-find > * { min-width: 0; margin: 0; }
+.ag-find-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .ag-dawnbox { overflow: hidden; border-radius: 32px; border: 1px solid var(--border-default); background: var(--bg-surface); box-shadow: 0 24px 50px -30px #2b214099; }
-.ag-dawn { position: relative; isolation: isolate; overflow: hidden; height: clamp(180px, 30vh, 280px); background: linear-gradient(#141232, #2f2860 60%, #4c3a78); }
+.ag-dawn { position: relative; isolation: isolate; overflow: hidden; height: clamp(160px, 25vh, 270px); background: linear-gradient(#141232, #2f2860 60%, #4c3a78); }
 .ag-dawn i { position: absolute; display: block; }
 .ag-dawn-dusk, .ag-dawn-day { inset: 0; transition: opacity .35s ease; }
 .ag-dawn-dusk { background: linear-gradient(#4b3a86, #a45f98 55%, #f59a7c); opacity: calc(var(--w) * 2.2); }
@@ -306,10 +307,5 @@
 .ag-nudges span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ag-nudges svg { flex: none; }
 .ag-nudges button:disabled { visibility: hidden; }
-.ag-findcue { display: grid; gap: 12px; padding: 18px 20px; border-radius: 24px; border: 1px solid var(--border-default); background: var(--bg-surface); text-align: left; font-size: 16px; color: var(--text-secondary); }
-.ag-findcue b { display: block; font-size: 19px; color: var(--text-primary); }
-.ag-findcue > i { position: relative; display: block; height: 14px; border-radius: 14px; background: linear-gradient(90deg, #3b2f70, #8a5f97 28%, #f08f7d 55%, #ffc53d); }
-.ag-findcue > i i { position: absolute; top: -6px; left: 0; width: 26px; height: 26px; border-radius: 50%; border: 3px solid #fff; background: #ffc53d; box-shadow: 0 2px 8px #2b214088; animation: ag-glide 4s ease-in-out infinite; }
-@keyframes ag-glide { 50% { left: calc(100% - 26px); } }
 @keyframes ag-beckon { 50% { box-shadow: 0 0 0 12px #ffc53d55, 0 4px 16px #2b214088; } }
-@media (prefers-reduced-motion: reduce) { .ag-find *, .ag-findcue * { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .ag-find * { transition: none !important; animation: none !important; } }

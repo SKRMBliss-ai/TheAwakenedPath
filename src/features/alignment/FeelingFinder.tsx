@@ -1,20 +1,18 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { InfoButton } from './GameGuide';
 import { LOWEST, emotion, shortEmotion, warmth } from './scale';
 
 /** The thumb waits in the middle, leaning neither way. */
 const START = 11;
 
 /**
- * For someone who can't name the feeling yet: one slide from powerless to
- * powerful. The sun rises, the clouds part and the words change under the
+ * The check-in: one slide from powerless to powerful. The sun rises, the clouds part and the words change under the
  * thumb, until one feels true. Nothing is typed and only the level is kept.
  */
-export function FeelingFinder({ onFound, onSkip, onSupport }: { onFound: (level: number) => void; onSkip: () => void; onSupport: () => void }) {
+export function FeelingFinder({ onFound, onSkip, onSupport, onInfo }: { onFound: (level: number) => void; onSkip: () => void; onSupport: () => void; onInfo: () => void }) {
   const [level, setLevel] = useState(START);
   const [touched, setTouched] = useState(false);
-  const top = useRef<HTMLDivElement>(null);
-  useEffect(() => { top.current?.focus({ preventScroll: true }); top.current?.scrollIntoView({ block: 'start' }); }, []);
 
   const set = (to: number) => { setLevel(Math.min(LOWEST, Math.max(1, to))); setTouched(true); };
   const w = warmth(level);
@@ -22,8 +20,8 @@ export function FeelingFinder({ onFound, onSkip, onSupport }: { onFound: (level:
   const rest = emotion(level).slice(name.length).replace(/^\s*[/,]\s*/, '');
 
   return (
-    <div className="ag-find" ref={top} tabIndex={-1} role="group" aria-labelledby="ag-find-q" style={{ '--w': w } as CSSProperties}>
-      <h2 id="ag-find-q" className="ag-title">Do I feel powerful, or powerless?</h2>
+    <div className="ag-find" role="group" aria-labelledby="ag-find-q" style={{ '--w': w } as CSSProperties}>
+      <div className="ag-find-head"><h2 id="ag-find-q" className="ag-title">Do I feel powerful, or powerless?</h2><InfoButton game="tuner" onClick={onInfo} /></div>
       <p className="ag-lead">Think of what’s on your mind, then slide until it feels like you.</p>
 
       <div className="ag-dawnbox">

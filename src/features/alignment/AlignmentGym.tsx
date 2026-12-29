@@ -207,15 +207,13 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
 
 function CheckIn({ onPick, onSupport, onInfo }: { onPick: (level: number) => void; onSupport: () => void; onInfo: () => void }) {
   const [level, setLevel] = useState<number | null>(null);
-  const [finding, setFinding] = useState(false);
-  if (finding) return <FeelingFinder onSkip={() => setFinding(false)} onFound={onPick} onSupport={onSupport} />;
+  /** The slider is the check-in. All 22 at once is there for anyone who'd rather tap. */
+  const [all, setAll] = useState(false);
+  if (!all) return <FeelingFinder onFound={onPick} onSkip={() => setAll(true)} onSupport={onSupport} onInfo={onInfo} />;
   return (
     <Screen title="Where are you right now?" lead="Tap the sun that feels like you. There’s no wrong place to start.">
       <div className="ag-now-row"><span className="ag-timer">Your fuel gauge</span><InfoButton game="tuner" onClick={onInfo} /></div>
-      <button type="button" className="ag-findcue" onClick={() => setFinding(true)}>
-        <span><b>Not sure? Slide to find it</b>From powerless to powerful, in one move</span>
-        <i aria-hidden="true"><i /></i>
-      </button>
+      <button type="button" className="ag-link" onClick={() => setAll(false)}>Back to the slider</button>
       <FeelingSky level={level} onChange={setLevel} />
       {level !== null && level >= 21 && <p className="ag-note">That’s a heavy place to be. The games ahead are gentle, and <button type="button" className="ag-inline" onClick={onSupport}>a real person is there too</button>.</p>}
       {/* Stays in reach wherever they are in the sky. */}
