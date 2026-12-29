@@ -1,6 +1,7 @@
 import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react';
 import { Info, X } from 'lucide-react';
 import { GAMES, LOWEST, isOpen, lifterFor, shortEmotion, type GameId } from './scale';
+import { LEVELS } from './climb';
 import { GOLDEN_RULE, GUIDES } from './guides';
 import { evidenceFor } from './evidence';
 import { Behind } from './kit';
@@ -88,10 +89,10 @@ export function GameGuide({ game, level, playing, onStart, onClose }: {
         <Part title="When to play"><ul>{g.when.map((w) => <li key={w}>{w}</li>)}</ul></Part>
         <Part title="Ideal emotional set-point">
           <p className={`ag-range is-${g.kind}`}>{g.range ? `${from}–${to} · ${shortEmotion(from)} to ${shortEmotion(to)}` : 'Any level'}</p>
-          <div className="ag-scale" aria-hidden="true">
-            {Array.from({ length: LOWEST }, (_, i) => <i key={i} className={`${i + 1 >= from && i + 1 <= to ? `is-${g.kind}` : ''}${level === i + 1 ? ' is-you' : ''}`} />)}
-          </div>
-          {level !== null && <p className="ag-guide-you">The ringed mark is you: {shortEmotion(level)} ({level}).</p>}
+          <ol className="ag-scale" aria-hidden="true">
+            {LEVELS.map((l) => <li key={l}><span>{level === l && 'You'}</span><i className={`${l >= from && l <= to ? `is-${g.kind}` : ''}${level === l ? ' is-you' : ''}`} /><span>{(l === from || l === to) && shortEmotion(l)}</span></li>)}
+          </ol>
+          {level !== null && <p className="ag-guide-you">The ringed rung is you: {shortEmotion(level)} ({level}).</p>}
         </Part>
         <Part title={g.fromBook ? 'Pro tip from the book' : 'Pro tip'}><p>{g.tip}</p></Part>
         <Behind of={evidenceFor(game)} />

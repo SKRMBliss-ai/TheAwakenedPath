@@ -66,7 +66,7 @@ export const GAMES: Record<GameId, GameInfo> = {
   focus: { id: 'focus', name: '68-Second Pure Focus', line: 'Hold one lovely thought, with no doubts in the way.', time: '17 or 68 sec' },
   lens: { id: 'lens', name: 'Visionary Lens', line: 'Turn from what is to what you prefer.', time: '1 min' },
   priority: { id: 'priority', name: 'Prioritize Your Intention', line: 'For a tense moment: what do you want most?', time: '30 sec' },
-  tuner: { id: 'tuner', name: 'Fuel Gauge & Radio Tuner', line: 'See where you are, then one notch up.', time: '1 min' },
+  tuner: { id: 'tuner', name: 'Fuel Gauge & Radio Tuner', line: 'See where you are, then one rung up.', time: '1 min' },
   sift: { id: 'sift', name: 'Tolerating vs. Allowing', line: 'What are you only putting up with?', time: 'Once a week' },
   aspects: { id: 'aspects', name: 'The Book of Positive Aspects', line: 'One subject, and everything you like about it.', time: '3 min' },
 };

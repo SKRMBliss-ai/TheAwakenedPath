@@ -1,24 +1,16 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { PenLine, RefreshCw, Search } from 'lucide-react';
 import { CONTENTMENT, GAMES, LOWEST, OPTIMISM, isOpen, wordCount, type GameId, type LadderThought } from '../scale';
 import { AiNote } from '../Better';
 import { thoughtsAbout, useAi } from '../better';
 import { useWritten } from '../useWritten';
 import { rollThoughts, rungColour, rungName, rungThoughts, rungsLike } from '../rungs';
+import { LEVELS, climbTime, rungIn, still, useClimber } from '../climb';
+import { MiniLadder, SunFace } from '../Ladder';
 import { Field, Screen, type GameProps } from '../kit';
 
-const LEVELS = Array.from({ length: LOWEST }, (_, i) => i + 1);
 const LIGHTER_GAMES: GameId[] = ['reality', 'aspects', 'workshop'];
 const shortRung = (l: number) => rungName(l).split(' / ')[0];
-const steps = (n: number) => `+${n} ${n === 1 ? 'Step' : 'Steps'}`;
-const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-/** Unhurried: a longer climb takes a little longer. */
-const climbTime = (rungs: number) => (still() ? 200 : Math.min(2600, 900 + rungs * 220));
-
-const rungIn = (list: HTMLElement | null, l: number) => list?.querySelector<HTMLElement>(`[data-rung="${l}"]`);
-/** The middle of a rung, down from the top of the ladder. */
-const middleOf = (list: HTMLElement | null, l: number) => { const li = rungIn(list, l)?.parentElement; return li ? li.offsetTop + li.offsetHeight / 2 : 0; };
-
 type Phase = 'pick' | 'reach' | 'climb' | 'pause' | 'high';
 
 /** Twenty-two rungs, heaviest at the bottom. A thought that feels lighter carries them up; nothing ever pushes. */
@@ -46,21 +38,7 @@ export function ReliefLadder({ level, safe, onQuiet, onRelief, onFinish, onNext 
 
   const rungEl = (l: number) => rungIn(list.current, l);
 
-  /** The sun sits beside its rung, wherever the panel has pushed that to, and climbs when the rung changes. */
-  const last = useRef(now);
-  useLayoutEffect(() => {
-    sun.current?.getAnimations().forEach((a) => a.cancel());
-    const put = () => { if (sun.current) sun.current.style.transform = `translateY(${middleOf(list.current, at)}px)`; };
-    put();
-    if (last.current !== at && phase !== 'pick') {
-      const from = middleOf(list.current, last.current), to = middleOf(list.current, at), n = Math.abs(last.current - at);
-      sun.current?.animate(Array.from({ length: n * 2 + 1 }, (_, i) => ({ transform: `translateY(${from + ((to - from) * i) / (n * 2)}px) rotate(${i % 2 ? (i % 4 === 1 ? 7 : -7) : 0}deg)` })), { duration: climbTime(n), easing: 'ease-in-out' });
-    }
-    last.current = at;
-    const watch = new ResizeObserver(put);
-    if (list.current) watch.observe(list.current);
-    return () => watch.disconnect();
-  }, [at, phase]);
+  useClimber(list, sun, phase === 'pick' ? null : at);
 
   useEffect(() => {
     onQuiet(phase === 'climb' || phase === 'pause');
@@ -88,7 +66,7 @@ export function ReliefLadder({ level, safe, onQuiet, onRelief, onFinish, onNext 
   const lighter = () => {
     if (!trying) return;
     setNow(trying.level); setTried([...tried, trying.text]); setRelief(relief + 1); setAim(undefined); setTrying(null);
-    setNote('+1 Relief Step'); onRelief();
+    setNote(`You climbed up to ${shortRung(trying.level)}.`); onRelief();
     setPhase(trying.level <= CONTENTMENT ? 'high' : 'reach');
   };
   const notReally = () => {
@@ -173,6 +151,7 @@ function Reach({ level, aim, onAim, bother, onBother, roll, seen, tried, ai, onA
   const about = thoughtsAbout(bother).filter((t) => t.level < level && t.level >= level - 8 && !seen.includes(t.text)).sort((a, b) => b.level - a.level);
   const cards = rollThoughts(level, roll, written.length ? written : about, seen, tried, aim);
   const to = ownTo ?? aim ?? level - 1;
+  const span = Math.max(level - to, ...cards.map((t) => level - t.level));
   const mine = () => {
     if (wordCount(own) < 2) { setNudge('A few words is plenty.'); return; }
     onTry({ level: to, text: own.trim() });
@@ -195,13 +174,13 @@ function Reach({ level, aim, onAim, bother, onBother, roll, seen, tried, ai, onA
       <p className="ag-timer" role="status">{aim ? `Thoughts from ${rungName(aim)}.` : waiting ? 'Finding some for your exact words…' : written.length ? 'Written for what you said.' : asks ? 'The AI can’t be reached just now, so these are from us.' : 'Does one of these feel even 5% lighter? Tap it.'}
         {aim && <> <button type="button" className="ag-inline" onClick={() => onAim(undefined)}>Show nearer rungs too</button></>}</p>
       <div className="ag-thoughts" key={`${roll}-${aim ?? ''}`} aria-busy={waiting}>{cards.map((t) => (
-        <button key={t.text} type="button" onClick={() => onTry(t)}><small><b>{steps(level - t.level)}</b> to {shortRung(t.level)}</small><span>{t.text}</span></button>))}</div>
+        <button key={t.text} type="button" className="ag-climbs" onClick={() => onTry(t)}><MiniLadder from={level} to={t.level} span={span} /><small>up to <b>{shortRung(t.level)}</b></small><span>{t.text}</span></button>))}</div>
       <button type="button" className="ag-soft" onClick={() => { if (!safe(bother)) return; if (asks && !aim) setRound(round + 1); onRoll(cards.map((c) => c.text)); }}><RefreshCw size={20} aria-hidden="true" /> Show More Thoughts</button>
       <details className="ag-own">
         <summary>Write my own thought</summary>
         <Field label="A slightly better-feeling thought" value={own} onChange={(t) => { setOwn(t); setNudge(null); }} nudge={nudge} onEnter={mine} />
-        <div className="ag-field"><label htmlFor={pick}>It feels closest to</label>
-          <select id={pick} value={to} onChange={(e) => setOwnTo(Number(e.target.value))}>{LEVELS.filter((l) => l < level).reverse().map((l) => <option key={l} value={l}>{steps(level - l)}: {shortRung(l)}</option>)}</select></div>
+        <div className="ag-own-to"><MiniLadder key={to} from={level} to={to} span={span} /><div className="ag-field"><label htmlFor={pick}>It feels closest to</label>
+          <select id={pick} value={to} onChange={(e) => setOwnTo(Number(e.target.value))}>{LEVELS.filter((l) => l < level).reverse().map((l) => <option key={l} value={l}>{shortRung(l)}</option>)}</select></div></div>
         <button type="button" className="ag-main" onClick={mine}>Try my thought</button>
       </details>
     </>
@@ -222,7 +201,3 @@ function Pause({ thought, onYes, onNo }: { thought: string; onYes: () => void; o
     </>
   );
 }
-
-const SunFace = () => (
-  <svg viewBox="-30 -30 60 60"><g>{Array.from({ length: 10 }, (_, i) => <path key={i} transform={`rotate(${i * 36})`} d="M0-22V-27" />)}</g><circle r="18" /><path d="M-7-4v2M7-4v2M-7 5Q0 11 7 5" /></svg>
-);

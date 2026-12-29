@@ -9,7 +9,6 @@ import { GRADUAL, UNIVERSAL, evidenceFor } from './evidence';
 import { Behind, Screen, Sun, type GameProps } from './kit';
 import { Collect } from './Collect';
 import { FeelingFinder } from './FeelingFinder';
-import { FeelingSky } from './FeelingSky';
 import { Invite, Keeps } from './Keeps';
 import { pendingInvite } from './invite';
 import { BookGuide, GameGuide, InfoButton, PracticeGuide } from './GameGuide';
@@ -163,7 +162,7 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
       {/* An invitation is answered first, whatever the mood. */}
       {view.at === 'checkin' && uid && pendingInvite() && <Invite gym={gym} uid={uid} onJoined={() => go({ at: 'keeps', tab: 'friends' })} />}
       {view.at === 'keeps' && uid && <Keeps gym={gym} uid={uid} start={view.tab} onBack={() => go(stale ? { at: 'checkin' } : { at: 'hub' })} />}
-      {view.at === 'checkin' && <CheckIn onPick={(l) => { setLevel(l); gym.update((d) => ({ ...d, states: [...d.states, { id: newId(), day: todayKey(), level: l }].slice(-200) })); setStale(false); go({ at: 'hub' }); }} onSupport={() => go({ at: 'support' })} onInfo={() => setGuide('tuner')} />}
+      {view.at === 'checkin' && <FeelingFinder onFound={(l) => { setLevel(l); gym.update((d) => ({ ...d, states: [...d.states, { id: newId(), day: todayKey(), level: l }].slice(-200) })); setStale(false); go({ at: 'hub' }); }} onSupport={() => go({ at: 'support' })} onInfo={() => setGuide('tuner')} />}
       {view.at === 'hub' && level !== null && <Hub level={level} gym={gym} safe={safe} onPlay={play} onGuide={setGuide} onKeeps={uid ? (tab) => go({ at: 'keeps', tab }) : undefined} onMove={() => go({ at: 'checkin' })} />}
 
       {view.at === 'game' && Game && (
@@ -213,28 +212,6 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
         Inspired by processes described in <i>Ask and It Is Given</i> and <i>The Law of Attraction</i> by Esther and Jerry Hicks. Not affiliated with or endorsed by the authors. Only how you felt at each check-in, and what you pictured or chose to keep, is saved to your account. Your other answers are not. Friends you invite can see which exercises you do, if you let them, and never your words.
       </footer>
     </div>
-  );
-}
-
-function CheckIn({ onPick, onSupport, onInfo }: { onPick: (level: number) => void; onSupport: () => void; onInfo: () => void }) {
-  const [level, setLevel] = useState<number | null>(null);
-  /** The slider is the check-in. All 22 at once is there for anyone who'd rather tap. */
-  const [all, setAll] = useState(false);
-  if (!all) return <FeelingFinder onFound={onPick} onSkip={() => setAll(true)} onSupport={onSupport} onInfo={onInfo} />;
-  return (
-    <Screen title="Where are you right now?" lead="Tap the sun that feels like you. There’s no wrong place to start.">
-      <div className="ag-now-row"><span className="ag-timer">Your fuel gauge</span><InfoButton game="tuner" onClick={onInfo} /></div>
-      <button type="button" className="ag-link" onClick={() => setAll(false)}>Back to the slider</button>
-      <FeelingSky level={level} onChange={setLevel} />
-      {level !== null && level >= 21 && <p className="ag-note">That’s a heavy place to be. The games ahead are gentle, and <button type="button" className="ag-inline" onClick={onSupport}>a real person is there too</button>.</p>}
-      {/* Stays in reach wherever they are in the sky. */}
-      {level !== null && (
-        <div className="ag-chosen">
-          <p role="status"><b>{shortEmotion(level)}</b>{level} of {LOWEST}</p>
-          <button type="button" className="ag-main" onClick={() => onPick(level)}>This is me</button>
-        </div>
-      )}
-    </Screen>
   );
 }
 

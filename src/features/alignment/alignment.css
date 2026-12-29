@@ -32,33 +32,12 @@
 .ag-hill { position: absolute; left: -10%; right: 30%; bottom: -46%; height: 80%; border-radius: 50%; background: color-mix(in oklab, #7d9a86 var(--mix), #232a40); transition: background .5s; }
 .ag-hill-back { left: 28%; right: -14%; bottom: -52%; height: 92%; background: color-mix(in oklab, #a3b79c var(--mix), #313a56); }
 
-/* The check-in: one sky, 22 suns. Ink on the day half, light on the night half, in both themes. */
-.ag-heaven { position: relative; isolation: isolate; overflow: hidden; overflow: clip; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 4px; padding: 26px 8px 34px; border-radius: 28px;
-  background: linear-gradient(#ffe48f, #ffd27a 18%, #ffbd80 36%, #f7a482 53%, #7b4c7e 58%, #45366f 76%, #211f4a); }
-.ag-heaven button { position: relative; display: flex; align-items: center; gap: 4px; min-height: 60px; padding: 4px 2px; border-radius: 30px; text-align: left; line-height: 1.2; color: #2b2140; }
-.ag-heaven button:nth-of-type(even) { top: 14px; }
-.ag-heaven .is-night { color: #fff; }
-.ag-heaven b { display: block; font-size: 16px; font-weight: 600; }
-.ag-heaven small { display: none; font-size: 15px; }
-.ag-heaven button:focus-visible { outline-color: currentColor; outline-offset: -3px; }
-.ag-heaven [aria-pressed=true] { background: #fffdf5; color: #2b2140; box-shadow: 0 0 0 3px #ffc53d, 0 8px 30px #ffc53d99; }
-.ag-little { flex: none; width: 36px; height: 36px; overflow: visible; }
-.ag-little circle { fill: var(--sun); stroke: #fff8; stroke-width: 1.5; }
-.ag-rays { stroke: var(--sun); stroke-width: 4; stroke-linecap: round; animation: ag-turnsun 40s linear infinite; }
-.ag-heaven button:not(.is-night) circle { fill: color-mix(in oklab, #ffcb3d 75%, var(--sun)); }
-.ag-heaven button:not(.is-night) .ag-rays { stroke: #f28c1c; }
-.ag-heaven [aria-pressed=true] circle { fill: #ffc53d !important; }
-.ag-heaven [aria-pressed=true] .ag-rays { stroke: #f5a300 !important; animation-duration: 9s; }
-.ag-face { fill: none; stroke: #3a2547; stroke-width: 2.4; stroke-linecap: round; }
-.ag-veil { fill: #8b83b8; }
-.ag-bigsun { position: absolute; z-index: -1; top: -150px; left: 50%; width: 300px; height: 300px; margin-left: -150px; border-radius: 50%; background: #fff3bd; box-shadow: 0 0 0 46px #fff3bd66, 0 0 0 104px #fff3bd40, 0 0 0 176px #fff3bd26; }
-.ag-stars { position: absolute; z-index: -1; inset: 66% 0 0; background: radial-gradient(circle at 12% 30%, #fff 1.5px, transparent 2px), radial-gradient(circle at 48% 18%, #fff 1px, transparent 2px), radial-gradient(circle at 50% 74%, #fff 1.5px, transparent 2px), radial-gradient(circle at 94% 44%, #fff 1.5px, transparent 2px), radial-gradient(circle at 6% 88%, #fff 1px, transparent 2px), radial-gradient(circle at 96% 92%, #fff 1px, transparent 2px); }
+/* The check-in's answer, always in reach. */
 .ag-chosen { position: fixed; bottom: 24px; left: 50%; width: 400px; margin-left: -200px !important; z-index: 60; animation: ag-in .25s ease; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 10px 10px 22px; border-radius: 40px; background: var(--bg-primary); border: 1px solid var(--border-default); box-shadow: 0 12px 34px -12px #0007; }
 .ag-chosen p { margin: 0; line-height: 1.25; } .ag-chosen b { display: block; font-size: 19px; }
 .ag-chosen .ag-main { width: auto; flex: none; }
-@media (min-width: 600px) { .ag-heaven { padding: 30px 30px 40px; } .ag-heaven button { gap: 10px; padding: 4px 8px; } .ag-heaven b { font-size: 17px; } .ag-little { width: 52px; height: 52px; } .ag-heaven small { display: block; } }
 @media (max-width: 1023px) { .ag-chosen { bottom: calc(12px + env(safe-area-inset-bottom)); left: 12px; right: 12px; width: auto; margin-left: 0 !important; } }
-@media (max-width: 383px) { .ag-heaven { grid-template-columns: 1fr; } .ag-heaven button { min-height: 52px; } .ag-heaven button:nth-of-type(even) { top: 0; } .ag-chosen { padding-left: 16px; gap: 6px; } .ag-chosen .ag-main { padding: 12px 16px; } }
+@media (max-width: 383px) { .ag-chosen { padding-left: 16px; gap: 6px; } .ag-chosen .ag-main { padding: 12px 16px; } }
 @keyframes ag-turnsun { to { transform: rotate(360deg); } }
 
 .ag-chips { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -169,8 +148,11 @@
 .ag-range.is-high, .ag-scale .is-high { background: #ffd98a; }
 .ag-range.is-daily, .ag-scale .is-daily { background: #bfe0ea; }
 .ag-range.is-recovery, .ag-scale .is-recovery { background: #ffbcae; }
-.ag-scale { display: grid; grid-template-columns: repeat(22, 1fr); gap: 2px; margin: 14px 4px 10px; }
-.ag-scale i { height: 12px; border-radius: 4px; background: var(--border-subtle); }
+.ag-scale { margin: 14px 0 10px; padding: 0; list-style: none; }
+.ag-scale li { position: relative; display: grid; grid-template-columns: 36px 84px 1fr; align-items: center; gap: 12px; height: 15px; font-size: 15px; line-height: 15px; font-weight: 600; }
+.ag-scale li::before { content: ''; position: absolute; inset: 0 auto 0 56px; width: 68px; border: solid #a98d6c; border-width: 0 5px; }
+.ag-scale span:first-child { text-align: right; }
+.ag-scale i { position: relative; height: 9px; border-radius: 4px; background: color-mix(in srgb, var(--text-primary) 22%, var(--bg-primary)); }
 .ag-scale .is-you { outline: 2px solid var(--text-primary); outline-offset: 2px; }
 .ag-guide-you { font-size: 16px; color: var(--text-secondary); }
 .ag-rule { padding: 14px 16px; border-radius: 16px; background: var(--bg-surface); border: 1px solid var(--border-subtle); font-size: 16px; font-style: italic; }
@@ -209,7 +191,6 @@
 .ag-ring p { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; text-align: center; font-size: 16px; color: var(--text-secondary); }
 .ag-ring b { font-family: var(--font-serif); font-size: 56px; line-height: 1; color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .ag-was { padding-left: 16px; border-left: 3px solid var(--border-default); color: var(--text-secondary); overflow-wrap: anywhere; }
-.ag-dial-name { font-family: var(--font-serif); font-size: 24px; text-align: center; }
 .ag-pillar { display: grid; gap: 8px; }
 
 .ag-state { display: grid; gap: 6px; padding: 18px 20px; border-radius: 22px; background: var(--done-accent-soft); border: 1px solid var(--done-accent-line); }
@@ -254,56 +235,12 @@
 .ag-behind p { margin: 0; font-size: 16px; color: var(--text-secondary); }
 .ag-behind-foot { margin: 0; font-family: var(--font-serif); font-size: 18px; font-style: italic; line-height: 1.45; color: var(--text-secondary); }
 
-/* Finding the feeling: one slide from night to morning. Everything follows --w, 0 at powerless and 1 at powerful. */
+/* Finding the feeling, on the ladder. */
 .ag-find { display: grid; gap: 16px; padding-top: 12px; outline: none; scroll-margin-top: 84px; }
 .ag-find > * { min-width: 0; margin: 0; }
 .ag-find-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-.ag-dawnbox { overflow: hidden; border-radius: 32px; border: 1px solid var(--border-default); background: var(--bg-surface); box-shadow: 0 24px 50px -30px #2b214099; }
-.ag-dawn { position: relative; isolation: isolate; overflow: hidden; height: clamp(160px, 25vh, 270px); background: linear-gradient(#141232, #2f2860 60%, #4c3a78); }
-.ag-dawn i { position: absolute; display: block; }
-.ag-dawn-dusk, .ag-dawn-day { inset: 0; transition: opacity .35s ease; }
-.ag-dawn-dusk { background: linear-gradient(#4b3a86, #a45f98 55%, #f59a7c); opacity: calc(var(--w) * 2.2); }
-.ag-dawn-day { background: linear-gradient(#8fcdee, #ffe5a3 65%, #ffc27a); opacity: calc((var(--w) - .45) * 2); }
-.ag-dawn-stars { inset: 0 0 35%; opacity: calc(1 - var(--w) * 2.6); transition: opacity .35s ease;
-  background: radial-gradient(circle at 8% 22%, #fff 1.5px, transparent 2px), radial-gradient(circle at 23% 62%, #fff 1px, transparent 2px), radial-gradient(circle at 34% 14%, #fff 1px, transparent 2px), radial-gradient(circle at 66% 28%, #fff 1.5px, transparent 2px), radial-gradient(circle at 78% 66%, #fff 1px, transparent 2px), radial-gradient(circle at 91% 18%, #fff 1.5px, transparent 2px); }
-.ag-orb-sun { position: absolute; left: 50%; top: calc(48% - var(--w) * 40%); width: 128px; height: 128px; margin-left: -64px; overflow: visible;
-  transform: scale(calc(.78 + var(--w) * .34)); transition: top .35s ease, transform .35s ease; filter: drop-shadow(0 0 calc(4px + var(--w) * 30px) #ffd35c); }
-.ag-orb-sun circle { fill: color-mix(in oklab, #ffc53d calc(var(--w) * 100%), #c4bfe4); transition: fill .35s ease; }
-.ag-sunrays { stroke: #ffb12a; stroke-width: 6; stroke-linecap: round; opacity: calc(var(--w) * 1.6 - .15); animation: ag-turnsun 40s linear infinite; }
-.ag-sunface { fill: none; stroke: #3a2547; stroke-width: 4; stroke-linecap: round; }
-.ag-sunface.is-open { stroke-width: 6.5; }
-.ag-cloud { top: calc(80% - var(--w) * 46%); width: 108px; height: 34px; border-radius: 34px; background: color-mix(in oklab, #fff calc(var(--w) * 100%), #8d85bd); opacity: calc(1 - var(--w) * .55); transition: transform .45s ease, top .35s ease; }
-.ag-cloud::before, .ag-cloud::after { content: ''; position: absolute; bottom: 8px; border-radius: 50%; background: inherit; }
-.ag-cloud::before { left: 16px; width: 48px; height: 48px; } .ag-cloud::after { right: 16px; width: 36px; height: 36px; }
-.ag-cloud.is-left { left: calc(50% - 100px); transform: translateX(calc(var(--w) * -130px)); }
-.ag-cloud.is-right { left: calc(50% - 6px); margin-top: 14px; transform: translateX(calc(var(--w) * 140px)); }
-.ag-dune { bottom: -70px; height: 118px; border-radius: 50%; transition: background .35s ease; }
-.ag-dune.is-far { left: -20%; width: 90%; background: color-mix(in oklab, #9cc48d calc(var(--w) * 100%), #382f66); }
-.ag-dune.is-near { right: -25%; width: 100%; bottom: -82px; background: color-mix(in oklab, #6f9f6c calc(var(--w) * 100%), #231e48); }
-.ag-dawnbox-in { display: grid; gap: 8px; padding: 14px 18px 16px; }
-.ag-word { display: grid; margin: 0; min-height: 78px; align-content: center; text-align: center; }
-.ag-word b { font-family: var(--font-serif); font-size: clamp(30px, 8vw, 40px); font-weight: 600; line-height: 1.1; overflow-wrap: anywhere; }
-.ag-word span { font-size: 16px; color: var(--text-secondary); }
-.ag-slide { position: relative; display: block; -webkit-appearance: none; appearance: none; width: 100%; height: 56px; margin: 0; background: transparent; cursor: grab; touch-action: pan-y; }
-.ag-slide:active { cursor: grabbing; }
-.ag-slide::-webkit-slider-runnable-track { height: 18px; background: none; }
-.ag-slide::-moz-range-track { height: 18px; background: none; }
-.ag-slide::-webkit-slider-thumb { -webkit-appearance: none; width: 52px; height: 52px; margin-top: -17px; border-radius: 50%; border: 5px solid #fff; background: color-mix(in oklab, #ffc53d calc(var(--w) * 100%), #b9b4dc); box-shadow: 0 4px 16px #2b214088; }
-.ag-slide::-moz-range-thumb { width: 42px; height: 42px; border-radius: 50%; border: 5px solid #fff; background: color-mix(in oklab, #ffc53d calc(var(--w) * 100%), #b9b4dc); box-shadow: 0 4px 16px #2b214088; }
-.ag-slide.is-new::-webkit-slider-thumb { animation: ag-beckon 1.8s ease-in-out infinite; }
-.ag-poles { display: flex; justify-content: space-between; margin-top: -6px; font-size: 16px; font-weight: 600; }
-.ag-nudges { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.ag-nudges button { display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 6px 8px; border-radius: 18px; border: 1px solid var(--border-default); font-size: 16px; line-height: 1.2; min-width: 0; }
-.ag-nudges button:last-child { justify-content: flex-end; text-align: right; }
-.ag-nudges span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.ag-nudges svg { flex: none; }
-.ag-nudges button:disabled { visibility: hidden; }
-@keyframes ag-beckon { 50% { box-shadow: 0 0 0 12px #ffc53d55, 0 4px 16px #2b214088; } }
-@media (prefers-reduced-motion: reduce) { .ag-find *, .ag-dawnbox *, .ag-track * { transition: none !important; animation: none !important; } }
+.ag-find .ag-note { scroll-margin-bottom: 110px; }
 
-/* The way travelled: where they were, a trail to here, and a ring where a borrowed thought leans. */
-.ag-track { position: relative; height: 56px; }
-.ag-track::before { content: ''; position: absolute; inset: 19px 0; border-radius: 18px; background: linear-gradient(90deg, #3b2f70, #8a5f97 28%, #f08f7d 55%, #ffc53d); }
 .ag-better { display: grid; gap: 12px; }
 .ag-better > div { display: grid; gap: 10px; }
 .ag-better div button { display: grid; gap: 2px; min-height: 56px; padding: 12px 18px; border: 1px solid var(--border-default); border-radius: 20px; background: var(--bg-surface); text-align: left; font-size: 18px; line-height: 1.35; }
@@ -321,29 +258,7 @@
 /* A familiar word on the closest rungs. */
 .ag-tag { display: inline-block; padding: 0 10px; border: 1.5px solid currentColor; border-radius: 999px; font-size: 15px; font-style: normal; font-weight: 600; line-height: 1.5; }
 
-/* The scale standing up: 22 rows, joy at the top. The rod beside them is the slider. */
-.ag-upright-top { display: grid; gap: 10px; scroll-margin-block: 80px 16px; }
-.ag-dial-name span { display: block; font-size: 16px; color: var(--text-secondary); }
-.ag-upright { --h: 36px; display: grid; gap: 8px; }
-.ag-upright-end { margin: 0; font-size: 16px; font-weight: 600; color: var(--text-secondary); }
-.ag-upright-graph { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 8px; }
-.ag-rod { position: relative; height: calc(var(--h) * 22); touch-action: none; cursor: grab; border-radius: 28px; }
-.ag-rod::before { content: ''; position: absolute; inset: 0 19px; border-radius: 18px; background: linear-gradient(#ffc53d, #f08f7d 45%, #8a5f97 72%, #3b2f70); }
-.ag-rod > i { position: absolute; left: 50%; top: calc((var(--row) + .5) * var(--h)); transition: top .7s ease, height .7s ease; }
-.ag-rod-here { width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: #ffc53d; border: 5px solid #fff; box-shadow: 0 4px 16px #2b214088; }
-.ag-rod-was { width: 22px; height: 22px; margin: -11px; border-radius: 50%; background: #2b2140; border: 4px solid #fff; }
-.ag-rod-reach { width: 34px; height: 34px; margin: -17px; border-radius: 50%; border: 3px dashed #2b2140; background: #fff9; }
-.ag-rod-trail { width: 6px; margin-left: -3px; height: calc(var(--long) * var(--h)); background: repeating-linear-gradient(#fff 0 8px, #0000 8px 16px); }
-.ag-upright ol { margin: 0; padding: 0; list-style: none; }
-.ag-upright li button { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; height: var(--h); padding: 0 10px; border-radius: 12px; text-align: left; font-size: 16px; white-space: nowrap; }
-.ag-upright li button > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.ag-upright li .ag-tag { margin-left: 8px; }
-.ag-upright small { flex: none; font-size: 14px; }
-.ag-upright [aria-current] { background: var(--text-primary); color: var(--bg-primary) !important; font-weight: 700; }
-@media (max-width: 383px) { .ag-upright-graph { grid-template-columns: 48px minmax(0, 1fr); gap: 4px; } .ag-upright small, .ag-upright li .ag-tag { display: none; } }
-@media (prefers-reduced-motion: reduce) { .ag-rod > i { transition: none; } }
-
-/* The Relief Ladder: two rails, 22 rungs, and a small sun that climbs them. */
+/* The ladder, wherever the emotion scale shows: two rails, 22 rungs, and a small sun that climbs them. */
 .ag-ladder { position: relative; margin: 0; padding: 14px 0; list-style: none; display: grid; gap: 10px; }
 .ag-ladder::before { content: ''; position: absolute; inset: 0 14px 0 50px; border: solid #a98d6c; border-width: 0 8px; border-radius: 6px; opacity: .65; }
 .ag-ladder > li { position: relative; padding-left: 40px; }
@@ -382,3 +297,18 @@
 @media (prefers-reduced-motion: reduce) { .ag-ladder *, .ag-ladder > .ag-reachbox { animation: none !important; transition: none !important; } }
 .ag-tell { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 16px; border: 1.5px dashed var(--text-secondary); border-radius: 18px; text-align: left; font-size: 16px; line-height: 1.35; } .ag-tell svg { flex: none; }
 .ag-tell span { min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+
+.ag-standing { display: grid; gap: 4px; } .ag-end { margin: 0; padding-left: 40px; font-size: 16px; font-weight: 600; }
+.ag-standing [data-rung] { scroll-margin: 230px 0 110px; }
+.ag-standing .ag-tag { margin-left: 4px; }
+
+/* How far a thought climbs, seen instead of counted. */
+.ag .ag-climbs { grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-content: center; }
+.ag-climbs > :not(.ag-mini) { grid-column: 2; } .ag-climbs > .ag-mini { grid-row: 1 / span 2; align-self: end; }
+.ag-mini svg { display: block; overflow: visible; }
+.ag-mini path { fill: none; stroke: var(--border-default); stroke-width: 3; stroke-linecap: round; }
+.ag-mini .ag-mini-rail { stroke: #a98d6c; stroke-width: 4; } .ag-mini .is-climbed { stroke: #e9912b; }
+.ag-mini-from { fill: var(--text-primary); }
+.ag-mini-sun circle { fill: #ffc53d; stroke: #b56a10; stroke-width: 2; } .ag-mini-sun { animation: ag-mini-up 1.4s .3s ease-in-out backwards; }
+.ag-own-to { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 14px; }
+@keyframes ag-mini-up { from { transform: translateY(var(--climb)); } }

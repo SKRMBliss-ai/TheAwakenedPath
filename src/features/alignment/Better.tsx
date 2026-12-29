@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { betterThoughts } from './better';
+import { MiniLadder } from './Ladder';
 import { useWritten } from './useWritten';
 import { shortEmotion, type LadderThought } from './scale';
 
@@ -30,12 +31,13 @@ export function Better({ level, bother = '', thought, skip, chosen, ai, onAi, sa
   const { asks, waiting, written } = useWritten({ ai, level, bother, thought, skip, round });
   const own = written.filter((t) => !skip.includes(t.text));
   const near = [...own, ...betterThoughts(level, [thought, bother], [...skip, ...own.map((t) => t.text)])].slice(0, 3);
+  const span = Math.max(...near.map((t) => level - t.level));
   return (
     <section className="ag-better" aria-label="Better-feeling thoughts to borrow" aria-busy={waiting}>
       <h3 className="ag-sub">Better-feeling thoughts to borrow</h3>
       <p className="ag-timer" role="status">{waiting ? 'Finding some for your exact words…' : own.length ? 'Written for what you said.' : asks ? 'The AI can’t be reached just now, so these are from us.' : ''}</p>
       <div>{near.map((t) => (
-        <button key={t.text} type="button" aria-pressed={chosen === t.text} onClick={() => onPick(t)}><span>{t.text}</span><small>leans towards {shortEmotion(t.level).toLowerCase()}</small></button>))}</div>
+        <button key={t.text} type="button" className="ag-climbs" aria-pressed={chosen === t.text} onClick={() => onPick(t)}>{t.level < level && <MiniLadder from={level} to={t.level} span={span} />}<span>{t.text}</span><small>leans towards {shortEmotion(t.level).toLowerCase()}</small></button>))}</div>
       {asks && !waiting && <button type="button" className="ag-soft" onClick={() => { if (safe(words)) setRound(round + 1); }}><Sparkles size={20} aria-hidden="true" /> {own.length ? 'Write three more' : 'Try the AI again'}</button>}
       <AiNote on={ai} onChange={onAi} />
     </section>
