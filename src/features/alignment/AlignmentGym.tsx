@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
+import { ArrowLeft, BookHeart, BookOpen, Eye, Gauge, Gift, Glasses, Heart, Leaf, ListChecks, Palette, Signpost, Sparkle, Target, TrendingUp, Trees, type LucideIcon } from 'lucide-react';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { todayKey } from '../practice-path/dailyRhythm';
@@ -38,6 +39,12 @@ const PLAY: Record<GameId, ComponentType<GameProps>> = {
   rampage: Rampage, box: CreationBox, workshop: Workshop, pages: WantBelievePages,
   reality: VirtualReality, segments: Segments, ladder: ReliefLadder, meditation: Meditation,
   vision: Vision, focus: Focus, lens: Lens, priority: Priority, tuner: Tuner, sift: Sift, aspects: Aspects,
+};
+
+/** A picture for each game, so the hub can be scanned and not read. */
+const ICONS: Record<GameId, LucideIcon> = {
+  rampage: Heart, box: Gift, workshop: Palette, pages: BookOpen, reality: Trees, segments: Signpost, ladder: TrendingUp, meditation: Leaf,
+  vision: Eye, focus: Target, lens: Glasses, priority: Sparkle, tuner: Gauge, sift: ListChecks, aspects: BookHeart,
 };
 
 /** The relief check comes after two and a half minutes, waits for a pause in typing, and never later than three. */
@@ -154,8 +161,8 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
   return (
     <div className={`ag${game === 'workshop' ? ' is-wide' : ''}`} ref={top} tabIndex={-1} onInput={() => { lastKey.current = Date.now(); }}>
       <header className="ag-top">
-        <h1>The Alignment Gym</h1>
-        {view.at === 'game' && <button type="button" className="ag-link" onClick={() => go(stale ? { at: 'checkin' } : { at: 'hub' })}>Leave this game</button>}
+        <h1 className={view.at === 'game' ? 'sr-only' : undefined}>The Alignment Gym</h1>
+        {view.at === 'game' && <button type="button" className="ag-back" onClick={() => go(stale ? { at: 'checkin' } : { at: 'hub' })}><ArrowLeft size={20} aria-hidden="true" />{stale ? 'Check in' : 'All games'}</button>}
         <span className="ag-sound"><DailySoundToggle /></span>
       </header>
 
@@ -188,14 +195,14 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
 
       {view.at === 'done' && (
         <Screen title={view.feeling === 'same' ? 'Same is fine.' : 'Lovely.'} lead={view.summary}>
-          {view.game && <Behind of={view.feeling === 'same' && evidenceFor(view.game) === UNIVERSAL ? GRADUAL : evidenceFor(view.game)} />}
-          <Tally gym={gym} />
           <div className="ag-actions">
             <button type="button" className="ag-main" onClick={() => go(recheck ? { at: 'checkin' } : { at: 'hub' })}>
               {recheck ? 'Check in again' : 'Play another'}
             </button>
             {onExit && <button type="button" className="ag-soft" onClick={onExit}>That’s enough for today</button>}
           </div>
+          <Tally gym={gym} />
+          {view.game && <Behind of={view.feeling === 'same' && evidenceFor(view.game) === UNIVERSAL ? GRADUAL : evidenceFor(view.game)} />}
           {view.game && view.feeling !== 'same' && evidenceFor(view.game) !== UNIVERSAL && <p className="ag-behind-foot">“{UNIVERSAL.quote}”</p>}
         </Screen>
       )}
@@ -215,12 +222,13 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
   );
 }
 
-function GameButton({ id, onClick, onGuide, closed }: { id: GameId; onClick: () => void; onGuide: (g: GameId) => void; closed?: boolean }) {
-  const g = GAMES[id];
+function GameButton({ id, onClick, onGuide, closed, first }: { id: GameId; onClick: () => void; onGuide: (g: GameId) => void; closed?: boolean; /** The one to start with. */ first?: boolean }) {
+  const g = GAMES[id], Icon = ICONS[id];
   return (
-    <div className="ag-tile">
+    <div className={`ag-tile${first ? ' is-first' : ''}`}>
     <button type="button" className={`ag-game${closed ? ' is-closed' : ''}`} onClick={onClick}>
-      <strong>{g.name}</strong><span>{g.line}</span><small>{closed ? 'Opens when you feel lighter' : g.time}</small>
+      <i className="ag-icon" aria-hidden="true"><Icon size={first ? 28 : 24} /></i>{first && <em>Start here</em>}
+      <strong>{g.name}</strong><span>{g.line}</span><small>{closed ? 'Opens when you feel lighter' : g.time}</small>{first && <u aria-hidden="true">Start</u>}
     </button>
     <InfoButton game={id} onClick={() => onGuide(id)} />
     </div>
@@ -238,8 +246,11 @@ function Hub({ level, gym, safe, onPlay, onGuide, onKeeps, onMove }: { level: nu
   const last = isOpen('vision', level) ? visions[visions.length - 1] : undefined;
   return (
     <Screen title={route.title} lead={route.line}>
-      <Sun warm={warmth(level)} small />
-      <p className="ag-you">You’re at <b>{shortEmotion(level)}</b> ({level} of {LOWEST}) <button type="button" className="ag-inline" onClick={onMove}>I’ve moved</button></p>
+      <div className="ag-mood">
+        <Sun warm={warmth(level)} small />
+        <div><p className="ag-you">You’re at <b>{shortEmotion(level)}</b> ({level} of {LOWEST})</p>
+          <button type="button" className="ag-soft" onClick={onMove}>My feeling changed</button></div>
+      </div>
       {last && (
         <section className="ag-vision" aria-label="Your living vision">
           <div className="ag-now-row"><p className="ag-keep-kind">Last time you wanted · v{(last.past?.length ?? 0) + 1}</p><InfoButton game="vision" onClick={() => onGuide('vision')} /></div>
@@ -247,14 +258,14 @@ function Hub({ level, gym, safe, onPlay, onGuide, onKeeps, onMove }: { level: nu
           <button type="button" className="ag-soft" onClick={() => onPlay('vision', last.id)}>See how it feels today</button>
         </section>
       )}
-      <div className="ag-list">{route.recommended.map((g) => <GameButton key={g} id={g} onClick={() => onPlay(g)} onGuide={onGuide} />)}</div>
+      <div className="ag-list is-grid">{route.recommended.map((g, i) => <GameButton key={g} id={g} first={i === 0} onClick={() => onPlay(g)} onGuide={onGuide} />)}</div>
       {route.alsoOpen.length > 0 && (
         <section aria-label="Also open"><h3 className="ag-sub">Also open</h3>
-          <div className="ag-list is-quiet">{route.alsoOpen.map((g) => <GameButton key={g} id={g} onClick={() => onPlay(g)} onGuide={onGuide} />)}</div>
+          <div className="ag-list is-quiet is-grid">{route.alsoOpen.map((g) => <GameButton key={g} id={g} onClick={() => onPlay(g)} onGuide={onGuide} />)}</div>
         </section>
       )}
       <section aria-label="Quick practices"><h3 className="ag-sub">Quick practices</h3>
-        <div className="ag-list is-quiet">{practicesAt(level).map((g) => <GameButton key={g} id={g} onClick={() => onPlay(g)} onGuide={onGuide} />)}</div>
+        <div className="ag-list is-quiet is-grid">{practicesAt(level).map((g) => <GameButton key={g} id={g} onClick={() => onPlay(g)} onGuide={onGuide} />)}</div>
       </section>
       {route.closed.length > 0 && (
         <details className="ag-all">
@@ -275,7 +286,7 @@ function Hub({ level, gym, safe, onPlay, onGuide, onKeeps, onMove }: { level: nu
           ))}</div>
         </details>
       )}
-      {onKeeps && <div className="ag-actions">
+      {onKeeps && <div className="ag-actions is-pair">
         <button type="button" className="ag-soft" onClick={() => onKeeps('mine')}>My state and visions</button>
         <button type="button" className="ag-soft" onClick={() => onKeeps('friends')}>Friends</button>
       </div>}
