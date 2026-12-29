@@ -100,7 +100,6 @@
 .ag-rungs { display: grid; gap: 8px; }
 .ag-rungs button { min-height: 56px; border: 1px solid var(--border-default); }
 
-.ag-scene { min-height: 3.2em; font-family: var(--font-serif); font-size: 26px; line-height: 1.3; animation: ag-in 1.2s ease; overflow-wrap: anywhere; }
 .ag-orb { display: grid; place-items: center; justify-self: center; width: 190px; height: 190px; margin: 20px 0 !important; border-radius: 50%; background: radial-gradient(circle at 40% 35%, var(--done-accent-soft), transparent 70%); border: 1px solid var(--done-accent-line); font-size: 20px; font-variant-numeric: tabular-nums; }
 .ag-orb.is-on { animation: ag-breathe 10s ease-in-out infinite; }
 
@@ -312,3 +311,13 @@
 .ag-mini-sun circle { fill: #ffc53d; stroke: #b56a10; stroke-width: 2; } .ag-mini-sun { animation: ag-mini-up 1.4s .3s ease-in-out backwards; }
 .ag-own-to { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 14px; }
 @keyframes ag-mini-up { from { transform: translateY(var(--climb)); } }
+
+/* A Virtual Reality scene, told a line at a time. */
+.ag-told { display: grid; gap: 14px; } .ag-told p { margin: 0; font-family: var(--font-serif); font-size: 21px; line-height: 1.3; opacity: .7; overflow-wrap: anywhere; transition: opacity 1s, font-size 1s; }
+.ag-told p.is-now { font-size: 27px; opacity: 1; animation: ag-in 1.2s ease; }
+.ag-told small { display: block; font-family: inherit; font-size: 16px; color: var(--accent-text); }
+.ag-told.is-sofar { gap: 0; padding: 6px 18px; border-left: 4px solid #ffc53d; border-radius: 6px 18px 18px 6px; background: var(--bg-surface); }
+.ag-told button { min-height: 52px; padding: 6px 0; text-align: left; font-family: var(--font-serif); font-size: 21px; line-height: 1.25; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .ag-told p { animation: none !important; transition: none; } }
+.ag-scene { min-height: 3.2em; font-family: var(--font-serif); font-size: 26px; line-height: 1.3; animation: ag-in 1.2s ease; overflow-wrap: anywhere; }
+.ag-vr { scroll-margin-top: 72px; }

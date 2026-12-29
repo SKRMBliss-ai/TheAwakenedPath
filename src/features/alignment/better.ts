@@ -122,14 +122,30 @@ async function askForBetter(level: number, bother: string, thought: string, skip
     'Rules: first person, under 16 words, plain everyday words, specific to what they wrote, honest enough to believe today. No promises, no advice, no medical claims, no commands, no blame of anyone.',
     skip.length > 0 && `Do not repeat any of these: ${skip.slice(-9).map((s) => `"${s.slice(0, 160)}"`).join('; ')}`,
     'Reply with exactly three lines and nothing else, each starting with "THOUGHT:".',
-  ].filter(Boolean).join('\n');
+  ];
+  const lines = await write(prompt);
+  return lines && lines.map((text, i) => ({ level: to[i], text }));
+}
+
+const lineCache = new Map<string, Promise<string[] | null>>();
+/** Three lines for a prompt, asked for once per `key` while the app is open. */
+export function askLines(key: string, prompt: (string | false)[]): Promise<string[] | null> {
+  const had = lineCache.get(key);
+  if (had) return had;
+  if (lineCache.size > 40) lineCache.clear();
+  const answer = write(prompt);
+  lineCache.set(key, answer);
+  return answer;
+}
+
+async function write(prompt: (string | false)[]): Promise<string[] | null> {
   const stop = new AbortController();
   const timer = window.setTimeout(() => stop.abort(), 25_000);
   try {
-    const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ thought: prompt }), signal: stop.signal });
+    const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ thought: prompt.filter(Boolean).join('\n') }), signal: stop.signal });
     if (!res.ok) return null;
     const reply = ((await res.json()) as { reflection?: string }).reflection ?? '';
     const lines = [...reply.matchAll(/THOUGHT:\**\s*(.+)/gi)].map((m) => m[1].replace(/^["“*\s]+|["”*\s]+$/g, '')).filter((l) => l.length > 5 && l.length <= 160 && !isCrisis(l)).slice(0, 3);
-    return lines.length ? lines.map((text, i) => ({ level: to[i], text })) : null;
+    return lines.length ? lines : null;
   } catch { return null; } finally { window.clearTimeout(timer); }
 }

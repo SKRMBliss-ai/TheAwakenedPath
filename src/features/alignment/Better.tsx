@@ -6,10 +6,10 @@ import { useWritten } from './useWritten';
 import { shortEmotion, type LadderThought } from './scale';
 
 /** Says where the words go, before any are written, with a way to keep them here. */
-export function AiNote({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
+export function AiNote({ on, onChange, about }: { on: boolean; onChange: (on: boolean) => void; /** What is sent, where it isn’t a worry they are easing. */ about?: string }) {
   return (
     <p className="ag-timer">
-      {on ? 'To find better thoughts, what you write here goes to our AI. It isn’t saved in your account. ' : 'Your words stay on this device, and the ideas come from here too. '}
+      {on ? about ?? 'To find better thoughts, what you write here goes to our AI. It isn’t saved in your account. ' : 'Your words stay on this device, and the ideas come from here too. '}
       <button type="button" className="ag-inline" onClick={() => onChange(!on)}>{on ? 'Keep my words on this device' : 'Use AI ideas'}</button>
     </p>
   );
