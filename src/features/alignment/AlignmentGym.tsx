@@ -171,7 +171,7 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
           <div className="ag-now-row"><p className="ag-now">{GAMES[view.game].name}</p><InfoButton game={view.game} onClick={() => setGuide(view.game)} /></div>
           <Game key={view.run} gym={gym} level={level ?? LOWEST} paused={!!check || guide !== null} safe={safe}
             onQuiet={(q) => { quiet.current = q; }} onRelief={relief} onFinish={finish}
-            seed={view.seed} onInfo={setGuide} onNext={(next, seed) => { log(view.game); play(next, seed); }}
+            seed={view.seed} onInfo={setGuide} onNext={(next, seed, landedAt) => { log(view.game); if (landedAt) { setLevel(landedAt); setStale(false); } play(next, seed); }}
             onWorse={() => { log(view.game); setStale(true); go({ at: 'gentle', from: view.game }); }} />
         </div>
       )}

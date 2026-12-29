@@ -1,11 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Sparkles } from 'lucide-react';
-import { isCrisis } from '../daily/safety';
-import { askOnce, betterThoughts, wasAsked } from './better';
-import { shortEmotion, wordCount, type LadderThought } from './scale';
-
-/** Long enough that it is a pause and not a breath between words. */
-const PAUSE = 1200;
+import { betterThoughts } from './better';
+import { useWritten } from './useWritten';
+import { shortEmotion, type LadderThought } from './scale';
 
 /** Says where the words go, before any are written, with a way to keep them here. */
 export function AiNote({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
@@ -30,23 +27,8 @@ export function Better({ level, bother = '', thought, skip, chosen, ai, onAi, sa
 }) {
   const words = `${bother} ${thought}`.trim();
   const [round, setRound] = useState(0);
-  const key = JSON.stringify([level, bother.trim(), thought.trim(), round]);
-  const [got, setGot] = useState<{ key: string; lines: LadderThought[] | null }>({ key: '', lines: null });
-  const asks = ai && wordCount(words) >= 3 && !isCrisis(words);
-  const waiting = asks && got.key !== key;
-  useEffect(() => {
-    if (!asks) return;
-    let live = true;
-    const timer = window.setTimeout(() => {
-      void askOnce(key, level, bother, thought, skip).then((lines) => { if (live) setGot({ key, lines }); });
-    }, round || wasAsked(key) ? 0 : PAUSE);
-    return () => { live = false; window.clearTimeout(timer); };
-    // `skip` only colours the next request; a thought being used is no reason to ask again.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [asks, key]);
-
-  const written = asks && got.key === key ? got.lines : null;
-  const own = (written ?? []).filter((t) => !skip.includes(t.text));
+  const { asks, waiting, written } = useWritten({ ai, level, bother, thought, skip, round });
+  const own = written.filter((t) => !skip.includes(t.text));
   const near = [...own, ...betterThoughts(level, [thought, bother], [...skip, ...own.map((t) => t.text)])].slice(0, 3);
   return (
     <section className="ag-better" aria-label="Better-feeling thoughts to borrow" aria-busy={waiting}>

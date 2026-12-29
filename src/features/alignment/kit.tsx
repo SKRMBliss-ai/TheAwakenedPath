@@ -17,7 +17,8 @@ export interface GameProps {
   onFinish: (summary: string, landedAt?: number, feeling?: 'same') => void;
   /** The entry to open with, when one practice leads into another. */
   seed?: string;
-  onNext: (game: GameId, seed?: string) => void;
+  /** `landedAt` is how they feel now, when the game has moved them. */
+  onNext: (game: GameId, seed?: string, landedAt?: number) => void;
   onInfo: (id: 'coach') => void;
   /** For a game that asks about relief itself: the answer was "worse". */
   onWorse: () => void;

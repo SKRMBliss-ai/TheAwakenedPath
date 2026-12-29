@@ -58,11 +58,12 @@ const THEMES: Theme[] = [
 ];
 
 const plain = (t: string) => t.toLowerCase().replace(/[’‘]/g, "'");
-const thoughtsAbout = (text: string): LadderThought[] =>
+/** The lines for whatever subjects someone's words touch on. */
+export const thoughtsAbout = (text: string): LadderThought[] =>
   THEMES.filter((t) => t.about.test(plain(text))).flatMap((t) => t.thoughts.map(([level, line]) => ({ level, text: line })));
 
 /** How far each suggestion reaches: further from the heavy end, where the steps are smaller. */
-export const reaches = (level: number): number[] => (level > 12 ? [2, 5, 8] : [1, 2, 4]).map((step) => Math.max(OPTIMISM, level - step));
+export const reaches = (level: number): number[] => (level > 12 ? [2, 5, 8] : [1, 2, 4]).map((step) => Math.max(level > OPTIMISM + 1 ? OPTIMISM : 1, level - step));
 
 /**
  * Up to three thoughts lighter than `level`, nearest first. `about` is what was

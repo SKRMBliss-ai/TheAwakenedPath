@@ -118,11 +118,6 @@
 .ag-moments button { display: grid; text-align: left; align-content: start; gap: 8px; justify-items: start; padding: 18px; border: 1px solid var(--border-default); border-radius: 20px; background: var(--bg-surface); font-size: 18px; font-weight: 600; }
 
 /* The climb reads bottom to top: every new rung lands above the last. */
-.ag-rail { display: flex; flex-direction: column-reverse; list-style: none; padding: 0; }
-.ag-rail li { position: relative; display: grid; padding: 8px 0 8px 32px; overflow-wrap: anywhere; }
-.ag-rail li::before { content: ''; position: absolute; left: 6px; top: 16px; width: 12px; height: 12px; border-radius: 50%; background: var(--done-accent); }
-.ag-rail li:not(:first-child)::after { content: ''; position: absolute; left: 11px; top: 28px; bottom: -16px; width: 2px; background: var(--done-accent-line); }
-.ag-rail span { font-size: 16px; color: var(--text-secondary); }
 .ag-rungs { display: grid; gap: 8px; }
 .ag-rungs button { min-height: 56px; border: 1px solid var(--border-default); }
 
@@ -309,25 +304,11 @@
 /* The way travelled: where they were, a trail to here, and a ring where a borrowed thought leans. */
 .ag-track { position: relative; height: 56px; }
 .ag-track::before { content: ''; position: absolute; inset: 19px 0; border-radius: 18px; background: linear-gradient(90deg, #3b2f70, #8a5f97 28%, #f08f7d 55%, #ffc53d); }
-.ag-track > i { position: absolute; top: 50%; left: calc(26px + var(--at) * (100% - 52px)); transition: left .7s ease, width .7s ease; }
-.ag-trail { width: calc(var(--long) * (100% - 52px)); height: 6px; margin-top: -3px; background: repeating-linear-gradient(90deg, #fff 0 8px, #0000 8px 16px); animation: ag-march .8s linear infinite; }
-.ag-trail.is-back { animation-direction: reverse; }
-.ag-startdot { width: 24px; height: 24px; margin: -12px; box-shadow: 0 1px 6px #2b214088; border-radius: 50%; background: #2b2140; border: 4px solid #fff; }
-.ag-reach { width: 34px; height: 34px; margin: -17px; border-radius: 50%; border: 3px dashed #2b2140; background: #fff9; }
-.ag-here { width: 44px; height: 44px; margin: -22px; border-radius: 50%; background: #ffc53d; border: 5px solid #fff; box-shadow: 0 4px 16px #2b214088; }
-.ag-rise .ag-track > i { transition-duration: 1.4s; } .ag-rise .ag-dawn * { transition-duration: 1.4s; }
-.ag-dawnbox.is-small .ag-dawn { height: 140px; }
-.ag-dawnbox.is-small .ag-orb-sun { width: 88px; height: 88px; margin-left: -44px; top: calc(40% - var(--w) * 34%); }
-.ag-dawnbox.is-small .ag-dune.is-far { bottom: -84px; } .ag-dawnbox.is-small .ag-dune.is-near { bottom: -92px; }
-.ag-dawnbox.is-small .ag-word { min-height: 72px; } .ag-dawnbox.is-small .ag-word b { font-size: clamp(27px, 7vw, 34px); }
-.ag-journey p { margin: 2px 0 0; font-size: 17px; }
-.ag-landing { scroll-margin-top: 72px; }
 .ag-better { display: grid; gap: 12px; }
 .ag-better > div { display: grid; gap: 10px; }
 .ag-better div button { display: grid; gap: 2px; min-height: 56px; padding: 12px 18px; border: 1px solid var(--border-default); border-radius: 20px; background: var(--bg-surface); text-align: left; font-size: 18px; line-height: 1.35; }
 .ag-better small { font-size: 16px; color: var(--accent-text); }
 .ag-better [aria-pressed=true] { box-shadow: 0 0 0 3px #ffc53d; }
-@keyframes ag-march { from { background-position: 0 0; } to { background-position: 16px 0; } }
 
 /* A lighter feeling: stars burst from the middle and drift down. */
 .ag-sparkles { position: fixed; inset: 0; z-index: 90; overflow: hidden; pointer-events: none; }
@@ -361,3 +342,43 @@
 .ag-upright [aria-current] { background: var(--text-primary); color: var(--bg-primary) !important; font-weight: 700; }
 @media (max-width: 383px) { .ag-upright-graph { grid-template-columns: 48px minmax(0, 1fr); gap: 4px; } .ag-upright small, .ag-upright li .ag-tag { display: none; } }
 @media (prefers-reduced-motion: reduce) { .ag-rod > i { transition: none; } }
+
+/* The Relief Ladder: two rails, 22 rungs, and a small sun that climbs them. */
+.ag-ladder { position: relative; margin: 0; padding: 14px 0; list-style: none; display: grid; gap: 10px; }
+.ag-ladder::before { content: ''; position: absolute; inset: 0 14px 0 50px; border: solid #a98d6c; border-width: 0 8px; border-radius: 6px; opacity: .65; }
+.ag-ladder > li { position: relative; padding-left: 40px; }
+.ag-ladder [data-rung] { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 14px; border-radius: 14px; text-align: left; font-size: 16px; line-height: 1.3; box-shadow: 0 3px 0 #0003; transition: opacity .4s, box-shadow .4s; }
+.ag-ladder [data-rung] > span { flex: none; min-width: 1.5em; font-variant-numeric: tabular-nums; }
+.ag-ladder [data-rung] > b { flex: 1; min-width: 0; font-weight: 600; }
+.ag-ladder [data-rung] > small { flex: none; max-width: 5.5em; font-size: 14px; text-align: right; }
+.ag-ladder [aria-disabled] { cursor: default; }
+.ag-ladder [aria-current] { box-shadow: 0 0 0 3px var(--bg-primary), 0 0 0 6px #ffc53d, 0 0 28px 6px #ffc53d88; }
+.ag-ladder .is-like { box-shadow: 0 0 0 3px var(--bg-primary), 0 0 0 6px var(--text-primary); }
+.ag-ladder .is-far { opacity: .45; }
+.ag-ladder .is-aim { box-shadow: 0 0 0 3px var(--bg-primary), 0 0 0 5px #ffc53d; }
+.ag-ladder > .ag-climber { position: absolute; top: 0; left: 0; padding: 0; pointer-events: none; }
+.ag-climber i { display: block; }
+.ag-climber svg { display: block; width: 44px; height: 44px; margin: -22px 0 0 -6px; overflow: visible; }
+.ag-climber circle { fill: #ffc53d; } .ag-climber path { fill: none; stroke: #3a2a12; stroke-width: 2.5; stroke-linecap: round; } .ag-climber g path { stroke: #f0a020; stroke-width: 4; }
+.ag-ladder > .ag-reachbox { display: grid; gap: 14px; margin-left: 40px; padding: 18px 16px; border: 1px solid var(--border-default); border-radius: 22px; background: linear-gradient(var(--bg-surface), var(--bg-surface)) var(--bg-primary); box-shadow: 0 10px 30px #2b214022; scroll-margin: 84px 0; outline: none; animation: ag-settle .7s ease; }
+.ag-reachbox > * { min-width: 0; margin: 0; }
+.ag-reach-title { font-family: var(--font-serif); font-size: 26px; font-weight: 600; line-height: 1.2; }
+.ag-reachbox .ag-main, .ag-reachbox .ag-soft { width: 100%; } .ag-reachbox button:disabled { opacity: .35; transition: opacity .6s; }
+.ag-reachbox a { font-weight: 700; text-decoration: underline; }
+.ag-thoughts { display: grid; gap: 10px; }
+.ag-thoughts button { display: grid; gap: 4px; min-height: 56px; padding: 12px 16px; border: 1px solid var(--border-default); border-radius: 18px; text-align: left; font-size: 17px; line-height: 1.4; animation: ag-settle .6s backwards; }
+.ag-thoughts button:nth-child(2) { animation-delay: .08s; } .ag-thoughts button:nth-child(3) { animation-delay: .16s; } .ag-thoughts button:nth-child(4) { animation-delay: .24s; }
+.ag-thoughts small { font-size: 15px; color: var(--accent-text); }
+.ag-step-won { font-weight: 700; color: var(--accent-text); }
+.ag-own summary { min-height: 48px; display: flex; align-items: center; font-weight: 600; text-decoration: underline; cursor: pointer; } .ag-own[open] { display: grid; gap: 12px; }
+.ag-pause-breath { display: block; width: 56px; height: 56px; justify-self: center; border-radius: 50%; background: radial-gradient(#ffe39a, #ffc53d); animation: ag-one-breath 2s ease-in-out; }
+.ag-find-rung { display: grid; gap: 8px; } .ag-find-rung p { margin: 0; font-size: 16px; color: var(--text-secondary); }
+.ag-find-rung label { position: relative; display: block; } .ag-find-rung svg { position: absolute; left: 17px; top: 16px; pointer-events: none; }
+.ag-find-rung input { width: 100%; min-height: 52px; padding: 0 18px 0 48px; border: 1px solid var(--border-default); border-radius: 999px; background: none; font-size: 16px; color: inherit; }
+.ag-likes { display: flex; flex-wrap: wrap; gap: 8px; } .ag-likes button { min-height: 48px; padding: 8px 16px; border: 1px solid var(--border-default); border-radius: 999px; font-size: 16px; } .ag-likes span { opacity: .7; }
+@keyframes ag-settle { from { opacity: 0; transform: translateY(14px); } }
+@keyframes ag-one-breath { 0%, 100% { transform: scale(.7); } 50% { transform: scale(1.15); } }
+@media (max-width: 383px) { .ag-ladder > li { padding-left: 30px; } .ag-ladder::before { left: 40px; } .ag-ladder > .ag-reachbox { margin-left: 0; padding: 16px 12px; } .ag-climber svg { width: 36px; height: 36px; margin: -18px 0 0 -6px; } }
+@media (prefers-reduced-motion: reduce) { .ag-ladder *, .ag-ladder > .ag-reachbox { animation: none !important; transition: none !important; } }
+.ag-tell { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 16px; border: 1.5px dashed var(--text-secondary); border-radius: 18px; text-align: left; font-size: 16px; line-height: 1.35; } .ag-tell svg { flex: none; }
+.ag-tell span { min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }

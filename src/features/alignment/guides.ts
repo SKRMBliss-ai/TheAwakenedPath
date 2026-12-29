@@ -82,7 +82,7 @@ export const GUIDES: Record<Exclude<GameId, PracticeId | 'aspects'>, Guide> = {
   },
   ladder: {
     range: [9, 22], kind: 'recovery', fromBook: true,
-    why: 'You cannot jump straight from despair to joy; the gap is too wide. Reaching for any thought that brings even 5% relief (for example, moving from powerlessness to frustration or anger) restores your sense of control and lets you climb step by step back toward alignment.',
+    why: 'The goal is never to force joy, only to reach for the next slightly better-feeling thought. You cannot jump straight from despair to joy; the gap is too wide. Reaching for any thought that brings even 5% relief (for example, moving from powerlessness to frustration or anger) restores your sense of control and lets you climb step by step back toward alignment.',
     when: [
       'Whenever you feel heavy, stuck, anxious, angry or powerless',
       'Whenever a lower-numbered game (like Appreciation or Creative Workshop) feels forced or annoying',

@@ -3,44 +3,29 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { ALSO, LOWEST, emotion, shortEmotion, warmth } from './scale';
 
 /** The sky over a card. It follows `level`: night at the heavy end, morning at the light one. */
-export function Dawn({ level, small, children }: { level: number; small?: boolean; children: ReactNode }) {
+export function Dawn({ level, children }: { level: number; children: ReactNode }) {
   const w = warmth(level);
   return (
-    <div className={`ag-dawnbox${small ? ' is-small' : ''}`} style={{ '--w': w } as CSSProperties}>
+    <div className="ag-dawnbox" style={{ '--w': w } as CSSProperties}>
       <Sky warm={w} />
       <div className="ag-dawnbox-in">{children}</div>
     </div>
   );
 }
 
-const at = (level: number) => ({ '--at': warmth(level) }) as CSSProperties;
-
-/** The spectrum, with where they were, the way they have come, and how far a thought might reach. */
-export function Track({ level, from, reach, children }: { level: number; from?: number; reach?: number; children?: ReactNode }) {
-  const a = warmth(level), b = from === undefined ? a : warmth(from);
-  return (
-    <div className="ag-track">
-      {a !== b && <i className={`ag-trail${a < b ? ' is-back' : ''}`} style={{ '--at': Math.min(a, b), '--long': Math.abs(a - b) } as CSSProperties} aria-hidden="true" />}
-      {from !== undefined && <i className="ag-startdot" style={at(from)} aria-hidden="true" />}
-      {reach !== undefined && <i className="ag-reach" style={at(reach)} aria-hidden="true" />}
-      {children ?? <i className="ag-here" style={at(level)} aria-hidden="true" />}
-    </div>
-  );
-}
-
 /** The slider itself, with a button either side to move one feeling at a time. */
-export function Slide({ level, from, reach, fresh, label, onChange, onTouch }: {
-  level: number; from?: number; reach?: number;
+export function Slide({ level, fresh, label, onChange, onTouch }: {
+  level: number;
   /** Not moved yet, so the thumb beckons. */
   fresh: boolean; label: string; onChange: (level: number) => void; onTouch?: () => void;
 }) {
   return (
     <>
-      <Track level={level} from={from} reach={reach}>
+      <div className="ag-track">
         <input type="range" className={`ag-slide${fresh ? ' is-new' : ''}`} min={1} max={LOWEST} step={1} value={LOWEST + 1 - level}
           aria-label={label} aria-valuetext={`${emotion(level)}${ALSO[level] ? `, also ${ALSO[level]}` : ''}, ${level} of ${LOWEST}`}
           onChange={(e) => onChange(LOWEST + 1 - Number(e.target.value))} onPointerDown={onTouch} />
-      </Track>
+      </div>
       <div className="ag-poles" aria-hidden="true"><span>Powerless</span><span>Powerful</span></div>
       {/* One word at a time, for fingers that find the slider fiddly. */}
       <div className="ag-nudges">
