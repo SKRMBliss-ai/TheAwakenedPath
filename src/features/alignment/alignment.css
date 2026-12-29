@@ -332,3 +332,11 @@
 .ag-better small { font-size: 16px; color: var(--accent-text); }
 .ag-better [aria-pressed=true] { box-shadow: 0 0 0 3px #ffc53d; }
 @keyframes ag-march { from { background-position: 0 0; } to { background-position: 16px 0; } }
+
+/* A lighter feeling: stars burst from the middle and drift down. */
+.ag-sparkles { position: fixed; inset: 0; z-index: 90; overflow: hidden; pointer-events: none; }
+.ag-sparkles i { position: absolute; left: 50%; top: 42%; width: var(--s); height: var(--s); margin: calc(var(--s) / -2); background: currentColor; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: 0; animation: ag-spark 2.1s var(--d) cubic-bezier(.15, .7, .35, 1) forwards; }
+@keyframes ag-spark { 0% { opacity: 0; transform: scale(.2); } 12% { opacity: 1; } 65% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(160deg) scale(1.15); } 100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 9vh)) rotate(240deg) scale(.4); } }
+@media (prefers-reduced-motion: reduce) { .ag-sparkles { display: none; } }
+.ag-sound { margin-left: auto; flex: none; } .ag .ag-top .ag-sound button { width: 48px; height: 48px; }
+.ag-top { flex-wrap: wrap; row-gap: 0; } .ag-top h1 { white-space: nowrap; }

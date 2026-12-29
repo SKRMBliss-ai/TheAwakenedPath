@@ -30,6 +30,9 @@ import { Tuner } from './games/Tuner';
 import { Sift } from './games/Sift';
 import { Aspects } from './games/Aspects';
 import { takeBack, tellFriends } from './sharing';
+import { DailySoundToggle } from '../daily/DailySoundToggle';
+import { Sparkles } from './Sparkles';
+import { victoryChime } from './victory';
 import './alignment.css';
 
 const PLAY: Record<GameId, ComponentType<GameProps>> = {
@@ -63,6 +66,8 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
   const [check, setCheck] = useState<null | { then?: string }>(null);
   /** The game whose "why and when" is open. */
   const [guide, setGuide] = useState<GameId | PracticeId | null>(null);
+  /** Counts the victories, so each one bursts afresh. */
+  const [won, setWon] = useState(0);
   const reading = useRef(false);
   useEffect(() => { reading.current = guide !== null; }, [guide]);
   const asked = useRef(false);
@@ -119,6 +124,9 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
     if (gym.data.tell) tellFriends(uid, played).catch((err) => console.warn('Could not let friends know', err));
   };
 
+  /** They feel lighter: count it, and make something of it. */
+  const relief = () => { gym.count('relief'); setWon((n) => n + 1); victoryChime(); };
+
   const finish = (summary: string, landedAt?: number, feeling?: 'same') => {
     if (!game) return;
     log(game);
@@ -130,7 +138,7 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
   const answer = (feeling: Feeling) => {
     if (!game || !check) return;
     if (feeling === 'worse') { setStale(true); go({ at: 'gentle', from: game }); return; }
-    if (feeling === 'better') gym.count('relief');
+    if (feeling === 'better') relief();
     if (check.then !== undefined) go({ at: 'done', summary: check.then, feeling, game });
     else setCheck(null);
   };
@@ -149,6 +157,7 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
       <header className="ag-top">
         <h1>The Alignment Gym</h1>
         {view.at === 'game' && <button type="button" className="ag-link" onClick={() => go(stale ? { at: 'checkin' } : { at: 'hub' })}>Leave this game</button>}
+        <span className="ag-sound"><DailySoundToggle /></span>
       </header>
 
       {/* An invitation is answered first, whatever the mood. */}
@@ -161,7 +170,7 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
         <div inert={!!check} className={check ? 'is-behind' : undefined}>
           <div className="ag-now-row"><p className="ag-now">{GAMES[view.game].name}</p><InfoButton game={view.game} onClick={() => setGuide(view.game)} /></div>
           <Game key={view.run} gym={gym} level={level ?? LOWEST} paused={!!check || guide !== null} safe={safe}
-            onQuiet={(q) => { quiet.current = q; }} onRelief={() => gym.count('relief')} onFinish={finish}
+            onQuiet={(q) => { quiet.current = q; }} onRelief={relief} onFinish={finish}
             seed={view.seed} onInfo={setGuide} onNext={(next, seed) => { log(view.game); play(next, seed); }}
             onWorse={() => { log(view.game); setStale(true); go({ at: 'gentle', from: view.game }); }} />
         </div>
@@ -197,6 +206,8 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
       {guide && isPractice(guide) && <PracticeGuide key={guide} id={guide} onClose={() => setGuide(null)} />}
       {guide === 'aspects' && <BookGuide playing={view.at === 'game'} onStart={play} onClose={() => setGuide(null)} />}
       {guide && guide !== 'aspects' && !isPractice(guide) && <GameGuide key={guide} game={guide} level={level} playing={view.at === 'game'} onStart={play} onClose={() => setGuide(null)} />}
+
+      {won > 0 && <Sparkles key={won} />}
 
       <footer className="ag-credit">
         Inspired by processes described in <i>Ask and It Is Given</i> and <i>The Law of Attraction</i> by Esther and Jerry Hicks. Not affiliated with or endorsed by the authors. Only how you felt at each check-in, and what you pictured or chose to keep, is saved to your account. Your other answers are not. Friends you invite can see which exercises you do, if you let them, and never your words.
