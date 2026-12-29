@@ -293,10 +293,10 @@
 .ag-word { display: grid; margin: 0; min-height: 78px; align-content: center; text-align: center; }
 .ag-word b { font-family: var(--font-serif); font-size: clamp(30px, 8vw, 40px); font-weight: 600; line-height: 1.1; overflow-wrap: anywhere; }
 .ag-word span { font-size: 16px; color: var(--text-secondary); }
-.ag-slide { -webkit-appearance: none; appearance: none; width: 100%; height: 56px; margin: 0; background: transparent; cursor: grab; touch-action: pan-y; }
+.ag-slide { position: relative; display: block; -webkit-appearance: none; appearance: none; width: 100%; height: 56px; margin: 0; background: transparent; cursor: grab; touch-action: pan-y; }
 .ag-slide:active { cursor: grabbing; }
-.ag-slide::-webkit-slider-runnable-track { height: 18px; border-radius: 18px; background: linear-gradient(90deg, #3b2f70, #8a5f97 28%, #f08f7d 55%, #ffc53d); }
-.ag-slide::-moz-range-track { height: 18px; border-radius: 18px; background: linear-gradient(90deg, #3b2f70, #8a5f97 28%, #f08f7d 55%, #ffc53d); }
+.ag-slide::-webkit-slider-runnable-track { height: 18px; background: none; }
+.ag-slide::-moz-range-track { height: 18px; background: none; }
 .ag-slide::-webkit-slider-thumb { -webkit-appearance: none; width: 52px; height: 52px; margin-top: -17px; border-radius: 50%; border: 5px solid #fff; background: color-mix(in oklab, #ffc53d calc(var(--w) * 100%), #b9b4dc); box-shadow: 0 4px 16px #2b214088; }
 .ag-slide::-moz-range-thumb { width: 42px; height: 42px; border-radius: 50%; border: 5px solid #fff; background: color-mix(in oklab, #ffc53d calc(var(--w) * 100%), #b9b4dc); box-shadow: 0 4px 16px #2b214088; }
 .ag-slide.is-new::-webkit-slider-thumb { animation: ag-beckon 1.8s ease-in-out infinite; }
@@ -308,4 +308,27 @@
 .ag-nudges svg { flex: none; }
 .ag-nudges button:disabled { visibility: hidden; }
 @keyframes ag-beckon { 50% { box-shadow: 0 0 0 12px #ffc53d55, 0 4px 16px #2b214088; } }
-@media (prefers-reduced-motion: reduce) { .ag-find * { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .ag-find *, .ag-dawnbox *, .ag-track * { transition: none !important; animation: none !important; } }
+
+/* The way travelled: where they were, a trail to here, and a ring where a borrowed thought leans. */
+.ag-track { position: relative; height: 56px; }
+.ag-track::before { content: ''; position: absolute; inset: 19px 0; border-radius: 18px; background: linear-gradient(90deg, #3b2f70, #8a5f97 28%, #f08f7d 55%, #ffc53d); }
+.ag-track > i { position: absolute; top: 50%; left: calc(26px + var(--at) * (100% - 52px)); transition: left .7s ease, width .7s ease; }
+.ag-trail { width: calc(var(--long) * (100% - 52px)); height: 6px; margin-top: -3px; background: repeating-linear-gradient(90deg, #fff 0 8px, #0000 8px 16px); animation: ag-march .8s linear infinite; }
+.ag-trail.is-back { animation-direction: reverse; }
+.ag-startdot { width: 24px; height: 24px; margin: -12px; box-shadow: 0 1px 6px #2b214088; border-radius: 50%; background: #2b2140; border: 4px solid #fff; }
+.ag-reach { width: 34px; height: 34px; margin: -17px; border-radius: 50%; border: 3px dashed #2b2140; background: #fff9; }
+.ag-here { width: 44px; height: 44px; margin: -22px; border-radius: 50%; background: #ffc53d; border: 5px solid #fff; box-shadow: 0 4px 16px #2b214088; }
+.ag-rise .ag-track > i { transition-duration: 1.4s; } .ag-rise .ag-dawn * { transition-duration: 1.4s; }
+.ag-dawnbox.is-small .ag-dawn { height: 140px; }
+.ag-dawnbox.is-small .ag-orb-sun { width: 88px; height: 88px; margin-left: -44px; top: calc(40% - var(--w) * 34%); }
+.ag-dawnbox.is-small .ag-dune.is-far { bottom: -84px; } .ag-dawnbox.is-small .ag-dune.is-near { bottom: -92px; }
+.ag-dawnbox.is-small .ag-word { min-height: 72px; } .ag-dawnbox.is-small .ag-word b { font-size: clamp(27px, 7vw, 34px); }
+.ag-journey p { margin: 2px 0 0; font-size: 17px; }
+.ag-landing { scroll-margin-top: 72px; }
+.ag-better { display: grid; gap: 12px; }
+.ag-better > div { display: grid; gap: 10px; }
+.ag-better div button { display: grid; gap: 2px; min-height: 56px; padding: 12px 18px; border: 1px solid var(--border-default); border-radius: 20px; background: var(--bg-surface); text-align: left; font-size: 18px; line-height: 1.35; }
+.ag-better small { font-size: 16px; color: var(--accent-text); }
+.ag-better [aria-pressed=true] { box-shadow: 0 0 0 3px #ffc53d; }
+@keyframes ag-march { from { background-position: 0 0; } to { background-position: 16px 0; } }

@@ -1,15 +1,17 @@
 import { useState } from 'react';
 import { Field, Screen, type GameProps } from '../kit';
-import { LADDER_THOUGHTS, LOWEST, OPTIMISM, emotion, shortEmotion, warmth, wordCount } from '../scale';
+import { Better } from '../Better';
+import { LOWEST, OPTIMISM, emotion, shortEmotion, warmth, wordCount } from '../scale';
 
 /** One thought, one notch. The dial never leaps. */
 export function Tuner({ level, safe, onRelief, onFinish }: GameProps) {
   const [now, setNow] = useState(level);
   const [used, setUsed] = useState<string[]>([]);
   const [thought, setThought] = useState('');
+  /** What they typed themselves; `thought` may be a borrowed line. */
+  const [own, setOwn] = useState('');
   const [nudge, setNudge] = useState<string | null>(null);
   const clear = now <= OPTIMISM;
-  const near = LADDER_THOUGHTS.filter((t) => t.level < now && !used.includes(t.text)).slice(0, 3);
 
   const up = () => {
     if (wordCount(thought) < 2) { setNudge('Borrow one below, or write whatever comes.'); return; }
@@ -26,10 +28,10 @@ export function Tuner({ level, safe, onRelief, onFinish }: GameProps) {
       </div>
       <p className="ag-dial-name"><b>{emotion(now)}</b></p>
       {!clear && <>
-        <Field label="One slightly better-feeling thought" value={thought} onChange={setThought} nudge={nudge} onEnter={up} />
-        <div className="ag-chips is-long" role="group" aria-label="Thoughts to borrow">{near.map((t) => <button key={t.text} type="button" aria-pressed={thought === t.text} onClick={() => { setThought(t.text); setNudge(null); }}>{t.text}</button>)}</div>
+        <Field label="One slightly better-feeling thought" value={thought} onChange={(t) => { setThought(t); setOwn(t); }} nudge={nudge} onEnter={up} />
         <div className="ag-actions"><button type="button" className="ag-main" onClick={up}>That helps, one notch up</button>
           {thought.trim() && <button type="button" className="ag-soft" onClick={other}>No, try another</button>}</div>
+        <Better level={now} thought={own} skip={used} chosen={thought} safe={safe} onPick={(t) => { setThought(t.text); setNudge(null); }} />
       </>}
       <button type="button" className={clear ? 'ag-main' : 'ag-soft'} onClick={done}>{clear ? 'Finish' : 'Leave the dial here'}</button>
     </Screen>

@@ -132,18 +132,6 @@ export const LADDER_THOUGHTS: LadderThought[] = [
   { level: 5, text: 'Something good could come of this.' },
 ];
 
-/** Up to three borrowed thoughts, all lighter than `level`: a small reach, never a leap to joy. */
-export function thoughtsAbove(level: number, skip: string[] = []): LadderThought[] {
-  const picked: LadderThought[] = [];
-  for (const step of level > 12 ? [2, 5, 8] : [1, 2, 4]) {
-    const target = Math.max(OPTIMISM, level - step);
-    const usable = LADDER_THOUGHTS.filter((t) => t.level < level && !skip.includes(t.text) && !picked.includes(t));
-    const near = usable.sort((x, y) => Math.abs(x.level - target) - Math.abs(y.level - target))[0];
-    if (near) picked.push(near);
-  }
-  return picked.sort((x, y) => y.level - x.level);
-}
-
 /* ── What people type ──────────────────────────────────────────────────── */
 
 const clean = (text: string) => text.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
