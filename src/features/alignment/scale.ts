@@ -42,24 +42,6 @@ export const shortEmotion = (level: number): string => emotion(level).split(',')
 /** 0 at the heaviest feeling, 1 at the lightest: how far the sun has risen. */
 export const warmth = (level: number): number => (LOWEST - level) / (LOWEST - 1);
 
-/** A stretch of the scale, lightest end first. */
-export type Span = [light: number, heavy: number];
-export type Lean = 'light' | 'heavy' | 'between';
-/**
- * Shortens the stretch towards the end the feeling leans to. From powerless it
- * goes by way of frustration (10) and worry (14), as the book's example does.
- */
-export function narrow([light, heavy]: Span, lean: Lean): Span {
-  if (lean === 'between') {
-    const in_ = Math.max(1, Math.floor((heavy - light) / 4));
-    return [light + in_, heavy - in_];
-  }
-  if (lean === 'light') return [light, Math.ceil((light + heavy) / 2)];
-  if (heavy === LOWEST && light === 1) return [10, heavy];
-  if (heavy === LOWEST && light === 10) return [14, heavy];
-  return [Math.floor((light + heavy) / 2), heavy];
-}
-
 export type GameId =
   | 'rampage' | 'box' | 'workshop' | 'pages'
   | 'reality' | 'segments'

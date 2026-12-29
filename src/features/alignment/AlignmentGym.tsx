@@ -208,22 +208,15 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
 function CheckIn({ onPick, onSupport, onInfo }: { onPick: (level: number) => void; onSupport: () => void; onInfo: () => void }) {
   const [level, setLevel] = useState<number | null>(null);
   const [finding, setFinding] = useState(false);
-  const sky = useRef<HTMLDivElement>(null);
-  /** Back from the questions, the sun they found is in front of them, ready to confirm or change. */
-  const found = useRef(false);
-  useEffect(() => {
-    if (finding || !found.current) return;
-    found.current = false;
-    const sun = sky.current?.querySelector<HTMLElement>('[aria-pressed=true]');
-    sun?.scrollIntoView({ block: 'center' });
-    sun?.focus({ preventScroll: true });
-  }, [finding]);
-  if (finding) return <FeelingFinder onSkip={() => setFinding(false)} onFound={(l) => { found.current = true; setLevel(l); setFinding(false); }} />;
+  if (finding) return <FeelingFinder onSkip={() => setFinding(false)} onFound={onPick} onSupport={onSupport} />;
   return (
     <Screen title="Where are you right now?" lead="Tap the sun that feels like you. There’s no wrong place to start.">
       <div className="ag-now-row"><span className="ag-timer">Your fuel gauge</span><InfoButton game="tuner" onClick={onInfo} /></div>
-      <button type="button" className="ag-soft" onClick={() => setFinding(true)}>Not sure? Help me find it</button>
-      <div ref={sky}><FeelingSky level={level} onChange={setLevel} /></div>
+      <button type="button" className="ag-findcue" onClick={() => setFinding(true)}>
+        <span><b>Not sure? Slide to find it</b>From powerless to powerful, in one move</span>
+        <i aria-hidden="true"><i /></i>
+      </button>
+      <FeelingSky level={level} onChange={setLevel} />
       {level !== null && level >= 21 && <p className="ag-note">That’s a heavy place to be. The games ahead are gentle, and <button type="button" className="ag-inline" onClick={onSupport}>a real person is there too</button>.</p>}
       {/* Stays in reach wherever they are in the sky. */}
       {level !== null && (
