@@ -15,7 +15,7 @@ type Phase = 'pick' | 'reach' | 'climb' | 'pause' | 'high';
 
 /** Twenty-two rungs, heaviest at the bottom. A thought that feels lighter carries them up; nothing ever pushes. */
 export function ReliefLadder({ level, safe, onQuiet, onRelief, onFinish, onNext }: GameProps) {
-  const [phase, setPhase] = useState<Phase>('pick');
+  const [phase, setPhase] = useState<Phase>('reach');
   const [now, setNow] = useState(level);
   const [start, setStart] = useState(level);
   /** The thought being tried, on the rung it leads to. */
@@ -44,7 +44,7 @@ export function ReliefLadder({ level, safe, onQuiet, onRelief, onFinish, onNext 
     onQuiet(phase === 'climb' || phase === 'pause');
     const behavior = still() ? 'auto' as const : 'smooth' as const;
     if (phase === 'climb') { rungEl(at)?.scrollIntoView({ block: 'center', behavior }); return; }
-    if (phase === 'pick') return;
+    if (phase === 'pick') { list.current?.parentElement?.scrollIntoView({ block: 'start' }); return; }
     panel.current?.focus({ preventScroll: true });
     panel.current?.scrollIntoView({ block: phase === 'pause' ? 'center' : 'start', behavior });
     // Only a new phase or a new rung moves the page.
@@ -76,10 +76,11 @@ export function ReliefLadder({ level, safe, onQuiet, onRelief, onFinish, onNext 
   };
   const done = () => onFinish(relief ? `From ${shortRung(start)} to ${shortRung(now)}, in ${relief === 1 ? 'one relief step' : `${relief} relief steps`}.` : 'You showed up and looked. That counts too.', now);
 
+  const standing = <p className="ag-you">You’re on <b>{shortRung(now)}</b>. <button type="button" className="ag-inline" onClick={() => setPhase('pick')}>I’m on a different rung</button></p>;
   let inside: ReactNode = null;
   if (phase === 'reach') {
-    inside = now === 1 ? <><h3 className="ag-reach-title">You’re at the top.</h3><p>Nothing to reach for. Enjoy the view.</p></> : (
-      <Reach key={now} level={now} aim={aim} onAim={setAim} bother={bother} onBother={setBother} roll={roll} seen={seen} tried={tried} ai={ai} onAi={setAi} note={note} safe={safe} onTry={tryOn}
+    inside = now === 1 ? <><h3 className="ag-reach-title">You’re at the top.</h3><p>Nothing to reach for. Enjoy the view.</p>{standing}</> : (
+      <Reach key={now} level={now} aim={aim} onAim={setAim} bother={bother} onBother={setBother} roll={roll} seen={seen} tried={tried} ai={ai} onAi={setAi} note={note} standing={standing} safe={safe} onTry={tryOn}
         onRoll={(shown) => { setSeen([...seen, ...shown]); setRoll(roll + 1); setNote(''); }} />
     );
   } else if (phase === 'pause' && trying) {
@@ -109,8 +110,7 @@ export function ReliefLadder({ level, safe, onQuiet, onRelief, onFinish, onNext 
           {like.length > 0 && <div className="ag-likes">{like.map((l) => <button key={l} type="button" onClick={() => { rungEl(l)?.scrollIntoView({ block: 'center', behavior: still() ? 'auto' : 'smooth' }); rungEl(l)?.focus({ preventScroll: true }); }}>{shortRung(l)} <span>{l}</span></button>)}</div>}
         </div>
       ) : (
-        <p className="ag-you">Started at <b>{shortRung(start)}</b>{relief > 0 && <> · <b>{relief}</b> relief {relief === 1 ? 'step' : 'steps'}</>}{' '}
-          {phase === 'reach' && <button type="button" className="ag-inline" onClick={() => setPhase('pick')}>I’m on a different rung</button>}</p>
+        <p className="ag-you">Started at <b>{shortRung(start)}</b>{relief > 0 && <> · <b>{relief}</b> relief {relief === 1 ? 'step' : 'steps'}</>}</p>
       )}
       <ol ref={list} className="ag-ladder" aria-label="The ladder, lightest at the top">
         {LEVELS.map((l) => {
@@ -135,9 +135,9 @@ export function ReliefLadder({ level, safe, onQuiet, onRelief, onFinish, onNext 
 }
 
 /** Three or four thoughts for the rungs above, a way to roll for more, and room for one of their own. */
-function Reach({ level, aim, onAim, bother, onBother, roll, seen, tried, ai, onAi, note, safe, onTry, onRoll }: {
+function Reach({ level, aim, onAim, bother, onBother, roll, seen, tried, ai, onAi, note, standing, safe, onTry, onRoll }: {
   level: number; aim?: number; onAim: (level?: number) => void; bother: string; onBother: (t: string) => void;
-  roll: number; seen: string[]; tried: string[]; ai: boolean; onAi: (on: boolean) => void; note: string;
+  roll: number; seen: string[]; tried: string[]; ai: boolean; onAi: (on: boolean) => void; note: string; standing: ReactNode;
   safe: (text: string) => boolean; onTry: (t: LadderThought) => void; onRoll: (shown: string[]) => void;
 }) {
   const [own, setOwn] = useState('');
@@ -160,6 +160,7 @@ function Reach({ level, aim, onAim, bother, onBother, roll, seen, tried, ai, onA
     <>
       {note && <p className="ag-step-won" role="status">{note}</p>}
       <h3 className="ag-reach-title">Reach for Relief</h3>
+      {standing}
       {level === LOWEST && <p>“{rungThoughts(LOWEST)[roll % rungThoughts(LOWEST).length].text}”</p>}
       {level >= 21 && <p className="ag-timer">If you’d rather talk to a person, Tele-MANAS is free, any time: <a href="tel:14416">14416</a>.</p>}
       {telling ? (
