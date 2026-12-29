@@ -214,10 +214,6 @@
 .ag-ring p { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; text-align: center; font-size: 16px; color: var(--text-secondary); }
 .ag-ring b { font-family: var(--font-serif); font-size: 56px; line-height: 1; color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .ag-was { padding-left: 16px; border-left: 3px solid var(--border-default); color: var(--text-secondary); overflow-wrap: anywhere; }
-.ag-dial { position: relative; padding: 24px 0 14px; }
-.ag-dial div { display: flex; justify-content: space-between; align-items: flex-end; height: 44px; border-bottom: 2px solid var(--border-default); }
-.ag-dial i { width: 2px; height: 18px; background: var(--text-secondary); opacity: .5; } .ag-dial i:nth-child(3n + 1) { height: 32px; } .ag-dial .is-on { opacity: 0; }
-.ag-dial span { position: absolute; top: 8px; bottom: 6px; width: 4px; margin-left: -2px; border-radius: 4px; background: #d9652b; transition: left .8s cubic-bezier(.3, 1.4, .5, 1); }
 .ag-dial-name { font-family: var(--font-serif); font-size: 24px; text-align: center; }
 .ag-pillar { display: grid; gap: 8px; }
 
@@ -343,3 +339,25 @@
 
 /* A familiar word on the closest rungs. */
 .ag-tag { display: inline-block; padding: 0 10px; border: 1.5px solid currentColor; border-radius: 999px; font-size: 15px; font-style: normal; font-weight: 600; line-height: 1.5; }
+
+/* The scale standing up: 22 rows, joy at the top. The rod beside them is the slider. */
+.ag-upright-top { display: grid; gap: 10px; scroll-margin-block: 80px 16px; }
+.ag-dial-name span { display: block; font-size: 16px; color: var(--text-secondary); }
+.ag-upright { --h: 36px; display: grid; gap: 8px; }
+.ag-upright-end { margin: 0; font-size: 16px; font-weight: 600; color: var(--text-secondary); }
+.ag-upright-graph { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 8px; }
+.ag-rod { position: relative; height: calc(var(--h) * 22); touch-action: none; cursor: grab; border-radius: 28px; }
+.ag-rod::before { content: ''; position: absolute; inset: 0 19px; border-radius: 18px; background: linear-gradient(#ffc53d, #f08f7d 45%, #8a5f97 72%, #3b2f70); }
+.ag-rod > i { position: absolute; left: 50%; top: calc((var(--row) + .5) * var(--h)); transition: top .7s ease, height .7s ease; }
+.ag-rod-here { width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: #ffc53d; border: 5px solid #fff; box-shadow: 0 4px 16px #2b214088; }
+.ag-rod-was { width: 22px; height: 22px; margin: -11px; border-radius: 50%; background: #2b2140; border: 4px solid #fff; }
+.ag-rod-reach { width: 34px; height: 34px; margin: -17px; border-radius: 50%; border: 3px dashed #2b2140; background: #fff9; }
+.ag-rod-trail { width: 6px; margin-left: -3px; height: calc(var(--long) * var(--h)); background: repeating-linear-gradient(#fff 0 8px, #0000 8px 16px); }
+.ag-upright ol { margin: 0; padding: 0; list-style: none; }
+.ag-upright li button { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; height: var(--h); padding: 0 10px; border-radius: 12px; text-align: left; font-size: 16px; white-space: nowrap; }
+.ag-upright li button > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ag-upright li .ag-tag { margin-left: 8px; }
+.ag-upright small { flex: none; font-size: 14px; }
+.ag-upright [aria-current] { background: var(--text-primary); color: var(--bg-primary) !important; font-weight: 700; }
+@media (max-width: 383px) { .ag-upright-graph { grid-template-columns: 48px minmax(0, 1fr); gap: 4px; } .ag-upright small, .ag-upright li .ag-tag { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ag-rod > i { transition: none; } }
