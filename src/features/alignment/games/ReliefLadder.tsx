@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CONTENTMENT, EMOTIONS, shortEmotion, wordCount, type LadderThought } from '../scale';
-import { Better } from '../Better';
+import { AiNote, Better } from '../Better';
+import { useAi } from '../better';
 import { Dawn, Slide, Track } from '../Dawn';
 import { Field, Screen, type GameProps } from '../kit';
 
@@ -20,6 +21,7 @@ export function ReliefLadder({ level, safe, onRelief, onFinish }: GameProps) {
   const [reach, setReach] = useState<number>();
   const [to, setTo] = useState(level);
   const [moved, setMoved] = useState(false);
+  const [ai, setAi] = useAi();
   const top = useRef<HTMLDivElement>(null);
   /** Every step opens at its top, however far down the last button was. */
   useEffect(() => { if (step !== 'what') top.current?.scrollIntoView({ block: 'start' }); }, [step]);
@@ -55,15 +57,16 @@ export function ReliefLadder({ level, safe, onRelief, onFinish }: GameProps) {
 
   if (step === 'what') {
     return (
-      <Screen title="What’s bothering you?" lead="Say it however it comes. It isn’t saved, and it stays on this device unless you ask our AI for ideas.">
+      <Screen title="What’s bothering you?" lead="Say it however it comes.">
         <Field label="It’s about" rows={3} max={600} value={bother} onChange={setBother} />
+        <AiNote on={ai} onChange={setAi} />
         <div className="ag-field"><label htmlFor="ag-start">And right now it feels like</label>
           <select id="ag-start" value={start} onChange={(e) => setStart(Number(e.target.value))}>{EMOTIONS.map((e, i) => <option key={e} value={i + 1}>{i + 1}. {e}</option>)}</select></div>
         <button type="button" className="ag-main" onClick={begin}>Find some relief</button>
       </Screen>
     );
   }
-  const suggest = <Better level={now} bother={bother} thought={own} skip={[...tried, ...climb.map((c) => c.thought)]} chosen={thought} safe={safe} onPick={borrow} />;
+  const suggest = <Better level={now} bother={bother} thought={own} skip={[...tried, ...climb.map((c) => c.thought)]} chosen={thought} ai={ai} onAi={setAi} safe={safe} onPick={borrow} />;
   if (step === 'reach') {
     return (
       <div ref={top} className="ag-landing"><Screen title="What’s one thought that feels even 5% lighter?" lead="Don’t reach for happy. Angry or fed up can be a relief too.">

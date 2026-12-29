@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Field, Screen, type GameProps } from '../kit';
 import { Better } from '../Better';
+import { useAi } from '../better';
 import { LOWEST, OPTIMISM, emotion, shortEmotion, warmth, wordCount } from '../scale';
 
 /** One thought, one notch. The dial never leaps. */
@@ -11,6 +12,7 @@ export function Tuner({ level, safe, onRelief, onFinish }: GameProps) {
   /** What they typed themselves; `thought` may be a borrowed line. */
   const [own, setOwn] = useState('');
   const [nudge, setNudge] = useState<string | null>(null);
+  const [ai, setAi] = useAi();
   const clear = now <= OPTIMISM;
 
   const up = () => {
@@ -31,7 +33,7 @@ export function Tuner({ level, safe, onRelief, onFinish }: GameProps) {
         <Field label="One slightly better-feeling thought" value={thought} onChange={(t) => { setThought(t); setOwn(t); }} nudge={nudge} onEnter={up} />
         <div className="ag-actions"><button type="button" className="ag-main" onClick={up}>That helps, one notch up</button>
           {thought.trim() && <button type="button" className="ag-soft" onClick={other}>No, try another</button>}</div>
-        <Better level={now} thought={own} skip={used} chosen={thought} safe={safe} onPick={(t) => { setThought(t.text); setNudge(null); }} />
+        <Better level={now} thought={own} skip={used} chosen={thought} ai={ai} onAi={setAi} safe={safe} onPick={(t) => { setThought(t.text); setNudge(null); }} />
       </>}
       <button type="button" className={clear ? 'ag-main' : 'ag-soft'} onClick={done}>{clear ? 'Finish' : 'Leave the dial here'}</button>
     </Screen>

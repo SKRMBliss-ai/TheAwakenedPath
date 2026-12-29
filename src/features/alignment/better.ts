@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { isCrisis } from '../daily/safety';
 import { LADDER_THOUGHTS, OPTIMISM, shortEmotion, type LadderThought } from './scale';
 
 /**
@@ -81,12 +83,34 @@ export function betterThoughts(level: number, about: string[], skip: string[] = 
 
 const API = 'https://awakened-path-2026.web.app/api/witness';
 
+const KEEP_HERE = 'mg-alignment-words-here';
+/** AI ideas are on unless someone chose, on this device, to keep their words here. */
+export function useAi(): [boolean, (on: boolean) => void] {
+  const [on, setOn] = useState(() => { try { return localStorage.getItem(KEEP_HERE) !== '1'; } catch { return true; } });
+  return [on, (next) => { setOn(next); try { if (next) localStorage.removeItem(KEEP_HERE); else localStorage.setItem(KEEP_HERE, '1'); } catch { /* lasts for this visit */ } }];
+}
+
+/** The AI's own earlier lines, so "three more" are new ones. */
+const said: string[] = [];
+/** Answers already paid for, in memory only, so moving between steps never asks twice. */
+const asked = new Map<string, Promise<LadderThought[] | null>>();
+export const wasAsked = (key: string): boolean => asked.has(key);
+export function askOnce(key: string, level: number, bother: string, thought: string, skip: string[]): Promise<LadderThought[] | null> {
+  const had = asked.get(key);
+  if (had) return had;
+  if (asked.size > 40) asked.clear();
+  const answer = askForBetter(level, bother, thought, [...skip, ...said]);
+  asked.set(key, answer);
+  void answer.then((lines) => lines?.forEach((l) => said.push(l.text)));
+  return answer;
+}
+
 /**
- * Three thoughts written by the app's AI from someone's own words. Only ever
- * called when they tap for it, and after the on-device safety check. Null when
- * it can't be reached or answers with something unusable.
+ * Three thoughts written by the app's AI from someone's own words, only after
+ * the on-device safety check. Null when it can't be reached or answers with
+ * something unusable.
  */
-export async function askForBetter(level: number, bother: string, thought: string): Promise<LadderThought[] | null> {
+async function askForBetter(level: number, bother: string, thought: string, skip: string[]): Promise<LadderThought[] | null> {
   const to = reaches(level);
   const prompt = [
     'Someone is easing their mood a small step at a time. Write three thoughts they could say to themselves about THEIR situation, each a little lighter than the last.',
@@ -95,6 +119,7 @@ export async function askForBetter(level: number, bother: string, thought: strin
     thought.trim() && `The thought they have now: "${thought.trim().slice(0, 240)}"`,
     `Thought 1 should lean towards ${shortEmotion(to[0]).toLowerCase()}, thought 2 towards ${shortEmotion(to[1]).toLowerCase()}, thought 3 towards ${shortEmotion(to[2]).toLowerCase()}.`,
     'Rules: first person, under 16 words, plain everyday words, specific to what they wrote, honest enough to believe today. No promises, no advice, no medical claims, no commands, no blame of anyone.',
+    skip.length > 0 && `Do not repeat any of these: ${skip.slice(-9).map((s) => `"${s.slice(0, 160)}"`).join('; ')}`,
     'Reply with exactly three lines and nothing else, each starting with "THOUGHT:".',
   ].filter(Boolean).join('\n');
   const stop = new AbortController();
@@ -102,8 +127,8 @@ export async function askForBetter(level: number, bother: string, thought: strin
   try {
     const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ thought: prompt }), signal: stop.signal });
     if (!res.ok) return null;
-    const said = ((await res.json()) as { reflection?: string }).reflection ?? '';
-    const lines = [...said.matchAll(/THOUGHT:\**\s*(.+)/gi)].map((m) => m[1].replace(/^["“*\s]+|["”*\s]+$/g, '')).filter((l) => l.length > 5 && l.length <= 160).slice(0, 3);
+    const reply = ((await res.json()) as { reflection?: string }).reflection ?? '';
+    const lines = [...reply.matchAll(/THOUGHT:\**\s*(.+)/gi)].map((m) => m[1].replace(/^["“*\s]+|["”*\s]+$/g, '')).filter((l) => l.length > 5 && l.length <= 160 && !isCrisis(l)).slice(0, 3);
     return lines.length ? lines.map((text, i) => ({ level: to[i], text })) : null;
   } catch { return null; } finally { window.clearTimeout(timer); }
 }
