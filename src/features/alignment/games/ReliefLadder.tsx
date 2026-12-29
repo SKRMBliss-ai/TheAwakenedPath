@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CONTENTMENT, EMOTIONS, shortEmotion, wordCount, type LadderThought } from '../scale';
+import { ALSO, CONTENTMENT, EMOTIONS, shortEmotion, wordCount, type LadderThought } from '../scale';
 import { AiNote, Better } from '../Better';
 import { useAi } from '../better';
 import { Dawn, Slide, Track } from '../Dawn';
@@ -61,7 +61,7 @@ export function ReliefLadder({ level, safe, onRelief, onFinish }: GameProps) {
         <Field label="It’s about" rows={3} max={600} value={bother} onChange={setBother} />
         <AiNote on={ai} onChange={setAi} />
         <div className="ag-field"><label htmlFor="ag-start">And right now it feels like</label>
-          <select id="ag-start" value={start} onChange={(e) => setStart(Number(e.target.value))}>{EMOTIONS.map((e, i) => <option key={e} value={i + 1}>{i + 1}. {e}</option>)}</select></div>
+          <select id="ag-start" value={start} onChange={(e) => setStart(Number(e.target.value))}>{EMOTIONS.map((e, i) => <option key={e} value={i + 1}>{i + 1}. {e}{ALSO[i + 1] ? ` (${ALSO[i + 1]!.toLowerCase()})` : ''}</option>)}</select></div>
         <button type="button" className="ag-main" onClick={begin}>Find some relief</button>
       </Screen>
     );

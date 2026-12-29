@@ -30,6 +30,9 @@ export const EMOTIONS = [
 ] as const;
 
 export const LOWEST = EMOTIONS.length;
+
+/** Everyday words people look for that the scale doesn't use, shown as a tag on the closest rungs. */
+export const ALSO: Partial<Record<number, string>> = { 12: 'Sadness', 16: 'Sadness', 22: 'Sadness' };
 /** The Relief Ladder is finished here: Contentment or better. */
 export const CONTENTMENT = 7;
 /** The Creative Workshop and the other wanting games open from here up. */

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Dawn, Slide } from './Dawn';
 import { InfoButton } from './GameGuide';
-import { LOWEST, emotion, shortEmotion } from './scale';
+import { ALSO, LOWEST, emotion, shortEmotion } from './scale';
 
 /** The thumb waits in the middle, leaning neither way. */
 const START = 11;
@@ -25,7 +25,7 @@ export function FeelingFinder({ onFound, onSkip, onSupport, onInfo }: { onFound:
 
       <Dawn level={level}>
         <p className="ag-word" role="status">
-          {touched ? <><b>{name}</b><span>{rest || `${level} of ${LOWEST}`}</span></> : <><b>Slide to find it</b><span>Left is heavier, right is lighter</span></>}
+          {touched ? <><b>{name}</b><span>{ALSO[level] && <i className="ag-tag">{ALSO[level]}</i>} {rest || `${level} of ${LOWEST}`}</span></> : <><b>Slide to find it</b><span>Left is heavier, right is lighter</span></>}
         </p>
         <Slide level={level} fresh={!touched} label="How you feel, from powerless to powerful" onChange={set} onTouch={() => setTouched(true)} />
       </Dawn>

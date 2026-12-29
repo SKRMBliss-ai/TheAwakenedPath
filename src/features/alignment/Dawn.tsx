@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { LOWEST, emotion, shortEmotion, warmth } from './scale';
+import { ALSO, LOWEST, emotion, shortEmotion, warmth } from './scale';
 
 /** The sky over a card. It follows `level`: night at the heavy end, morning at the light one. */
 export function Dawn({ level, small, children }: { level: number; small?: boolean; children: ReactNode }) {
@@ -38,7 +38,7 @@ export function Slide({ level, from, reach, fresh, label, onChange, onTouch }: {
     <>
       <Track level={level} from={from} reach={reach}>
         <input type="range" className={`ag-slide${fresh ? ' is-new' : ''}`} min={1} max={LOWEST} step={1} value={LOWEST + 1 - level}
-          aria-label={label} aria-valuetext={`${emotion(level)}, ${level} of ${LOWEST}`}
+          aria-label={label} aria-valuetext={`${emotion(level)}${ALSO[level] ? `, also ${ALSO[level]}` : ''}, ${level} of ${LOWEST}`}
           onChange={(e) => onChange(LOWEST + 1 - Number(e.target.value))} onPointerDown={onTouch} />
       </Track>
       <div className="ag-poles" aria-hidden="true"><span>Powerless</span><span>Powerful</span></div>

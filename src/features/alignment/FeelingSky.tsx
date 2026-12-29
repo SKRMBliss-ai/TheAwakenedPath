@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { EMOTIONS, LOWEST, emotion, shortEmotion, warmth } from './scale';
+import { ALSO, EMOTIONS, LOWEST, emotion, shortEmotion, warmth } from './scale';
 
 /** One small sun. Lighter feelings have more rays and a wider smile; heavy ones rest behind a cloud. */
 function LittleSun({ level }: { level: number }) {
@@ -30,10 +30,10 @@ export function FeelingSky({ level, onChange }: { level: number | null; onChange
         const short = shortEmotion(at);
         const rest = emotion(at).slice(short.length).replace(/^\s*[/,]\s*/, '');
         return (
-          <button key={name} type="button" aria-pressed={level === at} aria-label={`${at}, ${name}`} className={at > 12 ? 'is-night' : undefined}
+          <button key={name} type="button" aria-pressed={level === at} aria-label={`${at}, ${name}${ALSO[at] ? `, also ${ALSO[at]}` : ''}`} className={at > 12 ? 'is-night' : undefined}
             style={{ '--sun': `color-mix(in oklab, #ffc53d ${Math.round(warmth(at) * 100)}%, #b9b4dc)`, '--i': at } as CSSProperties} onClick={() => onChange(at)}>
             <LittleSun level={at} />
-            <span><b>{short}</b>{rest && <small>{rest}</small>}</span>
+            <span><b>{short}</b>{rest && <small>{rest}</small>}{ALSO[at] && <i className="ag-tag">{ALSO[at]}</i>}</span>
           </button>
         );
       })}

@@ -340,3 +340,6 @@
 @media (prefers-reduced-motion: reduce) { .ag-sparkles { display: none; } }
 .ag-sound { margin-left: auto; flex: none; } .ag .ag-top .ag-sound button { width: 48px; height: 48px; }
 .ag-top { flex-wrap: wrap; row-gap: 0; } .ag-top h1 { white-space: nowrap; }
+
+/* A familiar word on the closest rungs. */
+.ag-tag { display: inline-block; padding: 0 10px; border: 1.5px solid currentColor; border-radius: 999px; font-size: 15px; font-style: normal; font-weight: 600; line-height: 1.5; }
