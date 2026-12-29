@@ -13,9 +13,10 @@ import { StudioVideoRow, useUploads, useMusicUploads } from './studioExtras';
 
 const MANTRA_FALLBACK_COVER = '/marketing/mantras/bowl-lotus.webp';
 
-export function MantraLibrary({ previewAsGuest = false, previewAsOwner = false }: { previewAsGuest?: boolean; previewAsOwner?: boolean } = {}) {
+export function MantraLibrary({ previewAsGuest = false, previewAsOwner = false, featured }: { previewAsGuest?: boolean; previewAsOwner?: boolean; featured?: string } = {}) {
   const uploads = useUploads('Playlists/Mantras');
-  const tracks: LibraryTrack[] = useMemo(() => [...MANTRAS.map((m) => ({
+  const tracks: LibraryTrack[] = useMemo(() => {
+    const all: LibraryTrack[] = [...MANTRAS.map((m) => ({
     id: `mantra:${m.slug}`,
     title: m.name,
     subtitle: `${m.deity} · ${m.occasions.slice(0, 2).join(' · ')}`,
@@ -23,7 +24,12 @@ export function MantraLibrary({ previewAsGuest = false, previewAsOwner = false }
     path: m.audioUrl || getMantraAudioUrl(m.slug),
   })), ...uploads.map((u) => ({
     id: `upload:${u.file}`, title: u.title, subtitle: 'New recording', cover: MANTRA_FALLBACK_COVER, path: u.url,
-  }))], [uploads]);
+  }))];
+    // A shared link puts its mantra first. The first three tracks are the free ones, so
+    // that mantra and the next two open for visitors, and the rest stay locked.
+    const first = featured ? all.find((t) => t.id === `mantra:${featured}`) : undefined;
+    return first ? [first, ...all.filter((t) => t !== first)] : all;
+  }, [uploads, featured]);
 
   const playlists: Playlist[] = useMemo(() => [
     { id: 'type:new', group: 'Type', name: 'New', blurb: 'The latest recordings.', trackIds: uploads.map((u) => `upload:${u.file}`) },
@@ -43,6 +49,7 @@ export function MantraLibrary({ previewAsGuest = false, previewAsOwner = false }
   return (
     <SoundLibrary previewAsGuest={previewAsGuest} previewAsOwner={previewAsOwner} kind="mantras" title="Mantras"
       description="Sacred chants for your day. Tap one to listen."
+      freeLoopId={featured ? `mantra:${featured}` : undefined}
       cover="/marketing/mantras/emblem-sunburst.webp" tracks={tracks} playlists={playlists} mainGroup="When"
       after={<StudioVideoRow channel="mantra" playlistId={MANTRA_PLAYLIST_ID} />} />
   );

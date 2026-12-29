@@ -52,7 +52,9 @@ export interface Playlist {
   group?: string;
 }
 
-export function SoundLibrary({ kind, title, description, cover, tracks, playlists, mainGroup, after, previewAsGuest = false, previewAsOwner = false }: {
+export function SoundLibrary({ kind, title, description, cover, tracks, playlists, mainGroup, after, previewAsGuest = false, previewAsOwner = false, freeLoopId }: {
+  /** A shared-link track that anyone may also put on loop. */
+  freeLoopId?: string;
   /** DEV preview only: show the owner view. */
   previewAsOwner?: boolean;
   /** DEV preview only: show the signed-out view. */
@@ -201,7 +203,7 @@ export function SoundLibrary({ kind, title, description, cover, tracks, playlist
       // Owners can loop or repeat; everyone else hears the track once.
       const slug = slugOf(t.id);
       const per = slug ? chantsPer(slug) : 1; // chants inside one playthrough
-      const repeat = !L.unlocked ? 1 : repeatOverride ?? (q ? Math.max(1, Math.ceil(L.queueRepeat / per)) : L.loop ? Infinity : 1);
+      const repeat = !(L.unlocked || t.id === freeLoopId) ? 1 : repeatOverride ?? (q ? Math.max(1, Math.ceil(L.queueRepeat / per)) : L.loop ? Infinity : 1);
       await VoiceService.playAudioURL(url, {
         trackId: t.id, category: 'music', repeat,
         onRound: (n) => {
@@ -256,8 +258,9 @@ export function SoundLibrary({ kind, title, description, cover, tracks, playlist
     if (rows[0]) void playTrack(rows[0], q);
   };
 
+  const canLoopNow = unlocked || (!!freeLoopId && trackId === freeLoopId);
   const toggleLoop = () => {
-    if (!unlocked) { goPricing(); return; }
+    if (!canLoopNow) { goPricing(); return; }
     const next = !loop;
     setLoop(next);
     live.current.loop = next;
@@ -512,13 +515,13 @@ export function SoundLibrary({ kind, title, description, cover, tracks, playlist
             <button aria-label="Next" onClick={() => step(1)} className="p-2 text-[var(--text-secondary)]"><SkipForward size={18} /></button>
             {/* Both passes include the sleep timer (catalog.ts). */}
             {unlocked && <SleepTimerButton />}
-            <button aria-label={loop ? 'Loop on' : 'Loop off'} aria-pressed={loop && unlocked} onClick={toggleLoop}
-              title={!unlocked ? 'Unlock to loop this track' : loop ? 'Loop is on. Click to turn off' : 'Turn on loop mode'}
+            <button aria-label={loop ? 'Loop on' : 'Loop off'} aria-pressed={loop && canLoopNow} onClick={toggleLoop}
+              title={!canLoopNow ? 'Unlock to loop this track' : loop ? 'Loop is on. Click to turn off' : 'Turn on loop mode'}
               className={cn('relative w-10 h-10 grid place-items-center rounded-full border transition-colors',
-                loop && unlocked ? 'bg-[var(--accent-primary)] text-[var(--bg-color)] border-transparent' : 'text-[var(--text-muted)] border-[var(--border-subtle)]')}>
+                loop && canLoopNow ? 'bg-[var(--accent-primary)] text-[var(--bg-color)] border-transparent' : 'text-[var(--text-muted)] border-[var(--border-subtle)]')}>
               {queue ? <Repeat size={18} /> : <Repeat1 size={18} />}
-              {!unlocked && <Lock size={9} className="absolute right-0.5 bottom-1" />}
-              {unlocked && <span className="sr-only">{loop ? 'On' : 'Off'}</span>}
+              {!canLoopNow && <Lock size={9} className="absolute right-0.5 bottom-1" />}
+              {canLoopNow && <span className="sr-only">{loop ? 'On' : 'Off'}</span>}
             </button>
           </div>
         </div>

@@ -218,6 +218,14 @@ const mantraRoute = (() => {
   return m && findMantra(m[1]) ? ({ slug: m[1] } as R) : null;
 })();
 
+// Share link for one mantra (YouTube descriptions): /listen/<slug>. Opens the mantra library
+// with that mantra first, so it and the next two are free to play, and the rest stay locked.
+const listenSlug = (() => {
+  if (typeof window === 'undefined') return null;
+  const m = window.location.pathname.replace(/\/+$/, '').toLowerCase().match(/^\/listen\/([a-z0-9-]+)$/);
+  return m && findMantra(m[1]) ? m[1] : null;
+})();
+
 // Master Knowledge Platform route matching (/knowledge, /learn, /editorial, /glossary/:term, /videos/:id, /guides/:slug)
 const knowledgeInfo = (() => {
   if (typeof window === 'undefined') return { type: 'none', slug: null };
@@ -343,6 +351,18 @@ if (isLibraryPreviewRoute) {
     <Suspense fallback={<div style={{ padding: 40, color: '#888' }}>Loading preview…</div>}>
       <PracticePathPreview />
     </Suspense>,
+  );
+} else if (listenSlug) {
+  const Libs = lazy(() => import('./features/catalog/Libraries').then((m) => ({
+    default: () => <m.MantraLibrary featured={listenSlug} />,
+  })));
+  root.render(
+    <ErrorBoundary featureName="MantraListen">
+      <AuthProvider><ThemeProvider><Suspense fallback={null}>
+        <div style={{ minHeight: '100vh', background: 'var(--bg-color)' }}><Libs /></div>
+      </Suspense></ThemeProvider></AuthProvider>
+      <SiteWidgets />
+    </ErrorBoundary>,
   );
 } else if (isHomeRoute) {
   root.render(

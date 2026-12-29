@@ -483,6 +483,27 @@ const BASE_MANTRAS: Mantra[] = [
     audioUrl: '/Mantras/shailaputri-mantra.mp3',
   },
   {
+    slug: 'karpur-gauram',
+    name: 'Karpur Gauram',
+    deity: 'Shiva',
+    blurb: 'The prayer of compassion sung at the close of aarti, to Shiva who lives in the heart.',
+    devanagari: ['कर्पूरगौरं करुणावतारं संसारसारं भुजगेन्द्रहारम् ।', 'सदा वसन्तं हृदयारविन्दे भवं भवानीसहितं नमामि ॥'],
+    transliteration: ['Karpūragauraṁ karuṇāvatāraṁ saṁsārasāraṁ bhujagendrahāram', 'Sadā vasantaṁ hṛdayāravinde bhavaṁ bhavānīsahitaṁ namāmi'],
+    meaning:
+      'I bow to Shiva, who is pure and white like camphor, an embodiment of compassion, the essence of life, with the king of serpents as his garland, who always lives in the lotus of the heart, together with Bhavani (Parvati).',
+    words: [
+      ['karpūragauram', 'white and pure like camphor'],
+      ['karuṇāvatāram', 'an embodiment of compassion'],
+      ['saṁsārasāram', 'the essence of all existence'],
+      ['hṛdayāravinde', 'in the lotus of the heart'],
+      ['namāmi', 'I bow'],
+    ],
+    when: 'At the close of an aarti or puja, in the evening, on Mondays, Pradosham and Maha Shivratri.',
+    moments: ['evening', 'festival'],
+    occasions: ['Maha Shivratri', 'Pradosha Vrat', 'Shravan Somwar', 'Aarti'],
+    audioUrl: '/Mantras/कर्पूरगौरं करुणावतार.mp3',
+  },
+  {
     slug: 'navratri-day2-brahmacharini',
     name: 'Maa Brahmacharini Navratri Mantra',
     deity: 'Durga',
