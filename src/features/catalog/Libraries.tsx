@@ -49,7 +49,6 @@ export function MantraLibrary({ previewAsGuest = false, previewAsOwner = false, 
   return (
     <SoundLibrary previewAsGuest={previewAsGuest} previewAsOwner={previewAsOwner} kind="mantras" title="Mantras"
       description="Sacred chants for your day. Tap one to listen."
-      freeLoopId={featured ? `mantra:${featured}` : undefined}
       cover="/marketing/mantras/emblem-sunburst.webp" tracks={tracks} playlists={playlists} mainGroup="When"
       after={<StudioVideoRow channel="mantra" playlistId={MANTRA_PLAYLIST_ID} />} />
   );

@@ -5248,7 +5248,7 @@ const SACRED_TRACK_SECONDS = {
 };
 
 /**
- * A free preview for anyone, signed in or not: only the first ~30 seconds of the
+ * A free preview for anyone, signed in or not: only the first 2 minutes of the
  * file's bytes leave the server, so the full track is never exposed.
  */
 exports.getMusicPreview = onCall({ region: 'us-central1', memory: '512MiB' }, async (request) => {
@@ -5266,7 +5266,9 @@ exports.getMusicPreview = onCall({ region: 'us-central1', memory: '512MiB' }, as
     if (!file) throw new HttpsError('not-found', 'This track is not available right now.');
     const [meta] = await file.getMetadata();
     const size = Number(meta.size);
-    const end = Math.min(size - 1, Math.ceil(size * Math.min(1, 31 / secs)));
+    // Two minutes of any track; a track under three minutes plays whole. Keep in step with PREVIEW_SECONDS in MusicLibrary.tsx.
+    const want = secs <= 180 ? secs : 121;
+    const end = Math.min(size - 1, Math.ceil(size * Math.min(1, want / secs)));
     const chunks = [];
     await new Promise((resolve, reject) => {
         file.createReadStream({ start: 0, end }).on('data', (c) => chunks.push(c)).on('end', resolve).on('error', reject);

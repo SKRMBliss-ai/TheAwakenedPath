@@ -36,7 +36,7 @@ export const FREE_MUSIC_TRACKS: SacredTrack[] = [
     audioPath: '/Mantras/कर्पूरगौरं करुणावतार.mp3',
     priceUSD: 0,
     free: true,
-    description: 'The prayer of compassion to Shiva, sung at the close of aarti. Free to play in full and to loop.',
+    description: 'The prayer of compassion to Shiva, sung at the close of aarti. Plays once in full, free. Looping and the mp3 come with the pass.',
     mood: 'Meditation',
   },
 ];

@@ -1776,7 +1776,7 @@ function MusicHub() {
       <section id="library" style={{ ...sec, paddingTop: 'clamp(24px, 4vw, 48px)' }}>
         <div style={wrap}>
           <SectionTitle palette={palette} kicker="The library" title={mood ? `${mood} music` : 'All the music'}
-            sub={mood ? undefined : 'Every paid track plays as a free 30-second preview, and some are free in full. Hear it all with the pass, or buy a track to keep.'} />
+            sub={mood ? undefined : 'Every track plays as a free 2-minute preview, and short ones play in full. Hear it all with the pass, or buy a track to keep.'} />
           {!mood && (
             <p style={{ textAlign: 'center', margin: '-8px 0 18px' }}>
               <a href={studio('meditation').subscribe} target="_blank" rel="noopener noreferrer" onClick={() => t('MUSIC_HUB_YOUTUBE')}

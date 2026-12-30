@@ -2,7 +2,7 @@
 // The /meditation-music library: a playlist of every track with a persistent
 // player, play all and loop.
 //
-//   Everyone      a free 30-second preview of any track
+//   Everyone      a free 2-minute preview of any track (short ones play whole)
 //   Pass holders  every track in full (listening only), play all and loop
 //   Track owners  that track in full, loop, and a Download button
 //
@@ -30,7 +30,7 @@ import type { Palette } from '../../lib/siteTheme';
 import { type SacredTrack, trackPrice } from './musicData';
 import { downloadAudio } from '../mantras/mantraDownload';
 
-export const PREVIEW_SECONDS = 30;
+export const PREVIEW_SECONDS = 120; // keep in step with getMusicPreview in functions/index.js
 const FALLBACK_COVER = '/marketing/mantras/bowl-lotus.webp';
 const playerId = (id: string) => `music:${id}`;
 const t = (action: string, details = '') => analytics(action, details, '/meditation-music');
@@ -126,7 +126,7 @@ export default function MusicLibrary({ palette, tracks: baseTracks, passPath, pa
         return;
       }
       if (!url) {
-        // Previews are cut on the server (the first ~30 seconds), because the full file is private.
+        // Previews are cut on the server (the first 2 minutes), because the full file is private.
         url = previews.current.get(tr.id) ?? '';
         if (!url) {
           const res = await httpsCallable(functions, 'getMusicPreview')({ trackId: tr.id });
@@ -170,7 +170,7 @@ export default function MusicLibrary({ palette, tracks: baseTracks, passPath, pa
     if (nt) void play(nt, queue);
   };
   const toggleLoop = () => {
-    if (!hasPass && !(current && (owned.has(current.id) || current.free))) {
+    if (!hasPass && !(current && owned.has(current.id))) {
       setNotice(`Looping comes with the Meditation Music Pass (${passPrice}) or when you own the track.`);
       return;
     }
@@ -188,7 +188,7 @@ export default function MusicLibrary({ palette, tracks: baseTracks, passPath, pa
       if (!canFullLive(current?.id ?? '') && p.currentTime >= PREVIEW_SECONDS && current) {
         const nt = live.current.queue ? nextIn(current.id, live.current.queue, 1) : undefined;
         if (nt) void playRef.current(nt, live.current.queue);
-        else { VoiceService.stopMusic(); setQueue(null); setNotice(`That was the ${PREVIEW_SECONDS}-second preview. Get the pass to hear it in full.`); }
+        else { VoiceService.stopMusic(); setQueue(null); setNotice(`That was the ${PREVIEW_SECONDS / 60}-minute preview. Get the pass to hear it in full.`); }
       }
     }, 250);
     return () => clearInterval(i);
@@ -257,10 +257,10 @@ export default function MusicLibrary({ palette, tracks: baseTracks, passPath, pa
       {/* Toolbar: play all, loop, and what this account has */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'center', margin: '0 0 18px' }}>
         <button type="button" onClick={playAll} style={pill(true)}>
-          <ListMusic size={17} aria-hidden="true" /> {hasPass ? 'Play all' : `Play all previews (${PREVIEW_SECONDS}s each)`}
+          <ListMusic size={17} aria-hidden="true" /> {hasPass ? 'Play all' : `Play all previews (${PREVIEW_SECONDS / 60} min each)`}
         </button>
-        <button type="button" onClick={toggleLoop} aria-pressed={loop} style={{ ...pill(loop && (hasPass || full)) }}>
-          <Repeat size={17} aria-hidden="true" /> Loop {loop && (hasPass || full) ? 'on' : 'off'}
+        <button type="button" onClick={toggleLoop} aria-pressed={loop} style={{ ...pill(loop && hasPass) }}>
+          <Repeat size={17} aria-hidden="true" /> Loop {loop && hasPass ? 'on' : 'off'}
         </button>
         {signedIn ? (
           <span style={{ fontSize: 13.5, color: palette.INK2, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
@@ -291,7 +291,7 @@ export default function MusicLibrary({ palette, tracks: baseTracks, passPath, pa
                 <img src={(palette.isDark ? tr.coverImage?.dark : tr.coverImage?.light) || FALLBACK_COVER} alt={`Cover art for ${tr.title}`} loading="lazy" width={480} height={270}
                   onError={(e) => { if (!e.currentTarget.src.endsWith(FALLBACK_COVER)) e.currentTarget.src = FALLBACK_COVER; }}
                   style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 16, display: 'block' }} />
-                <button type="button" onClick={() => onTrack(tr)} aria-label={isPlaying ? `Pause ${tr.title}` : fullHere ? `Play ${tr.title}` : `Play a ${PREVIEW_SECONDS}-second preview of ${tr.title}`}
+                <button type="button" onClick={() => onTrack(tr)} aria-label={isPlaying ? `Pause ${tr.title}` : fullHere ? `Play ${tr.title}` : `Play a ${PREVIEW_SECONDS / 60}-minute preview of ${tr.title}`}
                   style={{ position: 'absolute', right: 10, bottom: 10, width: 48, height: 48, borderRadius: '50%', border: 'none', cursor: 'pointer', display: 'grid', placeItems: 'center',
                     background: palette.PURPLE_STRONG, color: palette.ON_ACCENT, boxShadow: '0 4px 14px rgba(0,0,0,.35)' }}>
                   {loadingId === tr.id ? <Loader2 size={20} className="animate-spin" aria-hidden="true" /> : isPlaying ? <Pause size={20} fill="currentColor" aria-hidden="true" /> : <Play size={20} fill="currentColor" aria-hidden="true" style={{ marginLeft: 2 }} />}
@@ -311,9 +311,14 @@ export default function MusicLibrary({ palette, tracks: baseTracks, passPath, pa
                   </button>
                 )}
                 {isUpload(tr.id) ? null : tr.free ? (
-                  <button type="button" onClick={() => void downloadAudio(tr.audioPath, tr.title).catch(() => setNotice('The download could not start. Please try again.'))} style={pill(false)}>
-                    <Download size={16} aria-hidden="true" /> Download free
-                  </button>
+                  // Plays once in full for everyone. Looping and the mp3 come with the pass.
+                  hasPass ? (
+                    <button type="button" onClick={() => void downloadAudio(tr.audioPath, tr.title).catch(() => setNotice('The download could not start. Please try again.'))} style={pill(false)}>
+                      <Download size={16} aria-hidden="true" /> Download
+                    </button>
+                  ) : (
+                    <a href={passPath} onClick={() => t('MUSIC_CARD_PASS', tr.id)} style={pill(false)}>Loop and download with the Pass</a>
+                  )
                 ) : own ? (
                   <button type="button" onClick={() => void download(tr)} disabled={downloading === tr.id} style={pill(false)}>
                     {downloading === tr.id ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Download size={16} aria-hidden="true" />} Download
@@ -369,7 +374,7 @@ export default function MusicLibrary({ palette, tracks: baseTracks, passPath, pa
             <div style={{ minWidth: 0, flex: '1 1 160px' }}>
               <strong style={{ display: 'block', fontSize: 15, color: palette.INK, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{current.title}</strong>
               <span style={{ display: 'block', fontSize: 12.5, color: palette.INK2 }}>
-                {full ? (queue ? 'Playing the playlist' : 'Full track') : `${PREVIEW_SECONDS}-second preview`} · {fmt(progress.currentTime)} / {fmt(cap)}
+                {full ? (queue ? 'Playing the playlist' : 'Full track') : `${PREVIEW_SECONDS / 60}-minute preview`} · {fmt(progress.currentTime)} / {fmt(cap)}
               </span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
