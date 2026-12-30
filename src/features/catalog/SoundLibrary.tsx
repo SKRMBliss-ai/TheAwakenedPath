@@ -41,8 +41,6 @@ export interface LibraryTrack {
   path: string;
   /** Optional resolver for signed/cloaked URLs. */
   resolve?: () => Promise<string>;
-  /** A public recording that is free for everyone, wherever it sits in the list. */
-  free?: boolean;
 }
 
 export interface Playlist {
@@ -73,7 +71,7 @@ export function SoundLibrary({ kind, title, description, cover, tracks, playlist
   const { user, profile, isPremiumUser } = useAuth();
   const unlocked = previewAsOwner || (!previewAsGuest && owns(profile, kind, isPremiumUser));
   // Without the pass, only the first FREE_TRACKS tracks play; the rest open /pricing.
-  const freeIds = useMemo(() => new Set([...tracks.slice(0, FREE_TRACKS), ...tracks.filter((t) => t.free)].map((t) => t.id)), [tracks]);
+  const freeIds = useMemo(() => new Set(tracks.slice(0, FREE_TRACKS).map((t) => t.id)), [tracks]);
   // A track bought on its own (the older one-track purchase) stays unlocked for that buyer.
   const ownedIds = useMemo(() => new Set(profile?.purchasedCourses ?? []), [profile]);
   // A mantra bought on its own is "mantra_song_<slug>"; older single tracks use the track id.
@@ -83,7 +81,7 @@ export function SoundLibrary({ kind, title, description, cover, tracks, playlist
   const saveFile = async (t: LibraryTrack) => {
     setSaving(t.id);
     try {
-      if (kind === 'sacred_sounds' && !t.free) {
+      if (kind === 'sacred_sounds') {
         // Meditation music downloads come from a signed link the server only issues to people who bought the track.
         const res = await httpsCallable(functions, 'getSecureTrackUrl')({ trackId: t.id, download: true, filename: t.title });
         const url = (res.data as { url?: string }).url;

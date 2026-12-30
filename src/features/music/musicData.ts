@@ -10,8 +10,6 @@ export interface SacredTrack {
   priceUSD: number;
   description: string;
   mood: 'Calm' | 'Uplifting' | 'Deep' | 'Healing' | 'Meditation';
-  /** Plays in full for everyone from a public file (no price, no preview cut). */
-  free?: boolean;
   coverImage?: {
     dark: string;
     light: string;
@@ -21,25 +19,7 @@ export interface SacredTrack {
 /** One-time price of a single track. Mirrors COURSE_PRICES / COURSE_PRICES_INR in functions/index.js,
  *  which is what is actually charged. */
 export const trackPrice = (t: SacredTrack, currency: 'INR' | 'USD'): number =>
-  t.free ? 0 : currency === 'INR' ? (t.id === 'become-the-watcher' ? 1199 : 899) : t.priceUSD;
-
-/** Free recordings shown beside the paid ones on /meditation-music and in the Mind Gym Sounds list.
- *  Kept apart from SACRED_TRACKS on purpose: that list drives prices, previews and the server's
- *  private-file table, none of which apply here. The file is public, in Storage under Mantras/. */
-export const FREE_MUSIC_TRACKS: SacredTrack[] = [
-  {
-    id: 'karpur-gauram',
-    title: 'Karpur Gauram',
-    artist: 'Soulful Mantra Studio',
-    duration: '02:47',
-    previewUrl: '',
-    audioPath: '/Mantras/कर्पूरगौरं करुणावतार.mp3',
-    priceUSD: 0,
-    free: true,
-    description: 'The prayer of compassion to Shiva, sung at the close of aarti. Plays once in full, free. Looping and the mp3 come with the pass.',
-    mood: 'Meditation',
-  },
-];
+  currency === 'INR' ? (t.id === 'become-the-watcher' ? 1199 : 899) : t.priceUSD;
 
 export const SACRED_TRACKS: SacredTrack[] = [
   {

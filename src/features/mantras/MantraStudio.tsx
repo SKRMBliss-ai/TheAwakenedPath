@@ -27,7 +27,7 @@ import {
 import EmojiBackdrop from '../../components/site/EmojiBackdrop';
 import LightScene from '../meditation/LightScene';
 import MoodMoments, { type Mood } from '../meditation/MoodMoments';
-import { SACRED_TRACKS, FREE_MUSIC_TRACKS } from '../music/musicData';
+import { SACRED_TRACKS } from '../music/musicData';
 import MusicLibrary from '../music/MusicLibrary';
 import MeditationPlaylist from '../music/PlaylistVideos';
 import { formatKidsPrice } from '../landing/kidsPricing';
@@ -1697,8 +1697,8 @@ function MusicHub() {
       {
         '@context': 'https://schema.org', '@type': 'MusicPlaylist', name: 'Soulful Music Studio: Meditation Music', url,
         description: 'Meditation music for calm, sleep and deep practice.',
-        numTracks: SACRED_TRACKS.length + FREE_MUSIC_TRACKS.length,
-        track: [...SACRED_TRACKS, ...FREE_MUSIC_TRACKS].map((tr) => ({
+        numTracks: SACRED_TRACKS.length,
+        track: SACRED_TRACKS.map((tr) => ({
           '@type': 'MusicRecording', name: tr.title, description: tr.description, byArtist: { '@type': 'MusicGroup', name: 'Soulful Music Studio' },
           duration: `PT${tr.duration.split(':')[0]}M${tr.duration.split(':')[1]}S`,
           offers: { '@type': 'Offer', priceCurrency: 'USD', price: tr.priceUSD.toFixed(2), availability: 'https://schema.org/InStock', url },
@@ -1724,8 +1724,7 @@ function MusicHub() {
   }, [heroDone]);
 
   const [mood, setMood] = useState<Mood | null>(null);
-  const allTracks = [...SACRED_TRACKS, ...FREE_MUSIC_TRACKS];
-  const shown = mood ? allTracks.filter((tr) => tr.mood === mood) : allTracks;
+  const shown = mood ? SACRED_TRACKS.filter((tr) => tr.mood === mood) : SACRED_TRACKS;
   const box: React.CSSProperties = { background: palette.CARD, border: `1px solid ${palette.BORDER}`, borderRadius: 24 };
 
   return (
@@ -1776,7 +1775,7 @@ function MusicHub() {
       <section id="library" style={{ ...sec, paddingTop: 'clamp(24px, 4vw, 48px)' }}>
         <div style={wrap}>
           <SectionTitle palette={palette} kicker="The library" title={mood ? `${mood} music` : 'All the music'}
-            sub={mood ? undefined : 'Every track plays as a free 2-minute preview, and short ones play in full. Hear it all with the pass, or buy a track to keep.'} />
+            sub={mood ? undefined : 'Every track plays as a free 2-minute preview, and tracks under three minutes play in full. Hear it all with the pass, or buy a track to keep.'} />
           {!mood && (
             <p style={{ textAlign: 'center', margin: '-8px 0 18px' }}>
               <a href={studio('meditation').subscribe} target="_blank" rel="noopener noreferrer" onClick={() => t('MUSIC_HUB_YOUTUBE')}

@@ -6,7 +6,7 @@ import { MANTRA_PLAYLIST_ID, MEDITATION_PLAYLIST_ID } from '../../config/studios
 import { SoundLibrary, type LibraryTrack, type Playlist } from './SoundLibrary';
 import { MANTRAS, MOMENTS, DEITIES, getMantraAudioUrl, thumb } from '../mantras/mantraData';
 import { isAarti } from '../mantras/sadhana/sadhanaStore';
-import { SACRED_TRACKS, FREE_MUSIC_TRACKS } from '../music/musicData';
+import { SACRED_TRACKS } from '../music/musicData';
 import { VoiceService } from '../../services/voiceService';
 import { useTheme } from '../../theme/ThemeSystem';
 import { StudioVideoRow, useUploads, useMusicUploads } from './studioExtras';
@@ -77,20 +77,15 @@ export function SacredSoundsLibrary({ previewAsGuest = false }: { previewAsGuest
     // signed link only for free tracks, pass or membership holders and owners.
     path: t.audioPath,
     resolve: () => VoiceService.getSecureUrl(t.id, t.audioPath),
-  })), ...FREE_MUSIC_TRACKS.map((t) => ({
-    // A public file that plays for everyone, so no signed link and no lock.
-    id: t.id, title: t.title, subtitle: `${t.mood} · ${t.description.split('. ')[0]}`, cover: fallback, duration: t.duration,
-    path: t.audioPath, free: true,
   })), ...uploads.map((u) => ({
     id: `upload:${u.file}`, title: u.title, subtitle: 'New recording', cover: fallback, path: u.file,
     resolve: () => VoiceService.getSecureUrl(`upload:${u.file}`, u.file),
   }))], [mode, fallback, uploads]);
 
   const playlists: Playlist[] = useMemo(() => {
-    const every = [...SACRED_TRACKS, ...FREE_MUSIC_TRACKS];
-    const moods = Array.from(new Set(every.map((t) => t.mood)));
+    const moods = Array.from(new Set(SACRED_TRACKS.map((t) => t.mood)));
     const fresh = { id: 'mood:new', group: 'Mood', name: 'New', blurb: 'The latest recordings.', trackIds: uploads.map((u) => `upload:${u.file}`) };
-    return [fresh, ...moods.map((m) => ({ id: `mood:${m}`, group: 'Mood', name: m, blurb: MOOD_BLURB[m] || '', trackIds: every.filter((t) => t.mood === m).map((t) => t.id) }))];
+    return [fresh, ...moods.map((m) => ({ id: `mood:${m}`, group: 'Mood', name: m, blurb: MOOD_BLURB[m] || '', trackIds: SACRED_TRACKS.filter((t) => t.mood === m).map((t) => t.id) }))];
   }, [uploads]);
 
   return (
