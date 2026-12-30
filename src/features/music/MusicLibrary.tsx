@@ -28,6 +28,7 @@ import { MANTRA_CURRENCY } from '../mantras/mantraData';
 import { SERIF, SANS } from '../../components/site/SiteChrome';
 import type { Palette } from '../../lib/siteTheme';
 import { type SacredTrack, trackPrice } from './musicData';
+import { downloadAudio } from '../mantras/mantraDownload';
 
 export const PREVIEW_SECONDS = 30;
 const FALLBACK_COVER = '/marketing/mantras/bowl-lotus.webp';
@@ -69,7 +70,9 @@ export default function MusicLibrary({ palette, tracks: baseTracks, passPath, pa
   const signedIn = !!user && !user.isAnonymous;
   const owned = useMemo(() => new Set(access?.owned ?? []), [access]);
   const hasPass = !!access?.pass;
-  const canFull = (id: string) => hasPass || owned.has(id);
+  // Free recordings (a public file) play in full, loop and download for everyone.
+  const isFreeTrack = (id: string) => !!tracks.find((x) => x.id === id)?.free;
+  const canFull = (id: string) => hasPass || owned.has(id) || isFreeTrack(id);
 
   // Who is signed in, and what do they own? The server answers the second question.
   const refreshAccess = useCallback(async () => {
@@ -99,7 +102,8 @@ export default function MusicLibrary({ palette, tracks: baseTracks, passPath, pa
     const nid = order[i + dir] ?? (dir === 1 && q && live.current.loop && canFullLive(order[0]) ? order[0] : undefined);
     return live.current.tracks.find((x) => x.id === nid);
   };
-  const canFullLive = (id: string) => !!live.current.access && (live.current.access.pass || live.current.access.owned.includes(id));
+  const canFullLive = (id: string) => !!live.current.tracks.find((x) => x.id === id)?.free
+    || (!!live.current.access && (live.current.access.pass || live.current.access.owned.includes(id)));
 
   const play = async (tr: SacredTrack, q: string[] | null) => {
     setLoadingId(tr.id);
@@ -109,7 +113,8 @@ export default function MusicLibrary({ palette, tracks: baseTracks, passPath, pa
       const entitled = !!L.access && (L.access.pass || L.access.owned.includes(tr.id));
       let url = '';
       let isFull = false;
-      if (entitled) {
+      if (tr.free) { url = VoiceService.getStorageUrl(tr.audioPath); isFull = true; }
+      else if (entitled) {
         try {
           const res = await httpsCallable(functions, 'getSecureTrackUrl')({ trackId: tr.id });
           url = (res.data as { url?: string }).url ?? '';
@@ -165,7 +170,7 @@ export default function MusicLibrary({ palette, tracks: baseTracks, passPath, pa
     if (nt) void play(nt, queue);
   };
   const toggleLoop = () => {
-    if (!hasPass && !(current && owned.has(current.id))) {
+    if (!hasPass && !(current && (owned.has(current.id) || current.free))) {
       setNotice(`Looping comes with the Meditation Music Pass (${passPrice}) or when you own the track.`);
       return;
     }
@@ -254,8 +259,8 @@ export default function MusicLibrary({ palette, tracks: baseTracks, passPath, pa
         <button type="button" onClick={playAll} style={pill(true)}>
           <ListMusic size={17} aria-hidden="true" /> {hasPass ? 'Play all' : `Play all previews (${PREVIEW_SECONDS}s each)`}
         </button>
-        <button type="button" onClick={toggleLoop} aria-pressed={loop} style={{ ...pill(loop && hasPass) }}>
-          <Repeat size={17} aria-hidden="true" /> Loop {loop && hasPass ? 'on' : 'off'}
+        <button type="button" onClick={toggleLoop} aria-pressed={loop} style={{ ...pill(loop && (hasPass || full)) }}>
+          <Repeat size={17} aria-hidden="true" /> Loop {loop && (hasPass || full) ? 'on' : 'off'}
         </button>
         {signedIn ? (
           <span style={{ fontSize: 13.5, color: palette.INK2, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
@@ -294,7 +299,7 @@ export default function MusicLibrary({ palette, tracks: baseTracks, passPath, pa
               </div>
               <span style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '0 4px 4px', fontSize: 12, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: palette.BROWN }}>
                 {tr.mood}<span aria-hidden="true">·</span>{tr.duration}
-                {own ? <span style={{ marginLeft: 'auto', color: palette.INK }}>Owned</span> : hasPass ? <span style={{ marginLeft: 'auto', color: palette.INK }}>In your pass</span> : null}
+                {tr.free ? <span style={{ marginLeft: 'auto', color: palette.INK }}>Free</span> : own ? <span style={{ marginLeft: 'auto', color: palette.INK }}>Owned</span> : hasPass ?<span style={{ marginLeft: 'auto', color: palette.INK }}>In your pass</span> : null}
               </span>
               <h3 style={{ margin: '0 4px 6px', fontFamily: SERIF, fontSize: 24, fontWeight: 500, lineHeight: 1.2 }}>{tr.title}</h3>
               <p style={{ margin: '0 4px 12px', fontSize: 14.5, lineHeight: 1.6, color: palette.INK2, flex: 1 }}>{tr.description}</p>
@@ -305,7 +310,11 @@ export default function MusicLibrary({ palette, tracks: baseTracks, passPath, pa
                     {isPlaying ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />} Preview
                   </button>
                 )}
-                {isUpload(tr.id) ? null : own ? (
+                {isUpload(tr.id) ? null : tr.free ? (
+                  <button type="button" onClick={() => void downloadAudio(tr.audioPath, tr.title).catch(() => setNotice('The download could not start. Please try again.'))} style={pill(false)}>
+                    <Download size={16} aria-hidden="true" /> Download free
+                  </button>
+                ) : own ? (
                   <button type="button" onClick={() => void download(tr)} disabled={downloading === tr.id} style={pill(false)}>
                     {downloading === tr.id ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Download size={16} aria-hidden="true" />} Download
                   </button>
@@ -314,7 +323,7 @@ export default function MusicLibrary({ palette, tracks: baseTracks, passPath, pa
                     {hasPass ? 'Buy to download' : 'Buy'} · {price(tr)}
                   </button>
                 )}
-                {!hasPass && <a href={passPath} onClick={() => t('MUSIC_CARD_PASS', tr.id)} style={{ ...pill(false), borderColor: palette.BORDER, color: palette.INK }}>Get the Pass</a>}
+                {!hasPass && !tr.free && <a href={passPath} onClick={() => t('MUSIC_CARD_PASS', tr.id)} style={{ ...pill(false), borderColor: palette.BORDER, color: palette.INK }}>Get the Pass</a>}
               </div>
 
               {buying === tr.id && !own && (
