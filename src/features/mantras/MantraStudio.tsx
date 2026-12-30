@@ -193,10 +193,10 @@ function MantraCard({ palette, m }: { palette: Palette; m: Mantra }) {
   const active = category === 'music' && trackId === sampleId;
   const isPlaying = status === 'playing' && active;
 
-  // The card plays a 30-second taste only; the full recording is on the mantra's page and in the pass.
+  // The card plays a two-minute taste only (a short recording plays whole); looping is in the pass.
   useEffect(() => {
     if (!active) return;
-    const i = setInterval(() => { if (VoiceService.audioProgress.currentTime >= SAMPLE_SECONDS) VoiceService.stopMusic(); }, 250);
+    const i = setInterval(() => { const p = VoiceService.audioProgress; if (p.currentTime >= sampleCap(p.duration)) VoiceService.stopMusic(); }, 250);
     return () => clearInterval(i);
   }, [active]);
 
@@ -223,7 +223,7 @@ function MantraCard({ palette, m }: { palette: Palette; m: Mantra }) {
         <button
           type="button"
           onClick={quickPlay}
-          aria-label={isPlaying ? `Pause sample of ${m.name}` : `Play a 30-second sample of ${m.name}`}
+          aria-label={isPlaying ? `Pause sample of ${m.name}` : `Play a free sample of ${m.name}`}
           style={{
             position: 'absolute', right: 12, bottom: 12,
             width: 38, height: 38, borderRadius: '50%',
@@ -255,13 +255,18 @@ function MantraCard({ palette, m }: { palette: Palette; m: Mantra }) {
   );
 }
 
-const SAMPLE_SECONDS = 30;
+const SAMPLE_SECONDS = 120;
+const WHOLE_UNDER = 180; // a recording under three minutes plays whole, once
 
-/** A 30-second taste of the chant. The full recording is on YouTube; the practice tools are in the pass. */
+/** How long a visitor may listen: two minutes, or the whole recording when it is under three. */
+const sampleCap = (duration: number) => (duration > 0 && duration <= WHOLE_UNDER ? duration - 0.3 : SAMPLE_SECONDS);
+
+/** A two-minute taste of the chant (short ones play whole). Looping and the practice tools are in the pass. */
 function MantraSample({ palette, m }: { palette: Palette; m: Mantra }) {
   const { status, category, trackId } = useVoiceStatus();
   const [secs, setSecs] = useState(0);
   const [ended, setEnded] = useState(false);
+  const [cap, setCap] = useState(SAMPLE_SECONDS);
   const audioUrl = m.audioUrl || getMantraAudioUrl(m.slug);
   const id = `sample:${m.slug}`;
   const active = trackId === id && category === 'music';
@@ -272,7 +277,9 @@ function MantraSample({ palette, m }: { palette: Palette; m: Mantra }) {
     const i = setInterval(() => {
       const p = VoiceService.audioProgress;
       setSecs(p.currentTime);
-      if (p.currentTime >= SAMPLE_SECONDS) {
+      const limit = sampleCap(p.duration);
+      setCap(limit);
+      if (p.currentTime >= limit) {
         VoiceService.stopMusic();
         setEnded(true);
       }
@@ -289,19 +296,19 @@ function MantraSample({ palette, m }: { palette: Palette; m: Mantra }) {
     void VoiceService.playAudioURL(audioUrl, { trackId: id, category: 'music' });
   };
 
-  const pct = active ? Math.min(100, (secs / SAMPLE_SECONDS) * 100) : ended ? 100 : 0;
+  const pct = active ? Math.min(100, (secs / cap) * 100) : ended ? 100 : 0;
 
   return (
-    <section onContextMenu={(e) => e.preventDefault()} aria-label="30-second sample"
+    <section onContextMenu={(e) => e.preventDefault()} aria-label="Two-minute sample"
       style={{ background: palette.isDark ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.02)', border: `1.5px solid ${isPlaying ? palette.PURPLE_STRONG : palette.BORDER}`, borderRadius: 20, padding: '18px 20px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-        <button type="button" onClick={toggle} aria-label={isPlaying ? `Pause sample of ${m.name}` : `Play a 30-second sample of ${m.name}`} className="sms-btn"
+        <button type="button" onClick={toggle} aria-label={isPlaying ? `Pause sample of ${m.name}` : `Play a free sample of ${m.name}`} className="sms-btn"
           style={{ width: 48, height: 48, borderRadius: '50%', border: 'none', background: palette.PURPLE_STRONG, color: palette.ON_ACCENT, display: 'grid', placeItems: 'center', cursor: 'pointer', flexShrink: 0 }}>
           {isPlaying ? <Pause size={20} fill="currentColor" aria-hidden="true" /> : <Play size={20} fill="currentColor" aria-hidden="true" style={{ marginLeft: 2 }} />}
         </button>
         <div style={{ flex: 1, minWidth: 0 }}>
           <span style={{ fontFamily: SANS, fontSize: 10.5, fontWeight: 800, letterSpacing: '0.18em', textTransform: 'uppercase', color: palette.BROWN, display: 'block', marginBottom: 6 }}>
-            Hear a 30-second sample
+            Hear a free sample
           </span>
           <div style={{ height: 6, borderRadius: 3, background: palette.isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)', overflow: 'hidden' }}>
             <div style={{ height: '100%', width: `${pct}%`, background: palette.PURPLE_STRONG, transition: 'width 0.25s linear' }} />
@@ -310,7 +317,7 @@ function MantraSample({ palette, m }: { palette: Palette; m: Mantra }) {
       </div>
       {ended && (
         <p style={{ fontFamily: SANS, fontSize: 13.5, lineHeight: 1.6, color: palette.INK2, margin: '12px 0 0' }}>
-          That was the sample. The full recording is on YouTube below. To count your repetitions and keep a daily practice, see the Mantra Pass.
+          That was the free sample. The full recording is on YouTube below. To play it in a loop, count your repetitions and keep a daily practice, see the Mantra Pass.
         </p>
       )}
     </section>

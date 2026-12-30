@@ -47,13 +47,19 @@ export default function MusicLibrary({ palette, tracks: baseTracks, passPath, pa
   const [user, setUser] = useState<User | null>(null);
   const [access, setAccess] = useState<Access | null>(null);
   // New recordings come first. They have no price, so there is nothing to buy.
-  const tracks = useMemo<SacredTrack[]>(() => [
-    ...(access?.uploads ?? []).map((u): SacredTrack => ({
-      id: `upload:${u.file}`, title: u.title, artist: 'Sacred Sounds', duration: 'New', previewUrl: '', audioPath: '', priceUSD: 0,
-      description: 'A new recording, included with the Meditation Music Pass.', mood: 'Meditation',
-    })),
-    ...baseTracks,
-  ], [access, baseTracks]);
+  // A shared link (/meditation-music?track=<id>) puts that track first and marks it.
+  const featuredId = useMemo(() => (typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('track')), []);
+  const tracks = useMemo<SacredTrack[]>(() => {
+    const all: SacredTrack[] = [
+      ...(access?.uploads ?? []).map((u): SacredTrack => ({
+        id: `upload:${u.file}`, title: u.title, artist: 'Sacred Sounds', duration: 'New', previewUrl: '', audioPath: '', priceUSD: 0,
+        description: 'A new recording, included with the Meditation Music Pass.', mood: 'Meditation',
+      })),
+      ...baseTracks,
+    ];
+    const first = featuredId ? all.find((x) => x.id === featuredId) : undefined;
+    return first ? [first, ...all.filter((x) => x !== first)] : all;
+  }, [access, baseTracks, featuredId]);
   const [notice, setNotice] = useState('');
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [loop, setLoop] = useState(false);
@@ -81,6 +87,12 @@ export default function MusicLibrary({ palette, tracks: baseTracks, passPath, pa
   }, []);
   useEffect(() => onAuthStateChanged(auth, (u) => { setUser(u); }), []);
   useEffect(() => { void refreshAccess(); }, [user, refreshAccess]);
+  // A shared track link scrolls to its card once.
+  useEffect(() => {
+    if (!featuredId) return;
+    const timer = setTimeout(() => document.getElementById(`track-${featuredId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 600);
+    return () => clearTimeout(timer);
+  }, [featuredId]);
 
   // Latest values for callbacks the audio engine fires later.
   const live = useRef({ queue, loop, access, tracks });
@@ -281,7 +293,7 @@ export default function MusicLibrary({ palette, tracks: baseTracks, passPath, pa
           const own = owned.has(tr.id);
           const fullHere = canFull(tr.id);
           return (
-            <article key={tr.id} className="sms-card" style={{ ...box, padding: 14, display: 'flex', flexDirection: 'column', borderColor: isCur ? palette.PURPLE_STRONG : palette.BORDER }}>
+            <article key={tr.id} id={`track-${tr.id}`} className="sms-card" style={{ ...box, padding: 14, display: 'flex', flexDirection: 'column', borderColor: isCur || tr.id === featuredId ? palette.PURPLE_STRONG : palette.BORDER }}>
               <div style={{ position: 'relative', marginBottom: 12 }}>
                 <img src={(palette.isDark ? tr.coverImage?.dark : tr.coverImage?.light) || FALLBACK_COVER} alt={`Cover art for ${tr.title}`} loading="lazy" width={480} height={270}
                   onError={(e) => { if (!e.currentTarget.src.endsWith(FALLBACK_COVER)) e.currentTarget.src = FALLBACK_COVER; }}
