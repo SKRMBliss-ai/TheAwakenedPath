@@ -2422,8 +2422,8 @@ export default function UntetheredApp() {
             {/* Internal Return to Dashboard Button */}
             {/* The day's tools lead back to Today, where they all are, or on to the next one in a sitting. */}
             {TOOL_TABS.includes(activeTab) && <>
-              <button type="button" onClick={goToday} className="flex items-center gap-1.5 min-h-[48px] px-3 rounded-full text-base font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]"><ArrowLeft className="w-5 h-5" aria-hidden="true" /> Today</button>
-              {sittingTab === activeTab && <button type="button" onClick={goNext} className="flex items-center gap-1.5 min-h-[48px] px-4 rounded-full text-base font-semibold whitespace-nowrap bg-[var(--text-primary)] text-[var(--bg-primary)]">{nextLabel} <ChevronRight className="w-5 h-5" aria-hidden="true" /></button>}
+              <button type="button" onClick={goToday} className={cn(sittingTab === activeTab && 'max-sm:hidden', "flex items-center gap-1.5 min-h-[48px] px-3 rounded-full text-base font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]")}><ArrowLeft className="w-5 h-5" aria-hidden="true" /> Today</button>
+              {sittingTab === activeTab && <button type="button" onClick={goNext} className="flex items-center gap-1.5 min-h-[48px] px-3 sm:px-4 rounded-full text-base font-semibold whitespace-nowrap bg-[var(--text-primary)] text-[var(--bg-primary)]">{nextLabel} <ChevronRight className="w-5 h-5 max-sm:hidden" aria-hidden="true" /></button>}
             </>}
             {activeTab !== 'home' && activeTab !== 'start' && !TOOL_TABS.includes(activeTab) && (
               <motion.button
@@ -2883,7 +2883,7 @@ export default function UntetheredApp() {
               </motion.div>
             )}
 
-            {/* ── ETHICAL DIARY — six virtues, from Today ── */}
+            {/* ── QUICK ETHICAL DIARY — six virtues, from Today ── */}
             {activeTab === 'diary' && (
               <motion.div key="diary" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
                 <Suspense fallback={<TabFallback />}>

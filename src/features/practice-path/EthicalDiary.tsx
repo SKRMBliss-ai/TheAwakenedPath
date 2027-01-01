@@ -10,7 +10,7 @@ import { usePracticeDay, usePracticeHistory } from './usePracticeDay';
 const pill = 'min-h-[56px] rounded-full px-7 text-[17px] font-semibold';
 
 /**
- * The ethical diary: six virtues, opened one at a time, and ticked. It writes
+ * The Quick Ethical Diary: six virtues, opened one at a time, and ticked. It writes
  * to the day's practice record, as the old Today page did, so earlier entries
  * and the monthly review carry on.
  */
@@ -27,6 +27,7 @@ export function EthicalDiary({ onDone }: { onDone: () => void }) {
   return (
     <div className="mx-auto grid max-w-2xl gap-5 px-2 pb-10 text-[17px] text-[var(--text-primary)]">
       <div>
+        <p className="m-0 mb-1 text-base font-semibold text-[var(--accent-text)]">Quick Ethical Diary</p>
         <h1 className="font-serif text-4xl font-semibold leading-tight">How did today go?</h1>
         <p className="mt-2 text-lg text-[var(--text-secondary)]">Open a virtue and tick what you noticed. Leave alone what went well. This is for seeing, never for blame.</p>
         <p className="mt-3">This week’s virtue: <b>{virtueOfWeek().name}</b></p>
