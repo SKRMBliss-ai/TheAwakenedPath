@@ -114,7 +114,7 @@ export function GameGuide({ game, level, playing, onStart, onClose }: {
           <ol className="ag-scale" aria-hidden="true">
             {LEVELS.map((l) => <li key={l}><span>{level === l && 'You'}</span><i className={`${l >= from && l <= to ? `is-${g.kind}` : ''}${level === l ? ' is-you' : ''}`} /><span>{(l === from || l === to) && shortEmotion(l)}</span></li>)}
           </ol>
-          {level !== null && <p className="ag-guide-you">The ringed rung is you: {shortEmotion(level)} ({level}).</p>}
+          {level !== null && <p className="ag-guide-you">The ringed level is you: {shortEmotion(level)} ({level}).</p>}
         </Part>
         <Part title={g.fromBook ? 'Pro tip from the book' : 'Pro tip'}><p>{g.tip}</p></Part>
         <Behind of={evidenceFor(game)} />

@@ -27,18 +27,18 @@ export function Tuner({ level, safe, onRelief, onFinish }: GameProps) {
     setUsed([...used, thought.trim()]); setThought(''); setNudge(null); setNow(now - 1); settle(now - 1); setReach(undefined);
   };
   const other = () => { if (thought.trim()) setUsed([...used, thought.trim()]); setThought(''); setNudge(null); };
-  const done = () => onFinish(now === level ? 'You read the gauge. That’s useful on its own.' : `From ${shortEmotion(level)} to ${shortEmotion(now)}, one rung at a time.`, now);
+  const done = () => onFinish(now === level ? 'You read the gauge. That’s useful on its own.' : `From ${shortEmotion(level)} to ${shortEmotion(now)}, one level at a time.`, now);
   return (
-    <Screen title={clear ? 'A clear signal.' : 'Where you are now.'} lead={clear ? 'Nothing to tune. Enjoy the music.' : 'A better-feeling thought takes you up. Tap any rung that feels truer.'}>
+    <Screen title={clear ? 'A clear signal.' : 'Where you are now.'} lead={clear ? 'Nothing to tune. Enjoy the music.' : 'A better-feeling thought takes you up. Tap any level that feels truer.'}>
       <Ladder level={now} from={level} reach={reach} onPick={(to) => { setNow(to); settle(to); setReach(undefined); }}>
         {clear ? <button type="button" className="ag-main" onClick={done}>Finish</button> : <>
         <Field label="One slightly better-feeling thought" value={thought} onChange={(t) => { setThought(t); setOwn(t); setReach(undefined); }} nudge={nudge} onEnter={up} />
-        <div className="ag-actions"><button type="button" className="ag-main" onClick={up}>That helps, one rung up</button>
+        <div className="ag-actions"><button type="button" className="ag-main" onClick={up}>That helps, one level up</button>
           {thought.trim() && <button type="button" className="ag-soft" onClick={other}>No, try another</button>}</div>
         <Better level={now} thought={own} skip={used} chosen={thought} ai={ai} onAi={setAi} safe={safe} onPick={(t) => { setThought(t.text); setReach(t.level); setNudge(null); }} />
       </>}
       </Ladder>
-      {!clear && <button type="button" className="ag-soft" onClick={done}>Stay on this rung</button>}
+      {!clear && <button type="button" className="ag-soft" onClick={done}>Stay on this level</button>}
     </Screen>
   );
 }

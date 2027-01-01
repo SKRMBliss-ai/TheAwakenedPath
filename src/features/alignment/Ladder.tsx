@@ -63,7 +63,7 @@ export function MiniLadder({ from, to, span }: { from: number; to: number; span:
   const y = (n: number) => tall - 9 - n * gap;
   return (
     <span className="ag-mini">
-      <span className="sr-only">{climb === 1 ? 'One rung up. ' : `${climb} rungs up. `}</span>
+      <span className="sr-only">{climb === 1 ? 'One level up. ' : `${climb} levels up. `}</span>
       <svg viewBox={`0 0 44 ${tall}`} width="44" height={tall} aria-hidden="true">
         <path className="ag-mini-rail" d={`M9 4V${tall - 2}M35 4V${tall - 2}`} />
         {Array.from({ length: rungs + 1 }, (_, n) => <path key={n} className={n <= climb ? 'is-climbed' : undefined} d={`M9 ${y(n)}H35`} />)}

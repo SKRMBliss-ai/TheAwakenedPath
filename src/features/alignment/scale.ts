@@ -31,8 +31,8 @@ export const EMOTIONS = [
 
 export const LOWEST = EMOTIONS.length;
 
-/** Everyday words people look for that the scale doesn't use, shown as a tag on the closest rungs. */
-export const ALSO: Partial<Record<number, string>> = { 12: 'Sadness', 16: 'Sadness', 22: 'Sadness' };
+/** Everyday words people look for that the scale doesn't use, shown as a tag on the closest levels. */
+export const ALSO: Partial<Record<number, string>> = { 12: 'Sadness', 16: 'Sadness', 21: 'Shame', 22: 'Sadness' };
 /** The Relief Ladder is finished here: Contentment or better. */
 export const CONTENTMENT = 7;
 /** The Creative Workshop and the other wanting games open from here up. */
@@ -60,13 +60,13 @@ export const GAMES: Record<GameId, GameInfo> = {
   pages: { id: 'pages', name: 'Want and Believe Pages', line: 'One desire, both sides of the page.', time: '5 min' },
   reality: { id: 'reality', name: 'Virtual Reality', line: 'Build one lovely scene and stay in it.', time: '3 min' },
   segments: { id: 'segments', name: 'Segment Intending', line: 'One sentence before the next part of your day.', time: '30 sec' },
-  ladder: { id: 'ladder', name: 'Relief Ladder', line: 'Climb 22 rungs, one lighter thought at a time.', time: 'As long as you like' },
+  ladder: { id: 'ladder', name: 'Relief Ladder', line: 'Climb 22 levels, one lighter thought at a time.', time: 'As long as you like' },
   meditation: { id: 'meditation', name: 'Meditation', line: 'Put it all down and rest for a while.', time: '3 min' },
   vision: { id: 'vision', name: 'Living Vision Memory', line: 'Revisit something you want, and say it clearer.', time: '2 min' },
   focus: { id: 'focus', name: '68-Second Pure Focus', line: 'Hold one lovely thought, with no doubts in the way.', time: '17 or 68 sec' },
   lens: { id: 'lens', name: 'Visionary Lens', line: 'Turn from what is to what you prefer.', time: '1 min' },
   priority: { id: 'priority', name: 'Prioritize Your Intention', line: 'For a tense moment: what do you want most?', time: '30 sec' },
-  tuner: { id: 'tuner', name: 'Fuel Gauge & Radio Tuner', line: 'See where you are, then one rung up.', time: '1 min' },
+  tuner: { id: 'tuner', name: 'Fuel Gauge & Radio Tuner', line: 'See where you are, then one level up.', time: '1 min' },
   sift: { id: 'sift', name: 'Tolerating vs. Allowing', line: 'What are you only putting up with?', time: 'Once a week' },
   aspects: { id: 'aspects', name: 'The Book of Positive Aspects', line: 'One subject, and everything you like about it.', time: '3 min' },
 };

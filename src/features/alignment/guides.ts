@@ -87,6 +87,6 @@ export const GUIDES: Record<Exclude<GameId, PracticeId | 'aspects'>, Guide> = {
       'Whenever you feel heavy, stuck, anxious, angry or powerless',
       'Whenever a lower-numbered game (like Appreciation or Creative Workshop) feels forced or annoying',
     ],
-    tip: 'The crucial step is to pause and notice the relief (“That thought actually felt slightly better than powerlessness”). Noticing it softens resistance and opens the next rung.',
+    tip: 'The crucial step is to pause and notice the relief (“That thought actually felt slightly better than powerlessness”). Noticing it softens resistance and opens the next level.',
   },
 };

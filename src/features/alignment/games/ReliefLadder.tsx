@@ -76,7 +76,7 @@ export function ReliefLadder({ level, safe, onQuiet, onRelief, onFinish, onNext 
   };
   const done = () => onFinish(relief ? `From ${shortRung(start)} to ${shortRung(now)}, in ${relief === 1 ? 'one relief step' : `${relief} relief steps`}.` : 'You showed up and looked. That counts too.', now);
 
-  const standing = <p className="ag-you">You’re on <b>{shortRung(now)}</b>. <button type="button" className="ag-inline" onClick={() => setPhase('pick')}>I’m on a different rung</button></p>;
+  const standing = <p className="ag-you">You’re on <b>{shortRung(now)}</b>. <button type="button" className="ag-inline" onClick={() => setPhase('pick')}>I’m on a different level</button></p>;
   let inside: ReactNode = null;
   if (phase === 'reach') {
     inside = now === 1 ? <><h3 className="ag-reach-title">You’re at the top.</h3><p>Nothing to reach for. Enjoy the view.</p>{standing}</> : (
@@ -94,19 +94,19 @@ export function ReliefLadder({ level, safe, onQuiet, onRelief, onFinish, onNext 
         {now > 1 && <button type="button" className="ag-main" onClick={() => { setNote(''); setPhase('reach'); }}>Keep climbing</button>}
         <div className="ag-list is-quiet">{LIGHTER_GAMES.filter((g) => isOpen(g, now)).map((g) => (
           <button key={g} type="button" className="ag-game" onClick={() => onNext(g, undefined, now)}><strong>{GAMES[g].name}</strong><span>{GAMES[g].line}</span></button>))}</div>
-        {now > OPTIMISM && <p className="ag-timer">The Creative Workshop opens at Optimism, {now - OPTIMISM === 1 ? 'one rung' : `${now - OPTIMISM} rungs`} up.</p>}
+        {now > OPTIMISM && <p className="ag-timer">The Creative Workshop opens at Optimism, {now - OPTIMISM === 1 ? 'one level' : `${now - OPTIMISM} levels`} up.</p>}
       </>
     );
   }
 
   return (
-    <Screen title={phase === 'pick' ? 'Which rung are you on?' : 'One lighter thought at a time.'}
-      lead={phase === 'pick' ? 'Tap the one that feels closest. Any rung is a fine place to start.' : 'You never have to reach for joy. Only for the next slightly better-feeling thought.'}>
+    <Screen title={phase === 'pick' ? 'Which level are you on?' : 'One lighter thought at a time.'}
+      lead={phase === 'pick' ? 'Tap the one that feels closest. Any level is a fine place to start.' : 'You never have to reach for joy. Only for the next slightly better-feeling thought.'}>
       {phase === 'pick' ? (
         <div className="ag-find-rung">
           <label><Search size={20} aria-hidden="true" /><input type="text" autoComplete="off" value={word} maxLength={60} aria-label="Find a feeling" placeholder="Can’t see your word? Try “sad”"
             onChange={(e) => { if (safe(e.target.value)) setWord(e.target.value); }} /></label>
-          <div role="status">{like.length > 0 ? <p>Closest rungs</p> : word.trim().length > 2 && <p>No close match. Try another word, or look down the ladder.</p>}</div>
+          <div role="status">{like.length > 0 ? <p>Closest levels</p> : word.trim().length > 2 && <p>No close match. Try another word, or look down the ladder.</p>}</div>
           {like.length > 0 && <div className="ag-likes">{like.map((l) => <button key={l} type="button" onClick={() => { rungEl(l)?.scrollIntoView({ block: 'center', behavior: still() ? 'auto' : 'smooth' }); rungEl(l)?.focus({ preventScroll: true }); }}>{shortRung(l)} <span>{l}</span></button>)}</div>}
         </div>
       ) : (
@@ -173,7 +173,7 @@ function Reach({ level, aim, onAim, bother, onBother, roll, seen, tried, ai, onA
           <span>{bother.trim() ? <>About “{bother.trim()}”</> : 'Tell us what’s on your mind, for thoughts about that'}</span></button>
       )}
       <p className="ag-timer" role="status">{aim ? `Thoughts from ${rungName(aim)}.` : waiting ? 'Finding some for your exact words…' : written.length ? 'Written for what you said.' : asks ? 'The AI can’t be reached just now, so these are from us.' : 'Does one of these feel even 5% lighter? Tap it.'}
-        {aim && <> <button type="button" className="ag-inline" onClick={() => onAim(undefined)}>Show nearer rungs too</button></>}</p>
+        {aim && <> <button type="button" className="ag-inline" onClick={() => onAim(undefined)}>Show nearer levels too</button></>}</p>
       <div className="ag-thoughts" key={`${roll}-${aim ?? ''}`} aria-busy={waiting}>{cards.map((t) => (
         <button key={t.text} type="button" className="ag-climbs" onClick={() => onTry(t)}><MiniLadder from={level} to={t.level} span={span} /><small>up to <b>{shortRung(t.level)}</b></small><span>{t.text}</span></button>))}</div>
       <button type="button" className="ag-soft" onClick={() => { if (!safe(bother)) return; if (asks && !aim) setRound(round + 1); onRoll(cards.map((c) => c.text)); }}><RefreshCw size={20} aria-hidden="true" /> Show More Thoughts</button>
