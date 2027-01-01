@@ -35,7 +35,7 @@ function Day({ gym, day, onLog }: { gym: Gym; day: string; onLog: () => void }) 
   return (
     <section className="hc-day" aria-label="The day you chose">
       <h3 className="ag-title">{dateOf(day).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</h3>
-      <h4>Self-Analysis</h4>
+      <h4>Hourly Self-Analysis</h4>
       {checked ? <>
         <p className="hc-strip"><span><b>{pointsOf(log)}</b> points</span><span><b>{log.hours.length || 1}</b> {log.hours.length > 1 ? 'check-ins' : 'check-in'}</span></p>
         <ul>{[...log.hours].sort((a, b) => a.at - b.at).map((h) => <Logged key={h.at} mark={h} title={time(h.at)} onDrop={() => dropMark(gym, day, h.at)} />)}

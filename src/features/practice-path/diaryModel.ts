@@ -136,6 +136,10 @@ export function anyLapse(d?: DiaryDay): boolean {
 export const diaryDone = (d?: { diary?: DiaryDay; diaryDone?: boolean } | null): boolean =>
   !!d && (!!d.diaryDone || DIARY_CATEGORIES.some((c) => categoryCount(d.diary?.[c.key]) > 0));
 
+/** The nights counted so far this month, from `YYYY-MM-DD` dated days. */
+export const nightsThisMonth = (days: { date: string; diary?: DiaryDay; diaryDone?: boolean }[], today: string): number =>
+  new Set(days.filter((d) => d.date.slice(0, 7) === today.slice(0, 7) && diaryDone(d)).map((d) => d.date)).size;
+
 /** Was the diary touched at all today (any field set)? */
 export function diaryTouched(d?: DiaryDay): boolean {
   return !!d && Object.keys(d).length > 0;

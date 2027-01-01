@@ -43,15 +43,9 @@
 @keyframes md-ignite{0%{transform:scale(0);opacity:0}60%{transform:scale(1.8);opacity:1}100%{transform:scale(1)}}
 .md-daily .drawline{stroke-dasharray:200;stroke-dashoffset:200;animation:md-draw 1.2s .2s ease-out forwards}
 @keyframes md-draw{to{stroke-dashoffset:0}}
-.md-daily /* home */ .today{background:#FFFFFF;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:var(--r-lg);padding:20px;display:flex;flex-direction:column;gap:12px}
 .md-daily .chips{display:flex;gap:6px;flex-wrap:wrap}
 .md-daily .chip{font-size:13px;font-weight:600;padding:7px 12px;border-radius:16px;background:rgba(255,255,255,.7);color:var(--mist);border:1px solid var(--line)}
 .md-daily button.chip:hover{border-color:var(--gold)}
-.md-daily .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
-.md-daily .week span{font-size:12px;color:var(--mist-2)}
-.md-daily .week i{display:block;width:30px;height:30px;margin:4px auto 0;border-radius:50%;border:2px solid var(--line)}
-.md-daily .week i.done{background:var(--gold);border-color:var(--gold-ink)}
-.md-daily .week i.now{border-color:var(--gold-ink);border-width:3px}
 .md-daily /* check-in */ .weather{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .md-daily .wx{color:var(--mist);box-shadow:var(--shadow);background:var(--panel);border:2px solid var(--line);border-radius:var(--r-md);padding:16px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:128px;transition:border-color .2s,transform .2s}
 .md-daily .wx b{font-size:16px}
@@ -145,14 +139,12 @@
 .md-daily .sentence,.md-daily .tcard .tx,.md-daily .paper{font-weight:600}
 
 /* Home: one centred column in reading order; roomier from tablet up. */
-.md-daily .progress{display:flex;flex-direction:column;gap:12px}
 @media (min-width:720px){
   .md-daily .md-app:has(.screen.home){max-width:600px}
   /* The mind gym cards use the width; everything else stays a readable column. */
   .md-daily .md-app:has(.screen.home .db-host){max-width:900px}
-  .md-daily .screen.home:has(.db-host)>*:not(.db-host){width:100%;max-width:568px;margin-inline:auto}
+  .md-daily .screen.home:has(.db-host)>.db-host~*{width:100%;max-width:568px;margin-inline:auto}
   .md-daily .screen.home h1{font-size:44px}
-  .md-daily .today{padding:28px}
 }
 
 .md-daily .backlink{min-height:44px;padding:0 4px;font-size:15px;font-weight:600;color:var(--mist-2);border-radius:12px}
@@ -168,15 +160,12 @@ body.dark-mode .md-daily{
   --mint:#6FD4B0; --rose:#F2A58E; --sky:#B9B4F2; --shadow:0 10px 28px rgba(0,0,0,.35);
   color-scheme:dark;
 }
-body.dark-mode .md-daily .today{background:var(--panel)}
 body.dark-mode .md-daily .mission{background:linear-gradient(160deg,#3A2C2E,#2A2540);border-color:#5E4348}
 body.dark-mode .md-daily .river{background:#1B3547;border-color:#2D5469}
 body.dark-mode .md-daily .help{background:#3A2530;border-color:#6B4256}
 body.dark-mode .md-daily .chip{background:rgba(255,255,255,.06)}
 body.dark-mode .md-daily .why{background:#262345}
 body.dark-mode .md-daily .skycard{border-color:var(--line)}
-body.dark-mode .md-daily .week i{border-color:var(--line)}
-body.dark-mode .md-daily .week i.done{background:var(--gold);border-color:var(--gold-ink)}
 body.dark-mode .md-daily .toast{background:#F1EEF8;color:#25233A}
 
 /* ---------- 1 to 10 score ---------- */
@@ -186,7 +175,6 @@ body.dark-mode .md-daily .toast{background:#F1EEF8;color:#25233A}
 .md-daily .scale button[aria-pressed="true"]{border-color:var(--gold-ink);background:var(--tint)}
 .md-daily .scale-ends{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--mist-2)}
 .md-daily .change{text-align:center}
-.md-daily .today>.own{border:0;min-height:44px;font-size:14px;color:var(--mist-2)}
 
 /* ---------- Visitor taster: soft scene behind it, with the site's hover-blur rule ---------- */
 .md-daily.md-quick{min-height:0;margin:0;isolation:isolate}
@@ -198,13 +186,6 @@ body.dark-mode .md-daily .toast{background:#F1EEF8;color:#25233A}
 @media (hover:none){.md-daily.md-quick::after{opacity:1;-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px);background:rgba(42,37,33,.02)}}
 
 /* ---------- 7 and 21 day journey ---------- */
-.md-daily .journey{display:flex;flex-direction:column;gap:10px}
-.md-daily .jdots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;justify-items:center}
-.md-daily .jdots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);display:block}
-.md-daily .jdots i.on{background:var(--gold);border-color:var(--gold-ink)}
-.md-daily .locked{display:flex;gap:12px;align-items:center;border:1.5px dashed var(--line);border-radius:var(--r-md);padding:12px}
-.md-daily .locked b{display:block;font-size:15px}
-.md-daily .locked div span{font-size:13px;color:var(--mist-2)}
 
 /* ---------- optional daily reminder ---------- */
 .md-daily .remind{display:flex;flex-direction:column;gap:10px}
@@ -278,7 +259,6 @@ body.dark-mode .md-daily.md-quick{--d1:#17152B;--d2:#4A3150;--sun:#F2A58E;--hill
 
 /* Home has one clear button (Start today). Everything else is a quiet text link. */
 .md-daily .screen.home .ghost{border:0;background:none;min-height:44px;font-size:14px}
-.md-daily .screen.home .today .own{font-weight:500;text-decoration:underline;text-underline-offset:4px}
 
 /* Today's quiet "More" fold and voice switch */
 .md-daily .screen.home .more>summary{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;font-size:16px;font-weight:600;color:var(--mist);cursor:pointer;list-style:none}

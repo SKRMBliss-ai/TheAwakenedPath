@@ -38,7 +38,12 @@
   .db-foot .db-flip svg { display: none; }
 }
 /* Too narrow for the word beside the tick or book: the icon says it, and the button is still named. */
-@container (max-width: 169px) { .db-journal span { display: none; } }
+@container (max-width: 139px) { .db-journal span { display: none; } }
 @media (min-width: 360px) { .db ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 820px) { .db ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .db * { transition: none !important; } }
+.db-face small b { display: block; font-weight: 600; color: var(--mist); }
+.db-week { display: grid; gap: 12px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 24px; background: var(--panel); }
+.md-daily .db-week h3 { font-family: var(--body); font-size: 19px; font-weight: 700; } .db-week small { display: block; font-size: 16px; font-weight: 400; color: var(--mist-2); }
+.db-week ol { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; text-align: center; font-size: 15px; color: var(--mist-2); }
+.db-week i { display: grid; place-items: center; width: 30px; height: 30px; margin: 4px auto 0; border: 2px solid var(--line); border-radius: 50%; color: #fff; } .db-week .is-now { color: var(--mist); font-weight: 700; } .db-week .is-now i { border-color: #2f9476; } .db-week .is-done i { border-color: #2f9476; background: #2f9476; }

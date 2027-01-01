@@ -21,7 +21,7 @@
  * Deliberately not React: it is a small state machine over a handful of
  * screens, and was verified as is. Mount with mountDailyPractice().
  */
-import { REST_DAYS, runLength, reminderIcs, googleCalendarUrl, weekReport, winSoFar } from './progress';
+import { runLength, reminderIcs, googleCalendarUrl, weekReport, winSoFar } from './progress';
 import { CALM } from './calm';
 import { isCrisis } from './safety';
 import { SORT_SETS, STREAM_SETS, REFRAMES, MISSION_LIST, turn } from './content';
@@ -141,17 +141,6 @@ function pickPlan(day=dayKey()){const keys=Object.keys(PLANS),last=S.history[0],
  else if(last&&['Labelling','Should statements','Comparison','All-or-nothing'].includes(last.pattern)){key='kind';why='Last time your guide noticed “'+last.pattern+'”. Today works on that.'}
  if(last&&last.plan===key&&last.date!==day){key=keys[(keys.indexOf(key)+1)%keys.length];why='Something different from last time.'}
  return Object.assign({key,why},PLANS[key])}
-/* One card for progress: the path, this week, the 21 days after day 7, and tomorrow. */
-function progressEl(done){const n=S.days.length,run_=runLength(S.days,dayKey());
- const el=h('<div class="progress"></div>');el.appendChild(skyEl(false));
- const card=h('<div class="panel journey"><p class="eyebrow">'+(n===0?'Your path starts today':n+(n===1?' day':' days')+' practised'+(run_>1?' · '+run_+' in this run':''))+'</p><div class="week"></div></div>');
- const week=card.querySelector('.week'),tdy=(new Date().getDay()+6)%7;
- ['M','T','W','T','F','S','S'].forEach((d,i)=>{const dt=new Date();dt.setDate(dt.getDate()-(tdy-i));const hit=i<=tdy&&S.days.includes(dayKey(dt));week.appendChild(h('<div><span>'+d+'</span><i class="'+(hit?'done':i===tdy?'now':'')+'"></i></div>'))});
- if(n>=7){const filled=(n-1)%21+1,dots=h('<div class="jdots" aria-hidden="true"></div>');for(let k=0;k<21;k++)dots.appendChild(h('<i class="'+(k<filled?'on':'')+'"></i>'));card.append(h('<p class="muted">21-day journey: '+filled+' of 21</p>'),dots)}
- const t=new Date();t.setDate(t.getDate()+1);
- card.appendChild(h('<div class="locked"><span aria-hidden="true">🔒</span><div><b>Tomorrow: '+(done?esc(pickPlan(dayKey(t)).name):'your next session')+'</b><span>'+(done?'Opens tomorrow.':'Shown once today’s is done.')+(n<7?' A 21-day journey follows day 7.':'')+'</span></div></div>'));
- card.appendChild(h('<p class="note">Rest days are fine: up to '+REST_DAYS+' in a row keep your run going.</p>'));
- el.appendChild(card);return el}
 /* Opt-in only: nothing is sent by us. It adds a repeating event to the person's own calendar. */
 function reminderEl(){const el=h('<div class="remind"><button class="ghost open" type="button" aria-expanded="false">Set a daily reminder (optional)</button><div class="panel" hidden><label for="md-remind">Remind me every day at</label><input id="md-remind" type="time"><button class="cta ics" type="button">Add to my calendar</button><a class="ghost" target="_blank" rel="noopener noreferrer">Use Google Calendar</a><p class="note">Your calendar sends the reminder. Delete the event there to stop it.</p></div></div>');
  const open=el.querySelector('.open'),box=el.querySelector('.panel'),time=el.querySelector('input'),link=el.querySelector('a');
@@ -432,16 +421,13 @@ function home(){hush();if(opts.quick){if(MIC.on&&DICT)DICT.stop();quickHome();re
  const top=h('<div class="top">'+(opts.onBack?'<button class="backlink" type="button">‹ All options</button>':'<span class="brand">Mind <b>Gym</b></span>')+'<div class="spacer"></div><button class="iconbtn" aria-label="Sound on or off">'+(soundOn?ICON.sound:ICON.mute)+'</button></div>');
  if(opts.onBack)top.firstChild.onclick=opts.onBack;
  top.lastChild.onclick=e=>{setSound(!soundOn);e.currentTarget.innerHTML=soundOn?ICON.sound:ICON.mute;if(soundOn)chime()};if(!opts.hostControls)s.appendChild(top);
- s.appendChild(h('<div><h1>'+greet()+'.</h1><p class="lede">'+(done?'You’ve trained today. Well done.':S.days.length?'A few minutes, one step up.':'A few minutes a day to train your mind.')+'</p></div>'));
+ s.appendChild(h('<div><h1>'+greet()+'.</h1><p class="lede">'+'A few minutes a day to train your mind.'+'</p></div>'));
  if(opts.onSlot){const slot=h('<div class="db-host"></div>');s.appendChild(slot);opts.onSlot(slot)}
- const plan=pickPlan();
- const t=h('<div class="today"><p class="eyebrow">'+(done?'Done for today':'Today’s session · 3–5 min')+'</p><h2>'+(done?'Come back tomorrow':esc(plan.name))+'</h2><p class="muted" style="font-size:16px">'+(done?'Or practise again if you’d like to.':esc(plan.why))+'</p><button class="cta">'+(done?'Practise again':ICON.play+' Start')+'</button><button class="ghost voice" type="button"></button></div>');
- t.querySelector('.cta').onclick=()=>{chime();startToday()};
- const vb=t.querySelector('.voice');const vl=()=>{const on=voiceOn();vb.innerHTML=(on?ICON.sound:ICON.mute)+' Voice '+(on?'on':'off');vb.setAttribute('aria-pressed',String(on))};
- vb.onclick=()=>{setVoiceOn(!voiceOn());vl();say('Voice on.')};vl();s.appendChild(t);
- s.appendChild(progressEl(done));
  s.appendChild(helpButton());
  const more=h('<details class="more"><summary>More</summary></details>');
+ const today=h('<button class="ghost own" type="button">'+(done?'Repeat the 5-minute mind exercise':'5-minute mind exercise')+'</button>');today.onclick=()=>{chime();startToday()};more.appendChild(today);
+ const vb=h('<button class="ghost voice" type="button"></button>');const vl=()=>{const on=voiceOn();vb.innerHTML=(on?ICON.sound:ICON.mute)+' Exercise voice '+(on?'on':'off');vb.setAttribute('aria-pressed',String(on))};
+ vb.onclick=()=>{setVoiceOn(!voiceOn());vl();say('Voice on.')};vl();more.appendChild(vb);
  const own=h('<button class="ghost own" type="button">Something on your mind? Tell your guide</button>');own.onclick=()=>{chime();startRun()};more.appendChild(own);
  if(S.mission&&S.missionDay&&S.missionDay!==dayKey()&&!S.missionTried[S.missionDay]){const f=h('<div class="mission"><p class="eyebrow">Did you try this?</p><p style="font-size:16px"></p><div class="pair"><button class="opt" style="text-align:center">I tried it</button><button class="opt" style="text-align:center">Not yet</button></div></div>');f.children[1].textContent=S.mission;
   f.querySelectorAll('button').forEach((b,k)=>b.onclick=()=>{S.missionTried[S.missionDay]=k===0?'yes':'no';save();toast(k===0?'That’s the real training. Well done.':'No problem. It’ll come round again.');k===0?twinkle():soft();home()});more.appendChild(f)}

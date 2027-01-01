@@ -7,7 +7,7 @@
  */
 export type Ask = 'hour' | 'night';
 export interface Plan { on: boolean; from: number; to: number; night: number }
-const PLAN = 'mg-honest-plan', LAST = 'mg-honest-last', OPEN = 'mg-honest-open';
+const NIGHT = 'mg-virtues-night', PLAN = 'mg-honest-plan', LAST = 'mg-honest-last', OPEN = 'mg-honest-open';
 export const DEFAULT: Plan = { on: true, from: 8, to: 20, night: 21 };
 export const OPEN_EVENT = 'mg-honest-open', PLAN_EVENT = 'mg-honest-plan';
 
@@ -22,24 +22,24 @@ export const savePlan = (p: Plan): void => { set(PLAN, JSON.stringify(p)); windo
 const stamp = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 /** What is worth asking at this moment, if anything. `saved` is the gym's own saved data. */
-export function dueNow(now: Date, plan: Plan, saved: string | null, last: string | null): Ask | null {
+export function dueNow(now: Date, plan: Plan, saved: string | null, last: string | null, nightDone: string | null = null): Ask | null {
   if (!plan.on) return null;
   const h = now.getHours();
-  let today: { hours?: { at: number }[]; night?: unknown } | undefined;
-  try { today = (JSON.parse(saved ?? '{}') as { log?: { day: string; hours?: { at: number }[]; night?: unknown }[] }).log?.find((l) => l.day === stamp(now)); } catch { /* nothing saved */ }
-  // A look in the evening closes the day. One earlier on doesn't: they can keep checking in.
-  const closed = today?.hours?.length ? today.hours.some((m) => new Date(m.at).getHours() >= plan.night) : !!today?.night;
-  if (closed || last === `${stamp(now)}-${h}`) return null;
-  if (h >= plan.night) return 'night';
+  let today: { hours?: { at: number }[] } | undefined;
+  try { today = (JSON.parse(saved ?? '{}') as { log?: { day: string; hours?: { at: number }[] }[] }).log?.find((l) => l.day === stamp(now)); } catch { /* nothing saved */ }
+  if (last === `${stamp(now)}-${h}`) return null;
+  if (h >= plan.night) return nightDone === stamp(now) ? null : 'night';
   if (h < plan.from || h > plan.to) return null;
   return today?.hours?.some((m) => new Date(m.at).getHours() === h) ? null : 'hour';
 }
-export const due = (uid: string, now = new Date()): Ask | null => dueNow(now, readPlan(), get(`mg-alignment-gym:${uid}`), get(LAST));
+export const due = (uid: string, now = new Date()): Ask | null => dueNow(now, readPlan(), get(`mg-alignment-gym:${uid}`), get(LAST), get(NIGHT));
+/** The nightly virtues check-in is finished, so bedtime's reminder can rest. */
+export const nightDone = (now = new Date()): void => set(NIGHT, stamp(now));
 export const asked = (now = new Date()): void => set(LAST, `${stamp(now)}-${now.getHours()}`);
 
 export const SAY: Record<Ask, { title: string; body: string; go: string }> = {
-  hour: { title: 'Self-Analysis', body: 'Did you notice any impatience, ego or worry this past hour? It takes 10 seconds.', go: 'Look now' },
-  night: { title: 'Before you sleep', body: 'Look back over your day, honestly and gently, and start fresh tomorrow.', go: 'Look back' },
+  hour: { title: 'Hourly Self-Analysis', body: 'Did you notice any impatience, ego or worry this past hour? It takes 10 seconds.', go: 'Look now' },
+  night: { title: 'Nightly Ethical Virtues Check-In', body: 'Before you sleep, look back on your day through six virtues.', go: 'Check in' },
 };
 
 /** Which check the gym should open on, asked for from outside it. */
@@ -71,7 +71,7 @@ export function calendarFile(kind: Ask, plan: Plan, now = new Date()): string {
 export function downloadCalendar(kind: Ask, plan: Plan): void {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([calendarFile(kind, plan)], { type: 'text/calendar' }));
-  a.download = kind === 'night' ? 'nightly-look-back.ics' : 'hourly-pause.ics';
+  a.download = kind === 'night' ? 'nightly-virtues.ics' : 'hourly-pause.ics';
   a.click();
   window.setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
 }

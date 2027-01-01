@@ -76,7 +76,7 @@ export default function AlignmentGym({ uid, start, onExit }: { uid?: string | nu
   const [level, setLevel] = useState<number | null>(null);
   /** After "worse" the old answer no longer holds: no hub, and no wanting games, until they check in again. */
   const [stale, setStale] = useState(true);
-  const [view, setView] = useState<View>(() => { const ask = wantedCheck(); return ask ? { at: 'honest', start: ask, run: 0 } : start === 'mirror' ? { at: 'honest', start: 'home', run: 0 } : start === 'thoughts' ? { at: 'game', game: 'thoughts', run: 1 } : { at: 'checkin' }; });
+  const [view, setView] = useState<View>(() => { return wantedCheck() === 'hour' ? { at: 'honest', start: 'hour', run: 0 } : start === 'mirror' ? { at: 'honest', start: 'home', run: 0 } : start === 'thoughts' ? { at: 'game', game: 'thoughts', run: 1 } : { at: 'checkin' }; });
   /** The relief check on top of a game; `then` holds the finished game's summary, if it has finished. */
   const [check, setCheck] = useState<null | { then?: string }>(null);
   /** The game whose "why and when" is open. */
@@ -101,8 +101,9 @@ export default function AlignmentGym({ uid, start, onExit }: { uid?: string | nu
   /** A reminder was tapped: open that check, unless they are in the middle of a game. */
   const busy = view.at === 'game' || view.at === 'honest' || view.at === 'support';
   useEffect(() => {
-    tookCheck();
-    const open = () => { const ask = wantedCheck(); tookCheck(); if (ask && !busy) go({ at: 'honest', start: ask, run: Date.now() }); };
+    // Bedtime's check-in is the virtues page, which the app itself opens.
+    if (wantedCheck() === 'hour') tookCheck();
+    const open = () => { if (wantedCheck() !== 'hour') return; tookCheck(); if (!busy) go({ at: 'honest', start: 'hour', run: Date.now() }); };
     window.addEventListener(OPEN_EVENT, open);
     return () => window.removeEventListener(OPEN_EVENT, open);
   }, [busy, go]);
@@ -240,7 +241,7 @@ export default function AlignmentGym({ uid, start, onExit }: { uid?: string | nu
       {won > 0 && <Sparkles key={won} />}
 
       <footer className="ag-credit">
-        Inspired by processes described in <i>Ask and It Is Given</i> and <i>The Law of Attraction</i> by Esther and Jerry Hicks. Not affiliated with or endorsed by the authors. Self-Analysis is based on the Self Analysis Sheet in <i>The Laws of the Spirit World</i>. How you felt at each check-in, your Self-Analysis, which games you played, and what you pictured or chose to keep are saved to your account. Your other answers are not. Friends you invite can see which exercises you do, if you let them, and never your words.
+        Inspired by processes described in <i>Ask and It Is Given</i> and <i>The Law of Attraction</i> by Esther and Jerry Hicks. Not affiliated with or endorsed by the authors. Hourly Self-Analysis is based on the Self Analysis Sheet in <i>The Laws of the Spirit World</i>. How you felt at each check-in, your Hourly Self-Analysis, which games you played, and what you pictured or chose to keep are saved to your account. Your other answers are not. Friends you invite can see which exercises you do, if you let them, and never your words.
       </footer>
     </div>
   );

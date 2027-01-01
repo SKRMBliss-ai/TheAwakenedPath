@@ -80,7 +80,7 @@ import { StartHerePortal } from './features/portal/StartHerePortal';
 import { stashInvite } from './features/alignment/invite';
 import { GymPanel } from './features/alignment/GymPanel';
 import { Nudge } from './features/alignment/honest/Nudge';
-import { wantCheck } from './features/alignment/honest/reminders';
+import { tookCheck, wantCheck, wantedCheck } from './features/alignment/honest/reminders';
 const DayBoard = lazy(() => import('./features/daily/DayBoard').then(m => ({ default: m.DayBoard })));
 const EthicalDiary = lazy(() => import('./features/practice-path/EthicalDiary').then(m => ({ default: m.EthicalDiary })));
 const MeditationPracticeRoom = lazy(() => import('./features/practise/MeditationPracticeRoom'));
@@ -653,6 +653,11 @@ export default function UntetheredApp() {
   /** Several of the day's tools in one go, from Today. */
   const [sitting, setSitting] = useState<Sitting | null>(null);
   const openGym = useCallback(() => { setSitting(null); setGymStart(undefined); setGymOpen(true); }, [setGymOpen]);
+  /** A reminder was tapped. The hourly one is in the gym, the nightly one is the virtues page. */
+  const openAsked = useCallback(() => {
+    if (wantedCheck() !== 'night') { openGym(); return; }
+    tookCheck(); setSitting(null); setGymOpen(false); setActiveTab('diary');
+  }, [openGym, setGymOpen, setActiveTab]);
   /** Members can switch from the free timer to the guided pranayama sessions. */
   const [showPranayama, setShowPranayama] = useState(false);
   /** Bumped when "Start" is tapped, so the gym returns to its front door even if it is already open. */
@@ -825,8 +830,8 @@ export default function UntetheredApp() {
     if (tab === 'music' || tab === 'mantras' || tab === 'guided' || tab === 'wisdom_sim' || tab === 'alignment') {
       if (tab === 'alignment') {
         const check = new URLSearchParams(window.location.search).get('check');
-        if (check === 'hour' || check === 'night') wantCheck(check);
-        setGymOpen(true);
+        if (check === 'night') setActiveTab('diary');
+        else { if (check === 'hour') wantCheck(check); setGymOpen(true); }
       } else setActiveTab(tab);
       // Signing in with Google can reload the page. Without a chosen path, that reload would go back to the start page.
       if (tab === 'alignment') {
@@ -3224,7 +3229,7 @@ export default function UntetheredApp() {
         points={points}
       />
       {/* One dock for every floating tool — see MindGymDock. */}
-      <Nudge uid={currentUser?.uid} hidden={gymOpen || isChoosingPath || (activeTab === 'meditation' && isSidebarCollapsed)} onOpen={openGym} />
+      <Nudge uid={currentUser?.uid} hidden={gymOpen || isChoosingPath || (activeTab === 'meditation' && isSidebarCollapsed)} onOpen={openAsked} />
       <MindGymDock
         onGym={goToday}
         hidden={gymOpen || isChoosingPath || (activeTab === 'meditation' && isSidebarCollapsed)}

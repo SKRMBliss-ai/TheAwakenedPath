@@ -84,14 +84,14 @@ export function HonestCheck({ gym, safe, onSupport, onWin, onLeave }: Props) {
   return (
     <div ref={top} tabIndex={-1} className="hc">
       {/* `ag-now-row` also tells the panel not to close on Escape in the middle of this. */}
-      <div className="ag-now-row"><p className="ag-now">Self-Analysis</p>
-        {step === 'look' && <button type="button" className="ag-info" aria-label="About Self-Analysis: why and how" aria-haspopup="dialog" onClick={() => setAbout(true)}><Info size={20} strokeWidth={1.6} aria-hidden="true" /></button>}
+      <div className="ag-now-row"><p className="ag-now">Hourly Self-Analysis</p>
+        {step === 'look' && <button type="button" className="ag-info" aria-label="About Hourly Self-Analysis: why and how" aria-haspopup="dialog" onClick={() => setAbout(true)}><Info size={20} strokeWidth={1.6} aria-hidden="true" /></button>}
         {step !== 'look' && <button type="button" className="hc-back" onClick={() => go('look')}><ArrowLeft size={18} aria-hidden="true" /> Habits</button>}</div>
 
       {about && (
-        <Drawer name="About Self-Analysis" onClose={() => setAbout(false)}>
+        <Drawer name="About Hourly Self-Analysis" onClose={() => setAbout(false)}>
           <section><h3>Why this matters</h3><p>The mind gets comfortable with its habits, even the ones that hurt us, and they stay until we work on them. <b>To change one, you first have to see it.</b> This isn’t about guilt. It’s how the spirit builds muscle.</p></section>
-          <section><h3>How to do it</h3><p>Tap any habit you noticed, then Next. If there were none, tap All clear. Check in as often as you like: each time is added to your day.</p></section>
+          <section><h3>How to do it</h3><p>Tap any habit you noticed, then Next. If there were none, tap All clear. Check in every hour if you can: each time is added to your day.</p></section>
           <section><h3>Be gentle</h3><p>Noticing is the whole practice. Nobody sees this but you, and nobody is keeping score against you.</p></section>
           <p className="ag-timer">Based on the Self Analysis Sheet in <i>The Laws of the Spirit World</i>.</p>
           <div className="ag-guide-go"><GotIt main /></div>
@@ -99,7 +99,7 @@ export function HonestCheck({ gym, safe, onSupport, onWin, onLeave }: Props) {
       )}
 
       {step === 'look' && (
-        <Screen title="Which habits showed up today?" lead={earlier ? `${earlier} noticed earlier. Tap anything new.` : 'Tap what you noticed. Nobody sees this but you.'}>
+        <Screen title="Which habits showed up this past hour?" lead={earlier ? `${earlier} noticed earlier today. Tap anything new.` : 'Tap what you noticed. Nobody sees this but you.'}>
           {GROUPS.map((g) => (
             <section key={g.name} aria-label={g.name}><h3 className="ag-sub">{g.name}</h3>
               <div className="hc-grid">{g.traits.map((t) => <button key={t.n} type="button" aria-pressed={picked.includes(t.n)} title={t.name} onClick={() => tap(t.n)}>{short(t.n)}</button>)}</div></section>

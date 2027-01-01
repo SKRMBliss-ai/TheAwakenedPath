@@ -2,15 +2,16 @@ import { useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { Check, ChevronDown } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
-import { DIARY_CATEGORIES, categoryCount, diaryDone, type DiaryCategory } from './diaryModel';
-import { virtueOfWeek } from './dailyRhythm';
+import { DIARY_CATEGORIES, categoryCount, diaryDone, nightsThisMonth, type DiaryCategory } from './diaryModel';
+import { nightDone } from '../alignment/honest/reminders';
+import { todayKey, virtueOfWeek } from './dailyRhythm';
 import { MonthMirror } from './MonthMirror';
 import { usePracticeDay, usePracticeHistory } from './usePracticeDay';
 
 const pill = 'min-h-[56px] rounded-full px-7 text-[17px] font-semibold';
 
 /**
- * The Quick Ethical Diary: six virtues, opened one at a time, and ticked. It writes
+ * The Nightly Ethical Virtues Check-In: six virtues, opened one at a time, and ticked. It writes
  * to the day's practice record, as the old Today page did, so earlier entries
  * and the monthly review carry on.
  */
@@ -23,14 +24,18 @@ export function EthicalDiary({ onDone }: { onDone: () => void }) {
   const [failed, setFailed] = useState(false);
   const save = (fields: Parameters<typeof patch>[0]) => { setFailed(false); patch(fields).catch(() => setFailed(true)); };
   const days = day && diaryDone(day) ? [day, ...history.filter((h) => h.date !== day.date)] : history;
+  const nights = nightsThisMonth(days, todayKey());
 
   return (
     <div className="mx-auto grid max-w-2xl gap-5 px-2 pb-10 text-[17px] text-[var(--text-primary)]">
       <div>
-        <p className="m-0 mb-1 text-base font-semibold text-[var(--accent-text)]">Quick Ethical Diary</p>
+        <p className="m-0 mb-1 text-base font-semibold text-[var(--accent-text)]">Nightly Ethical Virtues Check-In</p>
         <h1 className="font-serif text-4xl font-semibold leading-tight">How did today go?</h1>
         <p className="mt-2 text-lg text-[var(--text-secondary)]">Open a virtue and tick what you noticed. Leave alone what went well. This is for seeing, never for blame.</p>
-        <p className="mt-3">This week’s virtue: <b>{virtueOfWeek().name}</b></p>
+        <div className="mt-4 flex items-center gap-4 rounded-3xl bg-[var(--done-accent-soft)] px-5 py-3">
+          <b className="font-serif text-4xl font-semibold leading-none">{nights}</b>
+          <p className="m-0">{nights === 1 ? 'night' : 'nights'} checked in this month<br />This week’s virtue: <b>{virtueOfWeek().name}</b></p>
+        </div>
       </div>
       {!user && <p role="status">Sign in to keep your diary.</p>}
       <ul className="m-0 grid list-none gap-3 p-0">
@@ -64,7 +69,7 @@ export function EthicalDiary({ onDone }: { onDone: () => void }) {
       </ul>
       {failed && <p role="alert">That couldn’t be saved. Check your connection and try again.</p>}
       <div className="flex flex-wrap gap-3">
-        <button type="button" disabled={loading} onClick={() => { save({ diaryDone: true }); onDone(); }} className={`${pill} cursor-pointer bg-[var(--text-primary)] text-[var(--bg-primary)]`}>Done for today</button>
+        <button type="button" disabled={loading} onClick={() => { save({ diaryDone: true }); nightDone(); onDone(); }} className={`${pill} cursor-pointer bg-[var(--text-primary)] text-[var(--bg-primary)]`}>Done for today</button>
         <button type="button" onClick={() => setMonth(true)} className={`${pill} cursor-pointer border border-[var(--border-default)]`}>See my month</button>
       </div>
       <AnimatePresence>{month && <MonthMirror uid={user?.uid} history={days} onClose={() => setMonth(false)} />}</AnimatePresence>
