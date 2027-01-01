@@ -133,6 +133,8 @@ export default defineConfig({
           'assets/home/*.png',
           'assets/gym/**/*.png',
         ],
+        // Opens the right check when an Alignment Gym reminder is tapped.
+        importScripts: ['/honest-sw.js'],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,

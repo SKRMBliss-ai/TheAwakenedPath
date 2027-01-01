@@ -1,0 +1,67 @@
+{
+  "groups": [
+    { "name": "Ego and pride", "traits": [
+      {"n": 2, "name": "Pride", "to": "humility"},
+      {"n": 6, "name": "Showing Off (boast, brag, etc.)", "to": "letting it speak for itself"},
+      {"n": 17, "name": "Being Stubborn", "to": "an open mind"},
+      {"n": 36, "name": "Dominating", "to": "asking what they think"},
+      {"n": 25, "name": "Hypocrisy", "to": "saying what I really mean"},
+      {"n": 42, "name": "Not Practising What You Preach", "to": "doing it before I say it"}
+    ] },
+    { "name": "Anger and conflict", "traits": [
+      {"n": 23, "name": "Anger", "to": "a breath before I answer"},
+      {"n": 24, "name": "Irritability", "to": "a softer start"},
+      {"n": 30, "name": "Impatience", "to": "patience"},
+      {"n": 26, "name": "Rudeness", "to": "a kind word"},
+      {"n": 34, "name": "Sarcasm", "to": "saying it plainly and kindly"},
+      {"n": 37, "name": "Arguing Unnecessarily", "to": "letting one go"},
+      {"n": 38, "name": "Fighting", "to": "walking away sooner"},
+      {"n": 41, "name": "Taking Out Your Frustration On Someone", "to": "a pause outside the room"},
+      {"n": 31, "name": "Keeping Grudges", "to": "loosening my grip"},
+      {"n": 1, "name": "Revenge", "to": "leaving it be"},
+      {"n": 22, "name": "Hatred", "to": "wishing them no harm"},
+      {"n": 3, "name": "Physical and Mental Abuse (to self or others)", "to": "gentleness, and asking for help"}
+    ] },
+    { "name": "Honesty", "traits": [
+      {"n": 21, "name": "Lies", "to": "the truth, kindly"},
+      {"n": 7, "name": "Swindling/Deceiving", "to": "playing it straight"},
+      {"n": 10, "name": "Spreading Rumors (back-biting)", "to": "speaking well of them, or not at all"},
+      {"n": 43, "name": "Misguiding Someone On Purpose", "to": "putting it right"},
+      {"n": 51, "name": "Manipulation", "to": "asking for it openly"},
+      {"n": 40, "name": "Blaming Someone Else For Your Faults", "to": "“that one was mine”"},
+      {"n": 35, "name": "Temptation To Do Wrong", "to": "stepping away from it"},
+      {"n": 32, "name": "Encourage Evil", "to": "encouraging the good"}
+    ] },
+    { "name": "Wanting and having", "traits": [
+      {"n": 5, "name": "Selfishness", "to": "someone else first"},
+      {"n": 29, "name": "Greed", "to": "this is enough"},
+      {"n": 47, "name": "Stinginess", "to": "giving a little"},
+      {"n": 12, "name": "Materialistic", "to": "enjoying what I have"},
+      {"n": 46, "name": "Living Beyond Your Means", "to": "living simply"},
+      {"n": 19, "name": "Doing Charity For Publicity", "to": "a good turn nobody hears about"},
+      {"n": 8, "name": "Possessiveness", "to": "trust"},
+      {"n": 20, "name": "Jealousy", "to": "being glad for them"},
+      {"n": 9, "name": "Inquisitiveness", "to": "leaving their business to them"}
+    ] },
+    { "name": "Worry and low energy", "traits": [
+      {"n": 39, "name": "Worrying", "to": "one small step, then trust"},
+      {"n": 27, "name": "Depression or Anxiety", "to": "telling someone how I am"},
+      {"n": 4, "name": "Self-pity", "to": "one thing I can do"},
+      {"n": 28, "name": "Always Complaining/Grumbling", "to": "naming one good thing"},
+      {"n": 11, "name": "Being Negative (thought or action)", "to": "a kinder thought"},
+      {"n": 14, "name": "Lack of Discipline", "to": "one promise kept"},
+      {"n": 15, "name": "Laziness", "to": "five minutes of it"},
+      {"n": 13, "name": "Cowardice (keeping quiet, no courage to speak up)", "to": "courage to speak up"}
+    ] },
+    { "name": "Care and duties", "traits": [
+      {"n": 18, "name": "Unpunctual (not respecting other’s time)", "to": "leaving ten minutes early"},
+      {"n": 16, "name": "Nagging", "to": "asking once, warmly"},
+      {"n": 33, "name": "Avoiding Responsibility/Duties", "to": "starting with the smallest one"},
+      {"n": 44, "name": "Hurting Someone’s Feelings", "to": "saying sorry"},
+      {"n": 45, "name": "Having Fun At Someone Else’s Expense", "to": "laughing with them"},
+      {"n": 48, "name": "Wrong Judgement", "to": "hearing the whole story"},
+      {"n": 49, "name": "Not Praying", "to": "a quiet minute of prayer"},
+      {"n": 50, "name": "Not Controlling Yourself, Mentally or Physically", "to": "stopping at enough"}
+    ] }
+  ]
+}

@@ -9,6 +9,10 @@ import { newId, useGymData, type Gym } from './store';
 import { GRADUAL, UNIVERSAL, evidenceFor } from './evidence';
 import { Behind, Screen, Sun, type GameProps } from './kit';
 import { Collect } from './Collect';
+import { Door } from './honest/Door';
+import { HonestCheck, type HonestStart } from './honest/HonestCheck';
+import { notePlay } from './honest/log';
+import { OPEN_EVENT, tookCheck, wantedCheck } from './honest/reminders';
 import { FeelingFinder } from './FeelingFinder';
 import { Invite, Keeps } from './Keeps';
 import { pendingInvite } from './invite';
@@ -56,6 +60,7 @@ type Feeling = 'better' | 'same' | 'worse';
 type View =
   | { at: 'checkin' }
   | { at: 'hub' }
+  | { at: 'honest'; start: HonestStart; run: number }
   | { at: 'keeps'; tab: 'mine' | 'friends' }
   | { at: 'game'; game: GameId; run: number; seed?: string }
   | { at: 'gentle'; from: GameId }
@@ -67,7 +72,7 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
   const [level, setLevel] = useState<number | null>(null);
   /** After "worse" the old answer no longer holds: no hub, and no wanting games, until they check in again. */
   const [stale, setStale] = useState(true);
-  const [view, setView] = useState<View>({ at: 'checkin' });
+  const [view, setView] = useState<View>(() => { const ask = wantedCheck(); return ask ? { at: 'honest', start: ask, run: 0 } : { at: 'checkin' }; });
   /** The relief check on top of a game; `then` holds the finished game's summary, if it has finished. */
   const [check, setCheck] = useState<null | { then?: string }>(null);
   /** The game whose "why and when" is open. */
@@ -88,6 +93,16 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
     top.current?.scrollIntoView({ block: 'start' });
     top.current?.focus({ preventScroll: true });
   }, []);
+
+  /** A reminder was tapped: open that check, unless they are in the middle of a game. */
+  const busy = view.at === 'game' || view.at === 'honest' || view.at === 'support';
+  useEffect(() => {
+    tookCheck();
+    const open = () => { const ask = wantedCheck(); tookCheck(); if (ask && !busy) go({ at: 'honest', start: ask, run: Date.now() }); };
+    window.addEventListener(OPEN_EVENT, open);
+    return () => window.removeEventListener(OPEN_EVENT, open);
+  }, [busy, go]);
+  const honest = () => go({ at: 'honest', start: 'home', run: Date.now() });
 
   const play = (game: GameId, seed?: string) => {
     asked.current = false; quiet.current = false; lastKey.current = 0;
@@ -124,6 +139,7 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
 
   /** Counts as practice for the app's streak. The game's name only, never a word anyone wrote. */
   const log = (played: GameId) => {
+    notePlay(gym, played);
     if (!uid) return;
     addDoc(collection(db, 'users', uid, 'journey'), { type: 'alignment', game: played, createdAt: serverTimestamp() })
       .catch((err) => console.warn('Could not log the alignment game', err));
@@ -161,16 +177,18 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
   return (
     <div className={`ag${game === 'workshop' ? ' is-wide' : ''}`} ref={top} tabIndex={-1} onInput={() => { lastKey.current = Date.now(); }}>
       <header className="ag-top">
-        <h1 className={view.at === 'game' ? 'sr-only' : undefined}>The Alignment Gym</h1>
-        {view.at === 'game' && <button type="button" className="ag-back" onClick={() => go(stale ? { at: 'checkin' } : { at: 'hub' })}><ArrowLeft size={20} aria-hidden="true" />{stale ? 'Check in' : 'All games'}</button>}
+        <h1 className={view.at === 'game' || view.at === 'honest' ? 'sr-only' : undefined}>The Alignment Gym</h1>
+        {(view.at === 'game' || view.at === 'honest') && <button type="button" className="ag-back" onClick={() => go(stale ? { at: 'checkin' } : { at: 'hub' })}><ArrowLeft size={20} aria-hidden="true" />{stale ? 'Check in' : 'All games'}</button>}
         <span className="ag-sound"><DailySoundToggle /></span>
       </header>
 
       {/* An invitation is answered first, whatever the mood. */}
       {view.at === 'checkin' && uid && pendingInvite() && <Invite gym={gym} uid={uid} onJoined={() => go({ at: 'keeps', tab: 'friends' })} />}
       {view.at === 'keeps' && uid && <Keeps gym={gym} uid={uid} start={view.tab} onBack={() => go(stale ? { at: 'checkin' } : { at: 'hub' })} />}
+      {view.at === 'checkin' && <Door data={gym.data} onOpen={honest} />}
+      {view.at === 'honest' && <HonestCheck key={view.run} gym={gym} start={view.start} safe={safe} onSupport={() => go({ at: 'support' })} onWin={() => { setWon((n) => n + 1); victoryChime(); }} onLeave={() => go(stale ? { at: 'checkin' } : { at: 'hub' })} />}
       {view.at === 'checkin' && <FeelingFinder onFound={(l) => { setLevel(l); gym.update((d) => ({ ...d, states: [...d.states, { id: newId(), day: todayKey(), level: l }].slice(-200) })); setStale(false); go({ at: 'hub' }); }} onSupport={() => go({ at: 'support' })} onInfo={() => setGuide('tuner')} />}
-      {view.at === 'hub' && level !== null && <Hub level={level} gym={gym} safe={safe} onPlay={play} onGuide={setGuide} onKeeps={uid ? (tab) => go({ at: 'keeps', tab }) : undefined} onMove={() => go({ at: 'checkin' })} />}
+      {view.at === 'hub' && level !== null && <Hub level={level} gym={gym} safe={safe} onPlay={play} onHonest={honest} onGuide={setGuide} onKeeps={uid ? (tab) => go({ at: 'keeps', tab }) : undefined} onMove={() => go({ at: 'checkin' })} />}
 
       {view.at === 'game' && Game && (
         <div inert={!!check} className={check ? 'is-behind' : undefined}>
@@ -216,7 +234,7 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
       {won > 0 && <Sparkles key={won} />}
 
       <footer className="ag-credit">
-        Inspired by processes described in <i>Ask and It Is Given</i> and <i>The Law of Attraction</i> by Esther and Jerry Hicks. Not affiliated with or endorsed by the authors. Only how you felt at each check-in, and what you pictured or chose to keep, is saved to your account. Your other answers are not. Friends you invite can see which exercises you do, if you let them, and never your words.
+        Inspired by processes described in <i>Ask and It Is Given</i> and <i>The Law of Attraction</i> by Esther and Jerry Hicks. Not affiliated with or endorsed by the authors. The Honest Check-In is based on the Self Analysis Sheet in <i>The Laws of the Spirit World</i>. How you felt at each check-in, your honest check-ins, which games you played, and what you pictured or chose to keep are saved to your account. Your other answers are not. Friends you invite can see which exercises you do, if you let them, and never your words.
       </footer>
     </div>
   );
@@ -238,7 +256,7 @@ function GameButton({ id, onClick, onGuide, closed, first }: { id: GameId; onCli
 /** Scrolls a note that has just appeared fully into view. */
 const reveal = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'nearest' });
 
-function Hub({ level, gym, safe, onPlay, onGuide, onKeeps, onMove }: { level: number; gym: Gym; safe: (text: string) => boolean; onPlay: (g: GameId, seed?: string) => void; onGuide: (g: GameId) => void; onKeeps?: (tab: 'mine' | 'friends') => void; onMove: () => void }) {
+function Hub({ level, gym, safe, onPlay, onHonest, onGuide, onKeeps, onMove }: { level: number; gym: Gym; safe: (text: string) => boolean; onPlay: (g: GameId, seed?: string) => void; onHonest: () => void; onGuide: (g: GameId) => void; onKeeps?: (tab: 'mine' | 'friends') => void; onMove: () => void }) {
   const [tapped, setTapped] = useState<GameId | null>(null);
   const route = routeFor(level);
   const lifter = GAMES[lifterFor(level)];
@@ -259,6 +277,7 @@ function Hub({ level, gym, safe, onPlay, onGuide, onKeeps, onMove }: { level: nu
         </section>
       )}
       <div className="ag-list is-grid">{route.recommended.map((g, i) => <GameButton key={g} id={g} first={i === 0} onClick={() => onPlay(g)} onGuide={onGuide} />)}</div>
+      <Door data={gym.data} onOpen={onHonest} />
       {route.alsoOpen.length > 0 && (
         <section aria-label="Also open"><h3 className="ag-sub">Also open</h3>
           <div className="ag-list is-quiet is-grid">{route.alsoOpen.map((g) => <GameButton key={g} id={g} onClick={() => onPlay(g)} onGuide={onGuide} />)}</div>

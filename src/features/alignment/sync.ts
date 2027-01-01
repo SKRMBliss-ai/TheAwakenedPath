@@ -8,7 +8,7 @@ import { EMPTY, type GymData } from './store';
  * may read or write. One each, so a box full of pictures never outgrows the
  * size limit of a single document.
  */
-const LISTS = ['book', 'states', 'likes', 'box', 'wants', 'pages', 'sessions'] as const;
+const LISTS = ['log', 'book', 'states', 'likes', 'box', 'wants', 'pages', 'sessions'] as const;
 type Kind = (typeof LISTS)[number] | 'days' | 'tell';
 interface Entry { kind: Kind; value: unknown }
 
@@ -27,7 +27,7 @@ function flatten(full: GymData): Map<string, Entry> {
 }
 
 function rebuild(entries: [string, Entry][], local: GymData): GymData {
-  const out: GymData = { book: [], states: [], days: {}, likes: [], box: [], wants: [], pages: [], segments: local.segments, sessions: [] };
+  const out: GymData = { log: [], book: [], states: [], days: {}, likes: [], box: [], wants: [], pages: [], segments: local.segments, sessions: [] };
   // Ids begin with the time they were made, so sorting by id keeps the order.
   for (const [, { kind, value }] of [...entries].sort(([a], [b]) => a.localeCompare(b))) {
     if (kind === 'days') {

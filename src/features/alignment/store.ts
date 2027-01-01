@@ -3,8 +3,9 @@ import { todayKey } from '../practice-path/dailyRhythm';
 import { pushChanges, useAccountSync } from './sync';
 
 /**
- * Only two things are kept from a session: how the person felt when they
- * checked in, and what they pictured (visions, scenes, box cards, pages of
+ * Kept from a session: how the person felt when they checked in, their honest
+ * check-ins (the 51 points, which exist to be looked back on), which games they
+ * played and when, and what they pictured (visions, scenes, box cards, pages of
  * their Book, and things they saved on purpose). Reasons, thoughts and other answers are never stored.
  * What is kept is copied to their account when signed in (see sync.ts) and
  * nobody else sees it. Friends can learn only which exercises were done
@@ -35,7 +36,13 @@ export interface State { id: string; day: string; level: number }
 /** One page of the Book of Positive Aspects. */
 export interface BookPage { id: string; day: string; kind: string; subject: string; aspects: string[] }
 
+/** One honest look: after an hour, or over the whole day at night. `traits` are numbers on the 51-point sheet. */
+export interface Mark { at: number; traits: number[]; /** What they would like in place of one of them. */ turn?: { trait: number; to: string }; /** Something good they saw in themselves. */ good?: string }
+/** Everything honest about one day, in one entry, so hourly checks stay one document a day. */
+export interface DayLog { id: string; day: string; hours: Mark[]; night?: Mark; plays?: { at: number; game: string }[] }
+
 export interface GymData {
+  log: DayLog[];
   book: BookPage[];
   /** True when friends may know which exercises were done. */
   tell?: boolean;
@@ -51,7 +58,7 @@ export interface GymData {
   sessions: Session[];
 }
 
-export const EMPTY: GymData = { book: [], states: [], days: {}, likes: [], box: [], wants: [], pages: [], segments: [], sessions: [] };
+export const EMPTY: GymData = { log: [], book: [], states: [], days: {}, likes: [], box: [], wants: [], pages: [], segments: [], sessions: [] };
 const keyFor = (uid?: string | null) => `mg-alignment-gym:${uid || 'guest'}`;
 
 function read(key: string): GymData {

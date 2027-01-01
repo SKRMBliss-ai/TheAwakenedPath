@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { Flame, Sparkles, Sun, Moon, BookOpen, User, BarChart2, ArrowLeft, Clock, Menu, X, Lock, Headphones, LogOut, LogIn, Mail, Youtube, Eye, CheckSquare, Wind, ChevronLeft, ChevronRight, Download, Trophy, Users, CalendarDays, GraduationCap } from 'lucide-react';
 import { usePageSeo } from './lib/seo';
 import { db } from './firebase';
@@ -77,6 +77,8 @@ import { DailySoundToggle } from './features/daily/DailySoundToggle';
 import { StartHerePortal } from './features/portal/StartHerePortal';
 import { stashInvite } from './features/alignment/invite';
 import { GymPanel } from './features/alignment/GymPanel';
+import { Nudge } from './features/alignment/honest/Nudge';
+import { wantCheck } from './features/alignment/honest/reminders';
 const MeditationPracticeRoom = lazy(() => import('./features/practise/MeditationPracticeRoom'));
 const VirtuesView = lazy(() => import('./features/practice-path/VirtuesView').then(m => ({ default: m.VirtuesView })));
 const CircleView = lazy(() => import('./features/practice-path/CircleView').then(m => ({ default: m.CircleView })));
@@ -642,6 +644,7 @@ export default function UntetheredApp() {
     (tab) => tab !== 'paywall' && tab !== 'alignment');
   /** The Alignment Gym, over whatever tab is open. Kept, because signing in with Google can reload the page. */
   const [gymOpen, setGymOpen] = usePersistedState('mg-alignment-open', false);
+  const openGym = useCallback(() => setGymOpen(true), [setGymOpen]);
   /** Members can switch from the free timer to the guided pranayama sessions. */
   const [showPranayama, setShowPranayama] = useState(false);
   /** Bumped when "Start" is tapped, so the gym returns to its front door even if it is already open. */
@@ -812,13 +815,18 @@ export default function UntetheredApp() {
     if (loading) return;
     const tab = new URLSearchParams(window.location.search).get('tab');
     if (tab === 'music' || tab === 'mantras' || tab === 'guided' || tab === 'wisdom_sim' || tab === 'alignment') {
-      if (tab === 'alignment') setGymOpen(true); else setActiveTab(tab);
+      if (tab === 'alignment') {
+        const check = new URLSearchParams(window.location.search).get('check');
+        if (check === 'hour' || check === 'night') wantCheck(check);
+        setGymOpen(true);
+      } else setActiveTab(tab);
       // Signing in with Google can reload the page. Without a chosen path, that reload would go back to the start page.
       if (tab === 'alignment') {
         try { if (!localStorage.getItem('user-path-chosen')) localStorage.setItem('user-path-chosen', 'adult'); } catch { /* storage unavailable */ }
       }
       const url = new URL(window.location.href);
       url.searchParams.delete('tab');
+      if (tab === 'alignment') url.searchParams.delete('check');
       window.history.replaceState({}, document.title, url.pathname + url.search);
     }
   }, [loading, setGymOpen]);
@@ -3168,6 +3176,7 @@ export default function UntetheredApp() {
         points={points}
       />
       {/* One dock for every floating tool — see MindGymDock. */}
+      <Nudge uid={currentUser?.uid} hidden={gymOpen || isChoosingPath || (activeTab === 'meditation' && isSidebarCollapsed)} onOpen={openGym} />
       <MindGymDock
         onGym={() => setGymOpen(true)}
         hidden={gymOpen || isChoosingPath || (activeTab === 'meditation' && isSidebarCollapsed)}
