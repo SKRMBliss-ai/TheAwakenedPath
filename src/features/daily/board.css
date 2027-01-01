@@ -22,7 +22,23 @@
 .md-daily .db-foot button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 12px; border-radius: 24px; font-size: 16px; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .md-daily .db-foot .db-start { padding: 0 20px; background: var(--slate); color: #fff; }
 .md-daily .db-foot .db-journal { margin-left: auto; border: 1px solid var(--line); background: var(--panel); }
-.md-daily .db-all { min-height: 56px; padding: 10px 24px; border-radius: 30px; background: var(--slate); color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; }
-@media (max-width: 379px) { .db-face { padding: 16px 12px; } .md-daily .db-foot { gap: 2px; } .md-daily .db-foot button { padding: 0 8px; } .md-daily .db-foot .db-start { padding: 0 14px; } .db-foot .db-flip svg { display: none; } }
-@media (min-width: 700px) { .db-all { justify-self: start; } }
+.md-daily .db-all { width: 100%; min-height: 56px; padding: 10px 24px; border-radius: 30px; background: var(--slate); color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; }
+.db-card { container-type: inline-size; }
+.db-sit { display: grid; min-width: 0; } .md-daily .db-sit .db-all { min-height: 100%; border-radius: 24px; padding: 14px; line-height: 1.3; }
+/* Side by side, a card is narrow: Start takes a row of its own, then More and Journal. */
+@container (max-width: 319px) {
+  .db-face { padding: 12px 10px; }
+  .db-top { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .md-daily .db-face h3 { font-size: 17px; }
+  .db-face ol { padding-left: 18px; }
+  .db-foot { display: grid; grid-template-columns: auto 1fr; }
+  .md-daily .db-foot .db-start { grid-column: 1 / -1; }
+  .md-daily .db-foot button { padding: 0 4px; gap: 4px; }
+  .md-daily .db-foot .db-journal { margin: 0; min-width: 0; }
+  .db-foot .db-flip svg { display: none; }
+}
+/* Too narrow for the word beside the tick or book: the icon says it, and the button is still named. */
+@container (max-width: 169px) { .db-journal span { display: none; } }
+@media (min-width: 360px) { .db ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 820px) { .db ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .db * { transition: none !important; } }

@@ -35,7 +35,7 @@ export function Segments({ gym, safe, onFinish }: GameProps) {
 
   if (!moment) {
     return (
-      <Screen title="What’s next in your day?" lead="Pick the part you’re about to walk into.">
+      <Screen title="What’s next in your day?" lead="Step 1 of 2. Tap what you’re about to do.">
         <div className="ag-moments">{MOMENTS.map((m) => <button key={m.name} type="button" onClick={() => setMoment(m)}><m.icon size={24} aria-hidden="true" />{m.name}</button>)}</div>
         {dice.rows
           ? <DiceTray dice={dice} onAgain={roll} label={(i) => i.moment.name} onPick={(i) => { setMoment(i.moment); setText(i.text); setNudge(null); }} />
@@ -44,7 +44,7 @@ export function Segments({ gym, safe, onFinish }: GameProps) {
     );
   }
   return (
-    <Screen title={moment.name} lead="What would you most like from this bit?">
+    <Screen title={moment.name} lead="Step 2 of 2. How would you like it to go?">
       <Field label="In this segment, I intend…" rows={2} max={160} value={text} onChange={setText} nudge={nudge} onEnter={prepave} />
       <div className="ag-chips" role="group" aria-label="Intentions to borrow">{moment.ideas.map((i) => <button key={i} type="button" aria-pressed={text === i} onClick={() => { setText(i); setNudge(null); }}>{i}</button>)}</div>
       <div className="ag-actions">

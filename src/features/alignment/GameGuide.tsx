@@ -21,7 +21,7 @@ const Part = ({ title, children }: { title: string; children: ReactNode }) => <s
 const shut = (e: MouseEvent<HTMLElement>) => e.currentTarget.closest('dialog')?.close();
 
 /** A drawer from the bottom on a phone, a card in the middle on a wider screen. */
-function Drawer({ name, onClose, children }: { name: string; onClose: () => void; children: ReactNode }) {
+export function Drawer({ name, onClose, children }: { name: string; onClose: () => void; children: ReactNode }) {
   const box = useRef<HTMLDialogElement>(null);
   useEffect(() => { if (box.current && !box.current.open) box.current.showModal(); }, []);
   return (
@@ -38,7 +38,7 @@ function Drawer({ name, onClose, children }: { name: string; onClose: () => void
   );
 }
 
-const GotIt = ({ main }: { main?: boolean }) => <button type="button" className={main ? 'ag-main' : 'ag-soft'} onClick={shut}>Got it — Back to Practice</button>;
+export const GotIt = ({ main }: { main?: boolean }) => <button type="button" className={main ? 'ag-main' : 'ag-soft'} onClick={shut}>Got it — Back to Practice</button>;
 
 export function PracticeGuide({ id, onClose }: { id: PracticeId; onClose: () => void }) {
   const t = TEACHINGS[id];

@@ -25,7 +25,7 @@ export function Focus({ gym, seed, paused, safe, onInfo, onQuiet, onFinish }: Ga
   };
   if (goal !== null) return <Hold text={text.trim()} goal={goal} paused={paused} onQuiet={onQuiet} onDone={done} onStop={() => setGoal(null)} />;
   return (
-    <Screen title="What do you love thinking about?" lead="Pick one thing. Then nothing to do but enjoy it.">
+    <Screen title="What do you love thinking about?" lead="Choose one thing. Then keep your mind on it while the timer runs.">
       <Field label="I’ll hold" rows={2} max={200} value={text} onChange={(t) => { setText(t); setPicked(undefined); setNudge(null); }} placeholder="a quiet morning by the sea" nudge={nudge} />
       <Coach text={text} onChange={(t) => { setText(t); setPicked(undefined); }} onInfo={onInfo} />
       {gym.data.wants.length > 0 && <div className="ag-chips" role="group" aria-label="Your visions">{gym.data.wants.slice(-4).reverse().map((w) => (

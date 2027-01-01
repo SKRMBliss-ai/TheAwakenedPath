@@ -33,7 +33,16 @@ const change = (gym: Gym, day: string, to: (l: DayLog) => DayLog): boolean => gy
 export const saveMark = (gym: Gym, day: string, kind: 'hour' | 'night', mark: Mark): boolean =>
   change(gym, day, (l) => (kind === 'night' ? { ...l, night: mark } : { ...l, hours: [...l.hours.filter((h) => h.at !== mark.at), mark] }));
 export const dropMark = (gym: Gym, day: string, at: number): boolean =>
-  change(gym, day, (l) => ({ ...l, hours: l.hours.filter((h) => h.at !== at), night: l.night?.at === at ? undefined : l.night }));
+  change(gym, day, (l) => {
+    const gone = l.hours.find((h) => h.at === at), hours = l.hours.filter((h) => h.at !== at);
+    let night = l.night?.at === at ? undefined : l.night;
+    // What only the removed look had noticed comes off the day too.
+    if (gone && night) {
+      night = { ...night, traits: night.traits.filter((n) => !gone.traits.includes(n) || hours.some((h) => h.traits.includes(n))) };
+      if (!hours.length && !night.traits.length) night = undefined;
+    }
+    return { ...l, hours, night };
+  });
 export const notePlay = (gym: Gym, game: string): boolean =>
   change(gym, dayFor(), (l) => ({ ...l, plays: [...(l.plays ?? []), { at: Date.now(), game }] }));
 

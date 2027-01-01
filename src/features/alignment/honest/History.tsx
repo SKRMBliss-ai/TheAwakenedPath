@@ -9,7 +9,7 @@ import { dateOf, dayFor, dropMark, logOf, patterns, pointsOf, short } from './lo
 import { Sheet } from './Sheet';
 
 const time = (at: number) => new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-const said = (l: DayLog) => [l.night && 'whole day reviewed', l.hours.length && `${l.hours.length} hourly`, l.plays?.length && 'played'].filter(Boolean).join(', ') || 'nothing logged';
+const said = (l: DayLog) => [l.hours.length ? `${l.hours.length} ${l.hours.length === 1 ? 'check-in' : 'check-ins'}` : l.night && 'checked in', l.plays?.length && 'played'].filter(Boolean).join(', ') || 'nothing logged';
 
 /** Fills with each hourly look (eight make a full ring) and glows once the night is done. */
 export function DayRing({ log, label }: { log: DayLog; label?: string }) {
@@ -37,9 +37,9 @@ function Day({ gym, day, onLog }: { gym: Gym; day: string; onLog: () => void }) 
       <h3 className="ag-title">{dateOf(day).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</h3>
       <h4>Self-Analysis</h4>
       {checked ? <>
-        <p className="hc-strip"><span><b>{pointsOf(log)}</b> points</span><span><b>{log.hours.length}</b> hourly</span><span><b>{log.night ? 'Done' : 'Not yet'}</b> whole day</span></p>
+        <p className="hc-strip"><span><b>{pointsOf(log)}</b> points</span><span><b>{log.hours.length || 1}</b> {log.hours.length > 1 ? 'check-ins' : 'check-in'}</span></p>
         <ul>{[...log.hours].sort((a, b) => a.at - b.at).map((h) => <Logged key={h.at} mark={h} title={time(h.at)} onDrop={() => dropMark(gym, day, h.at)} />)}
-          {log.night && <Logged mark={log.night} title={`The whole day · ${time(log.night.at)}`} onDrop={() => log.night && dropMark(gym, day, log.night.at)} />}</ul>
+          {log.night && (!log.hours.length || log.night.turn || log.night.good) && <Logged mark={log.night} title={`The whole day · ${time(log.night.at)}`} onDrop={() => log.night && dropMark(gym, day, log.night.at)} />}</ul>
       </> : <p>{day > dayFor() ? 'This day is still to come.' : 'No check-in on this day. Every new day is a fresh start.'}</p>}
       {today && <button type="button" className="ag-main" onClick={onLog}>Log now</button>}
       <h4>Games</h4>
@@ -89,7 +89,7 @@ export function History({ gym, onLog }: { gym: Gym; onLog: () => void }) {
             return <button key={d} type="button" disabled={d > today} aria-pressed={d === day} aria-label={`${i + 1}: ${said(log)}`} className={log.night ? 'is-lit' : undefined} onClick={() => setDay(d)}>
               <DayRing log={log} label={String(i + 1)} />{played && <Sparkle className="hc-spark" size={14} aria-hidden="true" />}</button>;
           })}</div>
-        <p className="hc-key"><span><i className="is-part" /> hourly</span><span><i className="is-full" /> whole day</span><span><Sparkle size={16} aria-hidden="true" /> played</span></p>
+        <p className="hc-key"><span><i className="is-full" /> checked in</span><span><Sparkle size={16} aria-hidden="true" /> played</span></p>
         <Day key={day} gym={gym} day={day} onLog={onLog} />
       </>}
     </Screen>

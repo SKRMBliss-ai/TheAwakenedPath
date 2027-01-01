@@ -148,6 +148,9 @@
 .md-daily .progress{display:flex;flex-direction:column;gap:12px}
 @media (min-width:720px){
   .md-daily .md-app:has(.screen.home){max-width:600px}
+  /* The mind gym cards use the width; everything else stays a readable column. */
+  .md-daily .md-app:has(.screen.home .db-host){max-width:900px}
+  .md-daily .screen.home:has(.db-host)>*:not(.db-host){width:100%;max-width:568px;margin-inline:auto}
   .md-daily .screen.home h1{font-size:44px}
   .md-daily .today{padding:28px}
 }

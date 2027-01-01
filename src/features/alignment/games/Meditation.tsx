@@ -17,8 +17,8 @@ export function Meditation({ paused, onFinish }: GameProps) {
   const over = seconds >= LENGTH;
   if (!on) {
     return (
-      <Screen title="Let’s put it all down." lead="Sit or lie however is comfortable. The only plan is to quieten the thinking for three minutes.">
-        <button type="button" className="ag-main" onClick={() => setOn(true)}>I’m ready to be quiet</button>
+      <Screen title="Let’s put it all down." lead="Sit or lie comfortably, then tap Start. We’ll show you when the time is up.">
+        <button type="button" className="ag-main" onClick={() => setOn(true)}>Start three minutes</button>
       </Screen>
     );
   }

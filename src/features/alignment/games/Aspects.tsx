@@ -50,7 +50,7 @@ export function Aspects({ gym, paused, safe, onQuiet, onRelief, onWorse, onFinis
 
   if (step === 'shelf') {
     return (
-      <Screen title="Open a page." lead="One subject, and what you like about it. Staying with one is what builds it.">
+      <Screen title="Who or what will you think about?" lead="Choose one person or thing. Next, you’ll list what you like about it.">
         {naming ? <>
           <Field label={naming.ask!} rows={1} max={60} value={name} onChange={(t) => { setName(t); setNudge(null); }} placeholder={naming.hint} nudge={nudge} onEnter={create} />
           <div className="ag-actions"><button type="button" className="ag-main" onClick={create}>Open this page</button>

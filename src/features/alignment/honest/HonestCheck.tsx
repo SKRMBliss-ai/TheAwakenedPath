@@ -1,15 +1,16 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, CalendarDays, Clock, Moon, Search, Sparkle } from 'lucide-react';
-import { Field, Screen, Sun } from '../kit';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, CalendarDays, Info, Sparkle } from 'lucide-react';
+import { Field, Screen } from '../kit';
+import { Drawer, GotIt } from '../GameGuide';
 import type { Gym, Mark } from '../store';
-import { BADGES, GROUPS, HOUR_POINTS, NIGHT_POINTS, TRAITS, TURN_POINTS, addDays, dateOf, dayFor, handy, logOf, needsCare, nightRun, noticed, pointsOf, saveMark, short, totalPoints, trait } from './log';
+import { BADGES, GROUPS, TURN_POINTS, addDays, dateOf, dayFor, logOf, needsCare, nightRun, noticed, pointsOf, saveMark, short, totalPoints, trait } from './log';
 import { DayRing, History } from './History';
 import { Reminders } from './Reminders';
-import { Sheet } from './Sheet';
 import './honest.css';
 
+/** Where a link or reminder came from. There is one check-in screen, so they all open it. */
 export type HonestStart = 'home' | 'hour' | 'night';
-type Step = 'home' | 'before' | 'hour' | 'night' | 'turn' | 'after' | 'history';
+type Step = 'look' | 'turn' | 'after' | 'history';
 interface Props {
   gym: Gym; start: HonestStart;
   /** False means the support screen has opened. */
@@ -31,137 +32,83 @@ function Week({ gym }: { gym: Gym }) {
   );
 }
 
-function Home({ gym, onGo }: { gym: Gym; onGo: (s: Step) => void }) {
-  const log = logOf(gym.data, dayFor());
-  return (
-    <Screen title="Be honest with yourself." lead="Notice the habits that showed up today, like anger, worry or ego. Nobody sees it but you.">
-      <section className="hc-why" aria-labelledby="hc-why"><h3 id="hc-why">Why this matters</h3>
-        <p>The mind gets comfortable with its habits, even the ones that hurt us, and they stay until we work on them. <b>To change one, you first have to see it.</b> This isn’t about guilt. It’s how the spirit builds muscle.</p></section>
-      <div className="hc-two">
-        <button type="button" className="hc-go" onClick={() => onGo('hour')}><Clock size={30} aria-hidden="true" /><strong>This past hour</strong><span>10 seconds</span><small>+{HOUR_POINTS} points{log.hours.length > 0 && ` · ${log.hours.length} today`}</small></button>
-        <button type="button" className="hc-go is-night" onClick={() => onGo('before')}><Moon size={30} aria-hidden="true" /><strong>My whole day</strong><span>All 51 points</span><small>{log.night ? 'Done. Open again' : `+${NIGHT_POINTS} points`}</small></button>
-      </div>
-      <Week gym={gym} />
-      <button type="button" className="ag-soft" onClick={() => onGo('history')}><CalendarDays size={22} aria-hidden="true" /> My calendar and patterns</button>
-      <Reminders />
-      <p className="ag-timer">Based on the Self Analysis Sheet in <i>The Laws of the Spirit World</i>.</p>
-    </Screen>
-  );
-}
-
-const Tick = ({ n, on, onTap, brief }: { n: number; on: boolean; onTap: (n: number) => void; brief?: boolean }) => (
-  <button type="button" aria-pressed={on} onClick={() => onTap(n)}><i aria-hidden="true" />{brief ? short(n) : trait(n)?.name}</button>);
-
-function Find({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  return <label className="hc-find"><Search size={20} aria-hidden="true" /><input type="text" autoComplete="off" value={value} maxLength={40} aria-label="Find one of the 51 points" placeholder="Find one of the 51" onChange={(e) => onChange(e.target.value)} /></label>;
-}
-const matching = (word: string) => TRAITS.filter((t) => t.name.toLowerCase().includes(word.trim().toLowerCase()));
-
-/** Stays in reach while they tick. */
-const Bar = ({ count, children }: { count: number; children: ReactNode }) => <div className="ag-chosen"><p role="status"><b>{count}</b>noticed</p>{children}</div>;
-
-export function HonestCheck({ gym, start, safe, onSupport, onWin, onLeave }: Props) {
-  const [step, setStep] = useState<Step>(start === 'night' ? 'before' : start);
-  const [kind, setKind] = useState<'hour' | 'night'>('hour');
+export function HonestCheck({ gym, safe, onSupport, onWin, onLeave }: Props) {
+  const [step, setStep] = useState<Step>('look');
   const [day, setDay] = useState(dayFor);
   const [picked, setPicked] = useState<number[]>([]);
-  const [word, setWord] = useState('');
-  const [view, setView] = useState<'groups' | 'sheet'>('groups');
   const [turnOf, setTurnOf] = useState<number | null>(null);
   const [turnTo, setTurnTo] = useState('');
   const [mark, setMark] = useState<Mark | null>(null);
   const [won, setWon] = useState(0);
   const [good, setGood] = useState('');
   const [note, setNote] = useState<string | null>(null);
+  const [about, setAbout] = useState(false);
   const top = useRef<HTMLDivElement>(null);
   const first = useRef(true);
   useEffect(() => { if (first.current) { first.current = false; return; } top.current?.scrollIntoView({ block: 'start' }); top.current?.focus({ preventScroll: true }); }, [step]);
 
   const go = (to: Step) => {
-    setWord(''); setNote(null);
-    if (to === 'hour' || to === 'before') { setDay(dayFor()); setTurnOf(null); setTurnTo(''); setGood(''); setMark(null); setPicked([]); }
+    setNote(null);
+    if (to === 'look') { setDay(dayFor()); setPicked([]); setTurnOf(null); setTurnTo(''); setGood(''); setMark(null); }
     setStep(to);
   };
   const tap = (n: number) => setPicked((p) => (p.includes(n) ? p.filter((x) => x !== n) : [...p, n]));
-  const openNight = () => {
-    const log = logOf(gym.data, day);
-    // What the hours already caught is ticked for them, and can be unticked.
-    setPicked(log.night?.traits ?? noticed(log));
-    if (log.night?.turn) { setTurnOf(log.night.turn.trait); setTurnTo(log.night.turn.to); }
-    setGood(log.night?.good ?? '');
-    setStep('night');
-  };
 
-  const save = (which: 'hour' | 'night', traits: number[], turn?: Mark['turn']) => {
-    const was = logOf(gym.data, day);
-    const next: Mark = { at: Date.now(), traits: [...traits].sort((a, b) => a - b), ...(turn && { turn }), ...(which === 'night' && was.night?.good && { good: was.night.good }) };
-    if (!saveMark(gym, day, which, next)) { setNote('This device is out of room, so that couldn’t be saved.'); return; }
-    const now = which === 'night' ? { ...was, night: next } : { ...was, hours: [...was.hours, next] };
-    setKind(which); setMark(next); setWon(Math.max(0, pointsOf(now) - pointsOf(was))); setNote(null); setStep('after');
+  /** Each look is kept with its time, and added to the day as a whole. */
+  const save = (traits: number[], turn?: Mark['turn']) => {
+    const was = logOf(gym.data, day), at = Date.now();
+    const next: Mark = { at, traits: [...traits].sort((a, b) => a - b), ...(turn && { turn }) };
+    const whole: Mark = { ...was.night, at: was.night?.at ?? at + 1, traits: [...new Set([...(was.night?.traits ?? []), ...next.traits])].sort((a, b) => a - b) };
+    if (!saveMark(gym, day, 'hour', next) || !saveMark(gym, day, 'night', whole)) { setNote('This device is out of room, so that couldn’t be saved.'); return; }
+    setMark(next); setWon(Math.max(0, pointsOf({ ...was, hours: [...was.hours, next], night: whole }) - pointsOf(was))); setNote(null); setStep('after');
     onWin();
   };
-  const ready = (which: 'hour' | 'night') => {
-    if (!picked.length) { save(which, []); return; }
-    setKind(which);
+  const ready = () => {
+    if (!picked.length) { save([]); return; }
     if (turnOf === null || !picked.includes(turnOf)) { setTurnOf(picked[0]); setTurnTo(trait(picked[0])?.to ?? ''); }
-    setStep('turn');
+    setNote(null); setStep('turn');
   };
   const keepTurn = () => {
     if (turnOf === null) return;
     if (!turnTo.trim()) { setNote('A word or two is plenty.'); return; }
-    if (safe(turnTo)) save(kind, picked, { trait: turnOf, to: turnTo.trim() });
+    if (safe(turnTo)) save(picked, { trait: turnOf, to: turnTo.trim() });
   };
   const keepGood = (text: string) => {
     if (!mark || !text.trim() || !safe(text)) return;
     const next = { ...mark, good: text.trim() };
-    if (saveMark(gym, day, kind, next)) { setMark(next); setNote(null); } else setNote('This device is out of room, so that couldn’t be saved.');
+    if (saveMark(gym, day, 'hour', next)) { setMark(next); setNote(null); } else setNote('This device is out of room, so that couldn’t be saved.');
   };
 
-  const found = word.trim() ? matching(word) : null;
-  const rows = (list: number[], brief?: boolean) => <div className="hc-ticks">{list.map((n) => <Tick key={n} n={n} on={picked.includes(n)} onTap={tap} brief={brief} />)}</div>;
-  const none = found && !found.length && <p role="status">No point by that name. Try another word.</p>;
+  const today = logOf(gym.data, day), earlier = noticed(today).length;
 
   return (
     <div ref={top} tabIndex={-1} className="hc">
       {/* `ag-now-row` also tells the panel not to close on Escape in the middle of this. */}
       <div className="ag-now-row"><p className="ag-now">Self-Analysis</p>
-        {step !== 'home' && <button type="button" className="hc-back" onClick={() => go('home')}><ArrowLeft size={18} aria-hidden="true" /> Overview</button>}</div>
+        {step === 'look' && <button type="button" className="ag-info" aria-label="About Self-Analysis: why and how" aria-haspopup="dialog" onClick={() => setAbout(true)}><Info size={20} strokeWidth={1.6} aria-hidden="true" /></button>}
+        {step !== 'look' && <button type="button" className="hc-back" onClick={() => go('look')}><ArrowLeft size={18} aria-hidden="true" /> Habits</button>}</div>
 
-      {step === 'home' && <Home gym={gym} onGo={go} />}
-
-      {step === 'before' && (
-        <section className="hc-before"><Sun warm={0.3} />
-          <div><h2 className="ag-title">Look with gentle eyes.</h2>
-            <p>Don’t be harsh with yourself. You’re not on trial, and nobody is keeping score against you.</p>
-            <p>Bring a humble, open mind. Seeing something honestly is how it starts to loosen, and how healing begins.</p>
-            <p className="hc-breathe">Breathe in slowly. And let it go.</p>
-            <button type="button" className="ag-main" onClick={openNight}>I’m ready to be honest with myself</button></div>
-        </section>
+      {about && (
+        <Drawer name="About Self-Analysis" onClose={() => setAbout(false)}>
+          <section><h3>Why this matters</h3><p>The mind gets comfortable with its habits, even the ones that hurt us, and they stay until we work on them. <b>To change one, you first have to see it.</b> This isn’t about guilt. It’s how the spirit builds muscle.</p></section>
+          <section><h3>How to do it</h3><p>Tap any habit you noticed, then Next. If there were none, tap All clear. Check in as often as you like: each time is added to your day.</p></section>
+          <section><h3>Be gentle</h3><p>Noticing is the whole practice. Nobody sees this but you, and nobody is keeping score against you.</p></section>
+          <p className="ag-timer">Based on the Self Analysis Sheet in <i>The Laws of the Spirit World</i>.</p>
+          <div className="ag-guide-go"><GotIt main /></div>
+        </Drawer>
       )}
 
-      {step === 'hour' && (
-        <Screen title="Which habits showed up this past hour?" lead="Be gentle. Noticing is the whole practice.">
-          <button type="button" className="hc-clear" onClick={() => save('hour', [])} disabled={picked.length > 0}><Sparkle size={24} aria-hidden="true" /> All clear this hour</button>
-          <p className="ag-ask">Or tap what you noticed</p>
-          <Find value={word} onChange={setWord} />
-          {rows(found ? found.map((t) => t.n) : [...new Set([...handy(gym.data), ...picked])], true)}{none}
+      {step === 'look' && (
+        <Screen title="Which habits showed up today?" lead={earlier ? `${earlier} noticed earlier. Tap anything new.` : 'Tap what you noticed. Nobody sees this but you.'}>
+          {GROUPS.map((g) => (
+            <section key={g.name} aria-label={g.name}><h3 className="ag-sub">{g.name}</h3>
+              <div className="hc-grid">{g.traits.map((t) => <button key={t.n} type="button" aria-pressed={picked.includes(t.n)} title={t.name} onClick={() => tap(t.n)}>{short(t.n)}</button>)}</div></section>
+          ))}
           <p className="ag-nudge" role="status">{note}</p>
-          {picked.length > 0 && <Bar count={picked.length}><button type="button" className="ag-main" onClick={() => ready('hour')}>Next</button></Bar>}
-        </Screen>
-      )}
-
-      {step === 'night' && (
-        <Screen title={day === dayFor() && new Date().getHours() >= 4 ? 'What showed up today?' : 'What showed up yesterday?'} lead={noticed(logOf(gym.data, day)).length ? 'What you noticed earlier is already ticked. Add anything else, in thought or in action.' : 'Tick anything you saw in your thoughts or your actions. Leave the rest.'}>
-          <div className="ag-chips" role="group" aria-label="Show as">
-            <button type="button" aria-pressed={view === 'groups'} onClick={() => setView('groups')}>List</button>
-            <button type="button" aria-pressed={view === 'sheet'} onClick={() => setView('sheet')}>4-week sheet</button>
-          </div>
-          {view === 'sheet' ? <Sheet data={gym.data} today={day} picked={picked} onPick={tap} /> : <>
-            <Find value={word} onChange={setWord} />{none}
-            {found ? rows(found.map((t) => t.n)) : GROUPS.map((g) => <section key={g.name} aria-label={g.name}><h3 className="ag-sub">{g.name}</h3>{rows(g.traits.map((t) => t.n))}</section>)}
-          </>}
-          <p className="ag-nudge" role="status">{note}</p>
-          <Bar count={picked.length}><button type="button" className="ag-main" onClick={() => ready('night')}>{picked.length ? 'Next' : 'Nothing today'}</button></Bar>
+          <button type="button" className="ag-soft" onClick={() => go('history')}><CalendarDays size={20} aria-hidden="true" /> My calendar and patterns</button>
+          {/* Always in reach: one tap saves a clear look, or carries on with what was noticed. */}
+          <div className="ag-chosen"><p role="status"><b>{picked.length}</b>noticed</p>
+            <button type="button" className="ag-main" onClick={ready}>{picked.length ? 'Next' : <><Sparkle size={20} aria-hidden="true" /> All clear</>}</button></div>
         </Screen>
       )}
 
@@ -170,16 +117,16 @@ export function HonestCheck({ gym, start, safe, onSupport, onWin, onLeave }: Pro
           <div className="ag-chips">{picked.map((n) => <button key={n} type="button" aria-pressed={turnOf === n} onClick={() => { setTurnOf(n); setTurnTo(trait(n)?.to ?? ''); }}>{short(n)}</button>)}</div>
           {turnOf !== null && <Field label={`Instead of ${short(turnOf).toLowerCase()}, next time`} rows={1} max={120} value={turnTo} onChange={setTurnTo} nudge={note} onEnter={keepTurn} />}
           <button type="button" className="ag-main" onClick={keepTurn}>That’s my intention</button>
-          <button type="button" className="ag-link" onClick={() => save(kind, picked)}>Save without one</button>
+          <button type="button" className="ag-link" onClick={() => save(picked)}>Save without one</button>
         </Screen>
       )}
 
       {step === 'after' && mark && (
-        <Screen title={mark.traits.length ? 'That was honest. Well done.' : kind === 'hour' ? 'A clear hour. Lovely.' : 'A clear day. Lovely.'}
+        <Screen title={mark.traits.length ? 'That was honest. Well done.' : 'All clear. Lovely.'}
           lead={mark.turn ? <>Next time: <b>{mark.turn.to}</b>. Seeing it was the hard part.</> : mark.traits.length ? 'You saw it, and seeing it is how it starts to loosen.' : 'Thank you for stopping to look.'}>
           <p className="hc-won" role="status"><b>+{won}</b> {won ? 'brownie points' : 'this time. This one was already counted'}<small>{totalPoints(gym.data)} in all</small></p>
           {needsCare(mark.traits) && <p className="hc-care">Some of these are heavy, and they’re not failings. If you’re struggling, or anyone is being hurt, please don’t carry it alone. <button type="button" className="ag-inline" onClick={onSupport}>Talk to a real person</button></p>}
-          <p className="ag-ask">What good did you see in yourself {kind === 'hour' ? 'this hour' : 'today'}?</p>
+          <p className="ag-ask">What good did you see in yourself today?</p>
           <div className="ag-chips">{GOOD.map((g) => <button key={g} type="button" aria-pressed={mark.good === g} onClick={() => { setGood(''); keepGood(g); }}>{g}</button>)}</div>
           <Field label="Or in your own words" rows={1} max={120} value={good} onChange={setGood} nudge={note} onEnter={() => keepGood(good)} />
           {good.trim() && good.trim() !== mark.good && <button type="button" className="ag-soft" onClick={() => keepGood(good)}>Keep it</button>}
@@ -190,7 +137,7 @@ export function HonestCheck({ gym, start, safe, onSupport, onWin, onLeave }: Pro
         </Screen>
       )}
 
-      {step === 'history' && <History gym={gym} onLog={() => go('hour')} />}
+      {step === 'history' && <><History gym={gym} onLog={() => go('look')} /><Week gym={gym} /><Reminders /></>}
     </div>
   );
 }

@@ -17,7 +17,7 @@ export function DayBoard({ uid, journalToday, onOpen, onSitting }: {
 }) {
   const { data } = useGymData(uid);
   const { day } = usePracticeDay(uid);
-  const log = logOf(data, dayFor()), looks = log.hours.length + (log.night ? 1 : 0);
+  const log = logOf(data, dayFor()), looks = log.hours.length || (log.night ? 1 : 0);
   const plays = (log.plays ?? []).map((p) => p.game);
   const games = plays.filter((g) => g !== 'thoughts' && g !== 'meditation').length;
   const thoughts = plays.filter((g) => g === 'thoughts').length;
@@ -39,8 +39,9 @@ export function DayBoard({ uid, journalToday, onOpen, onSitting }: {
     <section className="db" aria-labelledby="db-title">
       <div className="db-head"><h2 id="db-title">Your mind gym</h2><p>{done === 0 ? 'One now, or all in one sitting' : done === TOOLS.length ? 'Everything done today. Beautiful.' : `${done} of ${TOOLS.length} today, with your journal`}</p></div>
       <div className="db-dots" aria-hidden="true">{TOOLS.map((t) => <i key={t.id} className={did[t.id] ? 'is-done' : undefined} />)}</div>
-      <ul>{CARDS.map((t) => <ToolCard key={t.id} tool={t} did={did[t.id]} wrote={!!did.journal} onStart={() => onOpen(t.id)} onJournal={() => onOpen('journal')} />)}</ul>
-      {left.length > 1 && <button type="button" className="db-all" onClick={() => onSitting(left)}>{done ? 'Do the rest in one sitting' : 'Do them all in one sitting'}</button>}
+      <ul>{CARDS.map((t) => <ToolCard key={t.id} tool={t} did={did[t.id]} wrote={!!did.journal} onStart={() => onOpen(t.id)} onJournal={() => onOpen('journal')} />)}
+        {left.length > 1 && <li className="db-sit"><button type="button" className="db-all" onClick={() => onSitting(left)}>{done ? 'Do the rest in one sitting' : 'Do them all in one sitting'}</button></li>}
+      </ul>
     </section>
   );
 }
@@ -59,7 +60,7 @@ function ToolCard({ tool: t, did, wrote, onStart, onJournal }: { tool: Tool; did
     <div className="db-foot">
       <button type="button" className="db-start" aria-label={`Start ${t.name}`} onClick={onStart}>Start</button>
       {turn}
-      <button type="button" className="db-journal" aria-label={wrote ? 'My Journal, written today' : 'My Journal'} onClick={onJournal}>{wrote ? <Check size={18} strokeWidth={3} aria-hidden="true" /> : <BookOpen size={18} aria-hidden="true" />} Journal</button>
+      <button type="button" className="db-journal" aria-label={wrote ? 'My Journal, written today' : 'My Journal'} onClick={onJournal}>{wrote ? <Check size={18} strokeWidth={3} aria-hidden="true" /> : <BookOpen size={18} aria-hidden="true" />} <span>Journal</span></button>
     </div>
   );
   return (

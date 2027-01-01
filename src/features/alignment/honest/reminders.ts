@@ -27,7 +27,9 @@ export function dueNow(now: Date, plan: Plan, saved: string | null, last: string
   const h = now.getHours();
   let today: { hours?: { at: number }[]; night?: unknown } | undefined;
   try { today = (JSON.parse(saved ?? '{}') as { log?: { day: string; hours?: { at: number }[]; night?: unknown }[] }).log?.find((l) => l.day === stamp(now)); } catch { /* nothing saved */ }
-  if (today?.night || last === `${stamp(now)}-${h}`) return null;
+  // A look in the evening closes the day. One earlier on doesn't: they can keep checking in.
+  const closed = today?.hours?.length ? today.hours.some((m) => new Date(m.at).getHours() >= plan.night) : !!today?.night;
+  if (closed || last === `${stamp(now)}-${h}`) return null;
   if (h >= plan.night) return 'night';
   if (h < plan.from || h > plan.to) return null;
   return today?.hours?.some((m) => new Date(m.at).getHours() === h) ? null : 'hour';

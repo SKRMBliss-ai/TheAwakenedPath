@@ -324,23 +324,26 @@
 
 /* The hub: how you are, one clear place to start, then pictures to choose from. */
 .ag-back { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px 0 12px; border: 1px solid var(--border-default); border-radius: 999px; font-size: 16px; font-weight: 600; }
-.ag-mood { overflow: hidden; border: 1px solid var(--border-default); border-radius: 24px; background: var(--bg-surface); } .ag-mood .ag-sky { border-radius: 0; }
-.ag-mood > div:last-child { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 12px 14px 12px 20px; }
-.ag-mood p { margin: 0; } .ag-mood b { color: var(--text-primary); } .ag-mood .ag-soft { width: auto; min-height: 48px; padding: 8px 18px; font-size: 16px; }
-.ag-list.is-grid { grid-template-columns: 1fr 1fr; } .is-grid .ag-tile { display: grid; }
-.is-grid .ag-tile.is-first, .is-grid:has(.is-first) .ag-tile:nth-child(even):last-child, .is-grid:not(:has(.is-first)) .ag-tile:nth-child(odd):last-child { grid-column: 1 / -1; }
-.is-grid .ag-game { align-content: start; gap: 4px; padding: 16px !important; } .is-grid .ag-game strong { font-size: 18px; line-height: 1.25; } .is-grid .ag-game span { font-size: 16px; line-height: 1.4; }
-.ag-icon { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 8px; border-radius: 16px; background: var(--done-accent-soft); color: var(--accent-text); }
-.ag-tile.is-first .ag-game { padding: 22px !important; border: 0; border-radius: 28px; background: linear-gradient(135deg, #ffe6a3, #ffc9a0); color: #2b1c10 !important; box-shadow: 0 14px 34px #c9813a33; }
-.ag-tile.is-first :is(.ag-game span, .ag-game small, .ag-info) { color: #4a3420 !important; opacity: 1; } .ag-tile.is-first .ag-icon { width: 56px; height: 56px; background: #fff9; color: #7a3d14; }
-.ag-tile.is-first .ag-game strong { font-family: var(--font-serif); font-size: 29px; } .ag-tile.is-first .ag-game span { font-size: 17px; } .ag-tile.is-first em { font-size: 16px; font-style: normal; font-weight: 700; color: #7a3d14; }
-.ag-game u { justify-self: stretch; margin-top: 12px; padding: 14px; border-radius: 999px; background: #2b1c10; color: #fff; text-align: center; text-decoration: none; font-size: 18px; font-weight: 600; }
+.ag.is-hub { max-width: 860px; }
+.ag-does { margin: 0 0 4px; font-size: 17px; color: var(--text-secondary); }
+/* Where they are on the scale: heaviest on the left, joy on the right. */
+.ag-here { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px 12px; padding: 12px 14px 14px 18px; border: 1px solid var(--border-default); border-radius: 22px; background: var(--bg-surface); }
+.ag-here p { margin: 0; line-height: 1.35; } .ag-here small { display: block; font-size: 16px; color: var(--text-secondary); } .ag-here .ag-soft { width: auto; min-height: 48px; padding: 8px 18px; font-size: 16px; }
+.ag-here > div { grid-column: 1 / -1; display: flex; align-items: center; gap: 2px; height: 18px; } .ag-here i { flex: 1; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #7d8fb0, #ffc95c) fixed; opacity: .55; } .ag-here i.is-now { flex: 0 0 18px; height: 18px; border-radius: 50%; background: #e8902a; opacity: 1; box-shadow: 0 0 0 3px var(--bg-surface), 0 0 0 5px #e8902a; margin: 0 5px; }
+/* Small cards side by side, so most of the games are on screen at once. */
+.ag-list.is-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .is-grid > div { display: grid; min-width: 0; } .is-grid > .is-asked { grid-column: 1 / -1; }
+.ag .is-grid .ag-game { align-content: start; gap: 2px; padding: 10px; border-radius: 18px; }
+.is-grid .ag-game strong { font-size: 16px; line-height: 1.2; overflow-wrap: break-word; hyphens: manual; } .is-grid .ag-game span { font-size: 15px; line-height: 1.3; } .is-grid .ag-game small { font-size: 15px; line-height: 1.3; }
+.ag-icon { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 6px; border-radius: 13px; background: var(--done-accent-soft); color: var(--accent-text); }
+.ag .is-grid .ag-info { top: 5px; right: 2px; }
+.ag-tile.is-first .ag-game { border: 0; background: linear-gradient(135deg, #ffe6a3, #ffc9a0); color: #2b1c10 !important; }
+.ag-tile.is-first :is(.ag-game span, .ag-game small, .ag-info) { color: #4a3420 !important; opacity: 1; } .ag-tile.is-first .ag-icon { background: #fff9; color: #7a3d14; }
+.ag-tile.is-first em { font-size: 15px; font-style: normal; font-weight: 700; color: #7a3d14; }
+@media (min-width: 720px) { .ag-list.is-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; } .ag .is-grid .ag-game { padding: 14px; } .is-grid .ag-game strong { font-size: 17px; } .is-grid .ag-game :is(span, small) { font-size: 16px; } .ag .is-grid .ag-info { top: 9px; right: 6px; } }
 .ag-actions.is-pair { display: grid; grid-template-columns: 1fr 1fr; } .is-pair .ag-soft { width: 100%; padding: 12px; font-size: 17px; line-height: 1.25; }
 .ag-jump { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 14px; } .ag-jump button { min-height: 48px; padding: 6px; border: 1px solid var(--border-default); border-radius: 999px; font-size: 16px; font-weight: 600; }
-@media (max-width: 359px) { .ag-list.is-grid { grid-template-columns: 1fr; } .is-grid .ag-tile { grid-column: 1 / -1; } }
+@media (max-width: 359px) { .ag-list.is-grid { grid-template-columns: 1fr 1fr; } }
 .ag .ag-back { font-weight: 600; }
 /* Dark ink on these bright buttons in both themes. */
 .ag .ag-inspire, .ag .ag-roll { color: #2b2140; }
-.ag-mood .ag-sky.is-small { height: 84px; }
-@media (max-width: 1023px) { .ag-mood .ag-sky.is-small { height: 64px; } .ag-mood .ag-sun { width: 36px; height: 36px; margin-left: -18px; } }
 .ag-more { display: grid; gap: 22px; padding-top: 8px; }

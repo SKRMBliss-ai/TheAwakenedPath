@@ -33,7 +33,7 @@ export function Sift({ safe, onFinish }: GameProps) {
     );
   }
   return (
-    <Screen title="How are the four pillars this week?" lead="Be honest about the ones you’re just getting through.">
+    <Screen title="How are these parts of your life this week?" lead="For each one, say whether it feels good or you’re just putting up with it.">
       {AREAS.map((a) => (
         <div key={a} className="ag-pillar" role="group" aria-label={a}><b>{a}</b>
           <div className="ag-chips">{([['good', 'Feels good'], ['enduring', 'Putting up with it']] as const).map(([v, label]) => (

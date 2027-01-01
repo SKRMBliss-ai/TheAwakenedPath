@@ -433,7 +433,7 @@ function home(){hush();if(opts.quick){if(MIC.on&&DICT)DICT.stop();quickHome();re
  if(opts.onBack)top.firstChild.onclick=opts.onBack;
  top.lastChild.onclick=e=>{setSound(!soundOn);e.currentTarget.innerHTML=soundOn?ICON.sound:ICON.mute;if(soundOn)chime()};if(!opts.hostControls)s.appendChild(top);
  s.appendChild(h('<div><h1>'+greet()+'.</h1><p class="lede">'+(done?'You’ve trained today. Well done.':S.days.length?'A few minutes, one step up.':'A few minutes a day to train your mind.')+'</p></div>'));
- if(opts.onSlot){const slot=h('<div></div>');s.appendChild(slot);opts.onSlot(slot)}
+ if(opts.onSlot){const slot=h('<div class="db-host"></div>');s.appendChild(slot);opts.onSlot(slot)}
  const plan=pickPlan();
  const t=h('<div class="today"><p class="eyebrow">'+(done?'Done for today':'Today’s session · 3–5 min')+'</p><h2>'+(done?'Come back tomorrow':esc(plan.name))+'</h2><p class="muted" style="font-size:16px">'+(done?'Or practise again if you’d like to.':esc(plan.why))+'</p><button class="cta">'+(done?'Practise again':ICON.play+' Start')+'</button><button class="ghost voice" type="button"></button></div>');
  t.querySelector('.cta').onclick=()=>{chime();startToday()};

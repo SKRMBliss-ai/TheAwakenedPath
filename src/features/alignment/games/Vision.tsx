@@ -22,7 +22,7 @@ export function Vision({ gym, seed, safe, onInfo, onNext, onFinish }: GameProps)
   }
   if (!w) {
     return (
-      <Screen title="Which vision shall we visit?" lead="They’ve been keeping still for you.">
+      <Screen title="Which vision shall we visit?" lead="Tap one to read it again and say it more clearly.">
         <div className="ag-list">{wants.slice(0, 12).map((x) => (
           <button key={x.id} type="button" className="ag-game" onClick={() => setId(x.id)}><strong>I want {x.want}</strong><small>{x.area} · v{(x.past?.length ?? 0) + 1}</small></button>))}</div>
       </Screen>

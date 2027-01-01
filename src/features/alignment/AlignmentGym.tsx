@@ -4,10 +4,10 @@ import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { todayKey } from '../practice-path/dailyRhythm';
 import { isCrisis } from '../daily/safety';
-import { GAMES, LOWEST, OPTIMISM, gentlerThan, isOpen, lifterFor, practicesAt, routeFor, shortEmotion, streak, warmth, type GameId } from './scale';
+import { GAMES, LOWEST, OPTIMISM, gentlerThan, isOpen, lifterFor, opensAt, practicesAt, routeFor, shortEmotion, streak, type GameId } from './scale';
 import { newId, useGymData, type Gym } from './store';
 import { GRADUAL, UNIVERSAL, evidenceFor } from './evidence';
-import { Behind, Screen, Sun, type GameProps } from './kit';
+import { Behind, Screen, type GameProps } from './kit';
 import { Collect } from './Collect';
 import { Door } from './honest/Door';
 import { HonestCheck, type HonestStart } from './honest/HonestCheck';
@@ -179,7 +179,7 @@ export default function AlignmentGym({ uid, start, onExit }: { uid?: string | nu
   /** Someone who feels better may have moved into games that were closed a minute ago. */
   const recheck = stale || (view.at === 'done' && view.feeling === 'better' && (level ?? LOWEST) > OPTIMISM);
   return (
-    <div className={`ag${game === 'workshop' ? ' is-wide' : ''}`} ref={top} tabIndex={-1} onInput={() => { lastKey.current = Date.now(); }}>
+    <div className={`ag${game === 'workshop' ? ' is-wide' : view.at === 'hub' ? ' is-hub' : ''}`} ref={top} tabIndex={-1} onInput={() => { lastKey.current = Date.now(); }}>
       <header className="ag-top">
         <h1 className={view.at === 'game' || view.at === 'honest' ? 'sr-only' : undefined}>Emotional Scale Games</h1>
         {/* Opened straight into one tool: the way back is the window's own button. */}
@@ -198,6 +198,7 @@ export default function AlignmentGym({ uid, start, onExit }: { uid?: string | nu
       {view.at === 'game' && Game && (
         <div inert={!!check} className={check ? 'is-behind' : undefined}>
           <div className="ag-now-row"><p className="ag-now">{GAMES[view.game].name}</p><InfoButton game={view.game} onClick={() => setGuide(view.game)} /></div>
+          <p className="ag-does">{GAMES[view.game].line}</p>
           <Game key={view.run} gym={gym} level={level ?? LOWEST} paused={!!check || guide !== null} safe={safe}
             onQuiet={(q) => { quiet.current = q; }} onRelief={relief} onFinish={finish}
             seed={view.seed} onInfo={setGuide} onNext={(next, seed, landedAt) => { log(view.game); if (landedAt) { setLevel(landedAt); setStale(false); } play(next, seed); }}
@@ -250,8 +251,8 @@ function GameButton({ id, onClick, onGuide, closed, first }: { id: GameId; onCli
   return (
     <div className={`ag-tile${first ? ' is-first' : ''}`}>
     <button type="button" className={`ag-game${closed ? ' is-closed' : ''}`} onClick={onClick}>
-      <i className="ag-icon" aria-hidden="true"><Icon size={first ? 28 : 24} /></i>{first && <em>Start here</em>}
-      <strong>{g.name}</strong><span>{g.line}</span><small>{closed ? 'Opens when you feel lighter' : g.time}</small>{first && <u aria-hidden="true">Start</u>}
+      <i className="ag-icon" aria-hidden="true"><Icon size={22} /></i>{first && <em>Start here</em>}
+      <strong>{g.name}</strong><span>{g.does}</span><small>{closed ? `Opens at level ${opensAt(id)}` : g.time}</small>
     </button>
     <InfoButton game={id} onClick={() => onGuide(id)} />
     </div>
@@ -264,38 +265,23 @@ const reveal = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'nearest'
 function Hub({ level, gym, safe, onPlay, onHonest, onGuide, onKeeps, onMove }: { level: number; gym: Gym; safe: (text: string) => boolean; onPlay: (g: GameId, seed?: string) => void; onHonest: () => void; onGuide: (g: GameId) => void; onKeeps?: (tab: 'mine' | 'friends') => void; onMove: () => void }) {
   const [tapped, setTapped] = useState<GameId | null>(null);
   const route = routeFor(level);
+  const open = [...route.recommended, ...route.alsoOpen, ...practicesAt(level)];
   const lifter = GAMES[lifterFor(level)];
   const visions = gym.data.wants;
   const last = isOpen('vision', level) ? visions[visions.length - 1] : undefined;
   return (
-    <Screen title={route.title} lead={route.line}>
-      <div className="ag-mood">
-        <Sun warm={warmth(level)} small />
-        <div><p className="ag-you">You’re at <b>{shortEmotion(level)}</b> ({level} of {LOWEST})</p>
-          <button type="button" className="ag-soft" onClick={onMove}>My feeling changed</button></div>
-      </div>
-      {last && (
-        <section className="ag-vision" aria-label="Your living vision">
-          <div className="ag-now-row"><p className="ag-keep-kind">Last time you wanted · v{(last.past?.length ?? 0) + 1}</p><InfoButton game="vision" onClick={() => onGuide('vision')} /></div>
-          <p className="ag-keep-title">{last.want}</p>
-          <button type="button" className="ag-soft" onClick={() => onPlay('vision', last.id)}>See how it feels today</button>
-        </section>
-      )}
-      <div className="ag-list is-grid">{route.recommended.map((g, i) => <GameButton key={g} id={g} first={i === 0} onClick={() => onPlay(g)} onGuide={onGuide} />)}</div>
-      <Door data={gym.data} onOpen={onHonest} />
-      {route.alsoOpen.length > 0 && (
-        <section aria-label="Also open"><h3 className="ag-sub">Also open</h3>
-          <div className="ag-list is-quiet is-grid">{route.alsoOpen.map((g) => <GameButton key={g} id={g} onClick={() => onPlay(g)} onGuide={onGuide} />)}</div>
-        </section>
-      )}
-      <section aria-label="Quick practices"><h3 className="ag-sub">Quick practices</h3>
-        <div className="ag-list is-quiet is-grid">{practicesAt(level).map((g) => <GameButton key={g} id={g} onClick={() => onPlay(g)} onGuide={onGuide} />)}</div>
+    <Screen title="Pick a game" lead="Each one helps you feel a little better. Not sure? Take the gold one.">
+      <section className="ag-here" aria-label="Where you are now">
+        <p>You are here: <b>{shortEmotion(level)}</b><small>Level {level} of {LOWEST}{level > 1 && <> · next one up: {shortEmotion(level - 1)}</>}</small></p>
+        <button type="button" className="ag-soft" onClick={onMove}>Change</button>
+        <div aria-hidden="true">{Array.from({ length: LOWEST }, (_, i) => LOWEST - i).map((l) => <i key={l} className={l === level ? 'is-now' : undefined} />)}</div>
       </section>
+      <div className="ag-list is-grid">{open.map((g, i) => <GameButton key={g} id={g} first={i === 0} onClick={() => onPlay(g)} onGuide={onGuide} />)}</div>
       {route.closed.length > 0 && (
         <details className="ag-all">
-          <summary>{route.closed.length} more games, for a lighter moment</summary>
-          <div className="ag-list is-quiet">{route.closed.map((g) => (
-            <div key={g}>
+          <summary>{route.closed.length} more games open as you move up</summary>
+          <div className="ag-list is-grid">{route.closed.map((g) => (
+            <div key={g} className={tapped === g ? 'is-asked' : undefined}>
               <GameButton id={g} closed onClick={() => !isOpen(g, level) && setTapped(g)} onGuide={onGuide} />
               {/* The answer opens under the card that was tapped, where the eyes already are. */}
               <div role="status">{tapped === g && (
@@ -309,6 +295,14 @@ function Hub({ level, gym, safe, onPlay, onHonest, onGuide, onKeeps, onMove }: {
             </div>
           ))}</div>
         </details>
+      )}
+      <Door data={gym.data} onOpen={onHonest} />
+      {last && (
+        <section className="ag-vision" aria-label="Your living vision">
+          <div className="ag-now-row"><p className="ag-keep-kind">Last time you wanted · v{(last.past?.length ?? 0) + 1}</p><InfoButton game="vision" onClick={() => onGuide('vision')} /></div>
+          <p className="ag-keep-title">{last.want}</p>
+          <button type="button" className="ag-soft" onClick={() => onPlay('vision', last.id)}>See how it feels today</button>
+        </section>
       )}
       {onKeeps && <div className="ag-actions is-pair">
         <button type="button" className="ag-soft" onClick={() => onKeeps('mine')}>My state and visions</button>

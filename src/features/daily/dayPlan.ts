@@ -2,9 +2,9 @@
 export type ToolId = 'mirror' | 'gym' | 'thoughts' | 'journal' | 'diary' | 'meditation';
 export interface Tool { id: ToolId; name: string; /** For the "Next" button. */ brief: string; line: string; time: string; /** The back of the card. */ about: string; steps: string[] }
 export const TOOLS: Tool[] = [
-  { id: 'mirror', name: 'Self-Analysis', brief: 'Analysis', line: 'Notice habits like anger, worry or ego, and choose one to change', time: '10 seconds, any time',
+  { id: 'mirror', name: 'Self-Analysis', brief: 'Analysis', line: 'Notice habits like anger, worry or ego, and choose one to change', time: '1 minute, any time',
     about: 'You can’t change a habit until you see it. This is a gentle, honest look at yourself, never a judgement.',
-    steps: ['Look at the past hour, or your whole day', 'Tick the habits you noticed', 'Choose what you’d like to do instead'] },
+    steps: ['Tap the habits you noticed', 'Choose one to turn around', 'Check in again any time'] },
   { id: 'gym', name: 'Emotional Scale Games', brief: 'Scale', line: 'Find your feeling on the scale, then play your way up', time: 'About 3 minutes',
     about: 'There are 22 levels, from fear to joy. You don’t have to jump to the top. One step lighter is enough.',
     steps: ['Tap the level closest to how you feel', 'Play a game that suits it', 'See if you feel a little lighter'] },

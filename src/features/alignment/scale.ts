@@ -51,25 +51,25 @@ export type GameId =
   | 'ladder' | 'meditation'
   | 'vision' | 'focus' | 'lens' | 'priority' | 'tuner' | 'sift' | 'aspects' | 'thoughts';
 
-export interface GameInfo { id: GameId; name: string; line: string; time: string }
+export interface GameInfo { id: GameId; name: string; /** What you do, in a few words for its card. */ does: string; /** What you do, in a sentence at the top of the game. */ line: string; time: string }
 
 export const GAMES: Record<GameId, GameInfo> = {
-  rampage: { id: 'rampage', name: 'Rampage of Appreciation', line: 'Spot something pleasing, then another, then another.', time: '2 min' },
-  box: { id: 'box', name: 'Magical Creation Box', line: 'Drop in up to three things you loved today.', time: '1 min' },
-  workshop: { id: 'workshop', name: 'Creative Workshop', line: 'What you want, and why you want it.', time: '15 min at most' },
-  pages: { id: 'pages', name: 'Want and Believe Pages', line: 'One desire, both sides of the page.', time: '5 min' },
-  reality: { id: 'reality', name: 'Virtual Reality', line: 'Build one lovely scene and stay in it.', time: '3 min' },
-  segments: { id: 'segments', name: 'Segment Intending', line: 'One sentence before the next part of your day.', time: '30 sec' },
-  ladder: { id: 'ladder', name: 'Relief Ladder', line: 'Climb 22 levels, one lighter thought at a time.', time: 'As long as you like' },
-  meditation: { id: 'meditation', name: 'Meditation', line: 'Put it all down and rest for a while.', time: '3 min' },
-  vision: { id: 'vision', name: 'Living Vision Memory', line: 'Revisit something you want, and say it clearer.', time: '2 min' },
-  focus: { id: 'focus', name: '68-Second Pure Focus', line: 'Hold one lovely thought, with no doubts in the way.', time: '17 or 68 sec' },
-  lens: { id: 'lens', name: 'Visionary Lens', line: 'Turn from what is to what you prefer.', time: '1 min' },
-  priority: { id: 'priority', name: 'Prioritize Your Intention', line: 'For a tense moment: what do you want most?', time: '30 sec' },
-  tuner: { id: 'tuner', name: 'Fuel Gauge & Radio Tuner', line: 'See where you are, then one level up.', time: '1 min' },
-  sift: { id: 'sift', name: 'Tolerating vs. Allowing', line: 'What are you only putting up with?', time: 'Once a week' },
-  aspects: { id: 'aspects', name: 'The Book of Positive Aspects', line: 'One subject, and everything you like about it.', time: '3 min' },
-  thoughts: { id: 'thoughts', name: 'Untangle a Thought', line: 'Separate what happened from what your mind added.', time: '5 steps, 3 min' },
+  rampage: { id: 'rampage', name: 'Rampage of Appreciation', does: 'List things you like', line: 'Name one thing you like, then another, to lift your mood.', time: '2 min' },
+  box: { id: 'box', name: 'Magical Creation Box', does: 'Collect what you loved', line: 'Put up to three things you loved today into the box.', time: '1 min' },
+  workshop: { id: 'workshop', name: 'Creative Workshop', does: 'Plan a life you’d love', line: 'Say what you want, and why you want it.', time: '15 min at most' },
+  pages: { id: 'pages', name: 'Want and Believe Pages', does: 'Believe in one wish', line: 'Write one wish, then reasons it could happen.', time: '5 min' },
+  reality: { id: 'reality', name: 'Virtual Reality', does: 'Picture a happy scene', line: 'Build one happy scene in your mind, a detail at a time.', time: '3 min' },
+  segments: { id: 'segments', name: 'Segment Intending', does: 'Set up your next hour', line: 'Say how you want the next part of your day to go.', time: '30 sec' },
+  ladder: { id: 'ladder', name: 'Relief Ladder', does: 'Climb to a lighter thought', line: 'Pick a thought that feels a little better, and move up the 22 levels.', time: 'Your own pace' },
+  meditation: { id: 'meditation', name: 'Meditation', does: 'Rest your mind', line: 'Sit quietly and breathe for three minutes.', time: '3 min' },
+  vision: { id: 'vision', name: 'Living Vision Memory', does: 'Go back to a wish', line: 'Return to something you want, and say it more clearly.', time: '2 min' },
+  focus: { id: 'focus', name: '68-Second Pure Focus', does: 'Hold one good thought', line: 'Keep your mind on one lovely thought, without doubting it.', time: '17 or 68 sec' },
+  lens: { id: 'lens', name: 'Visionary Lens', does: 'Turn a dislike into a wish', line: 'Name what you don’t like, then what you’d prefer.', time: '1 min' },
+  priority: { id: 'priority', name: 'Prioritize Your Intention', does: 'Steady a tense moment', line: 'Before something tense, decide what you want most.', time: '30 sec' },
+  tuner: { id: 'tuner', name: 'Fuel Gauge & Radio Tuner', does: 'Find a kinder thought', line: 'Enter a thought, see its level, then find one that feels better.', time: '1 min' },
+  sift: { id: 'sift', name: 'Tolerating vs. Allowing', does: 'Spot what you put up with', line: 'Sort what you’re only putting up with from what you’re at peace with.', time: 'Once a week' },
+  aspects: { id: 'aspects', name: 'The Book of Positive Aspects', does: 'See the good in one thing', line: 'Choose one person or thing, and list what you like about it.', time: '3 min' },
+  thoughts: { id: 'thoughts', name: 'Untangle a Thought', does: 'Check if a thought is true', line: 'Separate what happened from what your mind added.', time: '5 steps, 3 min' },
 };
 
 const HIGH: GameId[] = ['rampage', 'box', 'workshop', 'pages'];
@@ -80,29 +80,15 @@ const GENTLE: GameId[] = ['ladder', 'meditation'];
 export const PRACTICES: GameId[] = ['thoughts', 'aspects', 'tuner', 'lens', 'priority', 'sift', 'focus', 'vision'];
 export const practicesAt = (level: number): GameId[] => PRACTICES.filter((p) => (p === 'vision' ? level <= OPTIMISM : p === 'focus' || p === 'sift' || p === 'aspects' ? level <= 8 : true));
 
-export interface Route { title: string; line: string; recommended: GameId[]; alsoOpen: GameId[]; closed: GameId[] }
+export interface Route { recommended: GameId[]; alsoOpen: GameId[]; closed: GameId[] }
 
 export function routeFor(level: number): Route {
-  if (level <= OPTIMISM) {
-    return {
-      title: 'You’re already feeling good. Let’s play with that.',
-      line: 'Pick whichever one sounds like fun.',
-      recommended: HIGH, alsoOpen: [...NEUTRAL, ...GENTLE], closed: [],
-    };
-  }
-  if (level <= 8) {
-    return {
-      title: 'A nice, easy place to start from.',
-      line: 'No effort needed. One of these will do.',
-      recommended: NEUTRAL, alsoOpen: GENTLE, closed: HIGH,
-    };
-  }
-  return {
-    title: 'Relief first. Everything else can wait.',
-    line: 'You don’t have to feel good. A little lighter is plenty.',
-    recommended: GENTLE, alsoOpen: [], closed: [...NEUTRAL, ...HIGH],
-  };
+  if (level <= OPTIMISM) return { recommended: HIGH, alsoOpen: [...NEUTRAL, ...GENTLE], closed: [] };
+  if (level <= 8) return { recommended: NEUTRAL, alsoOpen: GENTLE, closed: HIGH };
+  return { recommended: GENTLE, alsoOpen: [], closed: [...NEUTRAL, ...HIGH] };
 }
+/** The level a closed game opens at. */
+export const opensAt = (game: GameId): number => (HIGH.includes(game) ? OPTIMISM : 8);
 
 export const isOpen = (game: GameId, level: number): boolean => (PRACTICES.includes(game) ? practicesAt(level).includes(game) : !routeFor(level).closed.includes(game));
 

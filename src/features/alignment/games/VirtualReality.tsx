@@ -79,7 +79,7 @@ export function VirtualReality({ gym, paused, safe, onQuiet, onFinish }: GamePro
   if (inside) {
     const upTo = Math.min(3, Math.floor(seconds / 15));
     return (
-      <div ref={top} className="ag-vr"><Screen title={over ? 'Bring the feeling back with you.' : 'You’re there. Just enjoy it.'} lead={over ? 'The scene can stay where it is. The feeling is yours.' : 'Close your eyes if you like. There’s nothing to do here.'}>
+      <div ref={top} className="ag-vr"><Screen title={over ? 'Bring the feeling back with you.' : 'You’re there. Just enjoy it.'} lead={over ? 'The scene can stay where it is. The feeling is yours.' : 'Your scene is ready. Close your eyes and picture it.'}>
         <Sun warm={0.55 + Math.min(1, seconds / SCENE_SECONDS) * 0.45} />
         <div className="ag-told">{scene.slice(0, upTo + 1).map((line, i) => (
           <p key={i} className={i === upTo ? 'is-now' : undefined}><small>{STEPS[i].then}</small>{line}</p>))}</div>
@@ -90,7 +90,7 @@ export function VirtualReality({ gym, paused, safe, onQuiet, onFinish }: GamePro
   }
   const step = STEPS[at];
   return (
-    <div ref={top} className="ag-vr"><Screen title={step.ask} lead={at === 0 ? 'Anywhere at all, real or made up. We’re only here to enjoy it.' : `${at + 1} of ${STEPS.length}. Stay in the picture and let the next bit come.`}>
+    <div ref={top} className="ag-vr"><Screen title={step.ask} lead={at === 0 ? `Step 1 of ${STEPS.length}. Choose a place, real or made up.` : `Step ${at + 1} of ${STEPS.length}. Choose one, or write your own.`}>
       {at === 0
         ? <Sparks items={SCENE_SPARKS} ask="scene" use="Take me there" onUse={(s) => enter(s.value)} />
         : <>

@@ -47,7 +47,7 @@ export function WantBelievePages({ gym, safe, onFinish, onInfo }: GameProps) {
 
   if (side === 'top') {
     return (
-      <Screen title="A fresh page. What goes at the top?" lead="One desire. Up to three pages in a sitting.">
+      <Screen title="What is one thing you want?" lead="Write it at the top. Next come your reasons for wanting it, then for believing it.">
         <Sparks items={WANT_SPARKS} ask="want" use="Put this at the top" onUse={(s) => { setDesire(s.value); setSpark(s.example ?? null); setNudge(null); }} />
         <Field label="At the top of this page" rows={1} max={120} value={desire} onChange={setDesire} placeholder="A home by the sea" nudge={nudge} onEnter={name} />
         <Coach text={desire} onChange={setDesire} onInfo={onInfo} />
@@ -70,7 +70,7 @@ export function WantBelievePages({ gym, safe, onFinish, onInfo }: GameProps) {
     );
   }
   return (
-    <Screen title={desire} lead={front ? 'The front of the page.' : 'The back of the page.'}>
+    <Screen title={desire} lead={front ? 'Front of the page: why you want it.' : 'Back of the page: why it could happen.'}>
       <div key={side} className="ag-page">
         <p className="ag-page-head">{front ? 'These are the reasons that I want this…' : 'These are the reasons that I believe that I will have this…'}</p>
         <ul>{list.map((r, i) => <li key={i}>{r}</li>)}</ul>

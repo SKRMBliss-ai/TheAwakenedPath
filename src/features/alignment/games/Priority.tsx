@@ -24,7 +24,7 @@ export function Priority({ gym, safe, onFinish }: GameProps) {
   };
   if (step === 'all') {
     return (
-      <Screen title="What do you want from this moment?" lead="Pick everything that’s pulling at you. They’re allowed to clash.">
+      <Screen title="What do you want from this moment?" lead="Step 1 of 2. Tap everything you want, even if some don’t fit together.">
         <div className="ag-chips" role="group" aria-label="What I want">{[...PULLS, ...picked.filter((p) => !PULLS.includes(p))].map((p) => (
           <button key={p} type="button" aria-pressed={picked.includes(p)} onClick={() => { setPicked((a) => (a.includes(p) ? a.filter((x) => x !== p) : [...a, p])); setNudge(null); }}>{p}</button>))}</div>
         <Field label="Or in your own words, I want" rows={1} max={80} value={own} onChange={setOwn} nudge={nudge} onEnter={next} />
@@ -35,7 +35,7 @@ export function Priority({ gym, safe, onFinish }: GameProps) {
   }
   if (step === 'most') {
     return (
-      <Screen title="Which one do you want most, right now?" lead="Go with the first one that softens your shoulders.">
+      <Screen title="Which one do you want most, right now?" lead="Step 2 of 2. Tap the one that matters most.">
         <div className="ag-rungs">{picked.map((p) => <button key={p} type="button" onClick={() => { setMost(p); setStep('go'); }}>{p}</button>)}</div>
         <button type="button" className="ag-link" onClick={() => setStep('all')}>Back</button>
       </Screen>
