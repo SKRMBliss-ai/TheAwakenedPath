@@ -343,3 +343,4 @@
 .ag .ag-inspire, .ag .ag-roll { color: #2b2140; }
 .ag-mood .ag-sky.is-small { height: 84px; }
 @media (max-width: 1023px) { .ag-mood .ag-sky.is-small { height: 64px; } .ag-mood .ag-sun { width: 36px; height: 36px; margin-left: -18px; } }
+.ag-more { display: grid; gap: 22px; padding-top: 8px; }

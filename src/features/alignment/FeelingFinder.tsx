@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { rungIn, still } from './climb';
-import { InfoButton } from './GameGuide';
+import { Info } from 'lucide-react';
+import { CheckInGuide } from './GameGuide';
 import { Ladder } from './Ladder';
 import { LOWEST, shortEmotion } from './scale';
 
@@ -8,13 +9,16 @@ import { LOWEST, shortEmotion } from './scale';
 const AREAS: [string, number][] = [['Good', 3], ['In between', 10], ['Heavy', 18]];
 
 /** The check-in: the whole ladder, powerful at the top and powerless at the bottom. Nothing is typed and only the level is kept. */
-export function FeelingFinder({ onFound, onSupport, onInfo }: { onFound: (level: number) => void; onSupport: () => void; onInfo: () => void }) {
+export function FeelingFinder({ onFound, onSupport }: { onFound: (level: number) => void; onSupport: () => void }) {
   const [level, setLevel] = useState<number | null>(null);
   const box = useRef<HTMLDivElement>(null);
+  const [help, setHelp] = useState(false);
   return (
     <div ref={box} className="ag-find" role="group" aria-labelledby="ag-find-q">
-      <div className="ag-find-head"><h2 id="ag-find-q" className="ag-title">Do I feel powerful, or powerless?</h2><InfoButton game="tuner" onClick={onInfo} /></div>
-      <p className="ag-lead">Tap the rung that feels like you right now. Close enough is fine.</p>
+      <h2 id="ag-find-q" className="ag-title">Do I feel powerful, or powerless?</h2>
+      <div className="ag-find-head"><p className="ag-lead">Start where you honestly are. That’s where relief begins.</p>
+        <button type="button" className="ag-info" aria-label="How to choose your level" aria-haspopup="dialog" onClick={() => setHelp(true)}><Info size={22} strokeWidth={1.8} aria-hidden="true" /></button></div>
+      {help && <CheckInGuide onClose={() => setHelp(false)} />}
       <div className="ag-jump" role="group" aria-label="Go to a part of the ladder">{AREAS.map(([name, l]) => (
         <button key={name} type="button" onClick={() => rungIn(box.current, l)?.scrollIntoView({ block: 'center', behavior: still() ? 'auto' : 'smooth' })}>{name}</button>))}</div>
       <Ladder level={level} onPick={setLevel} />

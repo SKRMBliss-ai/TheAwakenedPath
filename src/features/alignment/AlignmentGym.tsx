@@ -187,7 +187,7 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
       {view.at === 'keeps' && uid && <Keeps gym={gym} uid={uid} start={view.tab} onBack={() => go(stale ? { at: 'checkin' } : { at: 'hub' })} />}
       {view.at === 'checkin' && <Door data={gym.data} onOpen={honest} />}
       {view.at === 'honest' && <HonestCheck key={view.run} gym={gym} start={view.start} safe={safe} onSupport={() => go({ at: 'support' })} onWin={() => { setWon((n) => n + 1); victoryChime(); }} onLeave={() => go(stale ? { at: 'checkin' } : { at: 'hub' })} />}
-      {view.at === 'checkin' && <FeelingFinder onFound={(l) => { setLevel(l); gym.update((d) => ({ ...d, states: [...d.states, { id: newId(), day: todayKey(), level: l }].slice(-200) })); setStale(false); go({ at: 'hub' }); }} onSupport={() => go({ at: 'support' })} onInfo={() => setGuide('tuner')} />}
+      {view.at === 'checkin' && <FeelingFinder onFound={(l) => { setLevel(l); gym.update((d) => ({ ...d, states: [...d.states, { id: newId(), day: todayKey(), level: l }].slice(-200) })); setStale(false); go({ at: 'hub' }); }} onSupport={() => go({ at: 'support' })} />}
       {view.at === 'hub' && level !== null && <Hub level={level} gym={gym} safe={safe} onPlay={play} onHonest={honest} onGuide={setGuide} onKeeps={uid ? (tab) => go({ at: 'keeps', tab }) : undefined} onMove={() => go({ at: 'checkin' })} />}
 
       {view.at === 'game' && Game && (

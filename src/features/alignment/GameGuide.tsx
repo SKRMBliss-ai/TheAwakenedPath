@@ -53,6 +53,28 @@ export function PracticeGuide({ id, onClose }: { id: PracticeId; onClose: () => 
   );
 }
 
+/** What the check-in's (i) opens: how to choose a level, with the gauge's teaching folded underneath. */
+export function CheckInGuide({ onClose }: { onClose: () => void }) {
+  const t = TEACHINGS.tuner;
+  return (
+    <Drawer name="Finding your level" onClose={onClose}>
+      <p>Tap the level that comes closest to how you’re feeling right now. It doesn’t have to be an exact match.</p>
+      <p>Think of this as checking your emotional fuel gauge, not taking a test. You need to know where you are before you can decide which direction to move in.</p>
+      <p>And you don’t have to jump straight from feeling low to feeling joyful. Just find one thought or feeling that brings you a little relief. Even a small shift can help you move towards better-feeling thoughts and experiences.</p>
+      <details className="ag-all">
+        <summary>More about the emotional fuel gauge</summary>
+        <div className="ag-more">
+          <Part title="Why We Do This"><p>{t.why}</p></Part>
+          <Part title="When to Use It"><p>{t.when}</p></Part>
+          <Part title="Key Principle to Remember"><p className="ag-principle">{t.principle}</p></Part>
+          <Behind of={evidenceFor('tuner')} />
+        </div>
+      </details>
+      <div className="ag-guide-go"><GotIt main /></div>
+    </Drawer>
+  );
+}
+
 export function BookGuide({ playing, onStart, onClose }: { playing: boolean; onStart: (game: GameId) => void; onClose: () => void }) {
   return (
     <Drawer name="The Book of Positive Aspects (Process #8)" onClose={onClose}>
