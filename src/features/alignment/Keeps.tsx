@@ -94,7 +94,7 @@ function Friends({ gym, uid }: { gym: Gym; uid: string }) {
       const url = await inviteLink(uid, fresh);
       setLink(url);
       if (gym.data.tell === undefined) gym.update((d) => ({ ...d, tell: true }));
-      if (navigator.share) await navigator.share({ title: 'Join me in the Alignment Gym', url }).catch(() => {});
+      if (navigator.share) await navigator.share({ title: 'Join me in the Emotional Scale Games', url }).catch(() => {});
       else await navigator.clipboard.writeText(url).then(() => setNote('Link copied. Send it to a friend.')).catch(() => setNote('Copy the link below and send it to a friend.'));
     } catch (err) { fail(err); }
   };

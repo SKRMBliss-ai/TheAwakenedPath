@@ -1307,7 +1307,7 @@ export default function UntetheredApp() {
 
   if (!currentUser) {
     if (showSignIn) {
-      return <SignInScreen reason={wantsAlignment ? 'Sign in to open the Alignment Gym. It’s free.' : undefined} />;
+      return <SignInScreen reason={wantsAlignment ? 'Sign in to open your mind gym. It’s free.' : undefined} />;
     }
     const fromEmailLink = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('claim') === '1';
     if (fromEmailLink) {

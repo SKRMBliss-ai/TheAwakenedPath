@@ -1,11 +1,12 @@
-import { BookHeart, BookOpen, Brain, Check, Flower2, ScanFace, TrendingUp, type LucideIcon } from 'lucide-react';
+import { useRef, useState, type ReactNode } from 'react';
+import { BookHeart, BookOpen, Brain, Check, Flower2, RotateCcw, RotateCw, ScanFace, TrendingUp, type LucideIcon } from 'lucide-react';
 import { useGymData } from '../alignment/store';
 import { dayFor, logOf } from '../alignment/honest/log';
 import { shortEmotion } from '../alignment/scale';
 import { diaryDone } from '../practice-path/diaryModel';
 import { todayKey } from '../practice-path/dailyRhythm';
 import { usePracticeDay } from '../practice-path/usePracticeDay';
-import { TOOLS, type ToolId } from './dayPlan';
+import { CARDS, TOOLS, type Tool, type ToolId } from './dayPlan';
 import './board.css';
 
 const ICONS: Record<ToolId, LucideIcon> = { mirror: ScanFace, gym: TrendingUp, thoughts: Brain, journal: BookOpen, diary: BookHeart, meditation: Flower2 };
@@ -25,7 +26,7 @@ export function DayBoard({ uid, journalToday, onOpen, onSitting }: {
 
   /** What today's line says once there is something to say. */
   const did: Record<ToolId, string | null> = {
-    mirror: looks ? `${times(looks)}. Look again` : null,
+    mirror: looks ? `${times(looks)}` : null,
     gym: games ? `${games} ${games === 1 ? 'game' : 'games'} today${felt ? `, at ${shortEmotion(felt.level)}` : ''}` : felt ? `You were at ${shortEmotion(felt.level)}` : null,
     thoughts: thoughts ? times(thoughts) : null,
     journal: journalToday ? 'You wrote today' : null,
@@ -36,20 +37,46 @@ export function DayBoard({ uid, journalToday, onOpen, onSitting }: {
   const done = TOOLS.length - left.length;
   return (
     <section className="db" aria-labelledby="db-title">
-      <div className="db-head"><h2 id="db-title">Your mind gym</h2><p>{done === 0 ? 'One now, or all in one sitting' : done === TOOLS.length ? 'All six today. Beautiful.' : `${done} of ${TOOLS.length} today`}</p></div>
+      <div className="db-head"><h2 id="db-title">Your mind gym</h2><p>{done === 0 ? 'One now, or all in one sitting' : done === TOOLS.length ? 'Everything done today. Beautiful.' : `${done} of ${TOOLS.length} today, with your journal`}</p></div>
       <div className="db-dots" aria-hidden="true">{TOOLS.map((t) => <i key={t.id} className={did[t.id] ? 'is-done' : undefined} />)}</div>
-      <ul>
-        {TOOLS.map(({ id, name, line, time }) => {
-          const Icon = ICONS[id];
-          return (
-            <li key={id}><button type="button" className={`db-tool is-${id}${did[id] ? ' is-done' : ''}`} onClick={() => onOpen(id)}>
-              <i aria-hidden="true"><Icon size={26} strokeWidth={1.8} />{did[id] && <b><Check size={14} strokeWidth={3.5} /></b>}</i>
-              <strong>{name}</strong><span>{did[id] ?? line}</span>{!did[id] && <small>{time}</small>}
-            </button></li>
-          );
-        })}
-      </ul>
-      {left.length > 1 && <button type="button" className="db-all" onClick={() => onSitting(left)}>{done ? `Do the other ${left.length} in one sitting` : 'Do all six in one sitting'}</button>}
+      <ul>{CARDS.map((t) => <ToolCard key={t.id} tool={t} did={did[t.id]} wrote={!!did.journal} onStart={() => onOpen(t.id)} onJournal={() => onOpen('journal')} />)}</ul>
+      {left.length > 1 && <button type="button" className="db-all" onClick={() => onSitting(left)}>{done ? 'Do the rest in one sitting' : 'Do them all in one sitting'}</button>}
     </section>
+  );
+}
+
+/** One tool. The front says what it is, the back how it works; both can start it or open the journal. */
+function ToolCard({ tool: t, did, wrote, onStart, onJournal }: { tool: Tool; did: string | null; wrote: boolean; onStart: () => void; onJournal: () => void }) {
+  const [flipped, setFlipped] = useState(false);
+  const front = useRef<HTMLButtonElement>(null), back = useRef<HTMLButtonElement>(null);
+  const Icon = ICONS[t.id];
+  const flip = (to: boolean) => {
+    setFlipped(to);
+    // The button just pressed is on the hidden side now, so the keyboard follows to the other one.
+    window.setTimeout(() => (to ? back : front).current?.focus({ preventScroll: true }), 60);
+  };
+  const foot = (turn: ReactNode) => (
+    <div className="db-foot">
+      <button type="button" className="db-start" aria-label={`Start ${t.name}`} onClick={onStart}>Start</button>
+      {turn}
+      <button type="button" className="db-journal" aria-label={wrote ? 'My Journal, written today' : 'My Journal'} onClick={onJournal}>{wrote ? <Check size={18} strokeWidth={3} aria-hidden="true" /> : <BookOpen size={18} aria-hidden="true" />} Journal</button>
+    </div>
+  );
+  return (
+    <li className={`db-card is-${t.id}${flipped ? ' is-flipped' : ''}${did ? ' is-done' : ''}`}>
+      <div className="db-turn">
+        <div className="db-face" inert={flipped}>
+          <div className="db-top"><i aria-hidden="true"><Icon size={26} strokeWidth={1.8} />{did && <b><Check size={14} strokeWidth={3.5} /></b>}</i>
+            <div><h3>{t.name}</h3><small>{did ?? t.time}</small></div></div>
+          <p>{t.line}</p>
+          {foot(<button ref={front} type="button" className="db-flip" aria-label={`More about ${t.name}`} onClick={() => flip(true)}><RotateCw size={18} aria-hidden="true" /> More</button>)}
+        </div>
+        <div className="db-face is-back" inert={!flipped}>
+          <h3>{t.name}</h3><p>{t.about}</p>
+          <ol>{t.steps.map((s) => <li key={s}>{s}</li>)}</ol>
+          {foot(<button ref={back} type="button" className="db-flip" aria-label={`Turn ${t.name} back over`} onClick={() => flip(false)}><RotateCcw size={18} aria-hidden="true" /> Back</button>)}
+        </div>
+      </div>
+    </li>
   );
 }

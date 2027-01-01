@@ -181,7 +181,7 @@ export default function AlignmentGym({ uid, start, onExit }: { uid?: string | nu
   return (
     <div className={`ag${game === 'workshop' ? ' is-wide' : ''}`} ref={top} tabIndex={-1} onInput={() => { lastKey.current = Date.now(); }}>
       <header className="ag-top">
-        <h1 className={view.at === 'game' || view.at === 'honest' ? 'sr-only' : undefined}>The Alignment Gym</h1>
+        <h1 className={view.at === 'game' || view.at === 'honest' ? 'sr-only' : undefined}>Emotional Scale Games</h1>
         {/* Opened straight into one tool: the way back is the window's own button. */}
         {(view.at === 'game' || view.at === 'honest') && !(start && level === null) && <button type="button" className="ag-back" onClick={() => go(stale ? { at: 'checkin' } : { at: 'hub' })}><ArrowLeft size={20} aria-hidden="true" />{stale ? 'Check in' : 'All games'}</button>}
         <span className="ag-sound"><DailySoundToggle /></span>
@@ -239,7 +239,7 @@ export default function AlignmentGym({ uid, start, onExit }: { uid?: string | nu
       {won > 0 && <Sparkles key={won} />}
 
       <footer className="ag-credit">
-        Inspired by processes described in <i>Ask and It Is Given</i> and <i>The Law of Attraction</i> by Esther and Jerry Hicks. Not affiliated with or endorsed by the authors. The Ethical Diary is based on the Self Analysis Sheet in <i>The Laws of the Spirit World</i>. How you felt at each check-in, your Ethical Diary, which games you played, and what you pictured or chose to keep are saved to your account. Your other answers are not. Friends you invite can see which exercises you do, if you let them, and never your words.
+        Inspired by processes described in <i>Ask and It Is Given</i> and <i>The Law of Attraction</i> by Esther and Jerry Hicks. Not affiliated with or endorsed by the authors. Self-Analysis is based on the Self Analysis Sheet in <i>The Laws of the Spirit World</i>. How you felt at each check-in, your Self-Analysis, which games you played, and what you pictured or chose to keep are saved to your account. Your other answers are not. Friends you invite can see which exercises you do, if you let them, and never your words.
       </footer>
     </div>
   );

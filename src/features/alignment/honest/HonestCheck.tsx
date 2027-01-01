@@ -34,7 +34,7 @@ function Week({ gym }: { gym: Gym }) {
 function Home({ gym, onGo }: { gym: Gym; onGo: (s: Step) => void }) {
   const log = logOf(gym.data, dayFor());
   return (
-    <Screen title="Be honest with yourself." lead="A short look at what crept in today. Nobody sees it but you.">
+    <Screen title="Be honest with yourself." lead="Notice the habits that showed up today, like anger, worry or ego. Nobody sees it but you.">
       <section className="hc-why" aria-labelledby="hc-why"><h3 id="hc-why">Why this matters</h3>
         <p>The mind gets comfortable with its habits, even the ones that hurt us, and they stay until we work on them. <b>To change one, you first have to see it.</b> This isn’t about guilt. It’s how the spirit builds muscle.</p></section>
       <div className="hc-two">
@@ -124,7 +124,7 @@ export function HonestCheck({ gym, start, safe, onSupport, onWin, onLeave }: Pro
   return (
     <div ref={top} tabIndex={-1} className="hc">
       {/* `ag-now-row` also tells the panel not to close on Escape in the middle of this. */}
-      <div className="ag-now-row"><p className="ag-now">Ethical Diary</p>
+      <div className="ag-now-row"><p className="ag-now">Self-Analysis</p>
         {step !== 'home' && <button type="button" className="hc-back" onClick={() => go('home')}><ArrowLeft size={18} aria-hidden="true" /> Overview</button>}</div>
 
       {step === 'home' && <Home gym={gym} onGo={go} />}
@@ -140,7 +140,7 @@ export function HonestCheck({ gym, start, safe, onSupport, onWin, onLeave }: Pro
       )}
 
       {step === 'hour' && (
-        <Screen title="Did anything creep in this past hour?" lead="Be gentle. Noticing is the whole practice.">
+        <Screen title="Which habits showed up this past hour?" lead="Be gentle. Noticing is the whole practice.">
           <button type="button" className="hc-clear" onClick={() => save('hour', [])} disabled={picked.length > 0}><Sparkle size={24} aria-hidden="true" /> All clear this hour</button>
           <p className="ag-ask">Or tap what you noticed</p>
           <Find value={word} onChange={setWord} />

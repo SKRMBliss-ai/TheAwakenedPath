@@ -19,7 +19,7 @@ export function GymPanel({ uid, start, next, onClose }: {
   useEffect(() => { if (box.current && !box.current.open) box.current.showModal(); }, []);
   const close = () => box.current?.close();
   return (
-    <dialog ref={box} aria-label="The Alignment Gym" onClose={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    <dialog ref={box} aria-label="Your mind gym" onClose={(e) => { if (e.target === e.currentTarget) onClose(); }}
       // Escape in the middle of writing should not throw the words away.
       onCancel={(e) => { if (e.target === e.currentTarget && e.currentTarget.querySelector('.ag-now-row')) e.preventDefault(); }}
       className="m-0 h-dvh max-h-none w-screen max-w-none overflow-x-hidden overflow-y-auto overscroll-contain bg-[var(--bg-primary)] p-0 text-[var(--text-primary)] backdrop:bg-black/50 lg:m-auto lg:h-[94dvh] lg:w-[min(1180px,calc(100vw-64px))] lg:rounded-[32px] lg:border lg:border-[var(--border-default)]">
@@ -30,7 +30,7 @@ export function GymPanel({ uid, start, next, onClose }: {
         {next && <button type="button" onClick={next.go} className="flex min-h-[48px] items-center gap-2 rounded-full bg-[var(--text-primary)] px-5 text-base font-semibold text-[var(--bg-primary)]">{next.label} <ArrowRight size={20} aria-hidden="true" /></button>}
       </div>
       {/* Reloads by itself when the app was left open across an update and its old files are gone. */}
-      <ErrorBoundary featureName="Alignment Gym">
+      <ErrorBoundary featureName="Mind Gym">
         <Suspense fallback={<p className="p-8 text-center text-lg" role="status">Opening the gym…</p>}>
           {/* Keyed by account, so one person's entries never show under another's. */}
           <AlignmentGym key={`${uid ?? 'guest'}-${start ?? ''}`} uid={uid} start={start} onExit={close} />

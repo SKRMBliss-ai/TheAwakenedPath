@@ -69,7 +69,7 @@ export const GAMES: Record<GameId, GameInfo> = {
   tuner: { id: 'tuner', name: 'Fuel Gauge & Radio Tuner', line: 'See where you are, then one level up.', time: '1 min' },
   sift: { id: 'sift', name: 'Tolerating vs. Allowing', line: 'What are you only putting up with?', time: 'Once a week' },
   aspects: { id: 'aspects', name: 'The Book of Positive Aspects', line: 'One subject, and everything you like about it.', time: '3 min' },
-  thoughts: { id: 'thoughts', name: 'Thought Lab', line: 'Take one thought apart in five steps.', time: '5 steps, 3 min' },
+  thoughts: { id: 'thoughts', name: 'Untangle a Thought', line: 'Separate what happened from what your mind added.', time: '5 steps, 3 min' },
 };
 
 const HIGH: GameId[] = ['rampage', 'box', 'workshop', 'pages'];
