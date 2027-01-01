@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
-import { ArrowLeft, BookHeart, BookOpen, Eye, Gauge, Gift, Glasses, Heart, Leaf, ListChecks, Palette, Signpost, Sparkle, Target, TrendingUp, Trees, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, BookHeart, Brain, BookOpen, Eye, Gauge, Gift, Glasses, Heart, Leaf, ListChecks, Palette, Signpost, Sparkle, Target, TrendingUp, Trees, type LucideIcon } from 'lucide-react';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { todayKey } from '../practice-path/dailyRhythm';
@@ -33,6 +33,7 @@ import { Priority } from './games/Priority';
 import { Tuner } from './games/Tuner';
 import { Sift } from './games/Sift';
 import { Aspects } from './games/Aspects';
+import { ThoughtLab } from './games/ThoughtLab';
 import { takeBack, tellFriends } from './sharing';
 import { DailySoundToggle } from '../daily/DailySoundToggle';
 import { Sparkles } from './Sparkles';
@@ -42,19 +43,19 @@ import './alignment.css';
 const PLAY: Record<GameId, ComponentType<GameProps>> = {
   rampage: Rampage, box: CreationBox, workshop: Workshop, pages: WantBelievePages,
   reality: VirtualReality, segments: Segments, ladder: ReliefLadder, meditation: Meditation,
-  vision: Vision, focus: Focus, lens: Lens, priority: Priority, tuner: Tuner, sift: Sift, aspects: Aspects,
+  vision: Vision, focus: Focus, lens: Lens, priority: Priority, tuner: Tuner, sift: Sift, aspects: Aspects, thoughts: ThoughtLab,
 };
 
 /** A picture for each game, so the hub can be scanned and not read. */
 const ICONS: Record<GameId, LucideIcon> = {
   rampage: Heart, box: Gift, workshop: Palette, pages: BookOpen, reality: Trees, segments: Signpost, ladder: TrendingUp, meditation: Leaf,
-  vision: Eye, focus: Target, lens: Glasses, priority: Sparkle, tuner: Gauge, sift: ListChecks, aspects: BookHeart,
+  vision: Eye, focus: Target, lens: Glasses, priority: Sparkle, tuner: Gauge, sift: ListChecks, aspects: BookHeart, thoughts: Brain,
 };
 
 /** The relief check comes after two and a half minutes, waits for a pause in typing, and never later than three. */
 const CHECK_AFTER = 150_000, CHECK_BY = 180_000, TYPING_PAUSE = 4_000;
 /** These ask about relief as they go, or take thirty seconds: neither needs a second question. */
-const NO_END_CHECK: GameId[] = ['ladder', 'segments', 'tuner', 'lens', 'priority', 'vision', 'aspects'];
+const NO_END_CHECK: GameId[] = ['ladder', 'segments', 'tuner', 'lens', 'priority', 'vision', 'aspects', 'thoughts'];
 
 type Feeling = 'better' | 'same' | 'worse';
 type View =
@@ -67,12 +68,15 @@ type View =
   | { at: 'done'; summary: string; feeling?: Feeling; /** Missing when they stopped because it felt worse. */ game?: GameId }
   | { at: 'support' };
 
-export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onExit?: () => void }) {
+/** What the gym can be opened straight into, from the Today page. */
+export type GymStart = 'mirror' | 'thoughts';
+
+export default function AlignmentGym({ uid, start, onExit }: { uid?: string | null; start?: GymStart; onExit?: () => void }) {
   const gym = useGymData(uid);
   const [level, setLevel] = useState<number | null>(null);
   /** After "worse" the old answer no longer holds: no hub, and no wanting games, until they check in again. */
   const [stale, setStale] = useState(true);
-  const [view, setView] = useState<View>(() => { const ask = wantedCheck(); return ask ? { at: 'honest', start: ask, run: 0 } : { at: 'checkin' }; });
+  const [view, setView] = useState<View>(() => { const ask = wantedCheck(); return ask ? { at: 'honest', start: ask, run: 0 } : start === 'mirror' ? { at: 'honest', start: 'home', run: 0 } : start === 'thoughts' ? { at: 'game', game: 'thoughts', run: 1 } : { at: 'checkin' }; });
   /** The relief check on top of a game; `then` holds the finished game's summary, if it has finished. */
   const [check, setCheck] = useState<null | { then?: string }>(null);
   /** The game whose "why and when" is open. */
@@ -178,7 +182,8 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
     <div className={`ag${game === 'workshop' ? ' is-wide' : ''}`} ref={top} tabIndex={-1} onInput={() => { lastKey.current = Date.now(); }}>
       <header className="ag-top">
         <h1 className={view.at === 'game' || view.at === 'honest' ? 'sr-only' : undefined}>The Alignment Gym</h1>
-        {(view.at === 'game' || view.at === 'honest') && <button type="button" className="ag-back" onClick={() => go(stale ? { at: 'checkin' } : { at: 'hub' })}><ArrowLeft size={20} aria-hidden="true" />{stale ? 'Check in' : 'All games'}</button>}
+        {/* Opened straight into one tool: the way back is the window's own button. */}
+        {(view.at === 'game' || view.at === 'honest') && !(start && level === null) && <button type="button" className="ag-back" onClick={() => go(stale ? { at: 'checkin' } : { at: 'hub' })}><ArrowLeft size={20} aria-hidden="true" />{stale ? 'Check in' : 'All games'}</button>}
         <span className="ag-sound"><DailySoundToggle /></span>
       </header>
 
@@ -186,7 +191,7 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
       {view.at === 'checkin' && uid && pendingInvite() && <Invite gym={gym} uid={uid} onJoined={() => go({ at: 'keeps', tab: 'friends' })} />}
       {view.at === 'keeps' && uid && <Keeps gym={gym} uid={uid} start={view.tab} onBack={() => go(stale ? { at: 'checkin' } : { at: 'hub' })} />}
       {view.at === 'checkin' && <Door data={gym.data} onOpen={honest} />}
-      {view.at === 'honest' && <HonestCheck key={view.run} gym={gym} start={view.start} safe={safe} onSupport={() => go({ at: 'support' })} onWin={() => { setWon((n) => n + 1); victoryChime(); }} onLeave={() => go(stale ? { at: 'checkin' } : { at: 'hub' })} />}
+      {view.at === 'honest' && <HonestCheck key={view.run} gym={gym} start={view.start} safe={safe} onSupport={() => go({ at: 'support' })} onWin={() => { setWon((n) => n + 1); victoryChime(); }} onLeave={() => { if (start === 'mirror' && onExit) { onExit(); return; } go(stale ? { at: 'checkin' } : { at: 'hub' }); }} />}
       {view.at === 'checkin' && <FeelingFinder onFound={(l) => { setLevel(l); gym.update((d) => ({ ...d, states: [...d.states, { id: newId(), day: todayKey(), level: l }].slice(-200) })); setStale(false); go({ at: 'hub' }); }} onSupport={() => go({ at: 'support' })} />}
       {view.at === 'hub' && level !== null && <Hub level={level} gym={gym} safe={safe} onPlay={play} onHonest={honest} onGuide={setGuide} onKeeps={uid ? (tab) => go({ at: 'keeps', tab }) : undefined} onMove={() => go({ at: 'checkin' })} />}
 
@@ -215,13 +220,13 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
         <Screen title={view.feeling === 'same' ? 'Same is fine.' : 'Lovely.'} lead={view.summary}>
           <div className="ag-actions">
             <button type="button" className="ag-main" onClick={() => go(recheck ? { at: 'checkin' } : { at: 'hub' })}>
-              {recheck ? 'Check in again' : 'Play another'}
+              {!recheck ? 'Play another' : level === null ? 'Find my level' : 'Check in again'}
             </button>
             {onExit && <button type="button" className="ag-soft" onClick={onExit}>That’s enough for today</button>}
           </div>
           <Tally gym={gym} />
-          {view.game && <Behind of={view.feeling === 'same' && evidenceFor(view.game) === UNIVERSAL ? GRADUAL : evidenceFor(view.game)} />}
-          {view.game && view.feeling !== 'same' && evidenceFor(view.game) !== UNIVERSAL && <p className="ag-behind-foot">“{UNIVERSAL.quote}”</p>}
+          {view.game && view.game !== 'thoughts' && <Behind of={view.feeling === 'same' && evidenceFor(view.game) === UNIVERSAL ? GRADUAL : evidenceFor(view.game)} />}
+          {view.game && view.game !== 'thoughts' && view.feeling !== 'same' && evidenceFor(view.game) !== UNIVERSAL && <p className="ag-behind-foot">“{UNIVERSAL.quote}”</p>}
         </Screen>
       )}
 
@@ -234,7 +239,7 @@ export default function AlignmentGym({ uid, onExit }: { uid?: string | null; onE
       {won > 0 && <Sparkles key={won} />}
 
       <footer className="ag-credit">
-        Inspired by processes described in <i>Ask and It Is Given</i> and <i>The Law of Attraction</i> by Esther and Jerry Hicks. Not affiliated with or endorsed by the authors. The Honest Check-In is based on the Self Analysis Sheet in <i>The Laws of the Spirit World</i>. How you felt at each check-in, your honest check-ins, which games you played, and what you pictured or chose to keep are saved to your account. Your other answers are not. Friends you invite can see which exercises you do, if you let them, and never your words.
+        Inspired by processes described in <i>Ask and It Is Given</i> and <i>The Law of Attraction</i> by Esther and Jerry Hicks. Not affiliated with or endorsed by the authors. The Mirror Moment is based on the Self Analysis Sheet in <i>The Laws of the Spirit World</i>. How you felt at each check-in, your Mirror Moments, which games you played, and what you pictured or chose to keep are saved to your account. Your other answers are not. Friends you invite can see which exercises you do, if you let them, and never your words.
       </footer>
     </div>
   );

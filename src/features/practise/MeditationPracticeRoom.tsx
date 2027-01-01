@@ -3,6 +3,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Play, Pause, RotateCcw, Sparkles } from 'lucide-react';
 import { sfx } from '../../lib/sfx';
 import { usePractiseStore } from './store';
+import { useAuth } from '../auth/AuthContext';
+import { usePracticeDay } from '../practice-path/usePracticeDay';
 import type { PracticeRoom } from './types';
 import { Card, Fade, GlowOrb, PractiseShell, PrimaryButton, TopBar } from './ui';
 
@@ -206,6 +208,13 @@ function Waveform({ progress }: { progress: number }) {
 /** A minimal cosmic player: glowing orb, rotating guidance, a soft waveform timer. */
 function SitPlayer({ sit, onExit }: { sit: Sit; onExit: () => void }) {
   const store = usePractiseStore();
+  const { user } = useAuth();
+  const { day, patch } = usePracticeDay(user?.uid);
+  /** The day's own record, so Today knows they sat. */
+  const keep = useRef<(minutes: number) => void>(() => {});
+  useEffect(() => {
+    keep.current = (minutes) => { patch({ sat: true, minutes: (day?.minutes ?? 0) + minutes }).catch((err) => console.warn('Could not save the sit', err)); };
+  });
   const total = sit.minutes * 60;
   const [remaining, setRemaining] = useState(total);
   const [playing, setPlaying] = useState(true);
@@ -237,6 +246,7 @@ function SitPlayer({ sit, onExit }: { sit: Sit; onExit: () => void }) {
       if (!logged.current) {
         logged.current = true;
         store.completeSession(sitRoom(sit), sit.minutes);
+        keep.current(sit.minutes);
         sfx.celebrate();
       }
     }
@@ -245,7 +255,9 @@ function SitPlayer({ sit, onExit }: { sit: Sit; onExit: () => void }) {
   const finishEarly = () => {
     if (!logged.current) {
       logged.current = true;
-      store.completeSession(sitRoom(sit), Math.max(1, Math.round((total - remaining) / 60)));
+      const sat = Math.max(1, Math.round((total - remaining) / 60));
+      store.completeSession(sitRoom(sit), sat);
+      keep.current(sat);
       sfx.bell();
     }
     setDone(true);

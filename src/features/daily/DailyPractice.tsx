@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { VoiceService } from '../../services/voiceService';
 import { mountDailyPractice } from './dailyEngine';
 import './daily.css';
@@ -30,7 +31,7 @@ async function post(body: Record<string, unknown>): Promise<Record<string, unkno
  * The engine lives in dailyEngine.ts; this component only mounts it and
  * connects it to the app's AI route, voice and navigation.
  */
-export function DailyPractice({ onMore, onBack, quick, onSignUp, isMember, onMembership }: {
+export function DailyPractice({ onMore, onBack, quick, onSignUp, isMember, onMembership, board }: {
   onMore?: () => void;
   onBack?: () => void;
   /** The one-minute taster for visitors without an account. */
@@ -38,7 +39,10 @@ export function DailyPractice({ onMore, onBack, quick, onSignUp, isMember, onMem
   onSignUp?: () => void;
   isMember?: boolean;
   onMembership?: () => void;
+  /** Shown on the home screen, under the greeting. */
+  board?: ReactNode;
 }) {
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const moreRef = useRef(onMore);
   const backRef = useRef(onBack);
@@ -71,11 +75,12 @@ export function DailyPractice({ onMore, onBack, quick, onSignUp, isMember, onMem
       quick,
       isMember: () => !!memberRef.current,
       onMembership: onMembership ? () => membershipRef.current?.() : undefined,
+      onSlot: quick ? undefined : setSlot,
       onSignUp: onSignUp ? () => signUpRef.current?.() : undefined,
     });
   }, []);
 
-  return <div ref={ref} className={quick ? 'md-daily md-quick' : 'md-daily'} />;
+  return <><div ref={ref} className={quick ? 'md-daily md-quick' : 'md-daily'} />{slot && board && createPortal(board, slot)}</>;
 }
 
 export default DailyPractice;

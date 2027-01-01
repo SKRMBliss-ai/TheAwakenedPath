@@ -55,6 +55,8 @@ export interface PracticeDay {
    *  category holds its own sub-lines; everything is optional, and the practice
    *  minutes mirror `minutes` so the diary reuses the recorded sit. */
   diary?: import('./diaryModel').DiaryDay;
+  /** They finished the diary, whether or not there was anything to tick. */
+  diaryDone?: boolean;
   updatedAt?: number;
 }
 

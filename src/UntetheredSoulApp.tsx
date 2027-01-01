@@ -18,6 +18,8 @@ import { MindGymLogo } from './components/ui/MindGymLogo';
 import SILogoMark from './components/ui/SILogoMark';
 import { useAchievements } from './features/achievements/useAchievements';
 import { MusicMiniPlayer } from './components/ui/MusicMiniPlayer';
+import { TAB_OF, TOOL_TABS, nextIn, tool, type Sitting, type ToolId } from './features/daily/dayPlan';
+import type { GymStart } from './features/alignment/AlignmentGym';
 import { MindGymDock } from './components/ui/MindGymDock';
 import { AchievementToast } from './features/achievements/AchievementsPanel';
 import { AchievementsDrawer } from './features/achievements/AchievementsDrawer';
@@ -79,6 +81,8 @@ import { stashInvite } from './features/alignment/invite';
 import { GymPanel } from './features/alignment/GymPanel';
 import { Nudge } from './features/alignment/honest/Nudge';
 import { wantCheck } from './features/alignment/honest/reminders';
+const DayBoard = lazy(() => import('./features/daily/DayBoard').then(m => ({ default: m.DayBoard })));
+const EthicalDiary = lazy(() => import('./features/practice-path/EthicalDiary').then(m => ({ default: m.EthicalDiary })));
 const MeditationPracticeRoom = lazy(() => import('./features/practise/MeditationPracticeRoom'));
 const VirtuesView = lazy(() => import('./features/practice-path/VirtuesView').then(m => ({ default: m.VirtuesView })));
 const CircleView = lazy(() => import('./features/practice-path/CircleView').then(m => ({ default: m.CircleView })));
@@ -565,7 +569,7 @@ const COMMUNITY_OPEN = false;
 const FREE_TABS = [
   'start', 'home', 'profile', 'paywall', 'music', 'mantras', 'guided', 'wisdom_sim', 'breathe', 'wisdom_untethered',
   'courses', 'intelligence', 'learn', 'chapters', 'situations', 'meditation',
-  'members', 'calendar', 'today', 'mybest',
+  'members', 'calendar', 'today', 'mybest', 'diary',
   // The Meditation Course page itself is reachable by everyone so unpaid visitors
   // see the locked outline and upgrade prompt; the lessons are gated inside it.
   'meditation-course',
@@ -644,7 +648,11 @@ export default function UntetheredApp() {
     (tab) => tab !== 'paywall' && tab !== 'alignment');
   /** The Alignment Gym, over whatever tab is open. Kept, because signing in with Google can reload the page. */
   const [gymOpen, setGymOpen] = usePersistedState('mg-alignment-open', false);
-  const openGym = useCallback(() => setGymOpen(true), [setGymOpen]);
+  /** Which tool the gym's window opens on; none is its own front door. */
+  const [gymStart, setGymStart] = useState<GymStart | undefined>();
+  /** Several of the day's tools in one go, from Today. */
+  const [sitting, setSitting] = useState<Sitting | null>(null);
+  const openGym = useCallback(() => { setSitting(null); setGymStart(undefined); setGymOpen(true); }, [setGymOpen]);
   /** Members can switch from the free timer to the guided pranayama sessions. */
   const [showPranayama, setShowPranayama] = useState(false);
   /** Bumped when "Start" is tapped, so the gym returns to its front door even if it is already open. */
@@ -919,6 +927,30 @@ export default function UntetheredApp() {
     if (view) setViewMode(view as any);
     if (window.innerWidth < 1024) setIsSidebarOpen(false);
   };
+
+  /** Today: the one way in to the day's six tools. */
+  const goToday = () => {
+    setSitting(null); setGymOpen(false); setShowLibrary(false); setStartMode('workout'); setStartKey((k) => k + 1);
+    onNavigate('start');
+    window.scrollTo(0, 0);
+  };
+  const openTool = (id: ToolId) => {
+    const tab = TAB_OF[id];
+    if (tab) { setGymOpen(false); onNavigate(tab); window.scrollTo(0, 0); return; }
+    setGymStart(id === 'mirror' || id === 'thoughts' ? id : undefined);
+    setGymOpen(true);
+  };
+  const startSitting = (tools: ToolId[]) => { setSitting({ tools, at: 0 }); openTool(tools[0]); };
+  const upNext = sitting && nextIn(sitting);
+  const goNext = () => {
+    if (!sitting || !upNext) { goToday(); return; }
+    setSitting({ ...sitting, at: sitting.at + 1 });
+    openTool(upNext);
+  };
+  /** Wandering off through the menu quietly ends a sitting. */
+  const sittingTab = sitting && TAB_OF[sitting.tools[sitting.at]];
+  const nextLabel = upNext ? `Next: ${tool(upNext).brief}` : 'Finish';
+  const wroteToday = lastEntry?.createdAt?.toDate?.()?.toDateString() === new Date().toDateString();
 
   useEffect(() => {
     localStorage.setItem('mind-gym-active-course', activeCourseId || '');
@@ -2388,7 +2420,12 @@ export default function UntetheredApp() {
             )}
             
             {/* Internal Return to Dashboard Button */}
-            {activeTab !== 'home' && activeTab !== 'start' && (
+            {/* The day's tools lead back to Today, where they all are, or on to the next one in a sitting. */}
+            {TOOL_TABS.includes(activeTab) && <>
+              <button type="button" onClick={goToday} className="flex items-center gap-1.5 min-h-[48px] px-3 rounded-full text-base font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]"><ArrowLeft className="w-5 h-5" aria-hidden="true" /> Today</button>
+              {sittingTab === activeTab && <button type="button" onClick={goNext} className="flex items-center gap-1.5 min-h-[48px] px-4 rounded-full text-base font-semibold whitespace-nowrap bg-[var(--text-primary)] text-[var(--bg-primary)]">{nextLabel} <ChevronRight className="w-5 h-5" aria-hidden="true" /></button>}
+            </>}
+            {activeTab !== 'home' && activeTab !== 'start' && !TOOL_TABS.includes(activeTab) && (
               <motion.button
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -2581,6 +2618,8 @@ export default function UntetheredApp() {
                           key={startKey}
                           onMore={() => setShowLibrary(true)}
                           onBack={() => setStartMode('portal')}
+                          // Redrawn when the gym closes, so what was just done shows.
+                          board={<Suspense fallback={null}><DayBoard key={String(gymOpen)} uid={currentUser?.uid} journalToday={wroteToday} onOpen={(id) => { setSitting(null); openTool(id); }} onSitting={startSitting} /></Suspense>}
                           isMember={isPremiumUser}
                           onMembership={() => { window.location.href = '/pricing'; }}
                         />
@@ -2840,6 +2879,15 @@ export default function UntetheredApp() {
               <motion.div key="today" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
                 <Suspense fallback={<TabFallback />}>
                   <MeditationPracticeRoom />
+                </Suspense>
+              </motion.div>
+            )}
+
+            {/* ── ETHICAL DIARY — six virtues, from Today ── */}
+            {activeTab === 'diary' && (
+              <motion.div key="diary" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+                <Suspense fallback={<TabFallback />}>
+                  <EthicalDiary onDone={sittingTab === 'diary' ? goNext : goToday} />
                 </Suspense>
               </motion.div>
             )}
@@ -3178,7 +3226,7 @@ export default function UntetheredApp() {
       {/* One dock for every floating tool — see MindGymDock. */}
       <Nudge uid={currentUser?.uid} hidden={gymOpen || isChoosingPath || (activeTab === 'meditation' && isSidebarCollapsed)} onOpen={openGym} />
       <MindGymDock
-        onGym={() => setGymOpen(true)}
+        onGym={goToday}
         hidden={gymOpen || isChoosingPath || (activeTab === 'meditation' && isSidebarCollapsed)}
         active={isAudioEnabled}
         tools={
@@ -3216,7 +3264,7 @@ export default function UntetheredApp() {
           </>
         }
       />
-      {gymOpen && <GymPanel uid={currentUser?.uid} onClose={() => setGymOpen(false)} />}
+      {gymOpen && <GymPanel uid={currentUser?.uid} start={gymStart} next={sitting && !sittingTab ? { label: nextLabel, go: goNext } : undefined} onClose={() => { setGymOpen(false); setSitting(null); }} />}
       <PhonePromptModal />
       <MusicMiniPlayer />
 

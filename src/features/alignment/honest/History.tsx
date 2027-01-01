@@ -24,7 +24,7 @@ function Logged({ mark, title, onDrop }: { mark: Mark; title: string; onDrop: ()
       <p>{mark.traits.length ? mark.traits.map(short).join(', ') : 'All clear'}</p>
       {mark.turn && <p>Instead of {short(mark.turn.trait).toLowerCase()}: <b>{mark.turn.to}</b></p>}
       {mark.good && <p>The good: <b>{mark.good}</b></p>}
-      <button type="button" className="ag-link" onClick={() => { if (window.confirm('Remove this check-in? Its points go too.')) onDrop(); }}>Remove</button></li>
+      <button type="button" className="ag-link" onClick={() => { if (window.confirm('Remove this Mirror Moment? Its points go too.')) onDrop(); }}>Remove</button></li>
   );
 }
 
@@ -35,7 +35,7 @@ function Day({ gym, day, onLog }: { gym: Gym; day: string; onLog: () => void }) 
   return (
     <section className="hc-day" aria-label="The day you chose">
       <h3 className="ag-title">{dateOf(day).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</h3>
-      <h4>Honest check-ins</h4>
+      <h4>Mirror Moments</h4>
       {checked ? <>
         <p className="hc-strip"><span><b>{pointsOf(log)}</b> points</span><span><b>{log.hours.length}</b> hourly</span><span><b>{log.night ? 'Done' : 'Not yet'}</b> whole day</span></p>
         <ul>{[...log.hours].sort((a, b) => a.at - b.at).map((h) => <Logged key={h.at} mark={h} title={time(h.at)} onDrop={() => dropMark(gym, day, h.at)} />)}

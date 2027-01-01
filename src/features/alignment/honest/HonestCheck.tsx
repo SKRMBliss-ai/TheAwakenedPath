@@ -124,7 +124,7 @@ export function HonestCheck({ gym, start, safe, onSupport, onWin, onLeave }: Pro
   return (
     <div ref={top} tabIndex={-1} className="hc">
       {/* `ag-now-row` also tells the panel not to close on Escape in the middle of this. */}
-      <div className="ag-now-row"><p className="ag-now">Honest Check-In</p>
+      <div className="ag-now-row"><p className="ag-now">Mirror Moment</p>
         {step !== 'home' && <button type="button" className="hc-back" onClick={() => go('home')}><ArrowLeft size={18} aria-hidden="true" /> Overview</button>}</div>
 
       {step === 'home' && <Home gym={gym} onGo={go} />}

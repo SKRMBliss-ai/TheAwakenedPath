@@ -49,7 +49,7 @@ export type GameId =
   | 'rampage' | 'box' | 'workshop' | 'pages'
   | 'reality' | 'segments'
   | 'ladder' | 'meditation'
-  | 'vision' | 'focus' | 'lens' | 'priority' | 'tuner' | 'sift' | 'aspects';
+  | 'vision' | 'focus' | 'lens' | 'priority' | 'tuner' | 'sift' | 'aspects' | 'thoughts';
 
 export interface GameInfo { id: GameId; name: string; line: string; time: string }
 
@@ -69,6 +69,7 @@ export const GAMES: Record<GameId, GameInfo> = {
   tuner: { id: 'tuner', name: 'Fuel Gauge & Radio Tuner', line: 'See where you are, then one level up.', time: '1 min' },
   sift: { id: 'sift', name: 'Tolerating vs. Allowing', line: 'What are you only putting up with?', time: 'Once a week' },
   aspects: { id: 'aspects', name: 'The Book of Positive Aspects', line: 'One subject, and everything you like about it.', time: '3 min' },
+  thoughts: { id: 'thoughts', name: 'Thought Lab', line: 'Take one thought apart in five steps.', time: '5 steps, 3 min' },
 };
 
 const HIGH: GameId[] = ['rampage', 'box', 'workshop', 'pages'];
@@ -76,7 +77,7 @@ const NEUTRAL: GameId[] = ['reality', 'segments'];
 const GENTLE: GameId[] = ['ladder', 'meditation'];
 
 /** Short practices that sit beside the games. The wanting ones wait for a lighter mood, like the Workshop does. */
-export const PRACTICES: GameId[] = ['aspects', 'tuner', 'lens', 'priority', 'sift', 'focus', 'vision'];
+export const PRACTICES: GameId[] = ['thoughts', 'aspects', 'tuner', 'lens', 'priority', 'sift', 'focus', 'vision'];
 export const practicesAt = (level: number): GameId[] => PRACTICES.filter((p) => (p === 'vision' ? level <= OPTIMISM : p === 'focus' || p === 'sift' || p === 'aspects' ? level <= 8 : true));
 
 export interface Route { title: string; line: string; recommended: GameId[]; alsoOpen: GameId[]; closed: GameId[] }

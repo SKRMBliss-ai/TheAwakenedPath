@@ -64,11 +64,19 @@ service cloud.firestore {
     // permissive write would otherwise override the entitlement guard).
     match /users/{userId}/{coll}/{doc=**} {
       // `meditationCourse` is excluded here and handled by the stricter rule below.
-      allow read, write: if (isOwner(userId) || isAdmin()) && coll != 'meditationCourse' && coll != 'alignment';
+      allow read, write: if (isOwner(userId) || isAdmin()) && coll != 'meditationCourse' && !(coll in ['alignment', 'practiceDays', 'diaryMonths']);
     }
 
     // What a member wrote in the Alignment Gym is theirs alone, admins included.
     match /users/{userId}/alignment/{doc=**} {
+      allow read, write: if isOwner(userId);
+    }
+
+    // The ethical diary and its monthly reflections are private in the same way.
+    match /users/{userId}/practiceDays/{doc=**} {
+      allow read, write: if isOwner(userId);
+    }
+    match /users/{userId}/diaryMonths/{doc=**} {
       allow read, write: if isOwner(userId);
     }
 

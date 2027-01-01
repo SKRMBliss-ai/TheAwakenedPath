@@ -36,7 +36,7 @@ export const due = (uid: string, now = new Date()): Ask | null => dueNow(now, re
 export const asked = (now = new Date()): void => set(LAST, `${stamp(now)}-${now.getHours()}`);
 
 export const SAY: Record<Ask, { title: string; body: string; go: string }> = {
-  hour: { title: 'Alignment pause', body: 'Did any impatience, ego or worry creep in this past hour? It takes 10 seconds.', go: 'Look now' },
+  hour: { title: 'Mirror Moment', body: 'Did any impatience, ego or worry creep in this past hour? It takes 10 seconds.', go: 'Look now' },
   night: { title: 'Before you sleep', body: 'Look back over your day, honestly and gently, and start fresh tomorrow.', go: 'Look back' },
 };
 
@@ -62,7 +62,7 @@ export function calendarFile(kind: Ask, plan: Plan, now = new Date()): string {
   const hours = kind === 'night' ? [plan.night] : Array.from({ length: Math.max(1, plan.to - plan.from + 1) }, (_, i) => plan.from + i);
   const day = stamp(now).replaceAll('-', ''), made = `${now.toISOString().replace(/[-:]|\.\d+/g, '')}`;
   const url = `https://www.skrmblissai.in/mindgym?tab=alignment&check=${kind}`;
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mind Gym//Honest Check-In//EN', ...hours.flatMap((h) => [
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mind Gym//Mirror Moment//EN', ...hours.flatMap((h) => [
     'BEGIN:VEVENT', `UID:honest-${kind}-${h}-${day}@skrmblissai.in`, `DTSTAMP:${made}`, `DTSTART:${day}T${two(h)}0000`, `DTEND:${day}T${two(h)}0500`, 'RRULE:FREQ=DAILY;COUNT=28',
     `SUMMARY:${SAY[kind].title}`, `DESCRIPTION:${url}`, `URL:${url}`, 'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT0M', `DESCRIPTION:${SAY[kind].title}`, 'END:VALARM', 'END:VEVENT']), 'END:VCALENDAR', ''].join('\r\n');
 }

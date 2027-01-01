@@ -89,4 +89,15 @@ export const GUIDES: Record<Exclude<GameId, PracticeId | 'aspects'>, Guide> = {
     ],
     tip: 'The crucial step is to pause and notice the relief (“That thought actually felt slightly better than powerlessness”). Noticing it softens resistance and opens the next level.',
   },
+  thoughts: {
+    range: null, kind: 'daily', fromBook: false,
+    why: 'A strong feeling usually has two parts: something that happened, and something your mind quickly added to explain it. They arrive together, so they feel like one solid fact. Taking them apart, one step at a time, shows you which part is which, and leaves room for another way to see it.',
+    when: [
+      'When one thought keeps coming back',
+      'After a message, a look or a comment that stung',
+      'When a feeling seems bigger than what happened',
+      'Before you reply to someone while you’re still upset',
+    ],
+    tip: 'At step 3, be strict: only what a camera would have filmed. “They didn’t reply” passes. “They ignored me” doesn’t.',
+  },
 };

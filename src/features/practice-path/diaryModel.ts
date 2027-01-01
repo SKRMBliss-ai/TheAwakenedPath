@@ -132,6 +132,10 @@ export function anyLapse(d?: DiaryDay): boolean {
   return DIARY_CATEGORIES.some((c) => c.polarity === 'lapse' && categoryCount(d[c.key]) > 0);
 }
 
+/** Something was ticked, or they looked and said that was all. */
+export const diaryDone = (d?: { diary?: DiaryDay; diaryDone?: boolean } | null): boolean =>
+  !!d && (!!d.diaryDone || DIARY_CATEGORIES.some((c) => categoryCount(d.diary?.[c.key]) > 0));
+
 /** Was the diary touched at all today (any field set)? */
 export function diaryTouched(d?: DiaryDay): boolean {
   return !!d && Object.keys(d).length > 0;

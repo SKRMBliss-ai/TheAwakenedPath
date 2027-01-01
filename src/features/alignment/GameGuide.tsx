@@ -117,7 +117,7 @@ export function GameGuide({ game, level, playing, onStart, onClose }: {
           {level !== null && <p className="ag-guide-you">The ringed level is you: {shortEmotion(level)} ({level}).</p>}
         </Part>
         <Part title={g.fromBook ? 'Pro tip from the book' : 'Pro tip'}><p>{g.tip}</p></Part>
-        <Behind of={evidenceFor(game)} />
+        {game !== 'thoughts' && <Behind of={evidenceFor(game)} />}
         <p className="ag-rule">{GOLDEN_RULE}</p>
         <div className="ag-guide-go">
           {locked ? <>
